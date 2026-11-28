@@ -17,6 +17,10 @@
 <!-- A project that merges into another branch than team.md names says so on its own line, read before team.md's: -->
 <!-- - **Integration branch**: develop -->
 
+- コミットはこまめに行う（各ステップの成果物・コードの区切りごとに、今いるブランチへコミットする）。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:intent-capture:ec911a1fb8ee245bc26bd95096994334ae100bfbefd5ce691b00244dea8affbc -->
+
+- コミットメッセージ（コミットコメント）は日本語で書く。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:intent-capture:9cdc16bfa6b05579a95ecb07be7c3b136d1e954ce9ec48748a58a678622e94a4 -->
+
 ## Walking Skeleton
 
 <!-- Project-specific specialisation. Example: -->
@@ -68,3 +72,4 @@
 
 <!-- Project-specific corrections from human feedback. -->
 <!-- Format: NEVER/ALWAYS [behavior] (learned [date]) -->
+- 質問で選択肢を示すときは、AI の推奨する選択肢とその理由も示す。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:intent-capture:97d6ab16e66df33021b0c65395d3303fc4cec10045d62643fb4550fb96dc929a -->
