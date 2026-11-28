@@ -80,7 +80,7 @@
   - `src/test/java/cherry/fsa/testing/ByteFixtures`：LF の本文から CRLF・CR・混在・BOM 付き・Shift_JIS のコメントを含む版・入れ子が深い式のバイト列を作り、JUnit の一時ディレクトリに書き出す小さな道具（テストだけで使う）
   - `src/test/resources/fixtures/measurement/`：LF・UTF-8 の境界の場合のフィクスチャ（`functional-spec.md` 6章の表のうち、改行・BOM・文字コード以外のもの）。それぞれ `package` の行とライセンスヘッダーを持つ
   - 確かめ：`./gradlew spotlessCheck` が通る
-- [ ] **Step 2：行の分類の仕上げ（LineClassifier）**（BR1.1〜BR1.6、FR2.1・FR2.2、NFR4・NFR9）
+- [x] **Step 2：行の分類の仕上げ（LineClassifier）**（BR1.1〜BR1.6、FR2.1・FR2.2、NFR4・NFR9）
   - `StateMachineLineClassifier` を5つの状態（通常・ブロックコメント・文字列・文字リテラル・テキストブロック）に広げる。テキストブロックの中の空白だけの行は BLANK。LF・CRLF・CR で行を区切り、先頭の BOM を除く。UTF-8 の不正なバイトは置き換え、ENCODING_INVALID をファイルに1件
   - `FileLineProfile` に `hasBom`・`lineTerminators`・`decodedText` を足す（entities.md）。StructureAnalyzer はこの `decodedText` を構文解析に使う（読み直さない）
   - テスト `StateMachineLineClassifierTest` に追加：テキストブロック（空行は BLANK、中の `//`・`"` はコード）、文字リテラル（`'"'`・`'\''`・`'/'`）、文字列の中の `/*`、閉じていない文字列、CRLF・CR・混在・BOM 付きが LF と同じ結果、Shift_JIS のコメントで行数が同じで診断1件、合計＝物理行数（最終行に改行なし・空のファイル）

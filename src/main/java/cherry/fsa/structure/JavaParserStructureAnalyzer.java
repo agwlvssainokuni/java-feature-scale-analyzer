@@ -39,9 +39,6 @@ import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.AnnotationExpr;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -86,8 +83,8 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
             FileLineProfile profile = profileOf(profiles, file);
             String failure;
             try {
-                String text = new String(Files.readAllBytes(file.absolutePath()), StandardCharsets.UTF_8);
-                ParseResult<CompilationUnit> result = parser.parse(text);
+                // LineClassifier が作った本文（BOM を除き、読めないバイトを置き換えたもの）を使い、ファイルを読み直さない
+                ParseResult<CompilationUnit> result = parser.parse(profile.decodedText());
                 if (result.isSuccessful() && result.getResult().isPresent()) {
                     CompilationUnit unit = result.getResult().get();
                     parsed.add(new Parsed(file, unit));
@@ -103,8 +100,6 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                         .findFirst()
                         .map(Problem::getVerboseMessage)
                         .orElse("unknown parse problem");
-            } catch (IOException e) {
-                failure = "cannot read file: " + e.getMessage();
             } catch (RuntimeException e) {
                 failure = "parser failed: " + e;
             }

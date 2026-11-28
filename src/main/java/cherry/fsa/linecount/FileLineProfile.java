@@ -18,25 +18,64 @@ package cherry.fsa.linecount;
 import cherry.fsa.core.Diagnostic;
 import cherry.fsa.core.LineClass;
 import cherry.fsa.core.LineCounts;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * ファイルの行の分類（持ち主：LineClassifier）。
  *
  * @param relativePath 対象ルートからの相対パス
- * @param lineClasses 物理行ごとの分類（1 行目が添字 0）
+ * @param lineClasses 物理行ごとの分類（1 行目が添字 0。物理行の数と同じ長さ。BR1.5）
  * @param totals code / comment / blank の合計
- * @param diagnostics 診断
+ * @param hasBom 先頭に UTF-8 の BOM があったか（BR1.4）
+ * @param lineTerminators ファイルの中で使われた改行の種類
+ * @param decodedText BOM を除き、UTF-8 として読めないバイトを U+FFFD に置き換えた本文（BR1.6）。StructureAnalyzer は構文解析にこれを使い、ファイルを読み直さない
+ * @param diagnostics 診断（ENCODING_INVALID など）
  */
 public record FileLineProfile(
-        String relativePath, List<LineClass> lineClasses, LineCounts totals, List<Diagnostic> diagnostics) {
+        String relativePath,
+        List<LineClass> lineClasses,
+        LineCounts totals,
+        boolean hasBom,
+        Set<LineTerminator> lineTerminators,
+        String decodedText,
+        List<Diagnostic> diagnostics) {
+
+    /** 改行の種類（BR1.4）。 */
+    public enum LineTerminator {
+        /** {@code \n} */
+        LF,
+        /** {@code \r\n} */
+        CRLF,
+        /** 単独の {@code \r} */
+        CR
+    }
 
     public FileLineProfile {
         Objects.requireNonNull(relativePath, "relativePath");
         lineClasses = List.copyOf(lineClasses);
         Objects.requireNonNull(totals, "totals");
+        Set<LineTerminator> terminators = EnumSet.noneOf(LineTerminator.class);
+        terminators.addAll(lineTerminators);
+        lineTerminators = Collections.unmodifiableSet(terminators);
+        Objects.requireNonNull(decodedText, "decodedText");
         diagnostics = List.copyOf(diagnostics);
+    }
+
+    /**
+     * u1 の形（本文と改行の情報なし）で作る。テストの偽物などに使う。
+     *
+     * @param relativePath 対象ルートからの相対パス
+     * @param lineClasses 物理行ごとの分類
+     * @param totals code / comment / blank の合計
+     * @param diagnostics 診断
+     */
+    public FileLineProfile(
+            String relativePath, List<LineClass> lineClasses, LineCounts totals, List<Diagnostic> diagnostics) {
+        this(relativePath, lineClasses, totals, false, Set.of(), "", diagnostics);
     }
 
     /**
