@@ -114,7 +114,7 @@
 - [x] **Step 11：CI に版を固定した cloc を入れる**（NFR2.2、`cicd-pipeline.md` 1）
   - `.github/workflows/ci.yml`：`ubuntu-24.04` のときだけ、cloc の公式のリリースから `cloc-2.12.pl` を取得し、SHA-256 を照らしてから、作業用のディレクトリに `cloc` として置いて PATH に足し、`perl --version` と `cloc --version` で動くことを確かめる手順を足す。そのジョブでは `FSA_REQUIRE_CLOC=true` にする。macOS と Windows のジョブでは `FSA_CLOC_LIVE=false` にする（あらかじめ入っている別の版の cloc で結果が割れるのを防ぐ）
   - 版と SHA-256 は `ci.yml` に書き、`expected.csv` の版と同じにする。版を上げるときは、手元で `expected.csv` を作り直し、両方を同じコミットで直す
-- [ ] **Step 12：end-to-end の期待値の見直しと全体の確認**（NFR7.2・NFR7.3）
+- [x] **Step 12：end-to-end の期待値の見直しと全体の確認**（NFR7.2・NFR7.3）
   - u1 の end-to-end のテスト（`AnalyzeEndToEndTest`）とほかのテストが、この Unit の数え方の変更（帰属の規則・implicitRole の判定）で変わる値を、規則にもとづいて直す（値を変える場合は、その理由をテストのコメントに書く）
   - `./gradlew check` を手元で実行し、Spotless・Error Prone・依存の確認・全テスト・行カバレッジ 80% 以上が通ることを確かめる
 
