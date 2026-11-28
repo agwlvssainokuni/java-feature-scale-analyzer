@@ -1,0 +1,10 @@
+schemaVersion: "1.0"
+features:
+  - featureId: ORDER_PLACE
+    description: 受注登録
+    entrypoints:
+      - method: com.example.order.OrderController#place(java.lang.String)
+  - featureId: ORDER_CANCEL
+    description: 受注の取り消し
+    entrypoints:
+      - method: com.example.order.OrderController#cancel
