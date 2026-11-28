@@ -140,7 +140,7 @@
 - [x] **Step 13：呼び出し箇所の記録（CallGraphBuilder）**（BR6.1・BR6.2、FR3.2・FR3.6）
   - `cherry.fsa.callgraph`：`CallGraphBuilder.build(StructureResult, ClasspathSpec) -> CallGraph`。this・自分の型の静的呼び出し・宣言された型を持つフィールド・引数・ローカル変数（`var` を含む）の受け手から、同じモジュールのソースの中のメソッド・コンストラクタを、名前と引数の数と型で1つに決める。決まらなければ理由（NOT_IN_SOURCE・NOT_SUPPORTED_YET・AMBIGUOUS）つきで UnresolvedCall と CALL_UNRESOLVED の診断
   - テスト `SourceOnlyCallGraphBuilderTest`：フィールドの受け手への呼び出し、`this` の呼び出し、同じ式の2か所の呼び出しで2件（FR3.2 の AC）、外部ライブラリの呼び出しは NOT_IN_SOURCE、ラムダの中は NOT_SUPPORTED_YET、オーバーロードの候補が複数なら AMBIGUOUS、callSiteId の形
-- [ ] **Step 14：到達（ReachabilityAnalyzer）**（BR7.1〜BR7.4、FR3.1・FR3.7・FR3.9）
+- [x] **Step 14：到達（ReachabilityAnalyzer）**（BR7.1〜BR7.4、FR3.1・FR3.7・FR3.9）
   - `cherry.fsa.reach`：`ReachabilityAnalyzer.analyze(CallGraph, StructureResult, List<FeatureDefinition>) -> ReachResult`。幅優先で辿り、ENTRY_POINT / DIRECT、呼び出し回数、未到達
   - テスト `BreadthFirstReachabilityAnalyzerTest`：直接・推移的な到達、互いに呼び合う2つのメソッドで終わる（FR3.1 の AC）、起点が呼ばれてもいても ENTRY_POINT（FR3.9 の AC）、呼び出し回数 2（FR3.2 の AC）、どこからも呼ばれないメソッドは未到達（FR3.7 の AC）、1つの起点に2機能
 
