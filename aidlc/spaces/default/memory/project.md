@@ -62,11 +62,17 @@
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->
 <!-- Example: - NEVER throw exceptions across service layer boundaries (affirmed 2026-05-17) -->
 
+- NEVER 解析対象のコードや解析結果を外部のサービスへ送らない（解析はローカルで完結させ、実行時にネットワークへ接続する機能を持たない）。 (affirmed 2026-11-28)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
+
+- ALWAYS 本ツールは Apache License 2.0 のもとで公開・配布する。 (affirmed 2026-11-28)
+
+- ALWAYS 配布物に含めるライブラリは Apache License 2.0 と互換性のあるライセンスのものだけを選び、採用前にライセンスを確認する（配布物に含まれないビルド時だけの道具は対象外）。 (affirmed 2026-11-28)
 
 ## Corrections
 
