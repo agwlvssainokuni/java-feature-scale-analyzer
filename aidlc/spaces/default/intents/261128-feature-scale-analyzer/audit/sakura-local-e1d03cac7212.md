@@ -4903,3 +4903,67 @@
 **Answer Mode**: guide (reused from intent-capture)
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:12:18Z
+**Event**: DECISION_RECORDED
+**Stage**: refined-mockups
+**Decision**: Refined Mockups を実行するか省くか
+**Options**: 省く（Recommended）,実行する（CLI 出力・ファイル形式の詳細を作る）
+**Question Id**: 407737ef
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:7f45d41b346e8911cd8439475ccdc8d8b2db2e8b5f547ca301ad1ced57959e9a
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T12:13:09Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["省く (Recommended)"]
+**Message Id**: e83ad5e0
+**Open Questions**: 85aa2804, 407737ef
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:13:10Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: Refined Mockups（画面の詳細デザイン）を実行しますか？
+**Reply**: 省く (Recommended)
+**Options**: ["省く (Recommended)","実行する"]
+**Recommended**: ["省く"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T12:13:14Z
+**Event**: QUESTION_ANSWERED
+**Stage**: refined-mockups
+**Details**: 省く (Recommended)
+**Person Reply**: 省く (Recommended)
+**Message Id**: e83ad5e0
+
+---
+
+## Stage Skip
+**Timestamp**: 2026-11-28T12:13:15Z
+**Event**: STAGE_SKIPPED
+**Stage**: refined-mockups
+**Reason**: 画面のない CLI ツールで、CLI とレポートの見え方はラフ案と要件定義で決まっており、出力の項目は Functional Design で決めるため。ご本人が省くことを選んだ
+**Skip Kind**: conditional-runtime
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-28T12:13:15Z
+**Event**: STAGE_STARTED
+**Stage**: domain-design
+**Agent**: aidlc-architect-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
