@@ -1,0 +1,20 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u4-inputs",
+  "upstream_ids": ["NFR10.1","NFR10.8","NFR5.1","NFR5.2","NFR4.1","NFR4.3","NFR10.3","NFR10.6","NFR10.2","NFR10.4","NFR10.5","NFR10.7","NFR4.2"],
+  "coverage": [
+    { "id": "NFR10.1", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテストと ArchUnit（default typing の禁止）" },
+    { "id": "NFR10.2", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテスト（タグ・別名・重複キーなど）" },
+    { "id": "NFR10.3", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテストと ArchUnit（入口）、2 の名前付きパイプ" },
+    { "id": "NFR10.4", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテスト（XXE と DOCTYPE）" },
+    { "id": "NFR10.5", "status": "OK", "target": "cicd-pipeline.md 1 の ArchUnit（javax.script の禁止）" },
+    { "id": "NFR10.6", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテスト（壊れた UTF-8）" },
+    { "id": "NFR10.7", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテスト（値の加工）" },
+    { "id": "NFR10.8", "status": "OK", "target": "cicd-pipeline.md 1 の end-to-end のテスト" },
+    { "id": "NFR5.1", "status": "OK", "target": "cicd-pipeline.md 1 の ArchUnit、3 のフィクスチャを動かさないこと" },
+    { "id": "NFR5.2", "status": "OK", "target": "cicd-pipeline.md 1 の依存の確認" },
+    { "id": "NFR4.1", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテスト、2 の記号リンク" },
+    { "id": "NFR4.2", "status": "OK", "target": "cicd-pipeline.md 2 の 3 OS での glob" },
+    { "id": "NFR4.3", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテスト、2 の ; の区切り" }
+  ]
+}
