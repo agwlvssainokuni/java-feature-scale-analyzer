@@ -1301,3 +1301,315 @@
 **Stage**: intent-capture
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T10:39:35Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T10:39:37Z
+**Event**: DECISION_RECORDED
+**Stage**: feasibility
+**Decision**: Q1, Q2, Q3, Q4
+**Options**: Q1: A. ローカル PC で手動実行 / B. CI で自動実行 / C. 両方 / D. Not yet defined,Q2: A. Maven / B. Gradle / C. AI に任せる / D. Not yet defined,Q3: A. ソースのみ / B. 依存 JAR を読み込む / C. 基本ソースのみ・JAR 指定時は利用 / D. Not yet defined,Q4: A. 記録して到達解析から外し行数計測は行う / B. エラーで止める / C. 別ライブラリを使う / D. Not yet defined
+**Question Id**: 2632d638
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:a08535d183620b71eb2bba203974fb0ae4200915b2534d3014e616395db4bd2c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T10:46:53Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. ローカル PC (Recommended)","B. Gradle（Kotlin DSL）","C. 基本ソース、JAR指定時は利用 (Recommended)","A. 記録して到達解析から外す (Recommended)"]
+**Message Id**: cd2f4963
+**Open Questions**: 2632d638
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md","entries":{"Q1":"4f1983267b800d9f","Q2":"a59091a3c347fe2e","Q3":"81afe19c39649420","Q4":"33e6c1caccc18b0a","Q5":"7d192e740835499d","Q6":"970821c028ca76ba","Q7":"b63c1e6f1a08b8b8"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:46:54Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q1. ツールをどこで実行しますか？（対応 OS や実行方法の前提が変わります）
+**Reply**: A. ローカル PC (Recommended)
+**Options**: ["A. ローカル PC (Recommended)","B. CI で自動実行","C. A と B の両方","D. Not yet defined"]
+**Recommended**: ["A. ローカル PC"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:46:54Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q2. ツール自身を Maven と Gradle のどちらでビルドしますか？（解析対象は両方に対応します）
+**Reply**: B. Gradle（Kotlin DSL）
+**Options**: ["A. Maven (Recommended)","B. Gradle（Kotlin DSL）","C. AI に任せる","D. Not yet defined"]
+**Recommended**: ["A. Maven"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:46:54Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q3. 呼び出し先を特定するための型情報を、外部ライブラリ（Spring など）についてどこまで解決しますか？
+**Reply**: C. 基本ソース、JAR指定時は利用 (Recommended)
+**Options**: ["C. 基本ソース、JAR指定時は利用 (Recommended)","A. ソースのみ","B. 依存 JAR を読み込む","D. Not yet defined"]
+**Recommended**: ["C. 基本ソース、JAR指定時は利用"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:46:54Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q4. AST 解析ライブラリが Java 25 の新しい構文に完全には対応していない可能性があります（実装前に確認が必要なリスク）。解析できないファイルがあったとき、どうしますか？
+**Reply**: A. 記録して到達解析から外す (Recommended)
+**Options**: ["A. 記録して到達解析から外す (Recommended)","B. エラーで止める","C. 別ライブラリを使う","D. Not yet defined"]
+**Recommended**: ["A. 記録して到達解析から外す"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T10:46:58Z
+**Event**: QUESTION_ANSWERED
+**Stage**: feasibility
+**Details**: Q1: A. ローカル PC (Recommended); Q2: B. Gradle（Kotlin DSL）; Q3: C. 基本ソース、JAR指定時は利用 (Recommended); Q4: A. 記録して到達解析から外す (Recommended)
+**Person Reply**: A. ローカル PC (Recommended)\nB. Gradle（Kotlin DSL）\nC. 基本ソース、JAR指定時は利用 (Recommended)\nA. 記録して到達解析から外す (Recommended)
+**Message Id**: cd2f4963
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T10:46:59Z
+**Event**: DECISION_RECORDED
+**Stage**: feasibility
+**Decision**: Q5, Q6, Q7
+**Options**: Q5: A. ローカル完結・外部送信なし / B. 制約なし / C. 数値は共有可・コード断片は出力しない / D. Not yet defined,Q6: A. 制約なし / B. ライセンス制約あり / C. 社内承認が必要 / D. Not yet defined,Q7: A. 期限なし / B. 1か月以内 / C. 3か月以内 / D. Not yet defined
+**Question Id**: d1e7c376
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:84caa44d6e73d117ea2e42bd29c38ae7a907fa1b92245cfec869302243400069
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T10:48:48Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. ローカル完結 (Recommended)","本ツールはApache Licence 2。これと互換性のあるライセンスであること。","A. 期限なし"]
+**Message Id**: 593e3931
+**Open Questions**: 2632d638, d1e7c376
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md","entries":{"Q1":"4f1983267b800d9f","Q2":"a59091a3c347fe2e","Q3":"81afe19c39649420","Q4":"33e6c1caccc18b0a","Q5":"7d192e740835499d","Q6":"970821c028ca76ba","Q7":"b63c1e6f1a08b8b8"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:48:48Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【コンプライアンス】Q5. 解析する社内コードや顧客のコードに、取り扱いの制約はありますか？
+**Reply**: A. ローカル完結 (Recommended)
+**Options**: ["A. ローカル完結 (Recommended)","B. 制約なし","C. コード断片は出力しない","D. Not yet defined"]
+**Recommended**: ["A. ローカル完結"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:48:48Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q6. ツールに組み込むオープンソースライブラリ（AST 解析、JSON / YAML、CLI 引数など）に、ライセンスや社内承認の制約はありますか？（ご自身の環境の事実なので推奨はありません）
+**Reply**: 本ツールはApache Licence 2。これと互換性のあるライセンスであること。
+**Options**: ["A. 制約なし","B. ライセンス制約あり","C. 社内承認が必要","D. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:48:48Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q7. 初版をいつまでに使える状態にしたいですか？（ご自身の事情なので推奨はありません）
+**Reply**: A. 期限なし
+**Options**: ["A. 期限なし","B. 1か月以内","C. 3か月以内","D. Not yet defined"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T10:48:53Z
+**Event**: QUESTION_ANSWERED
+**Stage**: feasibility
+**Details**: Q5: A. ローカル完結 (Recommended); Q6: 本ツールはApache Licence 2。これと互換性のあるライセンスであること。; Q7: A. 期限なし
+**Person Reply**: A. ローカル完結 (Recommended)\n本ツールはApache Licence 2。これと互換性のあるライセンスであること。\nA. 期限なし
+**Message Id**: 593e3931
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:48:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:49:01Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:49:03Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:49:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:49:06Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:49:08Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:49:12Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T10:49:15Z
+**Event**: DECISION_RECORDED
+**Stage**: feasibility
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Question Id**: f5febd2a
+**Question Type**: summary-confirmation
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:101257c2c201f055557973ef01cd5beb032470e0aa7f2969f006257bbec41160
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T10:49:34Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: c65aff6e
+**Open Questions**: 2632d638, d1e7c376, f5febd2a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md","entries":{"Q1":"4f1983267b800d9f","Q2":"a59091a3c347fe2e","Q3":"81afe19c39649420","Q4":"33e6c1caccc18b0a","Q5":"7d192e740835499d","Q6":"970821c028ca76ba","Q7":"b63c1e6f1a08b8b8","Consolidated Summary Confirmation":"a16f481efafe508f"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:49:35Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: - 実行環境：開発者のローカル PC（macOS / Windows / Linux）で手動実行\n- ツール自身のビルド：Gradle（Kotlin DSL）\n- 型の解決：基本はソースのみ。外部ライブラリの型は「未解決」として記録し、依存 JAR が指定されたときだけ使う\n- 解析できないファイル：理由を記録して到達解析から外す。行数の計測（①）は必ず行う\n- コードの取り扱い：ローカルで完結し、外部へ送らない\n- ライセンス：本ツールは Apache License 2.0。組み込むライブラリはこれと互換性のあるライセンスであること\n- 期限：特になし\n\nDoes this all look correct before I generate the artifact?
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:49:39Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Context**: ideation > feasibility > feasibility-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T10:49:40Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: feasibility
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Questions SHA-256**: 862f9bb1f910d603d20e5313e9f19f56de4b5829585e8accece178aa69b3d51b
+**Hash Scope**: confirmed-content-v2
+**Message Id**: c65aff6e
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 8cecaa3ab4f68544e84a3b782e6f326070e7afc0d8a7f68b427454b075e79ece
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T10:50:07Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+**Context**: ideation > feasibility > feasibility-assessment.md
+**Summary Authorization Id**: 8cecaa3ab4f68544e84a3b782e6f326070e7afc0d8a7f68b427454b075e79ece
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T10:50:14Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/constraint-register.md
+**Context**: ideation > feasibility > constraint-register.md
+**Summary Authorization Id**: 8cecaa3ab4f68544e84a3b782e6f326070e7afc0d8a7f68b427454b075e79ece
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T10:50:41Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/raid-log.md
+**Context**: ideation > feasibility > raid-log.md
+**Summary Authorization Id**: 8cecaa3ab4f68544e84a3b782e6f326070e7afc0d8a7f68b427454b075e79ece
+
+---
