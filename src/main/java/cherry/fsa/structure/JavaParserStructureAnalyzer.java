@@ -27,16 +27,13 @@ import cherry.fsa.core.ParseStatus;
 import cherry.fsa.core.SixBucketCounts;
 import cherry.fsa.linecount.FileLineProfile;
 import cherry.fsa.scan.SourceFile;
+import cherry.fsa.structure.MethodCollector.Declared;
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.Problem;
 import com.github.javaparser.ast.CompilationUnit;
-import com.github.javaparser.ast.body.CallableDeclaration;
-import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
-import com.github.javaparser.ast.body.ConstructorDeclaration;
-import com.github.javaparser.ast.body.MethodDeclaration;
-import com.github.javaparser.ast.body.Parameter;
+import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.AnnotationExpr;
 import java.util.ArrayList;
@@ -68,11 +65,11 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
     /** 1つのファイルの構文解析の結果。unit が null なら failure が理由。 */
     private record ParseOutcome(CompilationUnit unit, String failure) {}
 
-    private record Range(
-            CallableDeclaration<?> declaration, MethodSignature signature, int start, int end, int column) {}
+    /** 計測したメソッド（シグネチャの一意化と暗黙の役割の前）。 */
+    private record Measured(Declared declared, String relativePath, LineCounts inMethod, List<String> annotations) {}
 
     /** 1つのファイルの計測の結果（全部そろってから全体に加える）。 */
-    private record FileResult(FileMeasurement measurement, List<MethodUnit> methods, List<Range> ranges) {}
+    private record FileResult(FileMeasurement measurement, List<Measured> methods) {}
 
     @Override
     public StructureResult analyze(
@@ -106,16 +103,15 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         }
 
         TypeNameResolver resolver = new TypeNameResolver(typeDeclarations.keySet());
-        IdentityHashMap<CallableDeclaration<?>, MethodSignature> signatures = new IdentityHashMap<>();
-        Map<MethodSignature, MethodUnit> methods = new TreeMap<>();
         Map<String, CompilationUnit> units = new HashMap<>();
+        List<Measured> measured = new ArrayList<>();
 
         // 第2段：ファイルごとのメソッドの範囲と6区分
         for (Parsed p : parsed) {
             String path = p.file().relativePath();
             FileResult result;
             try {
-                result = ParserThread.call(() -> measureFile(path, p.profile(), p.unit(), entrypoints, resolver));
+                result = ParserThread.call(() -> measureFile(path, p.profile(), p.unit(), resolver));
             } catch (StackOverflowError e) {
                 unparsed(
                         p.file(),
@@ -125,16 +121,36 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                         diagnostics);
                 continue;
             }
-            for (MethodUnit unit : result.methods()) {
-                if (methods.putIfAbsent(unit.signature(), unit) != null) {
-                    throw new FsaInternalException("duplicate method signature: " + unit.signature());
-                }
-            }
-            for (Range range : result.ranges()) {
-                signatures.put(range.declaration(), range.signature());
-            }
+            measured.addAll(result.methods());
             units.put(path, p.unit());
             measurements.add(result.measurement());
+        }
+
+        // 全ファイルの後：シグネチャと暗黙の役割
+        IdentityHashMap<BodyDeclaration<?>, MethodSignature> signatures = new IdentityHashMap<>();
+        Map<MethodSignature, MethodUnit> methods = new TreeMap<>();
+        for (Measured m : measured) {
+            Declared declared = m.declared();
+            MethodSignature signature = declared.signature();
+            ImplicitRole role = entrypoints.stream().anyMatch(s -> s.matches(signature))
+                    ? ImplicitRole.ENTRY_POINT
+                    : ImplicitRole.NORMAL;
+            MethodUnit unit = new MethodUnit(
+                    signature,
+                    signature.declaringType(),
+                    m.relativePath(),
+                    declared.startLine(),
+                    declared.endLine(),
+                    m.inMethod(),
+                    m.annotations(),
+                    role,
+                    declared.kind(),
+                    declared.hasBody(),
+                    declared.isStatic());
+            if (methods.putIfAbsent(signature, unit) != null) {
+                throw new FsaInternalException("duplicate method signature: " + signature);
+            }
+            signatures.put(declared.declaration(), signature);
         }
 
         measurements.sort(Comparator.comparing(FileMeasurement::relativePath));
@@ -213,91 +229,49 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         return profile;
     }
 
-    /** u1 で記録するメソッドとコンストラクタ（最上位のクラス・enum・record に直接宣言された、本体のあるもの）。 */
-    private static List<CallableDeclaration<?>> recordedCallables(CompilationUnit unit) {
-        List<CallableDeclaration<?>> result = new ArrayList<>();
-        for (TypeDeclaration<?> type : unit.getTypes()) {
-            if (type instanceof ClassOrInterfaceDeclaration c && c.isInterface()) {
-                continue;
-            }
-            for (var member : type.getMembers()) {
-                if (member instanceof MethodDeclaration method
-                        && method.getBody().isPresent()) {
-                    result.add(method);
-                } else if (member instanceof ConstructorDeclaration constructor) {
-                    result.add(constructor);
-                }
-            }
-        }
-        return result;
-    }
-
-    private static MethodSignature signatureOf(TypeNameResolver resolver, CallableDeclaration<?> declaration) {
-        TypeDeclaration<?> owner =
-                (TypeDeclaration<?>) declaration.getParentNode().orElseThrow();
-        List<String> parameterTypes = new ArrayList<>();
-        for (Parameter parameter : declaration.getParameters()) {
-            String type = resolver.resolveType(parameter, parameter.getType());
-            parameterTypes.add(parameter.isVarArgs() ? type + "[]" : type);
-        }
-        String name = declaration instanceof ConstructorDeclaration
-                ? MethodSignature.CONSTRUCTOR_NAME
-                : declaration.getNameAsString();
-        return new MethodSignature(TypeNameResolver.fqcnOf(owner), name, parameterTypes);
-    }
-
+    /** 1つのファイルのメソッドの範囲・行の持ち主・帰属・6区分を決める（BR2・BR3）。専用のスレッドの上で動く。 */
     private static FileResult measureFile(
-            String path,
-            FileLineProfile profile,
-            CompilationUnit compilationUnit,
-            Set<MethodSelector> entrypoints,
-            TypeNameResolver resolver) {
-        List<Range> ranges = new ArrayList<>();
-        for (CallableDeclaration<?> declaration : recordedCallables(compilationUnit)) {
-            MethodSignature signature = signatureOf(resolver, declaration);
-            int start = declaration.getBegin().orElseThrow().line;
-            int end = declaration.getEnd().orElseThrow().line;
-            if (end > profile.lineClasses().size()) {
-                throw new FsaInternalException("method range exceeds the file length: " + signature);
-            }
-            ranges.add(new Range(
-                    declaration, signature, start, end, declaration.getBegin().orElseThrow().column));
-        }
-        ranges.sort(Comparator.comparingInt(Range::start).thenComparingInt(Range::column));
-
+            String path, FileLineProfile profile, CompilationUnit compilationUnit, TypeNameResolver resolver) {
         int lineCount = profile.lineClasses().size();
-        // 行ごとの持ち主（ranges の添字、なければ -1）。1行に2つの範囲がかかるときは先に始まるメソッド（BR2.3）
+        List<Declared> ranges = new ArrayList<>(MethodCollector.collect(compilationUnit, resolver));
+        for (Declared declared : ranges) {
+            if (declared.endLine() > lineCount || declared.startLine() > declared.endLine()) {
+                throw new FsaInternalException("method range is outside the file: " + declared.signature() + " ("
+                        + declared.startLine() + "-" + declared.endLine() + " of " + lineCount + ")");
+            }
+        }
+        // BR2.3：開始行（同じなら開始の列）の順。行の持ち主は、その行を範囲に含むメソッドのうち最も前に始まるもの
+        ranges.sort(Comparator.comparingInt(Declared::startLine).thenComparingInt(Declared::startColumn));
         int[] owner = new int[lineCount + 2];
         Arrays.fill(owner, -1);
         for (int r = 0; r < ranges.size(); r++) {
-            Range range = ranges.get(r);
-            for (int line = range.start(); line <= range.end(); line++) {
+            Declared range = ranges.get(r);
+            for (int line = range.startLine(); line <= range.endLine(); line++) {
                 if (owner[line] < 0) {
                     owner[line] = r;
                 }
             }
         }
 
-        LineCounts[] inMethod = new LineCounts[ranges.size()];
-        Arrays.fill(inMethod, LineCounts.ZERO);
-        LineCounts outside = LineCounts.ZERO;
-        LineCounts unattributed = LineCounts.ZERO;
-
-        // BR3.1：範囲の外のコメント・空行は、後ろへ向かって最初の「範囲の行」か「範囲の外のコード行」の持ち主に属する
+        // BR3：持ち主の行はそのメソッド。範囲の外のコメント・空行は、後ろへ向かって最初の「持ち主の行」か「範囲の外のコード行」に属し、
+        // どちらもなければ未帰属。持ち主の行がないメソッドには、何も帰属しない
         int nextOwner = -2; // -2：見つからない（未帰属）、-1：メソッド外、0 以上：そのメソッド
         int[] attributedTo = new int[lineCount + 2];
         for (int line = lineCount; line >= 1; line--) {
-            LineClass lineClass = profile.lineClass(line);
             if (owner[line] >= 0) {
                 attributedTo[line] = owner[line];
                 nextOwner = owner[line];
-            } else if (lineClass == LineClass.CODE) {
+            } else if (profile.lineClass(line) == LineClass.CODE) {
                 attributedTo[line] = -1;
                 nextOwner = -1;
             } else {
                 attributedTo[line] = nextOwner;
             }
         }
+        LineCounts[] inMethod = new LineCounts[ranges.size()];
+        Arrays.fill(inMethod, LineCounts.ZERO);
+        LineCounts outside = LineCounts.ZERO;
+        LineCounts unattributed = LineCounts.ZERO;
         for (int line = 1; line <= lineCount; line++) {
             LineCounts one = LineCounts.of(profile.lineClass(line));
             int target = attributedTo[line];
@@ -310,28 +284,17 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
             }
         }
 
-        List<MethodUnit> methods = new ArrayList<>();
+        List<Measured> methods = new ArrayList<>();
         LineCounts methodSum = LineCounts.ZERO;
         for (int r = 0; r < ranges.size(); r++) {
-            Range range = ranges.get(r);
+            Declared declared = ranges.get(r);
             methodSum = methodSum.plus(inMethod[r]);
-            ImplicitRole role = entrypoints.stream().anyMatch(s -> s.matches(range.signature()))
-                    ? ImplicitRole.ENTRY_POINT
-                    : ImplicitRole.NORMAL;
             List<String> annotations = new ArrayList<>();
-            for (AnnotationExpr annotation : range.declaration().getAnnotations()) {
+            for (AnnotationExpr annotation : declared.declaration().getAnnotations()) {
                 String written = annotation.getNameAsString();
                 annotations.add(resolver.resolveName(annotation, written).orElse(written));
             }
-            methods.add(new MethodUnit(
-                    range.signature(),
-                    range.signature().declaringType(),
-                    path,
-                    range.start(),
-                    range.end(),
-                    inMethod[r],
-                    annotations,
-                    role));
+            methods.add(new Measured(declared, path, inMethod[r], annotations));
         }
 
         // BR2.5：各メソッドの和 ＋ メソッド外 ＋ 未帰属 ＝ ファイル合計
@@ -340,6 +303,6 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         }
         FileMeasurement measurement = new FileMeasurement(
                 path, new SixBucketCounts(methodSum, outside), unattributed, ParseStatus.PARSED, null);
-        return new FileResult(measurement, methods, ranges);
+        return new FileResult(measurement, methods);
     }
 }

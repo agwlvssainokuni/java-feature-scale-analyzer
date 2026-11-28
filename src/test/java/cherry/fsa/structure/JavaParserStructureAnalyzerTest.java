@@ -28,6 +28,7 @@ import cherry.fsa.linecount.LineClassifier;
 import cherry.fsa.scan.SourceFile;
 import cherry.fsa.testing.ByteFixtures;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,6 +36,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -61,8 +63,26 @@ class JavaParserStructureAnalyzerTest {
         profiles.put(relativePath, classifier.classify(sourceFile, Files.readAllBytes(file)));
     }
 
+    /** {@code src/test/resources/fixtures/measurement/} のフィクスチャを、同じ相対パスで加える。 */
+    private void fixture(String relativePath) throws IOException {
+        try (InputStream in =
+                JavaParserStructureAnalyzerTest.class.getResourceAsStream("/fixtures/measurement/" + relativePath)) {
+            bytes(relativePath, Objects.requireNonNull(in, relativePath).readAllBytes());
+        }
+    }
+
     private StructureResult analyze(Set<MethodSelector> entrypoints) {
         return analyzer.analyze(files, profiles, entrypoints);
+    }
+
+    private static MethodUnit methodOf(StructureResult result, String text) {
+        return result.methods().stream()
+                .filter(m -> m.signature().text().equals(text))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no method " + text + " in "
+                        + result.methods().stream()
+                                .map(m -> m.signature().text())
+                                .toList()));
     }
 
     private static MethodUnit method(StructureResult result, String name) {
@@ -322,5 +342,164 @@ class JavaParserStructureAnalyzerTest {
         assertThat(method(result, "put").signature().text())
                 .isEqualTo("a.Outer#put(java.util.Map,a.Outer$Inner,java.lang.Object,java.lang.Number)");
         assertThat(result.types()).extracting(TypeUnit::fqcn).containsExactly("a.Outer", "a.Outer$Inner");
+    }
+
+    // ---- Step 5：メソッドの範囲・重なり・6区分（BR2.1〜BR2.5、FR2.3） ----
+
+    private static final String P = "fixture.measurement.";
+
+    @Test
+    void annotationsDeclarationBodyAndClosingBraceAreSevenMethodCodeLines() throws IOException {
+        // FR2.3 の受け入れ基準：アノテーション2行＋宣言1行＋本体3行＋閉じ括弧1行＝7行
+        fixture("AnnotatedMethod.java");
+
+        StructureResult result = analyze(Set.of());
+
+        MethodUnit compute = methodOf(result, P + "AnnotatedMethod#compute(int)");
+        assertThat(compute.inMethod()).isEqualTo(new LineCounts(7, 0, 0));
+        assertThat(compute.startLine()).isEqualTo(19);
+        assertThat(compute.endLine()).isEqualTo(25);
+        assertThat(compute.kind()).isEqualTo(MethodUnit.Kind.METHOD);
+        assertThat(compute.hasBody()).isTrue();
+        assertThat(compute.isStatic()).isFalse();
+    }
+
+    @Test
+    void everyKindOfDeclarationIsOneMethod() throws IOException {
+        fixture("MethodKinds.java");
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(result.methods())
+                .extracting(
+                        m -> m.signature().text() + " " + m.kind() + " body=" + m.hasBody() + " static=" + m.isStatic())
+                .containsExactly(
+                        P + "MethodKinds#abstractMethod() METHOD body=false static=false",
+                        P + "MethodKinds#nativeMethod() METHOD body=false static=false",
+                        P + "MethodKindsAnnotation#order() ANNOTATION_ELEMENT body=false static=false",
+                        P + "MethodKindsAnnotation#value() ANNOTATION_ELEMENT body=false static=false",
+                        P + "MethodKindsApi#abstractInInterface() METHOD body=false static=false",
+                        P + "MethodKindsApi#defaultMethod() METHOD body=true static=false",
+                        P + "MethodKindsApi#privateMethod() METHOD body=true static=false",
+                        P + "MethodKindsApi#staticMethod() METHOD body=true static=true",
+                        P + "MethodKindsOp#apply(int,int) METHOD body=true static=false",
+                        P + "MethodKindsOp$PLUS#apply(int,int) METHOD body=true static=false",
+                        P
+                                + "MethodKindsRecord#<init>(java.lang.String,int) COMPACT_CONSTRUCTOR body=true static=false");
+        // コンパクトコンストラクタは 41〜45 行、enum 定数の本体のメソッドは 50〜53 行
+        assertThat(methodOf(result, P + "MethodKindsRecord#<init>(java.lang.String,int)")
+                        .inMethod())
+                .isEqualTo(new LineCounts(5, 0, 0));
+        MethodUnit plus = methodOf(result, P + "MethodKindsOp$PLUS#apply(int,int)");
+        assertThat(plus.startLine()).isEqualTo(50);
+        assertThat(plus.inMethod()).isEqualTo(new LineCounts(4, 0, 0));
+        assertThat(plus.declaringType()).isEqualTo(P + "MethodKindsOp$PLUS");
+        // 本体のない宣言は ; の行まで。前の空行はその宣言に属する
+        assertThat(methodOf(result, P + "MethodKinds#nativeMethod()").inMethod())
+                .isEqualTo(new LineCounts(1, 0, 1));
+        assertThat(methodOf(result, P + "MethodKindsAnnotation#value()").inMethod())
+                .isEqualTo(new LineCounts(1, 0, 0));
+        // record の成分の並び（40 行）・enum の定数の並び（49・54・55 行）・型の宣言と閉じ括弧はメソッド外
+        // code：package・型の宣言 5・閉じ括弧 5・PLUS { ・}, ・MINUS; ＝ 14。blank：型の宣言の前の空行 5
+        assertThat(file(result, "MethodKinds.java").sixBucketCounts().outsideMethod())
+                .isEqualTo(new LineCounts(14, 15, 5));
+    }
+
+    @Test
+    void twoMethodsOnOneLineBelongToTheEarlierOne() throws IOException {
+        // BR2.3：行は先に始まるメソッド。後のメソッドは startLine ≦ endLine のまま inMethod が 0
+        fixture("TwoMethodsOneLine.java");
+
+        StructureResult result = analyze(Set.of());
+
+        MethodUnit first = methodOf(result, P + "TwoMethodsOneLine#first()");
+        MethodUnit second = methodOf(result, P + "TwoMethodsOneLine#second()");
+        assertThat(first.inMethod()).isEqualTo(new LineCounts(1, 0, 0));
+        assertThat(second.inMethod()).isEqualTo(LineCounts.ZERO);
+        assertThat(List.of(first.startLine(), first.endLine(), second.startLine(), second.endLine()))
+                .containsOnly(19);
+    }
+
+    @Test
+    void lambdasAnonymousAndLocalClassesInsideAMethodBelongToIt() throws IOException {
+        fixture("LambdaAnonymousLocal.java");
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(result.methods()).singleElement().satisfies(m -> {
+            assertThat(m.signature().text()).isEqualTo(P + "LambdaAnonymousLocal#run(java.util.List)");
+            assertThat(m.startLine()).isEqualTo(21);
+            assertThat(m.endLine()).isEqualTo(38);
+            assertThat(m.inMethod()).isEqualTo(new LineCounts(18, 0, 0));
+        });
+    }
+
+    @Test
+    void anonymousClassInFieldInitializerAndInitializerBlockAreOutside() throws IOException {
+        fixture("FieldInitializerAnonymous.java");
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(result.methods()).isEmpty();
+        FileMeasurement measurement = file(result, "FieldInitializerAnonymous.java");
+        assertThat(measurement.sixBucketCounts().outsideMethod()).isEqualTo(new LineCounts(13, 15, 2));
+        assertThat(measurement.sixBucketCounts().inMethod()).isEqualTo(LineCounts.ZERO);
+    }
+
+    @Test
+    void methodsOfMemberClassesAreSeparateMethods() throws IOException {
+        fixture("MemberClass.java");
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(result.methods())
+                .extracting(m -> m.signature().text())
+                .containsExactly(P + "MemberClass$Inner#<init>(int)", P + "MemberClass$Nested#value()");
+        assertThat(methodOf(result, P + "MemberClass$Nested#value()").inMethod())
+                .isEqualTo(new LineCounts(3, 0, 0));
+    }
+
+    @Test
+    void sixBucketsPlusUnattributedEqualTotalsForEveryFixture() throws IOException {
+        for (String name : List.of(
+                "AnnotatedMethod.java",
+                "Attribution.java",
+                "CharLiteral.java",
+                "CommentMarkersInString.java",
+                "CustomStereotype.java",
+                "FieldInitializerAnonymous.java",
+                "LambdaAnonymousLocal.java",
+                "MemberClass.java",
+                "MethodKinds.java",
+                "Roles.java",
+                "SyntaxError.java",
+                "TextBlock.java",
+                "TwoMethodsOneLine.java",
+                "TypeNames.java")) {
+            fixture(name);
+        }
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(result.files()).hasSize(14);
+        for (FileMeasurement measurement : result.files()) {
+            LineCounts methods = result.methods().stream()
+                    .filter(m -> m.relativePath().equals(measurement.relativePath()))
+                    .map(MethodUnit::inMethod)
+                    .reduce(LineCounts.ZERO, LineCounts::plus);
+            assertThat(methods)
+                    .as(measurement.relativePath())
+                    .isEqualTo(measurement.sixBucketCounts().inMethod());
+            assertThat(methods.plus(measurement.sixBucketCounts().outsideMethod())
+                            .plus(measurement.unattributed()))
+                    .as(measurement.relativePath())
+                    .isEqualTo(profiles.get(measurement.relativePath()).totals());
+            assertThat(measurement.parseStatus())
+                    .as(measurement.relativePath())
+                    .isEqualTo(
+                            measurement.relativePath().equals("SyntaxError.java")
+                                    ? ParseStatus.UNPARSED
+                                    : ParseStatus.PARSED);
+        }
     }
 }

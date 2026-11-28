@@ -18,7 +18,7 @@ package cherry.fsa.structure;
 import cherry.fsa.core.MethodSignature;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
-import com.github.javaparser.ast.body.CallableDeclaration;
+import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.type.Type;
 import java.util.Collections;
@@ -37,13 +37,13 @@ import java.util.function.Supplier;
 public final class ParsedSources {
 
     private final Map<String, CompilationUnit> units;
-    private final Map<CallableDeclaration<?>, MethodSignature> signatures;
+    private final Map<BodyDeclaration<?>, MethodSignature> signatures;
     private final Map<String, TypeDeclaration<?>> typeDeclarations;
     private final TypeNameResolver resolver;
 
     ParsedSources(
             Map<String, CompilationUnit> units,
-            IdentityHashMap<CallableDeclaration<?>, MethodSignature> signatures,
+            IdentityHashMap<BodyDeclaration<?>, MethodSignature> signatures,
             Map<String, TypeDeclaration<?>> typeDeclarations,
             TypeNameResolver resolver) {
         this.units = Collections.unmodifiableMap(new TreeMap<>(units));
@@ -90,12 +90,12 @@ public final class ParsedSources {
     }
 
     /**
-     * 記録したメソッド・コンストラクタの宣言のシグネチャ。
+     * 記録したメソッドの宣言（メソッド・コンストラクタ・コンパクトコンストラクタ・アノテーション型の要素）のシグネチャ。
      *
      * @param declaration 宣言（構文木の中の同じもの）
-     * @return 記録したメソッドならそのシグネチャ。u1 で記録しない宣言（入れ子の型の中など）は空
+     * @return 記録したメソッドならそのシグネチャ（一意化した後のもの）。メソッドとしない宣言（メソッドの中の無名クラス・ローカルクラスのメソッドなど）は空
      */
-    public Optional<MethodSignature> signatureOf(CallableDeclaration<?> declaration) {
+    public Optional<MethodSignature> signatureOf(BodyDeclaration<?> declaration) {
         return Optional.ofNullable(signatures.get(declaration));
     }
 

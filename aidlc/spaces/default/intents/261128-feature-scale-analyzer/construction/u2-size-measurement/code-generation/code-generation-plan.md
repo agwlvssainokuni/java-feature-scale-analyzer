@@ -91,7 +91,7 @@
   - StructureAnalyzer の、1つのファイルの構文解析と構文木の走査（範囲・帰属・役割・型の情報の取り出し）を、まとめてスタック 64 MB の専用スレッド1本の上で行う。CallGraphBuilder（u3）も同じスレッドの上で走査できるよう、そのスレッドで仕事を動かす小さな部品を `cherry.fsa.structure` の中に置き、`ParsedSources` から使えるようにする
   - 構文解析の前に、本文の括弧（`(` `{` `[`）の入れ子の深さを数え、上限 `MAX_NESTING_DEPTH = 1000`（Assumptions）を超えるファイルは構文解析せず UNPARSED（理由「入れ子が深すぎる」）にする。上限の内でも `StackOverflowError` が起きればそのファイルを UNPARSED にする。`OutOfMemoryError` などそのほかの Error と不変条件の破れは捕まえず、終了コード 3
   - テスト：入れ子 2,000 段のファイルが UNPARSED で理由つき、ほかのファイルは変わらない。入れ子 500 段は通常どおり解析される
-- [ ] **Step 5：メソッドの範囲・重なり・6区分（StructureAnalyzer）**（BR2.1〜BR2.5、FR2.3）
+- [x] **Step 5：メソッドの範囲・重なり・6区分（StructureAnalyzer）**（BR2.1〜BR2.5、FR2.3）
   - 全種類のメソッド（コンストラクタ・コンパクトコンストラクタ・本体なし・default / static / private・アノテーション型の要素・メンバークラス・enum 定数の本体）を集める。メソッドの中のラムダ・無名・ローカルクラスは囲むメソッド、フィールドの初期化と初期化ブロックの中はメソッド外。startLine・endLine は構文上の範囲、行の持ち主は最も前に始まるメソッド、inMethod は持ち主の行だけ（BR2.3）
   - `MethodUnit` に `kind`・`hasBody`・`isStatic` を足す（entities.md）
   - テスト `JavaParserStructureAnalyzerTest` に追加：FR2.3 の受け入れ基準（アノテーション2行＋宣言1行＋本体3行＋閉じ括弧1行＝7行、各種のメソッドと record・enum の並び）、1行に2つのメソッド（後のメソッドの inMethod が 0、startLine ≦ endLine）、メソッドの中のラムダ・無名・ローカルクラス、フィールドの初期化の中の無名クラス、メンバークラスのメソッド、6区分＋未帰属＝合計
