@@ -502,4 +502,74 @@ class JavaParserStructureAnalyzerTest {
                                     : ParseStatus.PARSED);
         }
     }
+
+    // ---- Step 6：コメント・空行の帰属（BR3.1〜BR3.3、FR2.4） ----
+
+    @Test
+    void attributionFollowsTheAcceptanceCriteria() throws IOException {
+        // FR2.4 の受け入れ基準：
+        // 1. メソッド A の後の空行2・Javadoc 3・アノテーション1・メソッド B → 空行と Javadoc は B
+        // 2. 最後の閉じ括弧の後の空行とコメント → 未帰属
+        // 3. フィールドの前のコメント → メソッド外
+        fixture("Attribution.java");
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(methodOf(result, P + "Attribution#a()").inMethod()).isEqualTo(new LineCounts(3, 0, 0));
+        MethodUnit b = methodOf(result, P + "Attribution#b()");
+        assertThat(b.inMethod()).isEqualTo(new LineCounts(4, 3, 2));
+        assertThat(b.startLine()).isEqualTo(27);
+        FileMeasurement measurement = file(result, "Attribution.java");
+        // ライセンスヘッダーのコメント 15 行は、直後の package の行の持ち主（メソッド外）
+        assertThat(measurement.sixBucketCounts().outsideMethod()).isEqualTo(new LineCounts(4, 16, 2));
+        assertThat(measurement.unattributed()).isEqualTo(new LineCounts(0, 1, 1));
+    }
+
+    @Test
+    void commentsAndBlanksInsideTheRangeBelongToTheMethod() throws IOException {
+        // BR3.3：範囲の中の行は、分類にかかわらずそのメソッド
+        source("a/A.java", """
+                package a;
+                class A {
+                    void m() {
+                        // 中のコメント
+
+                        int x = 1; /* 後ろのコメント */
+                    }
+                }
+                """);
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(methodOf(result, "a.A#m()").inMethod()).isEqualTo(new LineCounts(3, 1, 1));
+    }
+
+    @Test
+    void methodWithoutOwnedLinesReceivesNoComments() throws IOException {
+        // BR2.3・BR3.1：持ち主の行がないメソッドには、コメント・空行は帰属しない（同じ行の先のメソッドに属する）
+        source("a/A.java", """
+                package a;
+                class A {
+                    // 2つのメソッドの説明
+
+                    void first() { } void second() { }
+                }
+                """);
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(methodOf(result, "a.A#first()").inMethod()).isEqualTo(new LineCounts(1, 1, 1));
+        assertThat(methodOf(result, "a.A#second()").inMethod()).isEqualTo(LineCounts.ZERO);
+    }
+
+    @Test
+    void fileWithOnlyCommentsIsAllUnattributed() throws IOException {
+        source("a/package-info.java", "// パッケージの説明\n\n/* 終わり */\n");
+
+        StructureResult result = analyze(Set.of());
+
+        FileMeasurement measurement = file(result, "a/package-info.java");
+        assertThat(measurement.unattributed()).isEqualTo(new LineCounts(0, 2, 1));
+        assertThat(measurement.sixBucketCounts().outsideMethod()).isEqualTo(LineCounts.ZERO);
+    }
 }
