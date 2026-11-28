@@ -1,0 +1,22 @@
+{
+  "stage": "functional-design",
+  "unit": "u2-size-measurement",
+  "upstream_ids": ["FR2.1", "FR2.2", "FR2.3", "FR2.4", "FR2.5", "FR2.6"],
+  "coverage": [
+    { "id": "FR2.1", "status": "OK", "target": "BR1.1, BR1.2, BR1.3" },
+    { "id": "FR2.2", "status": "OK", "target": "BR1.5" },
+    { "id": "FR2.3", "status": "OK", "target": "BR2.1, BR2.2, BR2.3, BR2.4, BR2.5" },
+    { "id": "FR2.4", "status": "OK", "target": "BR3.1, BR3.2, BR3.3" },
+    { "id": "FR2.5", "status": "OK", "target": "BR4.1, BR4.2, BR4.3, BR4.4, BR6.3, BR6.4" },
+    { "id": "FR2.6", "status": "OK", "target": "BR5.1" }
+  ],
+  "reverse": [
+    { "id": "BR1.4", "status": "N/A", "target": "NFR4（改行と BOM）。U2 が持つ非機能要件" },
+    { "id": "BR1.6", "status": "N/A", "target": "NFR9（不正な文字コード）。U2 が持つ非機能要件" },
+    { "id": "BR5.2", "status": "N/A", "target": "NFR9（読み込みの失敗で止めない）。U2 が持つ非機能要件" },
+    { "id": "BR6.1", "status": "N/A", "target": "FR1.7（シグネチャの正規形）の生成側。指定の解釈は u4-inputs" },
+    { "id": "BR6.2", "status": "N/A", "target": "FR1.7 のための型の名前の解決。呼び出しの解決の精度は u3-call-graph" },
+    { "id": "BR7.1", "status": "N/A", "target": "NFR2（cloc との一致）。U2 が持つ非機能要件" },
+    { "id": "BR7.2", "status": "N/A", "target": "NFR2（cloc との一致）。U2 が持つ非機能要件" }
+  ]
+}
