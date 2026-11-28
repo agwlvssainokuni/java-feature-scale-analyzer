@@ -145,6 +145,8 @@
 - **Status**: Running
 - **Last Updated**: 2026-11-28T15:30:15Z
 
+- **Construction Autonomy Mode**: autonomous
+
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning
 - **Next Action**: Execute Functional Design
