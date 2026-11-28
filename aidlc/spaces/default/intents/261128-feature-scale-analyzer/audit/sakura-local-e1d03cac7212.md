@@ -1613,3 +1613,297 @@
 **Summary Authorization Id**: 8cecaa3ab4f68544e84a3b782e6f326070e7afc0d8a7f68b427454b075e79ece
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 879cb3f8
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 879cb3f8
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7b744fd9
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/constraint-register.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7b744fd9
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/constraint-register.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 59e2657d
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/raid-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 59e2657d
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/raid-log.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6ddcffa9
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6ddcffa9
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 857e8da3
+**Sensor ID**: upstream-coverage
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 857e8da3
+**Sensor ID**: upstream-coverage
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: c2a9d5fe
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: c2a9d5fe
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: ef08e906
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/constraint-register.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: ef08e906
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/constraint-register.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: d5648515
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/raid-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: d5648515
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/raid-log.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: c8379910
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: c8379910
+**Sensor ID**: required-sections
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: dfaebe36
+**Sensor ID**: upstream-coverage
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: dfaebe36
+**Sensor ID**: upstream-coverage
+**Stage slug**: feasibility
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md
+**Duration ms**: 75
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-28T10:50:52Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: feasibility
+**Next Stage**: scope-definition
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md=passed; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/constraint-register.md=passed; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/raid-log.md=passed; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-assessment.md=passed
+**Open Decisions**: 0
+**Question Id**: 0426237f
+**Question Type**: gate
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:d407751cafad4cc1085c3fe023a3deda3f43e2a268d65a8ac05cfc5f03490eb3
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T10:54:38Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: eafa9e46
+**Open Questions**: 2632d638, d1e7c376, 0426237f
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/feasibility/feasibility-questions.md","entries":{"Q1":"4f1983267b800d9f","Q2":"a59091a3c347fe2e","Q3":"81afe19c39649420","Q4":"33e6c1caccc18b0a","Q5":"7d192e740835499d","Q6":"970821c028ca76ba","Q7":"b63c1e6f1a08b8b8","Consolidated Summary Confirmation":"a16f481efafe508f"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:54:39Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: Feasibility & Constraints が完了しました。どう進めますか？
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-11-28T10:54:42Z
+**Event**: GATE_APPROVED
+**Stage**: feasibility
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: eafa9e46
+**Brief Digest**: none
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-28T10:54:42Z
+**Event**: STAGE_COMPLETED
+**Stage**: feasibility
+**Validation Basis**: {"graphContract":"sha256:543912e848784f58af817ec322275022445da586f78256c281d1c37d967b15aa","inputs":[{"artifact":"intent-statement","contentHash":"sha256:d586b1c1a953de0501915d6a92b48a11771b5ec3db52c7589ab6c38ef72bd71c","instanceCount":1,"presentCount":1,"producer":"intent-capture","required":true,"structureHash":"sha256:54936cfcaf3c85f72eb49b2ae668092b0c87d1251b04fc2958e62b05e0e39596"}],"outputs":[{"artifact":"constraint-register","contentHash":"sha256:d7ff55294f7f59f50f17f77262b9843fc2b70b3cc7ced8eada564cd9a1b3ea23","instanceCount":1,"presentCount":1,"producer":"feasibility","required":true,"structureHash":"sha256:4ffe9ad049c0d1dd5ec19044b188f1720cd546b584283144d23d784e234b29eb"},{"artifact":"feasibility-assessment","contentHash":"sha256:2102b67e11af07a0243cd0888e79337a559e98307a58e3ba98ab4f89cc266c8c","instanceCount":1,"presentCount":1,"producer":"feasibility","required":true,"structureHash":"sha256:8b42fc05a7f919994632bb59bab4006fd98bd7cd2a374d2ed035e0dbf26a79b8"},{"artifact":"feasibility-questions","contentHash":"sha256:5fae32f5e89c94068ab6d1d6d91e312b0c5291b5163f924cd3e72715adf0f8b2","instanceCount":1,"presentCount":1,"producer":"feasibility","required":true,"structureHash":"sha256:1f64e8cfd99709e2b987c51249de4eb284cef574144491910bb44ecef951e09a"},{"artifact":"raid-log","contentHash":"sha256:a673900a5b0ea592e107ca74f3291e2b5a78dcbd571a98a627630240c6fa7f07","instanceCount":1,"presentCount":1,"producer":"feasibility","required":true,"structureHash":"sha256:5b4984d0f9b093eea768e0dad1e64c24adcc9c8cab8e9d94ed240d8ae9530aca"}],"projectType":"greenfield","schema":3}
+**Details**: Stage Feasibility & Constraints approved by gate
+**Tokens In**: 30
+**Tokens Out**: 21086
+**Cache Read**: 4888581
+**Cache Write**: 54618
+**Cost USD**: 1.84
+**By Model**: opus-5-5=1.84
+**By Agent**: main=1.84
+**Tokens By Model**: opus-5-5=30/21.1k/4.9M/54.6k
+**Tokens By Agent**: main=30/21.1k/4.9M/54.6k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-28T10:54:42Z
+**Event**: STAGE_STARTED
+**Stage**: scope-definition
+**Agent**: aidlc-product-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-11-28T10:54:43Z
+**Event**: MEMORY_EMPTY
+**Stage**: feasibility
+
+---
