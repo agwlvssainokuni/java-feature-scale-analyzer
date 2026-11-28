@@ -94,7 +94,7 @@
   - JUnit 5・AssertJ・ArchUnit・Spring Boot のテストの部品をテスト時だけの依存に入れる。JaCoCo の報告と、行カバレッジ 80% 未満で失敗する確認を `check` に入れる
   - 動作確認のテスト `cherry.fsa.ToolchainSmokeTest`（JUnit が動く、ArchUnit が Java 25 のクラスファイルを読める。`cicd-pipeline.md` 8）
   - `unit-test-instructions.md` のコマンドがここから動くことを確かめる
-- [ ] **Step 3：JavaParser が Java 25 の構文を読めることを確かめる**（B1 の前提、raid-log.md R-01、`tech-stack-decisions.md` の未確認の点）
+- [x] **Step 3：JavaParser が Java 25 の構文を読めることを確かめる**（B1 の前提、raid-log.md R-01、`tech-stack-decisions.md` の未確認の点）
   - テスト `cherry.fsa.structure.JavaParserJava25ProbeTest`：record・`var`・switch のパターン（型のパターンとガード）を含むソースを、言語の水準を Java 25 にして構文解析し、エラーがないこと
   - 読めなければ、ここで止めてご本人に相談する（代替の検討。external-dependency-map.md）
 - [ ] **Step 4：許可した依存の一覧と依存のロック**（NFR5.2、`security-design.md` 1・5、`cicd-pipeline.md` 4）
