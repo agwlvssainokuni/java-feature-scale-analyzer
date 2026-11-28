@@ -14,7 +14,7 @@ units:
     depends_on: [u1-walking-skeleton]
   - name: u3-call-graph
     kind: library
-    depends_on: [u1-walking-skeleton]
+    depends_on: [u1-walking-skeleton, u2-size-measurement]
   - name: u4-inputs
     kind: library
     depends_on: [u1-walking-skeleton]
@@ -42,6 +42,7 @@ graph LR
     u7["u7-packaging"]
     u2 --> u1
     u3 --> u1
+    u3 --> u2
     u4 --> u1
     u5 --> u2
     u5 --> u3
@@ -52,14 +53,14 @@ graph LR
     u7 --> u6
 ```
 
-<!-- Text fallback: 矢印は「左が右に依存する」。u2・u3・u4 は u1 に依存する。u5 は u2・u3・u4 に依存する。u6 は u2・u4 に依存する。u7 は u5・u6 に依存する。循環はない。 -->
+<!-- Text fallback: 矢印は「左が右に依存する」。u2・u3・u4 は u1 に依存し、u3 は u2 にも依存する。u5 は u2・u3・u4 に依存する。u6 は u2・u4 に依存する。u7 は u5・u6 に依存する。循環はない。 -->
 
 ## 依存の理由
 
 | Unit | 依存先 | 理由 |
 |---|---|---|
 | u2-size-measurement | u1 | u1 の LineClassifier・StructureAnalyzer・CoreModel・ビルド設定の上に規則を足すため |
-| u3-call-graph | u1 | u1 の CallGraphBuilder・ReachabilityAnalyzer と、StructureAnalyzer の基本（メソッドの範囲）を使うため |
+| u3-call-graph | u1, u2 | u1 の CallGraphBuilder・ReachabilityAnalyzer を仕上げるため。暗黙の紐づけ（FR3.8）は u2 の implicitRole の判定（FR2.5）を、インターフェース・親クラス経由の呼び出し（FR3.4）は u2 の型の情報（TypeUnit の親クラスとインターフェース）を使うため |
 | u4-inputs | u1 | u1 の DefinitionLoader・ProjectScanner・Cli の上に規則を足すため |
 | u5-allocation-output | u2, u3, u4 | 全出力形式と report コマンドの end-to-end のテストに、6区分・暗黙の役割（u2）、呼び出し回数・到達の種別・最短経路（u3）、基盤コード定義と設定（u4）の実際の値が必要なため |
 | u6-entrypoint-suggester | u2, u4 | アノテーションと型の情報（u2 の TypeUnit）を使い、出力したひな形を u4 の DefinitionLoader で読めることを確かめるため |
@@ -74,11 +75,9 @@ graph LR
 | 中間データの形 | 共有のデータ | RunStore が持つ。u1 で最小の形を作り、u5 で report コマンドが読み直せる形に仕上げる |
 | Cli のコマンド | 呼び出し | u1 で `analyze`、u5 で `report`、u6 で `suggest-entrypoints` を加える |
 
-## 同時に作れる Unit
+## 依存のない Unit について
 
-- u1 の後、u2・u3・u4 は互いに依存しないので、同時に作れます。それぞれ自分の範囲のコードとテストが、u1 の上だけで通るように作ります。
-- u2 と u4 の後、u6 は u3・u5 と並行して作れます。
-- 依存の向きを守る並べ方は複数あります。どれを選ぶかは Delivery Planning で決めます。
+依存の辺がない Unit どうしは、それぞれ自分の範囲のコードとテストが、依存先の Unit と現在のプロジェクトの上だけで通るように作ります（units-generation Q2）。依存の向きを守る並べ方は複数あり、どの順番で、どれを並行して作るかは Delivery Planning で決めます。
 
 ## 最初の細い一本について
 

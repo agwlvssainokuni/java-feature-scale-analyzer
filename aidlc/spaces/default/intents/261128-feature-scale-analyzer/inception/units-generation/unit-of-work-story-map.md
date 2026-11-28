@@ -65,7 +65,9 @@
 | NFR9 | U2 | u2-size-measurement |
 | NFR10 | U4 | u4-inputs |
 
-NFR1（性能）は、公開 OSS を使った確認を Build and Test で行うため、ここでは Unit に割り当てていません。
+| NFR1 | U3; U5 | u3-call-graph; u5-allocation-output |
+
+NFR1（性能：約10万行を10分以内）は、コールグラフの持ち方と型の解決の方式（u3）、按分と出力の計算量（u5）を決める設計上の制約として、両 Unit の設計で扱います。公開 OSS での実測は Build and Test で行います。
 
 ## 複数の Unit にまたがるもの
 
