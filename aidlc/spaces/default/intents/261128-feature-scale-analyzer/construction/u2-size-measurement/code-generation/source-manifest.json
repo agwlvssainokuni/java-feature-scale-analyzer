@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-size-measurement",
+  "version": 1,
+  "writes": [
+    { "path": ".github/workflows/ci.yml" },
+    { "path": "src/main/java/cherry/fsa/cli/AnalyzeCommand.java" },
+    { "path": "src/main/java/cherry/fsa/core/DiagnosticKind.java" },
+    { "path": "src/main/java/cherry/fsa/linecount/FileLineProfile.java" },
+    { "path": "src/main/java/cherry/fsa/linecount/StateMachineLineClassifier.java" },
+    { "path": "src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java" },
+    { "path": "src/main/java/cherry/fsa/structure/MethodUnit.java" },
+    { "path": "src/main/java/cherry/fsa/structure/ParsedSources.java" },
+    { "path": "src/main/java/cherry/fsa/structure/TypeNameResolver.java" },
+    { "path": "src/main/java/cherry/fsa/structure/TypeUnit.java" },
+    { "path": "src/main/java/cherry/fsa/structure/ImplicitRoles.java" },
+    { "path": "src/main/java/cherry/fsa/structure/MethodCollector.java" },
+    { "path": "src/main/java/cherry/fsa/structure/NestingDepth.java" },
+    { "path": "src/main/java/cherry/fsa/structure/ParserThread.java" },
+    { "path": "src/main/java/cherry/fsa/structure/TypeCollector.java" },
+    { "path": "src/test/java/cherry/fsa/ArchitectureRulesTest.java" },
+    { "path": "src/test/java/cherry/fsa/app/AnalyzeEndToEndTest.java" },
+    { "path": "src/test/java/cherry/fsa/linecount/StateMachineLineClassifierTest.java" },
+    { "path": "src/test/java/cherry/fsa/structure/JavaParserStructureAnalyzerTest.java" },
+    { "path": "src/test/java/cherry/fsa/structure/ParserThreadTest.java" },
+    { "path": "src/test/java/cherry/fsa/cloc/ClocComparisonTest.java" },
+    { "path": "src/test/java/cherry/fsa/testing/ByteFixtures.java" },
+    { "path": "src/test/resources/cloc/expected.csv" },
+    { "path": "src/test/resources/cloc/known-differences.csv" },
+    { "path": "src/test/resources/fixtures/measurement/" }
+  ]
+}
