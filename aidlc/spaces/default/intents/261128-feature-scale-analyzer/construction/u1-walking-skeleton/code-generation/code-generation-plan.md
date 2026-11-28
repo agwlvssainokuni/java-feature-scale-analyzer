@@ -149,7 +149,7 @@
 - [x] **Step 15：実行と実行ディレクトリ（RunStore）**（BR9.1、FR5.1、NFR5.7、NFR7.9）
   - `cherry.fsa.run`：`RunStore.createRun(EffectiveSettings) -> Run`。時刻（`Clock`）と乱数（`RandomGenerator`）を外から受け取り、runId を作る。出力先を正規化し、既存の実行ディレクトリは上書きしない（乱数を3回まで作り直す）。中間データの書き出しは u5
   - テスト `FileSystemRunStoreTest`：runId の形、固定の時刻と乱数で同じ runId、既存のディレクトリと重なれば作り直す、出力先の `..` を正規化して下にだけ作る、作れないときの FsaInputException
-- [ ] **Step 16：文言（Messages）と md の出力（ReportWriter）**（BR9.2〜BR9.4、FR5.5 の2節、FR4.6 の丸めの注記）
+- [x] **Step 16：文言（Messages）と md の出力（ReportWriter）**（BR9.2〜BR9.4、FR5.5 の2節、FR4.6 の丸めの注記）
   - `cherry.fsa.messages`：`Messages.text(MessageKey, Language, Object...)`、u1 は日本語だけ。`cherry.fsa.report`：`ReportWriter.write(ReportModel, Set<Format>, Language, Path) -> List<Path>`、u1 は md の「総量の整合」「機能別の規模」の2節。小数第2位で四捨五入し、丸めで表示上の合計が総量とずれたら差を注記する（注記の計算は ReportWriter が受け持つ）
   - テスト `JapaneseMessagesTest`（すべての鍵に文言がある）、`MarkdownReportWriterTest`：2節の見出し、OK / NG の文字、10 行を3機能で 3.33 が3つと表示上の差 0.01 の注記（FR4.6 の AC）、featureId の辞書順、内訳の列、4つの枠
 - [ ] **Step 17：コマンド（Cli）と起動のつなぎ**（BR10.1〜BR10.4、BR11.1・BR11.2、FR5.6、FR7.2、NFR5.4・NFR5.8〜NFR5.11、NFR7.4〜NFR7.6）
