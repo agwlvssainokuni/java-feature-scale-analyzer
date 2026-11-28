@@ -17707,3 +17707,133 @@
 **Context**: construction > u3-call-graph > functional-design > functional-design-questions.md
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-11-28T19:55:51Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. JavaParser の型の解決の部品 (Recommended)","A. 宣言の型＋子の型のすべての上書き (Recommended)","A. 暗黙の super() も記録 (Recommended)","A. 推測せず未解決 (Recommended)"]
+**Message Id**: f9d687dd
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-design-questions.md","entries":{"Q1":"39b5700b21ecc169","Q2":"ff8f1682524f2cca","Q3":"4edb548c5fedf650","Q4":"d4000a94459b8303"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T19:55:51Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. 呼び出し先の型は、どうやって解決しますか？（Unit 1 の自前の解決では、a.b().c() のようなつないだ呼び出しや、依存 JAR の型を使うオーバーロードを解決できません）
+**Reply**: A. JavaParser の型の解決の部品 (Recommended)
+**Options**: ["A. JavaParser の型の解決の部品 (Recommended)","B. 自前の解決を広げる","C. A を依存 JAR のときだけ"]
+**Recommended**: ["A. JavaParser の型の解決の部品"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T19:55:51Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q2. インターフェースや親クラスを経由した呼び出しは、どこまで到達とみなしますか？（具象クラスの型で呼んだときの扱いも含みます）
+**Reply**: A. 宣言の型＋子の型のすべての上書き (Recommended)
+**Options**: ["A. 宣言の型＋子の型のすべての上書き (Recommended)","B. インターフェースと抽象だけ広げる","C. 実装が1つのときだけ"]
+**Recommended**: ["A. 宣言の型＋子の型のすべての上書き"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T19:55:51Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q3. コンストラクタの呼び出しは、どう扱いますか？
+**Reply**: A. 暗黙の super() も記録 (Recommended)
+**Options**: ["A. 暗黙の super() も記録 (Recommended)","B. 暗黙の super() は記録しない","C. 書かれたものだけ"]
+**Recommended**: ["A. 暗黙の super() も記録"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T19:55:51Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q4. 型の解決を尽くしても、受け手の型が分からない呼び出しは、どう扱いますか？
+**Reply**: A. 推測せず未解決 (Recommended)
+**Options**: ["A. 推測せず未解決 (Recommended)","B. 名前と引数の数ですべてに当てる","C. 候補が1つのときだけ当てる"]
+**Recommended**: ["A. 推測せず未解決"]
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-28T19:55:52Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T19:56:02Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-design-questions.md
+**Context**: construction > u3-call-graph > functional-design > functional-design-questions.md
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T19:56:04Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1〜Q4: すべて A（JavaParser の型の解決の部品・宣言の型＋子の型のすべての上書き・暗黙の super() も記録・推測せず未解決）
+**Unit**: u3-call-graph
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T19:57:46Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T19:58:01Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+**Context**: construction > u3-call-graph > functional-design > entities.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T19:58:28Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md
+**Context**: construction > u3-call-graph > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T19:58:33Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/traceability.json
+**Context**: construction > u3-call-graph > functional-design > traceability.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T19:58:40Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
