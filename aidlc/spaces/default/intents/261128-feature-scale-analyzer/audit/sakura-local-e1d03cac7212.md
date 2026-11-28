@@ -8477,3 +8477,302 @@
 **Stage**: delivery-planning
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:16:03Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: typed
+**Message Id**: 4b0ba1c2
+**Open Questions**: 85aa2804, 407737ef
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"0e3d8e6067fde6c1","Q2":"e27cda2edc7c5377","Q3":"672ba7e6d73251d8","Q4":"c7e1aa739f515455","Q5":"27b93501de23e4ce","Consolidated Summary Confirmation":"e1f79d2f5f091f0f"}}
+
+---
+
+## Session End
+**Timestamp**: 2026-11-28T13:16:31Z
+**Event**: SESSION_ENDED
+**Reason**: prompt_input_exit
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+
+---
+
+## Session Start
+**Timestamp**: 2026-11-28T13:16:51Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:16:51Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: typed
+**Reply**: command
+**Message Id**: 01d77b19
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"0e3d8e6067fde6c1","Q2":"e27cda2edc7c5377","Q3":"672ba7e6d73251d8","Q4":"c7e1aa739f515455","Q5":"27b93501de23e4ce","Consolidated Summary Confirmation":"e1f79d2f5f091f0f"}}
+
+---
+
+## Workflow Unparked
+**Timestamp**: 2026-11-28T13:17:03Z
+**Event**: WORKFLOW_UNPARKED
+
+---
+
+## Question Asked
+**Timestamp**: 2026-11-28T13:17:08Z
+**Event**: QUESTION_ASKED
+**Question Id**: 4aff4f73
+**Question Type**: construction-staffing
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:2bb6897e0cb2a9fd823375afae3f4f2dfe36bdf746e79204bc966e76d49341f1
+**Stage**: functional-design
+**Options**: ["Just me","Several teams"]
+**State Digest**: 2f87ded774bd88b5096afac7a5ee946d5a6d123d8bf787407d299ff0935c500b
+**Question Text SHA-256**: e53251c68407b1d0e6b2be0ce438f5881485f4ca2a5f83e931336ea5e1a43d32
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:17:20Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Open Question**: construction-staffing
+**Picked**: ["Just me"]
+**Message Id**: 36e2aa44
+**Open Questions**: 4aff4f73
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"0e3d8e6067fde6c1","Q2":"e27cda2edc7c5377","Q3":"672ba7e6d73251d8","Q4":"c7e1aa739f515455","Q5":"27b93501de23e4ce","Consolidated Summary Confirmation":"e1f79d2f5f091f0f"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:17:20Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Inception が終わり、計画には 7 つの Unit があります。誰が作りますか？（おすすめ：「Just me」。開発者はご本人お一人で、作業は main へ直接コミットする進め方のため）
+**Reply**: Just me
+**Options**: ["Just me","Several teams"]
+
+---
+
+## Unit Ownership Set
+**Timestamp**: 2026-11-28T13:17:24Z
+**Event**: UNIT_OWNERSHIP_SET
+**Mode**: solo
+
+---
+
+## Unit Started
+**Timestamp**: 2026-11-28T13:18:20Z
+**Event**: UNIT_STARTED
+**Stage**: functional-design
+**Unit**: u1-walking-skeleton
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:19:14Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: typed
+**Message Id**: d533c157
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T13:20:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md
+**Context**: construction > u1-walking-skeleton > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:20:08Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1, Q2, Q3, Q4
+**Options**: Q1: A 未解決として記録 / B 無視 / C 解析を止める,Q2: A 基本の規則を u1 で作る / B メソッド外にまとめる / C 位置どおり,Q3: A C7 を u1 で作り 1 と 3 / B 0 と 2 だけ,Q4: A 機能1つ / B 機能2つ共有＋未到達＋未帰属 / C B＋解析不可＋基盤
+**Unit**: u1-walking-skeleton
+**Question Id**: 2e7a697f
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:996ee5978bcee09d4396bb1b2f11298e83e7cad36163603520040523f3b2d0e3
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:24:44Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 未解決として記録","A. 基本の規則を作る","A. C7 を作り 1 と 3 も返す","B. 2機能の共有＋未到達＋未帰属"]
+**Message Id**: 3272a5dc
+**Open Questions**: 2e7a697f
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md","entries":{"Q1":"60f6700dba12d8e4","Q2":"a6e2dc029de41929","Q3":"5f67e41135193ebd","Q4":"8d230bdd6dd1709b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:24:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] Unit 1 の呼び出し解析は、同じモジュール内の直接の呼び出しだけを解決します。外部ライブラリの呼び出しやラムダの中の呼び出しなど、Unit 1 で解決できない呼び出しはどう扱いますか？（おすすめ：A。FR3.6 の「捨てずに記録する」を最初から通せ、u3 で解決できるものが増えたときに件数の減り方で確かめられるため）
+**Reply**: A. 未解決として記録
+**Options**: ["A. 未解決として記録","B. 無視する","C. 解析を止める"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:24:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] コメント行・空行の帰属（FR2.4）は u2 で仕上げますが、Unit 1 の按分にも UNATTRIBUTED（未帰属）枠があります。Unit 1 ではどこまで作りますか？（おすすめ：A。規則自体は単純で、UNATTRIBUTED 枠まで実際の値で通せ、u2 で数え方が大きく変わらずに済むため）
+**Reply**: A. 基本の規則を作る
+**Options**: ["A. 基本の規則を作る","B. メソッド外にまとめる","C. 位置どおり"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:24:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] Unit 1 の範囲の終了コードは 0 と 2 です。必須の引数がない・定義ファイルが読めないといった場合はどうしますか？（エラーの契約 C7 の持ち主は Unit 1 です。おすすめ：A。後の Unit が同じ例外の型を使え、誤りのときに 0 で終わる危険をなくせるため）
+**Reply**: A. C7 を作り 1 と 3 も返す
+**Options**: ["A. C7 を作り 1 と 3 も返す","B. 0 と 2 だけ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:24:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [テスト] Unit 1 の end-to-end テストに使うフィクスチャ（1モジュール、Controller → Service、Java 25 の構文を少し）には、どこまで含めますか？（おすすめ：B。Unit 1 で扱う枠と分数の按分をすべて実際の値で通せ、総量の整合のテストが意味を持つため。PLATFORM と UNPARSED は u5・u2 の範囲）
+**Reply**: B. 2機能の共有＋未到達＋未帰属
+**Options**: ["A. 機能1つだけ","B. 2機能の共有＋未到達＋未帰属","C. B＋解析不可＋基盤"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T13:24:48Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: A. 未解決として記録; Q2: A. 基本の規則を作る; Q3: A. C7 を作り 1 と 3 も返す; Q4: B. 2機能の共有＋未到達＋未帰属
+**Unit**: u1-walking-skeleton
+**Person Reply**: code generation始まったらstepの単位でもできるだけコミット\nA. 未解決として記録\nA. 基本の規則を作る\nA. C7 を作り 1 と 3 も返す\nB. 2機能の共有＋未到達＋未帰属
+**Message Id**: 3272a5dc
+**Message Ids**: d533c157,3272a5dc
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:24:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md
+**Context**: construction > u1-walking-skeleton > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:24:58Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md
+**Context**: construction > u1-walking-skeleton > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:25:02Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md
+**Context**: construction > u1-walking-skeleton > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:25:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md
+**Context**: construction > u1-walking-skeleton > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:25:16Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md
+**Unit**: u1-walking-skeleton
+**Question Id**: a653b3c6
+**Question Type**: summary-confirmation
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:293ff1241af285c0e862d9fcf2f10a56d02ace021a79e769ca9ebdd02239cbd4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:25:59Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: c8dac675
+**Open Questions**: 2e7a697f, a653b3c6
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md","entries":{"Q1":"60f6700dba12d8e4","Q2":"a6e2dc029de41929","Q3":"5f67e41135193ebd","Q4":"8d230bdd6dd1709b","Consolidated Summary Confirmation":"825c7c3a41b2a5bd"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:25:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: - Q1：u1 で解決できない呼び出し（外部ライブラリ・ラムダの中など）は、理由つきで未解決（CALL_UNRESOLVED の診断）として記録し、到達には使わない\n- Q2：コメント行・空行の帰属は u1 で基本の規則（直後のコードに属する。後ろにコードがなければ未帰属）を作り、境界ケースは u2\n- Q3：エラーの契約（C7）を u1 で作り、入力の誤りは終了コード 1、予期しないエラーは 3。詳しい表示は u4\n- Q4：フィクスチャは 2機能が同じ Service のメソッドを共有＋未到達のメソッド＋ファイル末尾のコメント。record・var・switch のパターンを含め、PLATFORM と UNPARSED は含めない\n\nこの内容で設計を作ってよいですか？（おすすめ：Looks correct。いずれも上流の要件・契約と矛盾がありません）
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:26:03Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md
+**Context**: construction > u1-walking-skeleton > functional-design > functional-design-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T13:26:05Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: functional-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/functional-design/functional-design-questions.md
+**Questions SHA-256**: 8940b18420edbed814b90485d9960ea27db2e6f6a41de5b7ffadbe05a657952b
+**Hash Scope**: confirmed-content-v2
+**Unit**: u1-walking-skeleton
+**Message Id**: c8dac675
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 300a59a34d5770b120c554a9430f2f36de72d668ea47e8eca020a33f2e9cf577
+**Git Name**: agwlvssainokuni
+
+---

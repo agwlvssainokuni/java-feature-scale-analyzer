@@ -46,11 +46,18 @@
 
 - **Construction Verification Command**: ./gradlew check
 
-- **Parked**: 2026-11-28T13:15:26Z
 
-- **Parked At Stage**: functional-design
 
-- **Parked By**: person
+
+- **Unit Ownership**: solo
+
+- **Skeleton Stance**: on
+
+- **Active Unit**: u1-walking-skeleton
+
+- **Unit Stage**: functional-design
+
+- **Unit State**: in-progress
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -112,7 +119,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-28T13:15:26Z
+- **Last Updated**: 2026-11-28T13:18:20Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning
