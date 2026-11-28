@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-call-graph",
+  "upstream_ids": ["NFR5.1","NFR5.3","NFR5.4","NFR5.5","NFR9.6","NFR9.7","NFR9.8","NFR10.7","NFR1.1","NFR1.2","NFR1.3","NFR3.1"],
+  "coverage": [
+    { "id": "NFR5.1", "status": "OK", "target": "security-design.md 1：ネットワークの API の禁止、Class-Path を辿らない" },
+    { "id": "NFR5.3", "status": "OK", "target": "security-design.md 1：JarTypeSolver、クラスローダーに読み込まない、ArchUnit" },
+    { "id": "NFR5.4", "status": "OK", "target": "security-design.md 1：JdkModuleTypeSolver" },
+    { "id": "NFR5.5", "status": "OK", "target": "security-design.md 1：Class-Path を辿らない" },
+    { "id": "NFR9.6", "status": "OK", "target": "security-design.md 2：読めない JAR を使わない" },
+    { "id": "NFR9.7", "status": "OK", "target": "security-design.md 2：JarInspector の流し読みと上限" },
+    { "id": "NFR9.8", "status": "OK", "target": "security-design.md 3・4：専用スレッド、再帰を使わない走査、RESOLVER_ERROR" },
+    { "id": "NFR10.7", "status": "OK", "target": "security-design.md 6：DisplayText.quote" },
+    { "id": "NFR1.1", "status": "OK", "target": "security-design.md 5：測り方" },
+    { "id": "NFR1.2", "status": "OK", "target": "security-design.md 5：JAR のクラスは要るものだけ" },
+    { "id": "NFR1.3", "status": "OK", "target": "security-design.md 5：ResolutionCache" },
+    { "id": "NFR3.1", "status": "OK", "target": "security-design.md 6：並べ替えと JAR の順" }
+  ]
+}
