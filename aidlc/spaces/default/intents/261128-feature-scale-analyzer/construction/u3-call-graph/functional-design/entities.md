@@ -2,7 +2,7 @@
 
 上流の成果物：`inception/units-generation/unit-of-work.md`（U3 の範囲）、`inception/units-generation/unit-of-work-story-map.md`、`inception/requirements-analysis/requirements.md`、`inception/domain-design/components.md`（CallSite・UnresolvedCall・FeatureReach の持ち主）、`inception/contract-design/contract-summary.md`（C1・C3・C7・E5）。規則は `rules.md`。
 
-u1 で作ったエンティティに、要件で必要な項目と値を互換のある追加として足します。項目を消したり意味を変えたりはしません（CallSite の一意の条件だけを、BR2.1 のとおり「(callSiteId, callee) で一意」に改めます）。
+u1 で作ったエンティティに、要件で必要な項目と値を互換のある追加として足します。項目を消したり意味を変えたりはしません（CallSite と UnresolvedCall の一意の条件だけを、BR2.1 のとおり「(callSiteId, caller, callee)」「(callSiteId, caller)」に改めます）。
 
 ## Entity Model
 
