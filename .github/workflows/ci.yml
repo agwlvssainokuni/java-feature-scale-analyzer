@@ -40,7 +40,39 @@ jobs:
       - name: Gradle を準備する（Wrapper の検証とキャッシュ）
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
+      # cloc の実物との比較を Linux のジョブで必ず動かす（NFR2.2、u2 の cicd-pipeline.md 1）。
+      # 版と SHA-256 を固定する。版は src/test/resources/cloc/expected.csv の1行目と同じにし、
+      # 上げるときは手元で expected.csv を作り直して、両方を同じコミットで直す。
+      # 取得はビルドの時だけで、ツールの実行時の通信ではない（配布物にも含めない）。
+      - name: cloc を入れる（版を固定、Linux のみ）
+        if: matrix.os == 'ubuntu-24.04'
+        env:
+          CLOC_VERSION: "2.12"
+          CLOC_SHA256: "621592d34f835ef178115a1643f15ebc8e73ec1d47b5484c46376fc15b78f03e"
+        run: |
+          set -euo pipefail
+          bin_dir="${RUNNER_TEMP}/cloc-bin"
+          mkdir -p "${bin_dir}"
+          curl --fail --location --silent --show-error --retry 3 \
+            -o "${bin_dir}/cloc" \
+            "https://github.com/AlDanial/cloc/releases/download/v${CLOC_VERSION}/cloc-${CLOC_VERSION}.pl"
+          echo "${CLOC_SHA256}  ${bin_dir}/cloc" | sha256sum --check --strict
+          chmod +x "${bin_dir}/cloc"
+          echo "${bin_dir}" >> "${GITHUB_PATH}"
+
+      - name: cloc が動くことを確かめる（Linux のみ）
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          set -euo pipefail
+          perl --version
+          test "$(cloc --version)" = "2.12"
+
       - name: ./gradlew check
+        env:
+          # Linux では cloc がなければ失敗にし、macOS と Windows では実物との比較を飛ばす
+          # （あらかじめ入っている別の版の cloc で結果が割れるのを防ぐ）
+          FSA_REQUIRE_CLOC: ${{ matrix.os == 'ubuntu-24.04' && 'true' || 'false' }}
+          FSA_CLOC_LIVE: ${{ matrix.os == 'ubuntu-24.04' && 'true' || 'false' }}
         run: ./gradlew check --console=plain
 
       - name: テストの結果と JaCoCo の報告を保存する

@@ -111,7 +111,7 @@
 - [x] **Step 10：cloc との比較のテスト**（BR7.1・BR7.2、NFR2.1〜NFR2.3）
   - 手元の cloc 2.12 で、Step 1 のファイルのフィクスチャと、`ByteFixtures` が作るバイト列のファイルを数え、`src/test/resources/cloc/expected.csv`（1行目に cloc の版、列：`path,code,comment,blank`）を作る。cloc と意図して違う場合を `src/test/resources/cloc/known-differences.csv`（列：`path,bucket,reason`）に書く
   - テスト `ClocComparisonTest`：保存した結果との比較（一覧にない違いで失敗、一覧の行に理由がない・ファイルがない・実際には違いがない行で失敗）。cloc がパスにあれば実物とも比べ、版が違えば記録に出す。環境変数 `FSA_REQUIRE_CLOC=true` のときは、cloc が見つからない・実行できなければ失敗にする（インフラのレビューの指摘）。`FSA_CLOC_LIVE=false` のときは実物との比較を飛ばす
-- [ ] **Step 11：CI に版を固定した cloc を入れる**（NFR2.2、`cicd-pipeline.md` 1）
+- [x] **Step 11：CI に版を固定した cloc を入れる**（NFR2.2、`cicd-pipeline.md` 1）
   - `.github/workflows/ci.yml`：`ubuntu-24.04` のときだけ、cloc の公式のリリースから `cloc-2.12.pl` を取得し、SHA-256 を照らしてから、作業用のディレクトリに `cloc` として置いて PATH に足し、`perl --version` と `cloc --version` で動くことを確かめる手順を足す。そのジョブでは `FSA_REQUIRE_CLOC=true` にする。macOS と Windows のジョブでは `FSA_CLOC_LIVE=false` にする（あらかじめ入っている別の版の cloc で結果が割れるのを防ぐ）
   - 版と SHA-256 は `ci.yml` に書き、`expected.csv` の版と同じにする。版を上げるときは、手元で `expected.csv` を作り直し、両方を同じコミットで直す
 - [ ] **Step 12：end-to-end の期待値の見直しと全体の確認**（NFR7.2・NFR7.3）
