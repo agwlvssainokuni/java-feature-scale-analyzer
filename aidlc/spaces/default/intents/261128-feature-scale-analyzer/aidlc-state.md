@@ -98,6 +98,12 @@
 
 
 
+- **Active Unit**: u4-inputs
+
+- **Unit Stage**: functional-design
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -158,7 +164,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-28T16:39:23Z
+- **Last Updated**: 2026-11-28T16:40:14Z
 
 - **Construction Autonomy Mode**: autonomous
 

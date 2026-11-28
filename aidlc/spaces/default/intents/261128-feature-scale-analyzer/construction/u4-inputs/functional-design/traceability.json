@@ -1,0 +1,43 @@
+{
+  "stage": "functional-design",
+  "unit": "u4-inputs",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR1.3",
+    "FR1.4",
+    "FR1.5",
+    "FR1.6",
+    "FR1.7"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.1",
+      "status": "GAP"
+    },
+    {
+      "id": "FR1.2",
+      "status": "GAP"
+    },
+    {
+      "id": "FR1.3",
+      "status": "GAP"
+    },
+    {
+      "id": "FR1.4",
+      "status": "GAP"
+    },
+    {
+      "id": "FR1.5",
+      "status": "GAP"
+    },
+    {
+      "id": "FR1.6",
+      "status": "GAP"
+    },
+    {
+      "id": "FR1.7",
+      "status": "GAP"
+    }
+  ]
+}
