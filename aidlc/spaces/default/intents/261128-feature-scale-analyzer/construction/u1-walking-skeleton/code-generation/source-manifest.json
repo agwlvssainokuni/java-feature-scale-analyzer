@@ -18,6 +18,7 @@
     { "path": ".gitignore" },
     { "path": ".github/workflows/ci.yml" },
     { "path": "src/main/resources/application.properties" },
+    { "path": "src/main/resources/application.yml" },
     { "path": "src/main/resources/logback-spring.xml" },
     { "path": "src/main/resources/fsa-version.properties" },
     { "path": "src/main/java/cherry/fsa/" },

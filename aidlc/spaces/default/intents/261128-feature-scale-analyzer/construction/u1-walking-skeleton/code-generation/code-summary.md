@@ -17,6 +17,19 @@
 | 契約の文書（Step 5） | `inception/contract-design/contract-summary.md` の C2 の1行を `Set<MethodSelector>` に直した |
 | そのほか | `.gitignore` に Gradle・Java・IDE・OS の生成物の除外を追加（ご本人の指示「.gitignore よしなに」） |
 
+## Unit の確認での変更の依頼への対応（Step 22〜25）
+
+ご本人の依頼「フィクスチャにヘッダー, FsaApplicationをtry-with-resourcesへ。application.ymlへ。」と「.ideaもコミットね」への対応です。
+
+| Step | コミット | 中身 |
+|---|---|---|
+| 22 | 8f82282 | フィクスチャの `.java` 3ファイルに Apache License 2.0 のヘッダー（Copyright 2026 agwlvssainokuni）を付けた。Spotless にフィクスチャだけを対象にした `format("fixtureJava")`（`licenseHeaderFile` だけ、整形なし）を足した。ヘッダーの 45 行はメソッド外のコメント（BR4.3）で、end-to-end のテストの期待値を直した（comment の全体 51、ORDER_CANCEL 12.23、ORDER_PLACE 14.86、UNREACHED 22.91。code と blank は変わらず、総量の整合は OK） |
+| 23 | 44aae89 | `FsaApplication.run` で `ConfigurableApplicationContext` を try-with-resources で受け取る。起動の失敗を終了コード 3 にする扱いは同じ |
+| 24 | d91852a | 設定を `application.yml` に移し、`application.properties` を消した。値は同じ。YAML 1.1 で `off` が真偽値に読まれないよう `"off"`・`"OFF"` を引用符で囲んだ |
+| 25 | 973f5be | 手元で `./gradlew clean check` が通る（128 件のテスト、失敗 0・飛ばし 0、行カバレッジ 91.0%） |
+
+`.idea/misc.xml` の変更は f429b61 でコミットした。
+
 ## 主な判断
 
 - **同梱するライブラリと版**（Maven Central で確認）：Spring Boot 4.2.0（starter だけ、Web なし）、picocli と picocli-spring-boot-starter 4.7.7、JavaParser 3.28.2（`LanguageLevel.JAVA_25`。LGPL-3.0 と Apache-2.0 の二重ライセンスで Apache-2.0 の側）、Jackson 3.1.8（Spring Boot の管理）、snakeyaml-engine 3.0.1、Logback 1.6.6、SLF4J 2.0.20 ほか。全件のライセンスと選んだ側は許可した一覧に書いた。
@@ -43,7 +56,8 @@ BUILD FAILED in 3s
 
 ## 書いたが、この段階では実行していないテスト
 
-- **Windows と Linux での全テスト**：まだ push していないため、3 OS の CI（`.github/workflows/ci.yml`）は一度も動いていない。最初の CI の実行で、macos-15・windows-2025 に Temurin 25 が入ること、Windows で日本語の出力と改行が正しく扱われることを確かめる。
+- **3 OS の CI**：725b45a（Step 1〜21 と要約）までが GitHub にあり、その CI（`.github/workflows/ci.yml`）は macOS・Windows・Linux で成功した（実行 46158128626）。Step 22〜25 のコミットはまだ push しておらず、その CI は動いていない。
+- **起動そのものの失敗で終了コード 3**（`FsaApplication.run` の catch の分岐）：直接確かめるテストはない。終了コード 3 はコマンドの水準（`AnalyzeCommandTest`）で確かめている。
 - **記号リンクのテスト**（`DefaultProjectScannerTest`）：macOS では実行して通った。記号リンクを作れない Windows の環境では、理由を残して飛ばす作りで、CI で確かめる。
 
 ## 計画からの違い・追加

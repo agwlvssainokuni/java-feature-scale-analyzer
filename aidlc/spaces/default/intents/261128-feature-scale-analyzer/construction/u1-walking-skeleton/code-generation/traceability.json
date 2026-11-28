@@ -22,7 +22,7 @@
     { "id": "NFR7.2", "status": "OK", "target": "build.gradle.kts" },
     { "id": "NFR7.3", "status": "OK", "target": ".github/workflows/ci.yml" },
     { "id": "NFR7.4", "status": "OK", "target": "src/main/java/cherry/fsa/app/FsaApplication.java" },
-    { "id": "NFR7.5", "status": "OK", "target": "src/main/resources/application.properties" },
+    { "id": "NFR7.5", "status": "OK", "target": "src/main/resources/application.yml" },
     { "id": "NFR7.6", "status": "OK", "target": "src/main/java/cherry/fsa/cli/FsaCommandLine.java" },
     { "id": "NFR7.7", "status": "OK", "target": "src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java" },
     { "id": "NFR7.8", "status": "OK", "target": "src/main/java/cherry/fsa/cli/AnalyzeCommand.java" },
