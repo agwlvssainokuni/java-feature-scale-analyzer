@@ -112,7 +112,7 @@
   - `InputErrorPrinter`（標準エラーに、ファイル・行・項目・理由・直し方を最大 20 件と「ほかに N 件」）。`AnalyzeCommand` の順番を、設定 → 定義ファイル → モジュールの確かめが通ってから実行のディレクトリを作るようにする。基盤コード定義を読んで `AllocationInput.platformRules` に渡す（当てはめは u5）
   - u1〜u3 で入力の値を入れている診断（ENTRYPOINT_NOT_FOUND など）を `DisplayText.quote` に通す
   - テスト：制御文字と長い値を含む定義・pom.xml の表示、設定の誤りがあれば定義ファイルを読まないこと
-- [ ] **Step 10：ArchUnit の規則を足す**（NFR10.1・NFR10.3・NFR10.5・NFR5.1、`security-design.md` 1・2・4）
+- [x] **Step 10：ArchUnit の規則を足す**（NFR10.1・NFR10.3・NFR10.5・NFR5.1、`security-design.md` 1・2・4）
   - `definition`・`cli`・`scan` から `Files.readAllBytes`・`Files.readString`・`Files.newBufferedReader` を呼ばない（入口は `InputText`。`scan` のソースの列挙と `linecount` は対象外）
   - default typing（`activateDefaultTyping`・`enableDefaultTyping`）と `@JsonTypeInfo` を使わない
   - 全体で `ProcessBuilder`・`Runtime.exec`・`javax.script` を使わない

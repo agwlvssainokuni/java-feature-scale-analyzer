@@ -22,6 +22,7 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -231,6 +232,88 @@ class ArchitectureRulesTest {
                 .orShould()
                 .callConstructor(InputStreamReader.class, InputStream.class)
                 .because("3 つの OS で同じ結果にするため、既定の文字コードに頼らない（NFR4.2・NFR4.3）")
+                .check(classes);
+    }
+
+    @Test
+    void untrustedInputFilesAreReadOnlyThroughInputText() {
+        // u4 の NFR10.3・NFR10.6（security-design.md 1）：定義ファイル・設定ファイル・ビルド定義は、大きさの上限つきの InputText だけで読む。
+        // 解析の対象のソース（.java）は計測の対象で上限を設けないため、AnalyzeCommand の classify（行の分類に渡すバイト列）は対象外
+        Set<String> unbounded = Set.of("readAllBytes", "readString", "newBufferedReader", "readAllLines", "lines");
+        DescribedPredicate<JavaMethodCall> readsWithoutLimit =
+                new DescribedPredicate<>(
+                        "a call of Files.readAllBytes/readString/newBufferedReader/readAllLines/lines") {
+                    @Override
+                    public boolean test(JavaMethodCall call) {
+                        boolean reads =
+                                call.getTargetOwner().isEquivalentTo(Files.class) && unbounded.contains(call.getName());
+                        boolean measuredSource = call.getOriginOwner().getName().equals(ROOT + ".cli.AnalyzeCommand")
+                                && call.getOrigin().getName().equals("classify");
+                        return reads && !measuredSource;
+                    }
+                };
+        noClasses()
+                .that()
+                .resideInAnyPackage(ROOT + ".definition..", ROOT + ".cli..", ROOT + ".scan..")
+                .should()
+                .callMethodWhere(readsWithoutLimit)
+                .because("信頼できない入力のファイルは InputText（10 MB・通常のファイル・UTF-8）を通して読む（NFR10.3）")
+                .check(classes);
+    }
+
+    @Test
+    void noPolymorphicTypeHandling() {
+        // u4 の NFR10.1：Jackson の default typing と @JsonTypeInfo を使わない（任意の型を生成しない）
+        DescribedPredicate<JavaMethodCall> defaultTyping =
+                new DescribedPredicate<>("a call that enables default typing") {
+                    @Override
+                    public boolean test(JavaMethodCall call) {
+                        return call.getName().equals("activateDefaultTyping")
+                                || call.getName().equals("enableDefaultTyping")
+                                || call.getName().equals("activateDefaultTypingAsProperty");
+                    }
+                };
+        DescribedPredicate<JavaClass> typeInfo = new DescribedPredicate<>("@JsonTypeInfo") {
+            @Override
+            public boolean test(JavaClass input) {
+                return input.getSimpleName().equals("JsonTypeInfo")
+                        || input.getName().endsWith(".JsonTypeInfo$Id")
+                        || input.getName().endsWith(".JsonTypeInfo$As");
+            }
+        };
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .should()
+                .callMethodWhere(defaultTyping)
+                .orShould()
+                .dependOnClassesThat(typeInfo)
+                .because("定義ファイルと設定ファイルは決まった項目の形にだけ読み込む（NFR10.1）")
+                .check(classes);
+    }
+
+    @Test
+    void noProcessesOrScripts() {
+        // u4 の NFR5.1・NFR10.5：Maven・Gradle を実行せず、settings.gradle(.kts) をスクリプトとして実行しない
+        DescribedPredicate<JavaMethodCall> exec = new DescribedPredicate<>("Runtime.exec") {
+            @Override
+            public boolean test(JavaMethodCall call) {
+                return call.getTargetOwner().isEquivalentTo(Runtime.class)
+                        && call.getName().equals("exec");
+            }
+        };
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .should()
+                .dependOnClassesThat()
+                .areAssignableTo(ProcessBuilder.class)
+                .orShould()
+                .callMethodWhere(exec)
+                .orShould()
+                .dependOnClassesThat()
+                .resideInAPackage("javax.script..")
+                .because("外のプロセスもスクリプトも実行しない（NFR5.1・NFR10.5、project.md の Forbidden）")
                 .check(classes);
     }
 
