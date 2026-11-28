@@ -28,11 +28,13 @@ import cherry.fsa.core.SixBucketCounts;
 import cherry.fsa.linecount.FileLineProfile;
 import cherry.fsa.scan.SourceFile;
 import cherry.fsa.structure.MethodCollector.Declared;
+import cherry.fsa.structure.TypeCollector.Collected;
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.Problem;
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.AnnotationExpr;
@@ -40,8 +42,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -68,8 +72,23 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
     /** 計測したメソッド（シグネチャの一意化と暗黙の役割の前）。 */
     private record Measured(Declared declared, String relativePath, LineCounts inMethod, List<String> annotations) {}
 
+    /** 集めた型と、宣言したファイル。 */
+    private record FileType(Collected collected, String relativePath) {}
+
     /** 1つのファイルの計測の結果（全部そろってから全体に加える）。 */
-    private record FileResult(FileMeasurement measurement, List<Measured> methods) {}
+    private record FileResult(FileMeasurement measurement, List<Measured> methods, List<FileType> types) {}
+
+    /** Spring の標準の印（BR6.3）。 */
+    static final Set<String> STANDARD_SPRING_MARKS = Set.of(
+            "org.springframework.stereotype.Component",
+            "org.springframework.stereotype.Service",
+            "org.springframework.stereotype.Repository",
+            "org.springframework.stereotype.Controller",
+            "org.springframework.web.bind.annotation.RestController",
+            "org.springframework.web.bind.annotation.ControllerAdvice",
+            "org.springframework.web.bind.annotation.RestControllerAdvice",
+            "org.springframework.context.annotation.Configuration",
+            "org.springframework.boot.autoconfigure.SpringBootApplication");
 
     @Override
     public StructureResult analyze(
@@ -83,9 +102,8 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         List<FileMeasurement> measurements = new ArrayList<>();
         List<Parsed> parsed = new ArrayList<>();
 
-        // 第1段：構文解析と型の収集
+        // 第1段：全ファイルを構文解析し、型の名前の一覧を作る（WF2 の 1）
         Map<String, TypeDeclaration<?>> typeDeclarations = new TreeMap<>();
-        List<TypeUnit> types = new ArrayList<>();
         for (SourceFile file : sorted) {
             FileLineProfile profile = profileOf(profiles, file);
             ParseOutcome outcome = parse(parser, profile);
@@ -95,18 +113,16 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
             }
             parsed.add(new Parsed(file, profile, outcome.unit()));
             for (TypeDeclaration<?> type : outcome.unit().findAll(TypeDeclaration.class)) {
-                String fqcn = TypeNameResolver.fqcnOf(type);
-                if (typeDeclarations.putIfAbsent(fqcn, type) == null) {
-                    types.add(new TypeUnit(fqcn, file.relativePath()));
-                }
+                typeDeclarations.putIfAbsent(TypeNameResolver.fqcnOf(type), type);
             }
         }
 
         TypeNameResolver resolver = new TypeNameResolver(typeDeclarations.keySet());
         Map<String, CompilationUnit> units = new HashMap<>();
         List<Measured> measured = new ArrayList<>();
+        List<FileType> collectedTypes = new ArrayList<>();
 
-        // 第2段：ファイルごとのメソッドの範囲と6区分
+        // 第2段：ファイルごとの型の情報・メソッドの範囲・6区分（WF2 の 3）
         for (Parsed p : parsed) {
             String path = p.file().relativePath();
             FileResult result;
@@ -122,17 +138,78 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                 continue;
             }
             measured.addAll(result.methods());
+            collectedTypes.addAll(result.types());
             units.put(path, p.unit());
             measurements.add(result.measurement());
         }
 
-        // 全ファイルの後：シグネチャと暗黙の役割
+        // 全ファイルの後：Spring の印（WF2 の 2）、型の FQCN の一意化と型の情報（BR6.3〜BR6.5）
+        Set<String> marks = springMarks(collectedTypes);
+        collectedTypes.sort(Comparator.comparing(FileType::relativePath)
+                .thenComparingInt(t -> t.collected().startLine()));
+        IdentityHashMap<Node, String> typeNames = new IdentityHashMap<>();
+        Set<String> seenTypes = new HashSet<>();
+        List<TypeUnit> types = new ArrayList<>();
+        for (FileType fileType : collectedTypes) {
+            Collected c = fileType.collected();
+            String name = c.fqcn();
+            if (!seenTypes.add(name)) {
+                String distinct = name + "@" + location(fileType.relativePath(), c.startLine());
+                diagnostics.add(Diagnostic.warning(
+                        DiagnosticKind.DUPLICATE_SIGNATURE,
+                        fileType.relativePath(),
+                        c.startLine(),
+                        "duplicate type " + name + "; distinguished as " + distinct));
+                name = distinct;
+                seenTypes.add(name);
+                if (c.node() instanceof TypeDeclaration<?> declaration) {
+                    typeDeclarations.put(name, declaration);
+                }
+            }
+            typeNames.put(c.node(), name);
+            String enclosing = c.enclosing() == null ? null : typeNames.get(c.enclosing());
+            types.add(new TypeUnit(
+                    name,
+                    fileType.relativePath(),
+                    c.kind(),
+                    c.annotations(),
+                    c.supertypes(),
+                    c.kind() == TypeUnit.Kind.INTERFACE || c.kind() == TypeUnit.Kind.ANNOTATION,
+                    c.annotations().stream().anyMatch(marks::contains),
+                    enclosing));
+        }
+
+        // シグネチャの一意化（BR6.5）と暗黙の役割（BR4）
+        measured.sort(Comparator.comparing(Measured::relativePath)
+                .thenComparingInt(m -> m.declared().startLine())
+                .thenComparingInt(m -> m.declared().startColumn()));
         IdentityHashMap<BodyDeclaration<?>, MethodSignature> signatures = new IdentityHashMap<>();
         Map<MethodSignature, MethodUnit> methods = new TreeMap<>();
         for (Measured m : measured) {
             Declared declared = m.declared();
-            MethodSignature signature = declared.signature();
-            ImplicitRole role = entrypoints.stream().anyMatch(s -> s.matches(signature))
+            String declaringType = typeNames.get(declared.owner());
+            if (declaringType == null) {
+                throw new FsaInternalException("no type recorded for method " + declared.signature());
+            }
+            // 型の FQCN を区別したら、そのメソッドも区別したもの（正規形でない）になる
+            boolean distinguished = !declaringType.equals(declared.declaringType());
+            MethodSignature signature = new MethodSignature(
+                    declaringType,
+                    declared.signature().name(),
+                    declared.signature().parameterTypes());
+            if (methods.containsKey(signature)) {
+                String distinct = declaringType + "@" + location(m.relativePath(), declared.startLine());
+                diagnostics.add(Diagnostic.warning(
+                        DiagnosticKind.DUPLICATE_SIGNATURE,
+                        m.relativePath(),
+                        declared.startLine(),
+                        "duplicate method signature " + signature.text() + "; distinguished with " + distinct));
+                signature = new MethodSignature(distinct, signature.name(), signature.parameterTypes());
+                distinguished = true;
+            }
+            MethodSignature finalSignature = signature;
+            // 区別したメソッドは、エントリポイントの指定には当てはまらない（BR6.5）
+            ImplicitRole role = !distinguished && entrypoints.stream().anyMatch(s -> s.matches(finalSignature))
                     ? ImplicitRole.ENTRY_POINT
                     : ImplicitRole.NORMAL;
             MethodUnit unit = new MethodUnit(
@@ -148,7 +225,7 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                     declared.hasBody(),
                     declared.isStatic());
             if (methods.putIfAbsent(signature, unit) != null) {
-                throw new FsaInternalException("duplicate method signature: " + signature);
+                throw new FsaInternalException("duplicate method signature after distinguishing: " + signature);
             }
             signatures.put(declared.declaration(), signature);
         }
@@ -167,6 +244,42 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                 types,
                 new ParsedSources(units, signatures, typeDeclarations, resolver),
                 diagnostics);
+    }
+
+    /**
+     * BR6.3：Spring の印。標準の印から始め、印が付いたソースの中のアノテーション型を、増えなくなるまで加える。
+     *
+     * @return 印の FQCN
+     */
+    private static Set<String> springMarks(List<FileType> types) {
+        Set<String> marks = new HashSet<>(STANDARD_SPRING_MARKS);
+        boolean added = true;
+        while (added) {
+            added = false;
+            for (FileType type : types) {
+                Collected c = type.collected();
+                if (c.kind() == TypeUnit.Kind.ANNOTATION
+                        && !marks.contains(c.fqcn())
+                        && c.annotations().stream().anyMatch(marks::contains)) {
+                    marks.add(c.fqcn());
+                    added = true;
+                }
+            }
+        }
+        return marks;
+    }
+
+    /** 区別のための場所（{@code <relativePath>:<startLine>}）。シグネチャは空白を持てないので、パスの空白は {@code %XX} にする。 */
+    private static String location(String relativePath, int line) {
+        StringBuilder text = new StringBuilder();
+        relativePath.codePoints().forEach(c -> {
+            if (Character.isWhitespace(c) || Character.isSpaceChar(c)) {
+                text.append(String.format(Locale.ROOT, "%%%02X", c));
+            } else {
+                text.appendCodePoint(c);
+            }
+        });
+        return text.append(':').append(line).toString();
     }
 
     /** 構文解析する。読めなかったファイル・入れ子が深すぎるファイル・構文の誤りは理由を返す。 */
@@ -303,6 +416,10 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         }
         FileMeasurement measurement = new FileMeasurement(
                 path, new SixBucketCounts(methodSum, outside), unattributed, ParseStatus.PARSED, null);
-        return new FileResult(measurement, methods);
+        List<FileType> types = new ArrayList<>();
+        for (Collected collected : TypeCollector.collect(compilationUnit, resolver)) {
+            types.add(new FileType(collected, path));
+        }
+        return new FileResult(measurement, methods, types);
     }
 }

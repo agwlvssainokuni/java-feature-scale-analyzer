@@ -98,7 +98,7 @@
 - [x] **Step 6：コメント・空行の帰属（StructureAnalyzer）**（BR3.1〜BR3.3、FR2.4）
   - BR3.1 の「範囲の最初の行」を、持ち主の行の最初の行とする（持ち主の行がないメソッドには帰属しない）。BR3.3 の「範囲の中の行」も持ち主の行に限る（FD のレビューの指摘で文言をそろえる）
   - テスト：FR2.4 の受け入れ基準3つ（メソッド B の前の空行と Javadoc、ファイル末尾の未帰属、フィールドの前のコメント）、ライセンスヘッダーのコメントはメソッド外
-- [ ] **Step 7：シグネチャ・型の名前の解決・型の情報・一意化**（BR6.1〜BR6.5、FR1.7）
+- [x] **Step 7：シグネチャ・型の名前の解決・型の情報・一意化**（BR6.1〜BR6.5、FR1.7）
   - 2段の処理（WF2）：全ファイルの型の一覧を作ってから、ファイルごとに計測する。型の名前を BR6.2 の順で解決（限定名・完全修飾名・基本型・型変数の消去を含む）。enum 定数の本体は `enum の FQCN $ 定数名` の TypeUnit。コンパクトコンストラクタの引数は record の成分の型
   - `TypeUnit` に `kind`・`annotations`・`supertypes`・`isInterface`・`isSpringComponent`・`enclosingType` を足す（entities.md）
   - シグネチャと FQCN が重なれば、後のものの declaringType に `@<relativePath>:<startLine>` を付けて区別し、DUPLICATE_SIGNATURE の診断を残す。`core/DiagnosticKind` に DUPLICATE_SIGNATURE を足す（C7 への互換のある追加）

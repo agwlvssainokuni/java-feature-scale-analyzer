@@ -572,4 +572,167 @@ class JavaParserStructureAnalyzerTest {
         assertThat(measurement.unattributed()).isEqualTo(new LineCounts(0, 2, 1));
         assertThat(measurement.sixBucketCounts().outsideMethod()).isEqualTo(LineCounts.ZERO);
     }
+
+    // ---- Step 7：シグネチャ・型の名前の解決・型の情報・一意化（BR6.1〜BR6.5、FR1.7） ----
+
+    @Test
+    void signaturesUseTheCanonicalForm() throws IOException {
+        // 限定名・完全修飾名・基本型・可変長・総称型・型変数・入れ子の型
+        fixture("TypeNames.java");
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(result.methods())
+                .extracting(m -> m.signature().text())
+                .containsExactly(
+                        P + "TypeNames#fullyQualified(java.util.Set,java.io.File)",
+                        P + "TypeNames#generics(java.util.List,java.lang.Comparable,java.lang.Object[]," + P
+                                + "TypeNames$Inner,java.lang.String[])",
+                        P + "TypeNames#primitives(int,long[],char,boolean[])",
+                        P + "TypeNames#qualified(java.util.Map$Entry)");
+    }
+
+    @Test
+    void namesResolveInTheBr62Order() throws IOException {
+        source("b/Thing.java", "package b;\npublic class Thing {}\n");
+        source("a/One.java", """
+                package a;
+                import org.example.*;
+                import java.util.Map.Entry;
+                class One {
+                    void m(Widget w, String s, Entry e, lower x) {}
+                }
+                """);
+        source("a/Two.java", """
+                package a;
+                import org.example.*;
+                import b.*;
+                class Two {
+                    void m(Widget w, Thing t) {}
+                }
+                """);
+
+        StructureResult result = analyze(Set.of());
+
+        // (7) オンデマンドの import が1つだけならそのパッケージ。(5) java.lang は (7) より先。小文字の名前には (7) を当てはめない
+        assertThat(methodOf(result, "a.One#m(org.example.Widget,java.lang.String,java.util.Map$Entry,lower)"))
+                .isNotNull();
+        // (6) オンデマンドの import のうちソースにある型。2つ以上のオンデマンドで決まらなければ書かれたまま
+        assertThat(methodOf(result, "a.Two#m(Widget,b.Thing)")).isNotNull();
+    }
+
+    @Test
+    void enumConstantBodyIsATypeNamedAfterTheConstant() throws IOException {
+        fixture("MethodKinds.java");
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(result.types())
+                .filteredOn(t -> t.fqcn().equals(P + "MethodKindsOp$PLUS"))
+                .singleElement()
+                .satisfies(t -> {
+                    assertThat(t.kind()).isEqualTo(TypeUnit.Kind.ENUM_CONSTANT_BODY);
+                    assertThat(t.enclosingType()).isEqualTo(P + "MethodKindsOp");
+                    assertThat(t.supertypes()).containsExactly(P + "MethodKindsOp");
+                    assertThat(t.relativePath()).isEqualTo("MethodKinds.java");
+                });
+        assertThat(result.types())
+                .extracting(t -> t.fqcn() + " " + t.kind() + " " + t.isInterface())
+                .containsExactly(
+                        P + "MethodKinds CLASS false",
+                        P + "MethodKindsAnnotation ANNOTATION true",
+                        P + "MethodKindsApi INTERFACE true",
+                        P + "MethodKindsOp ENUM false",
+                        P + "MethodKindsOp$PLUS ENUM_CONSTANT_BODY false",
+                        P + "MethodKindsRecord RECORD false");
+    }
+
+    @Test
+    void typeInformationHasAnnotationsSupertypesKindAndEnclosingType() throws IOException {
+        source("a/Outer.java", """
+                package a;
+                import java.io.Serializable;
+                import java.util.function.Supplier;
+                @Deprecated
+                public class Outer<T> extends Base implements Serializable, Supplier<T> {
+                    interface Api {}
+                    enum Color implements Api { RED }
+                    record Point(int x) implements Api {}
+                    @interface Mark {}
+                    public T get() { return null; }
+                    void local() {
+                        class Local {}
+                        Runnable r = new Runnable() { public void run() {} };
+                    }
+                }
+                class Base {}
+                """);
+
+        StructureResult result = analyze(Set.of());
+
+        // ローカルクラスと無名クラスは型として記録しない
+        assertThat(result.types())
+                .extracting(TypeUnit::fqcn)
+                .containsExactly("a.Base", "a.Outer", "a.Outer$Api", "a.Outer$Color", "a.Outer$Mark", "a.Outer$Point");
+        TypeUnit outer = result.types().get(1);
+        assertThat(outer.annotations()).containsExactly("java.lang.Deprecated");
+        assertThat(outer.supertypes()).containsExactly("a.Base", "java.io.Serializable", "java.util.function.Supplier");
+        assertThat(outer.enclosingType()).isNull();
+        assertThat(outer.isSpringComponent()).isFalse();
+        assertThat(result.types().get(3).supertypes()).containsExactly("a.Outer$Api");
+        assertThat(result.types().get(3).enclosingType()).isEqualTo("a.Outer");
+        assertThat(result.types().get(4).isInterface()).isTrue();
+        assertThat(result.types().get(5).kind()).isEqualTo(TypeUnit.Kind.RECORD);
+    }
+
+    @Test
+    void sameFqcnInTwoFilesIsDistinguishedWithADiagnostic() throws IOException {
+        // BR6.5：relativePath・startLine の順で最初のものはそのまま、後のものに @<relativePath>:<startLine> を付ける
+        fixture("duplicate1/SameName.java");
+        fixture("duplicate2/SameName.java");
+
+        StructureResult result = analyze(Set.of(MethodSelector.parse("fixture.measurement.dup.SameName#run")));
+
+        String later = "fixture.measurement.dup.SameName@duplicate2/SameName.java:18";
+        assertThat(result.types())
+                .extracting(TypeUnit::fqcn)
+                .containsExactly("fixture.measurement.dup.SameName", later);
+        assertThat(result.methods())
+                .extracting(m -> m.signature().text() + " " + m.implicitRole())
+                .containsExactly(
+                        "fixture.measurement.dup.SameName#run() ENTRY_POINT",
+                        later + "#run() NORMAL",
+                        later + "#stop() NORMAL");
+        assertThat(methodOf(result, later + "#run()").declaringType()).isEqualTo(later);
+        assertThat(methodOf(result, later + "#run()").relativePath()).isEqualTo("duplicate2/SameName.java");
+        assertThat(result.diagnostics()).singleElement().satisfies(d -> {
+            assertThat(d.kind()).isEqualTo(DiagnosticKind.DUPLICATE_SIGNATURE);
+            assertThat(d.relativePath()).isEqualTo("duplicate2/SameName.java");
+            assertThat(d.line()).isEqualTo(18);
+        });
+        assertThat(result.parsed().typeDeclaration(later)).isPresent();
+    }
+
+    @Test
+    void sameSignatureInOneTypeIsDistinguishedWithADiagnostic() throws IOException {
+        // 型引数を消すと同じになる2つのメソッド（コンパイルはできないが構文は正しい）
+        source("my dir/A.java", """
+                package a;
+                import java.util.List;
+                class A {
+                    void m(List<String> a) {}
+                    void m(List<Integer> b) {}
+                }
+                """);
+
+        StructureResult result = analyze(Set.of(MethodSelector.parse("a.A#m")));
+
+        // パスの空白は %20 にする（シグネチャは空白を持てない）
+        assertThat(result.methods())
+                .extracting(m -> m.signature().text() + " " + m.implicitRole())
+                .containsExactly("a.A#m(java.util.List) ENTRY_POINT", "a.A@my%20dir/A.java:5#m(java.util.List) NORMAL");
+        assertThat(result.diagnostics())
+                .singleElement()
+                .satisfies(d -> assertThat(d.kind()).isEqualTo(DiagnosticKind.DUPLICATE_SIGNATURE));
+    }
 }

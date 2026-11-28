@@ -30,5 +30,7 @@ public enum DiagnosticKind {
     /** 均等割りに切り替えた（u5）。 */
     EQUAL_SPLIT_FALLBACK,
     /** 対象ルートの外を指す記号リンク、または循環する記号リンクを辿らなかった（NFR5.6）。 */
-    SYMLINK_SKIPPED
+    SYMLINK_SKIPPED,
+    /** シグネチャか型の FQCN が重なったので、後のものを区別した（u2、BR6.5。C7 への互換のある追加）。 */
+    DUPLICATE_SIGNATURE
 }

@@ -33,9 +33,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * ソースに書かれた型の名前を、型引数を消した FQCN（入れ子は {@code $}）にする（BR1.1）。
+ * ソースに書かれた型の名前を、依存 JAR なしで、型引数を消した FQCN（入れ子は {@code $}）にする（BR6.2）。
  *
- * <p>u1 の最小の解決：入れ子の型・同じファイルの型・単一の import・同じパッケージ・オンデマンドの import・{@code java.lang} の順に探す。ソースにも JDK にもない名前は、書かれたままの名前を返す（型の情報の全体は u2）。
+ * <p>基本型とその配列はそのまま、型変数は最初の上限（なければ {@code java.lang.Object}）。単純名は {@link #resolveSimpleName} の順で探し、決まらなければ書かれたままの名前を返す（呼び出しの解決での精度は u3 が仕上げる）。
  */
 final class TypeNameResolver {
 
@@ -85,6 +85,7 @@ final class TypeNameResolver {
         String first = segments.getFirst();
         Optional<String> base = resolveSimpleName(context, first);
         if (base.isPresent()) {
+            // 限定名（Map.Entry）：先頭の名前を解決し、残りを $ でつないだ入れ子の型にする
             StringBuilder name = new StringBuilder(base.get());
             for (String segment : segments.subList(1, segments.size())) {
                 name.append('$').append(segment);
@@ -92,13 +93,22 @@ final class TypeNameResolver {
             return Optional.of(name.toString());
         }
         if (segments.size() > 1) {
-            return toSourceForm(written).or(() -> isJdkClass(written) ? Optional.of(written) : Optional.empty());
+            // 完全修飾名：ソースか JDK の入れ子の型なら $ 区切りにし、そうでなければ書かれたとおり
+            return Optional.of(
+                    toSourceForm(written).or(() -> toJdkForm(written)).orElse(written));
         }
         return Optional.empty();
     }
 
+    /**
+     * 単純名を BR6.2 の順で解決する：(1) 型変数は {@link #resolveType} が先に扱う、(2) 同じファイルの中の型（入れ子を含む）、(3) 単一の型の
+     * import、(4) 同じパッケージのソースの中の型、(5) {@code java.lang} の型、(6) オンデマンドの import のうち、そのパッケージのソースの中の型、(7)
+     * オンデマンドの import が1つだけならそのパッケージ。
+     *
+     * <p>(7) は推測なので、型の名前の慣例（大文字で始まる）に従う名前だけに当てはめる（変数の名前や、完全修飾名の先頭のパッケージ名を型にしない）。
+     */
     private Optional<String> resolveSimpleName(Node context, String simple) {
-        // 囲む型の入れ子の型（内側から）
+        // (2) 囲む型とその入れ子の型（内側から）
         for (String enclosing : enclosingTypeNames(context)) {
             String candidate = enclosing + "$" + simple;
             if (sourceTypes.contains(candidate)) {
@@ -114,7 +124,7 @@ final class TypeNameResolver {
                 .orElse("");
         List<ImportDeclaration> imports = unit.map(u -> (List<ImportDeclaration>) new ArrayList<>(u.getImports()))
                 .orElse(List.of());
-        // 同じファイルの最上位の型
+        // (2) 同じファイルの最上位の型
         if (unit.isPresent()) {
             for (TypeDeclaration<?> type : unit.get().getTypes()) {
                 if (type.getNameAsString().equals(simple)) {
@@ -122,39 +132,57 @@ final class TypeNameResolver {
                 }
             }
         }
-        // 単一の import
+        // (3) 単一の型の import
         for (ImportDeclaration imp : imports) {
             if (!imp.isAsterisk()
                     && !imp.isStatic()
                     && imp.getName().getIdentifier().equals(simple)) {
                 String name = imp.getNameAsString();
-                return Optional.of(toSourceForm(name).orElse(name));
+                return Optional.of(toSourceForm(name).or(() -> toJdkForm(name)).orElse(name));
             }
         }
-        // 同じパッケージ
+        // (4) 同じパッケージのソースの中の型
         String samePackage = qualify(packageName, simple);
         if (sourceTypes.contains(samePackage)) {
             return Optional.of(samePackage);
         }
-        // オンデマンドの import
-        for (ImportDeclaration imp : imports) {
-            if (imp.isAsterisk() && !imp.isStatic()) {
-                String candidate = imp.getNameAsString() + "." + simple;
-                Optional<String> source = toSourceForm(candidate);
-                if (source.isPresent()) {
-                    return source;
-                }
-                if (isJdkClass(candidate)) {
-                    return Optional.of(candidate);
-                }
-            }
-        }
-        // java.lang
+        // (5) java.lang の型（実行している JDK にあるもの）
         String javaLang = "java.lang." + simple;
         if (isJdkClass(javaLang)) {
             return Optional.of(javaLang);
         }
+        // (6) オンデマンドの import のうち、そのパッケージのソースの中の型
+        List<ImportDeclaration> onDemand = imports.stream()
+                .filter(imp -> imp.isAsterisk() && !imp.isStatic())
+                .toList();
+        for (ImportDeclaration imp : onDemand) {
+            Optional<String> source = toSourceForm(imp.getNameAsString() + "." + simple);
+            if (source.isPresent()) {
+                return source;
+            }
+        }
+        // (7) オンデマンドの import が1つだけならそのパッケージ
+        if (onDemand.size() == 1 && !simple.isEmpty() && Character.isUpperCase(simple.charAt(0))) {
+            String candidate = onDemand.getFirst().getNameAsString() + "." + simple;
+            return Optional.of(toJdkForm(candidate).orElse(candidate));
+        }
         return Optional.empty();
+    }
+
+    /** ドット区切りの名前を、JDK の型の形（入れ子は {@code $}）にする。 */
+    private Optional<String> toJdkForm(String dotted) {
+        String candidate = dotted;
+        int dot = candidate.length();
+        while (true) {
+            if (isJdkClass(candidate)) {
+                return Optional.of(candidate);
+            }
+            dot = candidate.lastIndexOf('.', dot - 1);
+            if (dot <= 0) {
+                return Optional.empty();
+            }
+            candidate = candidate.substring(0, dot) + "$" + candidate.substring(dot + 1);
+        }
     }
 
     /** 囲む型の FQCN（内側から外側へ）。 */
