@@ -134,7 +134,7 @@
 - [x] **Step 11：エントリポイント定義の読み込み（DefinitionLoader）**（BR5.1〜BR5.3、FR1.2、E2、NFR5.5）
   - `cherry.fsa.definition`：`DefinitionLoader.loadEntrypoints(Path) -> List<FeatureDefinition>`。Jackson の YAML で決まった record にだけ読み込む（多態の型の指定を使わない）、タグ（`!!`）を含む入力・10 MB を超える定義ファイルは入力の誤り（10 MB の上限は定義ファイルだけ。`.java` には設けない）、`featureId` の形と一意、`entrypoints` が1件以上、`method` を MethodSelector に読む
   - テスト `YamlDefinitionLoaderTest`：正しい定義、`featureId` の欠落（項目名・理由・直し方つき）、`featureId` の重複、形の誤り、`entrypoints` が空、タグを含む YAML、1つの起点に2機能・1機能に2起点、引数を省いた指定
-- [ ] **Step 12：メソッドの範囲と6区分（StructureAnalyzer）**（BR4.1〜BR4.6、FR2.3〜FR2.6）
+- [x] **Step 12：メソッドの範囲と6区分（StructureAnalyzer）**（BR4.1〜BR4.6、FR2.3〜FR2.6）
   - `cherry.fsa.structure`：`StructureAnalyzer.analyze(List<SourceFile>, Map<String, FileLineProfile>, Set<MethodSelector>) -> StructureResult`。JavaParser（Java 25）で通常のメソッドとコンストラクタの範囲を求め、BR4.2・BR4.3 で振り分け、BR4.4 を確かめ、BR4.5 で ENTRY_POINT / NORMAL を付け、構文解析の失敗は UNPARSED と PARSE_FAILED。`ParsedSources` は JavaParser の構文木を包む不透明な型にする
   - テスト `JavaParserStructureAnalyzerTest`：アノテーション2行・宣言1行・本体3行・閉じ括弧1行でメソッド内のコード7行（FR2.3 の AC）、メソッドの前の Javadoc と空行はそのメソッド（FR2.4 の AC）、フィールドの前のコメントはメソッド外、ファイル末尾のコメントは未帰属、ラムダの行は囲むメソッド、6区分＋未帰属＝ファイル合計、起点の指定に当てはまるメソッドは ENTRY_POINT、構文エラーのファイルは UNPARSED で全行メソッド外
 - [ ] **Step 13：呼び出し箇所の記録（CallGraphBuilder）**（BR6.1・BR6.2、FR3.2・FR3.6）
