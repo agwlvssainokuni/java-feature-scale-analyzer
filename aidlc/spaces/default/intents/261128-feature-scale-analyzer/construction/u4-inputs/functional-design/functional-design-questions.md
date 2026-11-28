@@ -13,7 +13,7 @@ B. Maven と Gradle を実際に動かしてモジュールの一覧を出させ
 C. A に加えて、拾えなかったときのために、モジュールの一覧を設定ファイルで明示するよう求める（明示がなければ入力の誤り）
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q2. [開発] モジュールの名前（`--module` / `--exclude-module` での指定と、出力での表示）
 
@@ -22,7 +22,7 @@ B. ビルドの道具の名前（Maven は `artifactId`、Gradle は `:services:
 C. A と B のどちらで指定してもよい（出力は A）
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q3. [開発] テストコードとみなす場所（FR1.5）
 
@@ -33,7 +33,7 @@ B. 各モジュールの `src/test` だけ
 C. B を既定にし、テストコードとみなすディレクトリのパターンを設定ファイルで足せるようにする
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q4. [開発] 1つのクラス・メソッドに複数の基盤コード定義が当てはまるとき（FR1.3）
 
@@ -44,7 +44,7 @@ B. 当てはまったすべての指定を記録する（レポートでは指�
 C. 粒度の細かいもの（メソッド > クラス > ファイル）を優先して1つだけ記録する
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q5. [開発] 基盤コード定義のクラスのアノテーションの指定（`class: { annotation: ... }`）
 
@@ -53,7 +53,7 @@ B. 解析対象のソースの中のメタアノテーションも推移的に�
 C. アノテーションの単純名（`Configuration`）でも当てはまる
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q6. [開発] 入力の誤りの報告のしかた（FR1.6）
 
@@ -64,4 +64,4 @@ B. 最初の誤り1つだけを表示して終わる（u1 と同じ）
 C. すべての誤りを件数の上限なしで表示する
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A

@@ -240,7 +240,7 @@ features:                       # 必須。1件以上
 # file-schema: 基盤コード定義（YAML。JSON でも同じ構造）
 schemaVersion: "1.0"
 rules:                          # 必須。0件でもよい
-  - id: common-util             # 任意。省略時はファイル内の位置から "rule-<行番号>" を振る
+  - id: common-util             # 任意。省略時は規則の並びの番号から "rule-<番号>"（1 から）を振る（3形式で同じ id になるように。u4 の Functional Design で変更）
     file: "**/common/**/*.java"           # ファイル単位（glob、"/" 区切り）
   - class: { package: cherry.app.common }  # クラス単位：package / fqcn / suffix / annotation のどれか1つ
   - class: { suffix: Util }

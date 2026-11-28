@@ -15101,3 +15101,186 @@
 **Context**: construction > u4-inputs > functional-design > functional-design-questions.md
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-11-28T17:44:04Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. ファイルを読むだけ (Recommended)","A. ディレクトリの相対パス (Recommended)","A. src/test＋test*・*Test (Recommended)","A. 書いた順で最初の1つ (Recommended)"]
+**Message Id**: 050ba849
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-design-questions.md","entries":{"Q1":"b886b0d546d11636","Q2":"42ca56112dfd63ef","Q3":"9baad24dd1a72263","Q4":"f151754f27098123","Q5":"f5dedeae6e385bd4","Q6":"7e8de10a18462ef9"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T17:44:05Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. Maven / Gradle のサブモジュールをどう検出しますか？（実行時にネットワークへ接続しないことが前提です）
+**Reply**: A. ファイルを読むだけ (Recommended)
+**Options**: ["A. ファイルを読むだけ (Recommended)","B. Maven / Gradle を実行","C. A＋拾えなければ明示を必須"]
+**Recommended**: ["A. ファイルを読むだけ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T17:44:05Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q2. --module / --exclude-module で指定し、出力にも出すモジュールの名前は、どの形にしますか？
+**Reply**: A. ディレクトリの相対パス (Recommended)
+**Options**: ["A. ディレクトリの相対パス (Recommended)","B. ビルドの道具の名前","C. A と B のどちらでも指定可"]
+**Recommended**: ["A. ディレクトリの相対パス"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T17:44:05Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q3. 既定で外すテストコードの場所は、どこまでにしますか？
+**Reply**: A. src/test＋test*・*Test (Recommended)
+**Options**: ["A. src/test＋test*・*Test (Recommended)","B. src/test だけ","C. B＋設定でパターンを追加"]
+**Recommended**: ["A. src/test＋test*・*Test"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T17:44:05Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q4. 1つの対象に複数の基盤コード定義が当てはまるとき、レポートの基盤枠の節にはどの指定を記録しますか？
+**Reply**: A. 書いた順で最初の1つ (Recommended)
+**Options**: ["A. 書いた順で最初の1つ (Recommended)","B. 当てはまったものすべて","C. 細かい粒度を優先"]
+**Recommended**: ["A. 書いた順で最初の1つ"]
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T18:31:47Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 直接付いたものを FQCN で (Recommended)","A. 最大 20 件まとめて (Recommended)"]
+**Message Id**: 703f45ed
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-design-questions.md","entries":{"Q1":"b886b0d546d11636","Q2":"42ca56112dfd63ef","Q3":"9baad24dd1a72263","Q4":"f151754f27098123","Q5":"f5dedeae6e385bd4","Q6":"7e8de10a18462ef9"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T18:31:47Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q5. 基盤コード定義の class: { annotation: ... } は、クラスのどのアノテーションと比べますか？
+**Reply**: A. 直接付いたものを FQCN で (Recommended)
+**Options**: ["A. 直接付いたものを FQCN で (Recommended)","B. メタアノテーションもたどる","C. 単純名でも当てはめる"]
+**Recommended**: ["A. 直接付いたものを FQCN で"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T18:31:47Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q6. 定義ファイルや設定ファイルに複数の誤りがあるとき、どう報告しますか？
+**Reply**: A. 最大 20 件まとめて (Recommended)
+**Options**: ["A. 最大 20 件まとめて (Recommended)","B. 最初の1つだけ","C. 上限なしですべて"]
+**Recommended**: ["A. 最大 20 件まとめて"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:32:02Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-design-questions.md
+**Context**: construction > u4-inputs > functional-design > functional-design-questions.md
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T18:32:08Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1〜Q4: すべて A（ファイルを読むだけ・相対パス・src/test＋test*・*Test・書いた順で最初の1つ）
+**Unit**: u4-inputs
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T18:32:12Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q5〜Q6: すべて A（直接付いたアノテーションを FQCN で・最大 20 件まとめて）
+**Unit**: u4-inputs
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T18:34:24Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Context**: construction > u4-inputs > functional-design > rules.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T18:34:44Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+**Context**: construction > u4-inputs > functional-design > entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:34:52Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+**Context**: construction > u4-inputs > functional-design > entities.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T18:35:22Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+**Context**: construction > u4-inputs > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T18:35:25Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/traceability.json
+**Context**: construction > u4-inputs > functional-design > traceability.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T18:35:34Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/traceability.json
+**Context**: construction > u4-inputs > functional-design > traceability.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:35:41Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/contract-design/contract-summary.md
+**Context**: inception > contract-design > contract-summary.md
+**Summary Authorization Id**: 935d3169a27649b8c116ced433ced15c477d4b44075fd403a992bd7e933e9dca
+
+---
