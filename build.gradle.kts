@@ -88,7 +88,7 @@ configurations.runtimeClasspath {
 }
 
 // 同梱する依存が、許可した一覧（gradle/runtime-dependency-allowlist.csv）と一致することを確かめる（cicd-pipeline.md 4）
-val checkRuntimeDependencyAllowlist by tasks.registering {
+val checkRuntimeDependencyAllowlist = tasks.register("checkRuntimeDependencyAllowlist") {
     group = "verification"
     description = "runtimeClasspath の依存が許可した一覧にあり、版が一致し、選んだライセンスが書かれていることを確かめる。"
     val allowlistFile = layout.projectDirectory.file("gradle/runtime-dependency-allowlist.csv")
