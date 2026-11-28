@@ -146,7 +146,7 @@
 
 ### ③出力と表示
 
-- [ ] **Step 15：実行と実行ディレクトリ（RunStore）**（BR9.1、FR5.1、NFR5.7、NFR7.9）
+- [x] **Step 15：実行と実行ディレクトリ（RunStore）**（BR9.1、FR5.1、NFR5.7、NFR7.9）
   - `cherry.fsa.run`：`RunStore.createRun(EffectiveSettings) -> Run`。時刻（`Clock`）と乱数（`RandomGenerator`）を外から受け取り、runId を作る。出力先を正規化し、既存の実行ディレクトリは上書きしない（乱数を3回まで作り直す）。中間データの書き出しは u5
   - テスト `FileSystemRunStoreTest`：runId の形、固定の時刻と乱数で同じ runId、既存のディレクトリと重なれば作り直す、出力先の `..` を正規化して下にだけ作る、作れないときの FsaInputException
 - [ ] **Step 16：文言（Messages）と md の出力（ReportWriter）**（BR9.2〜BR9.4、FR5.5 の2節、FR4.6 の丸めの注記）
