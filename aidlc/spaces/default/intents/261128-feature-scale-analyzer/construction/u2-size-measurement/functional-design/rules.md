@@ -38,9 +38,8 @@ rules:
     applies_to: FileLineProfile
     trigger: テキストブロックの中の行
     logic: >
-      IF 行が空白だけ THEN BLANK ELSE CODE（Q1）。FR2.1 の本文と受け入れ基準は「テキストブロックの中の空行は CODE」だが、
-      仮定 A-01（cloc と食い違えば cloc に合わせて直す）に従ってこの規則で置き換える。cloc は空白だけの行を文字列の中でも blank と数えるため。
-      FR2.1 の受け入れ基準の該当の項目（テキストブロックの中の空行 → CODE）は、この Unit のテストでは BLANK として確かめる。
+      IF 行が空白だけ THEN BLANK ELSE CODE（Q1）。仮定 A-01（cloc と食い違えば cloc に合わせて直す）に従う。
+      cloc は空白だけの行を文字列の中でも blank と数えるため。requirements.md の FR2.1 と A-01 も、ご本人の了解を得てこの扱いに直した。
     violation: なし
     source: FR2.1（仮定 A-01 による調整）
   - id: BR1.4

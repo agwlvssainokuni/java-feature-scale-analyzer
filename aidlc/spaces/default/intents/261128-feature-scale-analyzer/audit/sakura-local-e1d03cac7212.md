@@ -13662,3 +13662,80 @@
 **Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T15:48:28Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: requirements.md の FR2.1（テキストブロックの中の空行は CODE）を、u2 の設計（BLANK）に合わせて直すか
+**Options**: 直す,そのまま残す
+**Unit**: u2-size-measurement
+**Question Id**: 6489a81c
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:0ce03aa444b07abd3b5a020b7e6184fd145e3fe3f5fc2b287e20bbf7caa6a162
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T15:52:52Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: typed
+**Message Id**: 9123bf90
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md","entries":{"Q1":"13f70bacf0cba230","Q2":"4606c93523ffc004","Q3":"0624f1da1406b545","Q4":"aaa4d07603af3bf9","Q5":"a0e6265dedb2a4e0","Q6":"240ade105799c956"}}
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T15:53:00Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: ok（直す）
+**Unit**: u2-size-measurement
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:53:09Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/requirements-analysis/requirements.md
+**Context**: inception > requirements-analysis > requirements.md
+**Summary Authorization Id**: 76b8734a63b523b13e3c398853537a5c510f1b05dc487e6d927a5843c40f15dd
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:53:12Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/requirements-analysis/requirements.md
+**Context**: inception > requirements-analysis > requirements.md
+**Summary Authorization Id**: 76b8734a63b523b13e3c398853537a5c510f1b05dc487e6d927a5843c40f15dd
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T15:53:15Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:53:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/rules.md
+**Context**: construction > u2-size-measurement > functional-design > rules.md
+
+---
