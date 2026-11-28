@@ -20,7 +20,7 @@ components:
       到達の種別（ENTRY_POINT / DIRECT / IMPLICIT_CLASS_FALLBACK）の列挙と優先順位も持つ。
       按分の入力（AllocationInput）を値の型として持つ：ファイルごとの6区分の行数と解析の状態、
       メソッドごとの行数と所属ファイル・宣言する型・implicitRole、機能ごとの到達（featureId・シグネチャ・
-      到達の種別・呼び出し回数）、機能の一覧、基盤コードの指定（粒度とパターン）。どれも ID（featureId・
+      到達の種別・呼び出し回数）、機能の一覧、基盤コードの指定（粒度とパターン）、この按分の実行ID（runId）と按分方式。どれも ID（featureId・
       シグネチャ・パス・ruleId）を値として持ち、他の部品のエンティティを参照しない。
       analyze では Cli が各部品の結果からこの値を組み立て、report では RunStore が中間データから同じ値を組み立てる。
     responsibilities:
@@ -381,10 +381,7 @@ components:
       - name: AllocationResult
         identifier: runId
         attributes: [runId, allocationMode, perFeatureTotals, perFeatureBreakdown, bucketTotals, grandTotals, reconciliationStatus, reconciliationDiff, equalSplitFallbacks]
-        references:
-          - entity: Run
-            owned_by: RunStore
-            relationship: 1回の実行に1つの按分の結果がある
+        # runId は AllocationInput から受け取った値として持ち、RunStore の Run は参照しない
       - name: AllocationShare
         identifier: runId + target + signature-or-path
         attributes: [target, featureId, signature, relativePath, counts, shareKind, matchedRuleId]
@@ -559,7 +556,7 @@ graph LR
 | CallSite | CallGraphBuilder | callSiteId | callSiteId, caller, callee, relativePath, line, column, dispatchTargetCount | MethodUnit |
 | UnresolvedCall | CallGraphBuilder | callSiteId | callSiteId, caller, expressionText, reason, relativePath, line | MethodUnit |
 | FeatureReach | ReachabilityAnalyzer | featureId + signature | featureId, signature, reachKind, callCount, shortestPath | FeatureDefinition, MethodUnit |
-| AllocationResult | AllocationEngine | runId | runId, allocationMode, perFeatureTotals, perFeatureBreakdown, bucketTotals, grandTotals, reconciliationStatus, reconciliationDiff, equalSplitFallbacks | Run |
+| AllocationResult | AllocationEngine | runId | runId, allocationMode, perFeatureTotals, perFeatureBreakdown, bucketTotals, grandTotals, reconciliationStatus, reconciliationDiff, equalSplitFallbacks | なし（runId は AllocationInput から受け取った値として持つ） |
 | AllocationShare | AllocationEngine | runId + target + signature-or-path | target, featureId, signature, relativePath, counts, shareKind, matchedRuleId | AllocationResult（featureId・signature・ruleId は値として持つ） |
 | Run | RunStore | runId | runId, rulesetVersion, startedAt, toolVersion, sourceRunId, runDirectory, entrypointDefinitionDigest | なし |
 | EntrypointCandidate | EntrypointSuggester | signature | signature, triggerAnnotation, suggestedFeatureId | MethodUnit |
