@@ -106,7 +106,7 @@
 - [x] **Step 8：implicitRole の仕上げ（StructureAnalyzer）**（BR4.1〜BR4.4・BR6.3、FR2.5）
   - Spring の標準の印（Component・Service・Repository・Controller・RestController・ControllerAdvice・RestControllerAdvice・Configuration・SpringBootApplication）と、ソースの中で印が付いたアノテーション型（推移的に）で isSpringComponent を決める。INJECT_CONSTRUCTOR・GETTER_SETTER（厳密）を判定する
   - テスト：FR2.5 の受け入れ基準（単純な getter・ログを含む getter・@Service の引数つきコンストラクタ・起点に指定した getter → GETTER_SETTER・NORMAL・INJECT_CONSTRUCTOR・ENTRY_POINT）、@Autowired のコンストラクタ、独自の印のクラス、流れるような setter と is* で boolean 以外は NORMAL、static の getter は NORMAL
-- [ ] **Step 9：既定の文字コードを使わない ArchUnit の規則**（NFR4.2・NFR4.3）
+- [x] **Step 9：既定の文字コードを使わない ArchUnit の規則**（NFR4.2・NFR4.3）
   - `ArchitectureRulesTest` に、`cherry.fsa.linecount` と `cherry.fsa.structure` が、文字コードを指定しない `String(byte[])`・`String.getBytes()`・`FileReader`・`FileWriter`・`Files.readString(Path)` の引数1つの版・`InputStreamReader(InputStream)` を使わない規則を足す
 - [ ] **Step 10：cloc との比較のテスト**（BR7.1・BR7.2、NFR2.1〜NFR2.3）
   - 手元の cloc 2.12 で、Step 1 のファイルのフィクスチャと、`ByteFixtures` が作るバイト列のファイルを数え、`src/test/resources/cloc/expected.csv`（1行目に cloc の版、列：`path,code,comment,blank`）を作る。cloc と意図して違う場合を `src/test/resources/cloc/known-differences.csv`（列：`path,bucket,reason`）に書く

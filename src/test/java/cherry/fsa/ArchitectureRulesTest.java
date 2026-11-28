@@ -28,6 +28,12 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -188,6 +194,32 @@ class ArchitectureRulesTest {
                 .should()
                 .dependOnClassesThat(network)
                 .because("実行中にネットワークへ接続しない（NFR5.1、project.md の Forbidden）")
+                .check(classes);
+    }
+
+    @Test
+    void measurementDoesNotUseThePlatformDefaultCharset() {
+        // NFR4.2・NFR4.3：計測の部品は、OS の既定の文字コードを使う API を使わない（文字列への変換は UTF-8 を明示する）
+        noClasses()
+                .that()
+                .resideInAnyPackage(ROOT + ".linecount..", ROOT + ".structure..")
+                .should()
+                .callConstructor(String.class, byte[].class)
+                .orShould()
+                .callConstructor(String.class, byte[].class, int.class, int.class)
+                .orShould()
+                .callMethod(String.class, "getBytes")
+                .orShould()
+                .dependOnClassesThat()
+                .areAssignableTo(FileReader.class)
+                .orShould()
+                .dependOnClassesThat()
+                .areAssignableTo(FileWriter.class)
+                .orShould()
+                .callMethod(Files.class, "readString", Path.class)
+                .orShould()
+                .callConstructor(InputStreamReader.class, InputStream.class)
+                .because("3 つの OS で同じ結果にするため、既定の文字コードに頼らない（NFR4.2・NFR4.3）")
                 .check(classes);
     }
 
