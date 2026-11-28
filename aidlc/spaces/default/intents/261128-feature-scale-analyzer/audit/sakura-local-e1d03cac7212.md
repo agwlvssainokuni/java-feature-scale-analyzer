@@ -7272,3 +7272,213 @@
 **Summary Authorization Id**: 303e8f984adeb83b7ee449fc0589d8f9ba1ddd890bd093f9e8a626832009b237
 
 ---
+
+## Stage Output Amended
+**Timestamp**: 2026-11-28T12:53:29Z
+**Event**: STAGE_OUTPUT_AMENDED
+**Stage**: units-generation
+**Validation Basis**: {"graphContract":"sha256:baf39a0a351356930786ca985bbb7c5893e8db3e93715525a8e909b629765ee7","inputs":[{"artifact":"components","contentHash":"sha256:f97bf1dc272c1fc50ebf1fd6c86fbed9a385b663ca415775a47ba3f1644e9b4d","instanceCount":1,"presentCount":1,"producer":"domain-design","required":true,"structureHash":"sha256:74cc8fcb80c067aa02b0eadeadedef97baa26b2e4fb4063e243b60e90d069b44"},{"artifact":"decisions","contentHash":"sha256:981b106eda9beafbd5825c0c4d7afb80a985a781c5bd7000dc92da1a1470d16d","instanceCount":1,"presentCount":1,"producer":"domain-design","required":false,"structureHash":"sha256:05f0ae0be50b906ea5d8b8fdc36b3febc802575ba5b46b48ffe037880af364c1"},{"artifact":"requirements","contentHash":"sha256:ffaa1e6aa1661f013a2b73f39c12f0ebffbc2153686de1bd7c1c571fa55f4043","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:b319e7cc5f8086103577ac27fc9c8fdf72d8863adfdd22c060a1bf1b4c47f363"}],"outputs":[{"artifact":"traceability","contentHash":"sha256:bf8749ebf25f09a70444fce378d7d993d97462b5728e1fd1d5fef8d8032c8c72","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:9c6b815b854fbfcd3f6311c51dad778c1680cbee21b4959986cca2d9eb43ad13"},{"artifact":"unit-of-work-dependency","contentHash":"sha256:d64b5bdac2ca5739fc338a658ec0e61fa5eb8b4d143ca113c2e8b55115bbb9c7","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:f1c4531e395bb506f9bece0bd8f82bb43fb8aa7dcffd7cd37855a7c41eaece54"},{"artifact":"unit-of-work-story-map","contentHash":"sha256:cae8aeb7a312e28d64e26f0a96b946a4354615b62f0de96010e4f2c84dc9c484","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:5bf203dec40d0e514ce6da025358fc33bb209373390d37e9f4fb3b30d7230fcb"},{"artifact":"unit-of-work","contentHash":"sha256:3352d4b0ab6801972123bf2d615025801256d763e0eab0f927b133d995432419","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:a07ac8e4731ed2656f95434df2137721d2541f4de5cda9963173bc38c36d2575"}],"projectType":"greenfield","schema":3}
+**Message Id**: b1808637
+**Details**: changed before the person's next message after b1808637; receipt renewed
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:53:58Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:54:02Z
+**Event**: DECISION_RECORDED
+**Stage**: contract-design
+**Decision**: Q1, Q2, Q3, Q4
+**Options**: Q1: A. パッケージで分け境界をテストで検出 / B. Gradle サブプロジェクト / C. JPMS / D. Not yet defined,Q2: A. schemaVersion を持ち互換のない版は読まない / B. 版を持たない / C. Not yet defined,Q3: A. ここで外部契約として決める / B. u4 の Functional Design / C. Not yet defined,Q4: A. 続けられない誤りは例外・続けられる問題は記録 / B. すべて例外 / C. Not yet defined
+**Question Id**: dc74a469
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:fa8d4645fff1825d7c6c3987aae9c57cec3f9fa0e38a752e207e37b92fa03a66
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T12:57:10Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. パッケージ＋テストで検出 (Recommended)","A. schemaVersion を持つ (Recommended)","A. ここで外部契約として (Recommended)","A. 2種類に分ける (Recommended)"]
+**Message Id**: 1aefe2af
+**Open Questions**: 85aa2804, 407737ef, dc74a469
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/contract-design/contract-design-questions.md","entries":{"Q1":"68f4fbf89bf52afb","Q2":"4cd6436e0bc6b4a3","Q3":"57c806147d04d1a0","Q4":"9f65ec1a35fca6bc","Q5":"ca399e8125050879"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:57:11Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q1. 部品どうしの境界を、どう作り、どう守りますか？
+**Reply**: A. パッケージ＋テストで検出 (Recommended)
+**Options**: ["A. パッケージ＋テストで検出 (Recommended)","B. Gradle サブプロジェクト","C. JPMS","D. Not yet defined"]
+**Recommended**: ["A. パッケージ＋テストで検出"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:57:11Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q2. ツールの版が上がり中間データの形が変わったとき、report コマンドはどう扱いますか？
+**Reply**: A. schemaVersion を持つ (Recommended)
+**Options**: ["A. schemaVersion を持つ (Recommended)","B. 版を持たない","C. Not yet defined"]
+**Recommended**: ["A. schemaVersion を持つ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:57:11Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q3. 定義ファイルと設定ファイルの項目名や形（スキーマ）は、どこで決めますか？（要件定義では Functional Design で決める予定でした）
+**Reply**: A. ここで外部契約として (Recommended)
+**Options**: ["A. ここで外部契約として (Recommended)","B. u4 の Functional Design","C. Not yet defined"]
+**Recommended**: ["A. ここで外部契約として"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:57:11Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q4. 部品の境界で問題が起きたとき、どう伝えますか？
+**Reply**: A. 2種類に分ける (Recommended)
+**Options**: ["A. 2種類に分ける (Recommended)","B. すべて例外","C. Not yet defined"]
+**Recommended**: ["A. 2種類に分ける"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T12:57:16Z
+**Event**: QUESTION_ANSWERED
+**Stage**: contract-design
+**Details**: Q1: A. パッケージ＋テストで検出 (Recommended); Q2: A. schemaVersion を持つ (Recommended); Q3: A. ここで外部契約として (Recommended); Q4: A. 2種類に分ける (Recommended)
+**Person Reply**: A. パッケージ＋テストで検出 (Recommended)\nA. schemaVersion を持つ (Recommended)\nA. ここで外部契約として (Recommended)\nA. 2種類に分ける (Recommended)
+**Message Id**: 1aefe2af
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:57:17Z
+**Event**: DECISION_RECORDED
+**Stage**: contract-design
+**Decision**: Q5
+**Options**: A. lowerCamelCase,B. snake_case,C. Not yet defined
+**Question Id**: f854a2dc
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:01a0746f572167633063cc7a1649e1d23ac17035d9c38952e3047b55c2554984
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:00:04Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. lowerCamelCase (Recommended)"]
+**Message Id**: 0e036ed3
+**Open Questions**: 85aa2804, 407737ef, dc74a469, f854a2dc
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/contract-design/contract-design-questions.md","entries":{"Q1":"68f4fbf89bf52afb","Q2":"4cd6436e0bc6b4a3","Q3":"57c806147d04d1a0","Q4":"9f65ec1a35fca6bc","Q5":"ca399e8125050879"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:00:05Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q5. jsonl / json と中間データの項目名（キー）を、どう書きますか？（csv の列名は英語と決まっています）
+**Reply**: A. lowerCamelCase (Recommended)
+**Options**: ["A. lowerCamelCase (Recommended)","B. snake_case","C. Not yet defined"]
+**Recommended**: ["A. lowerCamelCase"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T13:00:09Z
+**Event**: QUESTION_ANSWERED
+**Stage**: contract-design
+**Details**: Q5: A. lowerCamelCase (Recommended)
+**Person Reply**: A. lowerCamelCase (Recommended)
+**Message Id**: 0e036ed3
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:00:19Z
+**Event**: DECISION_RECORDED
+**Stage**: contract-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/contract-design/contract-design-questions.md
+**Question Id**: fb47eb14
+**Question Type**: summary-confirmation
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:3ec08d37bb5a43d0b1313809459b774bf5c9a5bb86f5858264fb0de2a27d5d04
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:02:35Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 26adf0db
+**Open Questions**: 85aa2804, 407737ef, dc74a469, f854a2dc, fb47eb14
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/contract-design/contract-design-questions.md","entries":{"Q1":"68f4fbf89bf52afb","Q2":"4cd6436e0bc6b4a3","Q3":"57c806147d04d1a0","Q4":"9f65ec1a35fca6bc","Q5":"ca399e8125050879","Consolidated Summary Confirmation":"acacba603023f1ff"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:02:36Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: - Unit の間の境界：部品ごとにパッケージで分け、外にはインターフェースと record だけ。違反は ArchUnit のテストで検出\n- 中間データの形の版：schemaVersion を持ち、互換のない版は report が理由つきで読まない。項目の追加は互換\n- 定義ファイルと設定ファイルのスキーマ：ここで外部契約として決める\n- 境界でのエラー：続けられない誤りは例外で Cli へ、続けられる問題は結果に記録して続行\n- 項目名：lowerCamelCase（csv の列名も同じ）\n\nDoes this all look correct before I generate the artifact?
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T13:02:44Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: contract-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/contract-design/contract-design-questions.md
+**Questions SHA-256**: 9d3220eee2d161989f5ab255aa9a699c4bd0a68c7d0da13f6700c85c6c4ab867
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 26adf0db
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 935d3169a27649b8c116ced433ced15c477d4b44075fd403a992bd7e933e9dca
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T13:04:09Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/contract-design/contract-summary.md
+**Context**: inception > contract-design > contract-summary.md
+**Summary Authorization Id**: 935d3169a27649b8c116ced433ced15c477d4b44075fd403a992bd7e933e9dca
+
+---
