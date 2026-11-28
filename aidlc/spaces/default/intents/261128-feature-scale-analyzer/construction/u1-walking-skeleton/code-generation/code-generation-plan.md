@@ -125,7 +125,7 @@
 
 ### ①規模計測
 
-- [ ] **Step 9：行の分類（LineClassifier）**（BR3.1・BR3.2、FR2.1・FR2.2、`functional-spec.md` ST1）
+- [x] **Step 9：行の分類（LineClassifier）**（BR3.1・BR3.2、FR2.1・FR2.2、`functional-spec.md` ST1）
   - `cherry.fsa.linecount`：インターフェース `LineClassifier`（`classify(SourceFile, byte[]) -> FileLineProfile`）と状態機械の実装。改行は LF と CRLF の両方で行を区切る（境界の仕上げは u2）
   - テスト `StateMachineLineClassifierTest`：文字列の中の `//` は CODE、行末コメント付きは CODE、閉じていないブロックコメントの続きは COMMENT、空白だけは BLANK、エスケープした `\"`、最終行に改行がない／あるファイルの合計＝物理行数、空のファイルは 0 行
 - [ ] **Step 10：対象ファイルの列挙（ProjectScanner）**（BR2.1・BR2.2、NFR5.6、NFR4 の一部）
