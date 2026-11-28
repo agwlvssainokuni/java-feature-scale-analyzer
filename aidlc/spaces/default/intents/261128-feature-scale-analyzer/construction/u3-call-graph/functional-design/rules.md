@@ -147,7 +147,9 @@ rules:
     category: calculation
     applies_to: UnresolvedCall
     trigger: BR4.1 の結果が空
-    logic: 例：インターフェースの実装がソースになく、依存 JAR にあるとき
+    logic: >
+      例：インターフェースの実装がソースになく、依存 JAR にあるとき。
+      ただし、ソースの中の実装がラムダ・無名クラス・ローカルクラスだけのとき（ソースの関数型インターフェースなど）は、未解決にしない（その本体の行と呼び出しは、作った場所の囲むメソッドからすでにたどられるため。BR3.1）。CallSite も作らない。
     violation: なし
     source: FR3.4、FR3.6
 

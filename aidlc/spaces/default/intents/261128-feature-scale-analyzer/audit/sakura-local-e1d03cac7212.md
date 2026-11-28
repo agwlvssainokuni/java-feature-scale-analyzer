@@ -18352,3 +18352,44 @@
 **Context**: construction > u3-call-graph > functional-design > rules.md
 
 ---
+
+## Error Logged
+**Timestamp**: 2026-11-28T20:03:18Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-state
+**Command**: aidlc-state engine state unit complete --stage functional-design --unit u3-call-graph
+**Error**: Refusing to complete unit "u3-call-graph" for "functional-design": its review (iteration 2) was requested before its outputs changed, so request it again with `aidlc engine log review --stage functional-design --reviewer aidlc-architecture-reviewer-agent --unit u3-call-graph --iteration 2` and record the verdict with the same command plus `--verdict <READY|NOT-READY>`. If their message f9d687dd (sent 2026-11-28T19:55:51Z) or b5d74ff9 (sent 2026-11-28T19:52:10Z) or fad204bf (sent 2026-11-28T18:56:12Z) or 818b76ce (sent 2026-11-28T18:40:59Z) or b590beb0 (sent 2026-11-28T18:38:22Z) or 703f45ed (sent 2026-11-28T18:31:46Z) or 050ba849 (sent 2026-11-28T17:44:04Z) or 5bbac8c7 (sent 2026-11-28T16:02:12Z) or 9123bf90 (sent 2026-11-28T15:52:52Z) or fed40015 (sent 2026-11-28T15:39:06Z) or fa12eb76 (sent 2026-11-28T15:37:51Z) asked for it, run the same command with --message <id>. Otherwise: If the person says to go on without this review, run this completion again with --message <id>, the message they said it in. Their approval (the Unit checkpoint's `verify --over-unfinished-review`, or the stage gate) goes over the review.
+
+---
+
+## Error Logged
+**Timestamp**: 2026-11-28T20:03:23Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-log
+**Command**: aidlc-log engine log review --stage functional-design --reviewer aidlc-architecture-reviewer-agent --unit u3-call-graph --iteration 2 --retry-pending --project-dir <project-dir>
+**Error**: Refusing review retry for "functional-design": declared artifacts no longer match the bytes from REVIEW_REQUESTED iteration 2. A retry re-dispatches that exact request and cannot rebaseline changed content. Restore the requested artifact bytes before retrying. It never got a verdict, so request it again instead: `aidlc engine log review --stage functional-design --reviewer aidlc-architecture-reviewer-agent --unit u3-call-graph --iteration 2 --project-dir /Users/agawa/Documents/project/git/java-feature-scale-analyzer`.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-28T20:03:34Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-call-graph
+**Iteration**: 2
+**Artifact Fingerprint**: sha256:7a335a4700d9ca0a49ddf117d67fb9a10ab0049a5da71207b15ae27688a3cbe7
+**Request Id**: review:2b5ea10ea5e5f9dcc5f7c70783479dd7
+**Replaces Request Id**: review:0dfd7cc98700c0f966b16799b74435dc
+**Review File**: .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.2b5ea10ea5e5f9dcc5f7c70783479dd7.review.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:03:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
