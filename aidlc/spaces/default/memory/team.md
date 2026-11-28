@@ -15,6 +15,8 @@
 - コミットメッセージは日本語で書きます（`project.md` に記録済み）。
 - **Integration branch**: main
 
+- .idea/ の変更（IntelliJ IDEA の共有の設定）もコミットする。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:code-generation:f78d1e25be07421e333783bd1ed5fbb9a740b4bbe728977a5e5f8246e457fb31 -->
+
 ## Walking Skeleton
 
 **最初に、端から端まで通る細い一本を作ります。** 選択中のスコープ `mvp` の既定（`skeleton: on`）と、スコープ定義（scope-document.md「作る順番の方針」）に一致します。
@@ -64,6 +66,10 @@ Java と Gradle 向けに次の道具と約束を使います。道具の設定�
 - 文字コードと改行：ソースは UTF-8、改行は LF に統一し、`.editorconfig` と `.gitattributes` で固定します（3 つの OS で開発・実行するため。制約 C-07）。
 - ビルド設定：Gradle Kotlin DSL（制約 C-03）。Gradle Wrapper（`gradlew`）を同梱し、依存のバージョンは Version Catalog（`gradle/libs.versions.toml`）にまとめ、Java のバージョンは toolchain で 25 に固定します（制約 C-01）。
 - ビルド時だけ使う道具（Spotless、palantir-java-format、Error Prone、JaCoCo など）は配布物に含めないため、ライブラリのライセンス制約の対象外です（Q8）。
+- テストのフィクスチャの .java ファイルにもライセンスヘッダーを付ける（Spotless で抜けを検出し、フィクスチャのコードの形は整形しない）。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:code-generation:06eef5962a20d101d55b51483e1fba0b404c70d05c222574dc8bcc4629cecc4b -->
+
+- Spring Boot の設定は application.properties ではなく application.yml に書く。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:code-generation:f812fbf39773b1d042a9da03975f0996fbc93c2ba0cc3be6cc6cd27f1b2e77ce -->
+
 ## Forbidden
 
 <!-- Team-specific forbidden patterns -->
