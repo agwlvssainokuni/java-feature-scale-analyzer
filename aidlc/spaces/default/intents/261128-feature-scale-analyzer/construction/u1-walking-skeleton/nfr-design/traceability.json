@@ -1,0 +1,29 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": ["NFR7.10", "NFR7.11", "NFR5.1", "NFR5.2", "NFR5.3", "NFR8.1", "NFR5.4", "NFR5.5", "NFR5.6", "NFR5.7", "NFR8.2", "NFR8.3", "NFR8.4", "NFR7.1", "NFR7.2", "NFR7.3", "NFR7.4", "NFR7.5", "NFR7.6", "NFR7.7", "NFR7.8", "NFR7.9"],
+  "coverage": [
+    { "id": "NFR7.10", "status": "OK", "target": "performance-design.md：起動を場合ごとに1回、フィクスチャを数ファイルに抑える" },
+    { "id": "NFR7.11", "status": "OK", "target": "performance-design.md：部品のテストは Spring なし、CI のビルドキャッシュ" },
+    { "id": "NFR5.1", "status": "OK", "target": "security-design.md 1：ArchUnit でネットワークの API の参照を禁じる" },
+    { "id": "NFR5.2", "status": "OK", "target": "security-design.md 1：許可した依存の一覧と依存のロック、Web なしの設定、遠隔へのログ送信を使わない" },
+    { "id": "NFR5.3", "status": "OK", "target": "security-design.md 1：実行の前後でファイルの一覧を比べるテスト" },
+    { "id": "NFR8.1", "status": "OK", "target": "scalability-design.md 1・3：部品ごとのパッケージと公開の範囲の ArchUnit の規則" },
+    { "id": "NFR5.4", "status": "OK", "target": "security-design.md 4・observability-design.md 1：詳しいログは --verbose のときだけ標準エラーに、ファイルに書かない" },
+    { "id": "NFR5.5", "status": "OK", "target": "security-design.md 2：決まった型にだけ読み込む、タグは入力の誤り、版を Spring Boot の管理にそろえる、10 MB の上限" },
+    { "id": "NFR5.6", "status": "OK", "target": "security-design.md 3：外を指す記号リンクを辿らない、循環を止める、Windows で作れないときは飛ばす" },
+    { "id": "NFR5.7", "status": "OK", "target": "security-design.md 3：出力先を正規化し、runId はツールが作る" },
+    { "id": "NFR8.2", "status": "OK", "target": "scalability-design.md 1・3：cli と app 以外は Spring を参照しない規則" },
+    { "id": "NFR8.3", "status": "OK", "target": "scalability-design.md 2・3：components.md の依存の向きの ArchUnit の規則" },
+    { "id": "NFR8.4", "status": "OK", "target": "scalability-design.md 4：インターフェースの実装として登録し、偽物に差し替えられる" },
+    { "id": "NFR7.1", "status": "OK", "target": "reliability-design.md 5：テストのステップを実装より前に置き、別々にコミット" },
+    { "id": "NFR7.2", "status": "OK", "target": "reliability-design.md 5：JaCoCo の確認を check に入れる" },
+    { "id": "NFR7.3", "status": "OK", "target": "reliability-design.md 5：GitHub Actions の3 OS の行列" },
+    { "id": "NFR7.4", "status": "OK", "target": "reliability-design.md 2：引数を設定値として読ませない指定とテスト" },
+    { "id": "NFR7.5", "status": "OK", "target": "reliability-design.md 3：ロゴと起動ログを出さず、標準出力を行ごとに比べる" },
+    { "id": "NFR7.6", "status": "OK", "target": "reliability-design.md 1：picocli の終了コードを ExitCodeGenerator で返す" },
+    { "id": "NFR7.7", "status": "OK", "target": "reliability-design.md 4：構文解析の失敗は UNPARSED で続ける" },
+    { "id": "NFR7.8", "status": "OK", "target": "reliability-design.md 4：入力の検証の後に実行ディレクトリを作る" },
+    { "id": "NFR7.9", "status": "OK", "target": "reliability-design.md 5：時刻と乱数を外から渡し、2回の実行を比べる" }
+  ]
+}
