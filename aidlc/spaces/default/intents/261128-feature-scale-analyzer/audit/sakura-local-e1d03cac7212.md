@@ -14569,3 +14569,468 @@
 **Unit**: (missing marker)
 
 ---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-28T16:03:22Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T16:03:23Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Agent
+**Details**: dispatch of aidlc-developer-agent
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:10:33Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:12:54Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:14:30Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:17:38Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:21:33Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:22:09Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:26:43Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:28:25Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:28:53Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:30:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:31:55Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T16:32:35Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Context**: construction > u2-size-measurement > code-generation > code-generation-plan.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-28T16:33:25Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-28T16:33:25Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: a9b6bbd69507e19f6
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T16:34:05Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/traceability.json
+**Context**: construction > u2-size-measurement > code-generation > traceability.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T16:34:11Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/source-manifest.json
+**Context**: construction > u2-size-measurement > code-generation > source-manifest.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T16:34:25Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-summary.md
+**Context**: construction > u2-size-measurement > code-generation > code-summary.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T16:34:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 73652513
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T16:34:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 73652513
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-generation-plan.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T16:34:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 549cf3d7
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T16:34:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 549cf3d7
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/unit-test-instructions.md
+**Duration ms**: 73
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T16:34:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: ccaf08b0
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T16:34:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: ccaf08b0
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/code-summary.md
+**Duration ms**: 72
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T16:34:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: 14d0c468
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T16:34:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: 14d0c468
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/traceability.json
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T16:34:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: 12a27300
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T16:34:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: 12a27300
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u2-size-measurement
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/code-generation/traceability.json
+**Duration ms**: 77
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-28T16:34:31Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-walking-skeleton
+**Checkpoint**: review-receipt
+**Changed**: .github/workflows/ci.yml, src/main/java/cherry/fsa/cli/AnalyzeCommand.java, src/main/java/cherry/fsa/core/DiagnosticKind.java, src/main/java/cherry/fsa/linecount/FileLineProfile.java, src/main/java/cherry/fsa/linecount/StateMachineLineClassifier.java, src/main/java/cherry/fsa/structure/ImplicitRoles.java, src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java, src/main/java/cherry/fsa/structure/MethodCollector.java, src/main/java/cherry/fsa/structure/MethodUnit.java, src/main/java/cherry/fsa/structure/NestingDepth.java (and 12 more)
+**Recorded**: sha256:49ebb18935b6b9f2c8f51594a0fa78d94b0bed787d7f8f30bf50137f344b29bc
+**Current**: sha256:dffd7afec16883cf8e8bf9975ee81a62f23e99c775b2dfa7915b43b8179bd8fe
+**Details**: .github/workflows/ci.yml, src/main/java/cherry/fsa/cli/AnalyzeCommand.java, src/main/java/cherry/fsa/core/DiagnosticKind.java, src/main/java/cherry/fsa/linecount/FileLineProfile.java, src/main/java/cherry/fsa/linecount/StateMachineLineClassifier.java, src/main/java/cherry/fsa/structure/ImplicitRoles.java, src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java, src/main/java/cherry/fsa/structure/MethodCollector.java, src/main/java/cherry/fsa/structure/MethodUnit.java, src/main/java/cherry/fsa/structure/NestingDepth.java (and 12 more) changed after the walking skeleton Unit was reviewed; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-28T16:34:31Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-size-measurement
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:f540ee1467bf0028008e9127a70787faceaa98e4c4640e33e9706c80026528e9
+**Request Id**: review:142209e64ac61acf715c4adaee19923a
+**Source Fingerprint**: 5601a73f482ab9caeb7a6ee849855d5fd8319955c4f7b985f3d8c5691652d856
+**Unit Source Fingerprint**: sha256:2043ad7c8464f518b6c8d33c097b84ba916909fe9ad5b3a238468341a30f86e3
+**Review File**: .aidlc-engine/reviews/code-generation/units/u2-size-measurement/5b2acae71d6d086d/1.142209e64ac61acf715c4adaee19923a.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T16:34:37Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-28T16:34:51Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T16:35:51Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: <project-dir> (unit u2-size-measurement)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T16:35:57Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: . (unit u2-size-measurement)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T16:37:08Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: <project-dir> (unit u2-size-measurement)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T16:37:25Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u2-size-measurement)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T16:37:45Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u2-size-measurement)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T16:38:40Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviews/code-generation/units/u2-size-measurement/5b2acae71d6d086d/1.142209e64ac61acf715c4adaee19923a.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u2-size-measurement > 5b2acae71d6d086d > 1.142209e64ac61acf715c4adaee19923a.review.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-28T16:38:49Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-28T16:38:49Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: ab8f571e48e6c897e
+**Review File Digest**: .aidlc-engine/reviews/code-generation/units/u2-size-measurement/5b2acae71d6d086d/1.142209e64ac61acf715c4adaee19923a.review.md=64ef7005184eda4a246a929b817c5ae2b38ae10b0aa9814c4a3dc930d5e962c6
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-28T16:38:55Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-size-measurement
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:f540ee1467bf0028008e9127a70787faceaa98e4c4640e33e9706c80026528e9
+**Artifact Fingerprint**: sha256:f540ee1467bf0028008e9127a70787faceaa98e4c4640e33e9706c80026528e9
+**Request Id**: review:142209e64ac61acf715c4adaee19923a
+**Request Source Fingerprint**: 5601a73f482ab9caeb7a6ee849855d5fd8319955c4f7b985f3d8c5691652d856
+**Source Fingerprint**: 5601a73f482ab9caeb7a6ee849855d5fd8319955c4f7b985f3d8c5691652d856
+**Source Listing**: sha256:69c47ed8b2a6c9a07878ace260638b01979e8a129af688277990aaedf7b5f5ce
+**Unit Source Fingerprint**: sha256:2043ad7c8464f518b6c8d33c097b84ba916909fe9ad5b3a238468341a30f86e3
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u2-size-measurement/5b2acae71d6d086d/1.json
+**Review Record Digest**: sha256:b8ffee501018449008a0ac38b2a990e1b0b3e71343f59fff14bd098bbe8cc507
+**Testing Contract**: sha256:31f11c5ff56e76ec1237c0a8804477dd85c2fdd2a4890a5fa8afd9a376b887d9
+
+---
+
+## Unit Started
+**Timestamp**: 2026-11-28T16:39:19Z
+**Event**: UNIT_STARTED
+**Stage**: code-generation
+**Unit**: u2-size-measurement
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-11-28T16:39:23Z
+**Event**: UNIT_COMPLETED
+**Stage**: code-generation
+**Unit**: u2-size-measurement
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
