@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ログの出力先は標準エラーの1つだけにする（observability-design.md 2、security-design.md 1）。
+  ファイルや遠隔への出力先は作らない。既定の水準は「出さない」。
+-->
+<configuration>
+    <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.err</target>
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+    <root level="OFF">
+        <appender-ref ref="STDERR"/>
+    </root>
+</configuration>

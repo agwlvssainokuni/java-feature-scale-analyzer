@@ -83,7 +83,7 @@
 
 ### 土台
 
-- [ ] **Step 1：Gradle の土台と起動の骨組み**（NFR7.3・NFR5.2・NFR8.3、team.md の Code Style）
+- [x] **Step 1：Gradle の土台と起動の骨組み**（NFR7.3・NFR5.2・NFR8.3、team.md の Code Style）
   - `gradle wrapper --gradle-version 9.9.0` で Wrapper を作る。`settings.gradle.kts`（`rootProject.name = "feature-scale-analyzer"`）、`build.gradle.kts`（Kotlin DSL、`group = "cherry.fsa"`、`version = "0.1.0-SNAPSHOT"`、toolchain 25）、`gradle/libs.versions.toml`（Version Catalog）
   - 実行時の依存：Spring Boot 4 系のスターター（Web なし。`spring-boot-starter` だけ）・picocli・picocli の Spring Boot 連携・JavaParser・Jackson（databind・YAML）。版は Maven Central で Java 25 で動く最新の安定版を選び、Spring Boot の依存の管理に乗るものはその版に従う（Jackson の各モジュールを含む。`security-design.md` 2）
   - ビルドの道具：Spotless（palantir-java-format・Apache License 2.0 のヘッダーを `gradle/license-header.txt` から付ける）、Error Prone（違反で失敗）、Spring Boot の Gradle プラグイン
