@@ -1,0 +1,9 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u4-inputs",
+  "upstream_ids": ["NFR4","NFR10"],
+  "coverage": [
+    { "id": "NFR4", "status": "OK", "target": "security-requirements.md 3（NFR4.1・NFR4.2・NFR4.3）、tech-stack-decisions.md の glob" },
+    { "id": "NFR10", "status": "OK", "target": "security-requirements.md 1・4（NFR10.1〜NFR10.8）、tech-stack-decisions.md の位置つきの読み込みと pom.xml" }
+  ]
+}
