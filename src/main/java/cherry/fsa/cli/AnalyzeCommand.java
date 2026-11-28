@@ -91,24 +91,71 @@ public final class AnalyzeCommand implements Callable<Integer> {
     /** 総量の不整合の終了コード。 */
     static final int EXIT_RECONCILIATION_NG = 2;
 
-    /** 既定の出力先。 */
-    static final String DEFAULT_OUTPUT_DIR = "./fsa-out";
-
     @Spec
     private CommandSpec spec;
 
-    @Option(names = "--project-root", required = true, paramLabel = "<path>", description = "解析するプロジェクトのルート")
-    private Path projectRoot;
-
-    @Option(names = "--entrypoints", required = true, paramLabel = "<path>", description = "エントリポイント定義（YAML）")
-    private Path entrypoints;
+    // 値は文字列で受け取り、SettingsResolver が設定ファイルの値と同じ決まりで確かめる（BR5.3）。
+    // --project-root と --entrypoints は設定ファイルでも渡せるので、picocli の必須にはせず、決めた後で確かめる（BR5.4）
 
     @Option(
-            names = "--output-dir",
+            names = "--project-root",
             paramLabel = "<path>",
-            defaultValue = DEFAULT_OUTPUT_DIR,
-            description = "出力先（既定：${DEFAULT-VALUE}）")
-    private Path outputDir;
+            description = "解析するプロジェクトのルート（必須。設定ファイルの projectRoot でもよい）")
+    private String projectRoot;
+
+    @Option(
+            names = "--entrypoints",
+            paramLabel = "<path>",
+            description = "エントリポイント定義（YAML / JSON。必須。設定ファイルの entrypoints でもよい）")
+    private String entrypoints;
+
+    @Option(names = "--platform", paramLabel = "<path>", description = "基盤コード定義（YAML / JSON / CSV）")
+    private String platform;
+
+    @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML）。引数が優先する")
+    private String config;
+
+    @Option(names = "--output-dir", paramLabel = "<path>", description = "出力先（既定：./fsa-out）")
+    private String outputDir;
+
+    @Option(
+            names = "--format",
+            paramLabel = "<formats>",
+            description = "出力の形式。jsonl・json・csv・md のカンマ区切り（既定：jsonl,csv,md）")
+    private String format;
+
+    @Option(
+            names = "--allocation",
+            paramLabel = "<mode>",
+            description = "按分方式。EQUAL_REACH か CALL_COUNT（既定：EQUAL_REACH）")
+    private String allocation;
+
+    @Option(names = "--ruleset-version", paramLabel = "<version>", description = "ルールのバージョン（既定：1.0）")
+    private String rulesetVersion;
+
+    @Option(names = "--lang", paramLabel = "<lang>", description = "レポートとターミナル表示の言語。ja か en（既定：ja）")
+    private String lang;
+
+    @Option(names = "--include-tests", description = "テストコード（src/test など）も数える")
+    private boolean includeTests;
+
+    @Option(names = "--module", paramLabel = "<module>", description = "対象のモジュール（くり返し指定できる。入れ子のモジュールを含む）")
+    private List<String> modules;
+
+    @Option(names = "--exclude-module", paramLabel = "<module>", description = "外すモジュール（くり返し指定できる。入れ子のモジュールを含む）")
+    private List<String> excludeModules;
+
+    @Option(
+            names = "--exclude",
+            paramLabel = "<glob>",
+            description = "外すパターン（くり返し指定できる。既定の **/build/**・**/target/** に足す）")
+    private List<String> exclude;
+
+    @Option(
+            names = "--classpath",
+            paramLabel = "<paths>",
+            description = "依存 JAR かそのディレクトリ（OS のパスの区切りで並べる。ディレクトリは直下の *.jar）")
+    private List<String> classpath;
 
     @Option(names = "--verbose", description = "詳しいログを標準エラーに出す")
     private boolean verbose;
@@ -174,17 +221,25 @@ public final class AnalyzeCommand implements Callable<Integer> {
         PrintWriter err = spec.commandLine().getErr();
         Language language = Language.JA;
 
-        // WF1 1：設定を決める（BR10.1）
-        EffectiveSettings settings = settings();
+        // WF1 1〜3：引数と設定ファイルから設定を決める（BR5.1〜BR5.5）
+        SettingsResolver.Result resolved = SettingsResolver.resolve(
+                EffectiveSettings.Command.ANALYZE, arguments(), Path.of("").toAbsolutePath());
+        EffectiveSettings settings = resolved.settings();
         LOG.debug("effective settings: {}", settings);
 
-        // WF1 2・3：定義を読み、対象ファイルを列挙する（入力の誤りはここまでで見つける）
+        // WF1 4・5：定義を読み、モジュールを検出して対象ファイルを列挙する（入力の誤りはここまでで見つける）
         List<FeatureDefinition> features = definitionLoader.loadEntrypoints(settings.entrypointsPath());
-        ScanResult scan = projectScanner.scan(ScanRequest.of(settings.projectRoot()));
+        ScanResult scan = projectScanner.scan(new ScanRequest(
+                settings.projectRoot(),
+                settings.modules(),
+                settings.excludeModules(),
+                settings.exclude(),
+                settings.includeTests()));
 
-        // WF1 4：入力の検証が終わったので実行を作る
+        // WF1 6：入力の検証が終わったので実行を作る
         Run run = runStore.createRun(settings);
-        List<Diagnostic> diagnostics = new ArrayList<>(scan.diagnostics());
+        List<Diagnostic> diagnostics = new ArrayList<>(resolved.diagnostics());
+        diagnostics.addAll(scan.diagnostics());
 
         // WF1 5：①規模計測
         Map<String, FileLineProfile> profiles = new HashMap<>();
@@ -207,7 +262,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
         out.flush();
 
         // WF1 6：②到達解析
-        CallGraph callGraph = callGraphBuilder.build(structure, ClasspathSpec.empty());
+        CallGraph callGraph = callGraphBuilder.build(structure, new ClasspathSpec(settings.classpath()));
         diagnostics.addAll(callGraph.diagnostics());
         ReachResult reach = reachabilityAnalyzer.analyze(callGraph, structure, features);
         diagnostics.addAll(reach.diagnostics());
@@ -234,7 +289,8 @@ public final class AnalyzeCommand implements Callable<Integer> {
         out.flush();
 
         // WF1 7・8：③按分
-        AllocationResult result = allocationEngine.allocate(allocationInput(run, features, profiles, structure, reach));
+        AllocationResult result = allocationEngine.allocate(
+                allocationInput(run, settings.allocationMode(), features, profiles, structure, reach));
         diagnostics.addAll(result.diagnostics());
 
         // WF1 9：md を書く
@@ -243,9 +299,11 @@ public final class AnalyzeCommand implements Callable<Integer> {
             counts.merge(diagnostic.kind(), 1, Integer::sum);
             LOG.debug("diagnostic: {}", diagnostic);
         }
+        // 出力の形式は EffectiveSettings に記録し、u1 の ReportWriter が書ける md だけを渡す（jsonl・json・csv は u5）
+        Set<Format> formats = settings.formats().contains("md") ? Set.of(Format.MD) : Set.of();
         reportWriter.write(
                 new ReportModel(run.runId(), run.rulesetVersion(), run.toolVersion(), run.startedAt(), result, counts),
-                Set.of(Format.MD),
+                formats,
                 language,
                 run.runDirectory());
         String status = result.reconciliation().status().name();
@@ -271,26 +329,32 @@ public final class AnalyzeCommand implements Callable<Integer> {
         return verbose;
     }
 
-    private EffectiveSettings settings() {
-        Map<String, EffectiveSettings.ValueSource> sources = new HashMap<>();
-        sources.put("projectRoot", EffectiveSettings.ValueSource.ARGUMENT);
-        sources.put("entrypoints", EffectiveSettings.ValueSource.ARGUMENT);
-        boolean outputGiven = spec.commandLine().getParseResult().hasMatchedOption("--output-dir");
-        sources.put(
-                "outputDir",
-                outputGiven ? EffectiveSettings.ValueSource.ARGUMENT : EffectiveSettings.ValueSource.DEFAULT);
-        sources.put("allocation", EffectiveSettings.ValueSource.DEFAULT);
-        sources.put("rulesetVersion", EffectiveSettings.ValueSource.DEFAULT);
-        sources.put("lang", EffectiveSettings.ValueSource.DEFAULT);
-        return new EffectiveSettings(
-                EffectiveSettings.Command.ANALYZE,
-                projectRoot.toAbsolutePath().normalize(),
-                entrypoints.toAbsolutePath().normalize(),
-                outputDir,
-                AllocationMode.EQUAL_REACH,
-                "1.0",
-                "ja",
-                sources);
+    /** 引数で指定された値（E4 のキーと config）。指定されなかったものは入れない。 */
+    private Map<String, Object> arguments() {
+        Map<String, Object> values = new HashMap<>();
+        putIfPresent(values, "projectRoot", projectRoot);
+        putIfPresent(values, "entrypoints", entrypoints);
+        putIfPresent(values, "platform", platform);
+        putIfPresent(values, "config", config);
+        putIfPresent(values, "outputDir", outputDir);
+        putIfPresent(values, "format", format);
+        putIfPresent(values, "allocation", allocation);
+        putIfPresent(values, "rulesetVersion", rulesetVersion);
+        putIfPresent(values, "lang", lang);
+        if (includeTests) {
+            values.put("includeTests", true);
+        }
+        putIfPresent(values, "modules", modules);
+        putIfPresent(values, "excludeModules", excludeModules);
+        putIfPresent(values, "exclude", exclude);
+        putIfPresent(values, "classpath", classpath);
+        return values;
+    }
+
+    private static void putIfPresent(Map<String, Object> values, String key, Object value) {
+        if (value != null) {
+            values.put(key, value);
+        }
     }
 
     /**
@@ -313,6 +377,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
     /** ①②の結果から按分の入力を組み立てる（C1。platformRules は空）。 */
     private static AllocationInput allocationInput(
             Run run,
+            AllocationMode allocationMode,
             List<FeatureDefinition> features,
             Map<String, FileLineProfile> profiles,
             StructureResult structure,
@@ -349,6 +414,6 @@ public final class AnalyzeCommand implements Callable<Integer> {
             reaches.add(new AllocationInput.ReachInput(r.featureId(), r.signature(), r.reachKind(), r.callCount()));
         }
         return new AllocationInput(
-                run.runId(), AllocationMode.EQUAL_REACH, featureInputs, files, methods, reaches, List.of(), List.of());
+                run.runId(), allocationMode, featureInputs, files, methods, reaches, List.of(), List.of());
     }
 }

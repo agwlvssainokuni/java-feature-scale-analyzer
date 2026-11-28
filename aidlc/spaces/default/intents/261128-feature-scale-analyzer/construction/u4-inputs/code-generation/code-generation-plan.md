@@ -104,7 +104,7 @@
   - `ModuleResolver`（実際のパスでの対象ルートの内外の判定、"." を必ず含める、SINGLE_MODULE の書き分け、`--module`・`--exclude-module` を入れ子ごと、知らない名前は入力の誤り）。`DefaultProjectScanner` を広げる（既定と指定の glob、テストコードの場所、最も深いモジュールへの帰属、EXCLUDED_BY_DEFAULT、同じファイルは1回）。`Module` に `buildSystems`・`excluded`、`BuildSystem` に MAVEN・GRADLE を足す。u1 の「u4 まで使えない」の内部エラーを外す
   - フィクスチャ：`src/test/resources/fixtures/inputs/` に `maven-multi`・`gradle-multi`（kts と groovy）・`plain`・`test-and-generated`・`build-package`
   - テスト：functional-spec.md 6章の表の各行（FR1.1 の2つの受け入れ基準、FR1.5 の2つの受け入れ基準）、外を指す相対・絶対・記号リンクのモジュール
-- [ ] **Step 8：設定ファイルと優先順位、依存 JAR のディレクトリ（cli）**（FR1.4、BR5.1〜BR5.5、NFR4.3）
+- [x] **Step 8：設定ファイルと優先順位、依存 JAR のディレクトリ（cli）**（FR1.4、BR5.1〜BR5.5、NFR4.3）
   - `ConfigFileReader`（SafeDocuments で E4 を読み、知らないキー・型・値の誤りを集める、パスは設定ファイルの場所から）、`SettingsResolver`（キーごとに引数 > 設定ファイル > 既定値、並びは置き換え、出どころの記録）、`ClasspathExpander`（JAR とディレクトリの直下の `*.jar`、記号リンクの外は警告）
   - `run.EffectiveSettings` を E1・E4 のすべてのキーと `sourceOfEachValue` に広げる（u1 の項目は残す）。`AnalyzeCommand` に E1 の残りのオプション（`--platform`・`--config`・`--format`・`--allocation`・`--ruleset-version`・`--lang`・`--include-tests`・`--module`・`--exclude-module`・`--exclude`・`--classpath`）を足し、`--project-root` と `--entrypoints` は設定ファイルでも渡せるよう picocli の必須を外して BR5.4 で確かめる
   - テスト：FR1.4 の受け入れ基準（設定で EQUAL_REACH、引数で CALL_COUNT → CALL_COUNT で出どころ argument）、並びの置き換え、相対パスの解き方、知らないキー、必須の値がないときの直し方、依存 JAR の並び（`;` と `:`、ディレクトリの直下だけ、辞書順、重複、JAR でないファイル）
