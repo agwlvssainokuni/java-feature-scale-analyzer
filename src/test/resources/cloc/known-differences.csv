@@ -1,0 +1,6 @@
+path,bucket,reason
+generated/Cr.java,code,cloc は単独の CR を行の終わりとみなさず、ファイル全体を 1 行と数える。このツールは Java の言語仕様どおり CR も行の終わりとする（BR1.4）
+generated/Cr.java,comment,cloc は単独の CR を行の終わりとみなさず、コメント行がコード行に含まれてしまう（BR1.4）
+generated/Cr.java,blank,cloc は単独の CR を行の終わりとみなさず、空行がコード行に含まれてしまう（BR1.4）
+generated/Mixed.java,code,cloc は単独の CR を行の終わりとみなさず、CR で区切った行が前後の行とつながる（BR1.4）
+generated/Mixed.java,comment,cloc は単独の CR を行の終わりとみなさず、CR で区切ったコメント行が前後の行とつながる（BR1.4）

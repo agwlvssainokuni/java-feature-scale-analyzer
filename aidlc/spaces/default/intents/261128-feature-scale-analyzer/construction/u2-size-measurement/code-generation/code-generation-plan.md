@@ -108,7 +108,7 @@
   - テスト：FR2.5 の受け入れ基準（単純な getter・ログを含む getter・@Service の引数つきコンストラクタ・起点に指定した getter → GETTER_SETTER・NORMAL・INJECT_CONSTRUCTOR・ENTRY_POINT）、@Autowired のコンストラクタ、独自の印のクラス、流れるような setter と is* で boolean 以外は NORMAL、static の getter は NORMAL
 - [x] **Step 9：既定の文字コードを使わない ArchUnit の規則**（NFR4.2・NFR4.3）
   - `ArchitectureRulesTest` に、`cherry.fsa.linecount` と `cherry.fsa.structure` が、文字コードを指定しない `String(byte[])`・`String.getBytes()`・`FileReader`・`FileWriter`・`Files.readString(Path)` の引数1つの版・`InputStreamReader(InputStream)` を使わない規則を足す
-- [ ] **Step 10：cloc との比較のテスト**（BR7.1・BR7.2、NFR2.1〜NFR2.3）
+- [x] **Step 10：cloc との比較のテスト**（BR7.1・BR7.2、NFR2.1〜NFR2.3）
   - 手元の cloc 2.12 で、Step 1 のファイルのフィクスチャと、`ByteFixtures` が作るバイト列のファイルを数え、`src/test/resources/cloc/expected.csv`（1行目に cloc の版、列：`path,code,comment,blank`）を作る。cloc と意図して違う場合を `src/test/resources/cloc/known-differences.csv`（列：`path,bucket,reason`）に書く
   - テスト `ClocComparisonTest`：保存した結果との比較（一覧にない違いで失敗、一覧の行に理由がない・ファイルがない・実際には違いがない行で失敗）。cloc がパスにあれば実物とも比べ、版が違えば記録に出す。環境変数 `FSA_REQUIRE_CLOC=true` のときは、cloc が見つからない・実行できなければ失敗にする（インフラのレビューの指摘）。`FSA_CLOC_LIVE=false` のときは実物との比較を飛ばす
 - [ ] **Step 11：CI に版を固定した cloc を入れる**（NFR2.2、`cicd-pipeline.md` 1）
