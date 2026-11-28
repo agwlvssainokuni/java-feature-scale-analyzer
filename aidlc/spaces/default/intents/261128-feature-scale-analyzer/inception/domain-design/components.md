@@ -18,9 +18,15 @@ components:
       枠の種類は 機能 / PLATFORM / UNREACHED / UNATTRIBUTED / UNPARSED。
       implicitRole（ENTRY_POINT / INJECT_CONSTRUCTOR / GETTER_SETTER / NORMAL）と
       到達の種別（ENTRY_POINT / DIRECT / IMPLICIT_CLASS_FALLBACK）の列挙と優先順位も持つ。
+      按分の入力（AllocationInput）を値の型として持つ：ファイルごとの6区分の行数と解析の状態、
+      メソッドごとの行数と所属ファイル・宣言する型・implicitRole、機能ごとの到達（featureId・シグネチャ・
+      到達の種別・呼び出し回数）、機能の一覧、基盤コードの指定（粒度とパターン）。どれも ID（featureId・
+      シグネチャ・パス・ruleId）を値として持ち、他の部品のエンティティを参照しない。
+      analyze では Cli が各部品の結果からこの値を組み立て、report では RunStore が中間データから同じ値を組み立てる。
     responsibilities:
       - 部品の間で受け渡す値の型と、その等しさ・並び順の定義
       - 分数の正確な計算（足し算・掛け算・比較）
+      - 按分の入力（AllocationInput）の型の定義
     depends_on: []
     dependents:
       - component: Cli
@@ -53,6 +59,9 @@ components:
     behaviour: >
       analyze / suggest-entrypoints / report の3つのサブコマンドを持つ（FR7.1）。
       引数と設定ファイル（YAML）を読み、両方にあれば引数を優先して実際の設定を決める（FR1.4）。
+      設定が確定してから RunStore に実行を作らせて runId を受け取り、その runId を設定に結びつける
+      （入力の誤りで終わるときは実行を作らない。FR1.6）。
+      analyze では各部品の結果から CoreModel の按分の入力（AllocationInput）を組み立てて AllocationEngine に渡す。
       analyze では ProjectScanner → LineClassifier → StructureAnalyzer → CallGraphBuilder →
       ReachabilityAnalyzer → RunStore（中間データの保存）→ AllocationEngine → ReportWriter の順に呼ぶ。
       report では RunStore から中間データを読み、AllocationEngine と ReportWriter だけを呼ぶ。
@@ -354,7 +363,8 @@ components:
       残りの行は UNREACHED / UNATTRIBUTED / UNPARSED に入れる（FR4.5）。
       値は分数で正確に保持し、code・comment・blank のそれぞれで「各機能 ＋ 各枠 ＝ 全体総量」が正確に等しいかを判定する（FR4.6）。
       機能ごとの内訳（直接到達・按分で受け取った分・暗黙の紐づけ）を作る（FR4.7）。
-      入力は値だけで、ソースを読み直さない（report コマンドで使うため。FR4.9）。
+      入力は CoreModel の按分の入力（AllocationInput）だけで、ソースも解析の部品も使わない
+      （report コマンドで使うため。FR4.9）。結果も featureId・シグネチャ・パス・ruleId を値として持つ。
     responsibilities:
       - 基盤コード定義の当てはめ
       - 按分方式（EQUAL_REACH / CALL_COUNT）の適用
@@ -377,17 +387,11 @@ components:
             relationship: 1回の実行に1つの按分の結果がある
       - name: AllocationShare
         identifier: runId + target + signature-or-path
-        attributes: [target, signature, relativePath, counts, shareKind, matchedPlatformRule]
+        attributes: [target, featureId, signature, relativePath, counts, shareKind, matchedRuleId]
         references:
-          - entity: FeatureDefinition
-            owned_by: DefinitionLoader
-            relationship: 機能に入った分は、その機能を指す
-          - entity: MethodUnit
-            owned_by: StructureAnalyzer
-            relationship: メソッドの行の分は、そのメソッドを指す
-          - entity: PlatformRule
-            owned_by: DefinitionLoader
-            relationship: PLATFORM 枠に入った分は、当てはまった基盤の指定を指す
+          - entity: AllocationResult
+            owned_by: AllocationEngine
+            relationship: 各按分の分は、1つの按分の結果に属する
 
   - name: RunStore
     summary: 実行ごとのディレクトリと実行IDを作り、①②の中間データを書き出し・読み直す
@@ -396,7 +400,9 @@ components:
       ①②の結果を JSON Lines で書き出し、各レコードに runId と rulesetVersion を付ける（FR5.3）。
       report コマンドのために中間データを読み直し、使ったエントリポイント定義と比べられるようにする（FR4.9）。
       再計算のときは新しい実行IDを作り、元の実行IDを記録する。
-      中間データの形（項目の構成）はこの部品だけが持つ。
+      中間データの形（項目の構成）はこの部品だけが持つ。読み直した中間データから、CoreModel の
+      按分の入力（AllocationInput）を組み立てて返す。
+      出力ディレクトリはローカルにだけ作り、場所と共有は利用者が管理する（中間データにはソースの断片が入りうる）。
     responsibilities:
       - 実行IDと実行ディレクトリの管理
       - 中間データの形の定義と、書き出し・読み直し
@@ -554,7 +560,7 @@ graph LR
 | UnresolvedCall | CallGraphBuilder | callSiteId | callSiteId, caller, expressionText, reason, relativePath, line | MethodUnit |
 | FeatureReach | ReachabilityAnalyzer | featureId + signature | featureId, signature, reachKind, callCount, shortestPath | FeatureDefinition, MethodUnit |
 | AllocationResult | AllocationEngine | runId | runId, allocationMode, perFeatureTotals, perFeatureBreakdown, bucketTotals, grandTotals, reconciliationStatus, reconciliationDiff, equalSplitFallbacks | Run |
-| AllocationShare | AllocationEngine | runId + target + signature-or-path | target, signature, relativePath, counts, shareKind, matchedPlatformRule | FeatureDefinition, MethodUnit, PlatformRule |
+| AllocationShare | AllocationEngine | runId + target + signature-or-path | target, featureId, signature, relativePath, counts, shareKind, matchedRuleId | AllocationResult（featureId・signature・ruleId は値として持つ） |
 | Run | RunStore | runId | runId, rulesetVersion, startedAt, toolVersion, sourceRunId, runDirectory, entrypointDefinitionDigest | なし |
 | EntrypointCandidate | EntrypointSuggester | signature | signature, triggerAnnotation, suggestedFeatureId | MethodUnit |
 
@@ -577,7 +583,7 @@ graph LR
 
 | Component | なぜ独立した部品か |
 |---|---|
-| CoreModel | 共通の内部データモデル（仕様書 §6.3）を1か所で定義し、部品の間で同じ値を同じ形で受け渡すため（ADR-005） |
+| CoreModel | 共通の内部データモデル（仕様書 §6.3）を1か所で定義し、部品の間で同じ値を同じ形で受け渡すため。按分の入力（AllocationInput）もここに置き、analyze と report で同じ入力の型を使う（ADR-005） |
 | Cli | 解析の流れ（どの部品をどの順で呼ぶか）と、利用者とのやり取り（引数・表示・終了コード）は、解析の規則とは変わる理由が違うため（ADR-008） |
 | DefinitionLoader | 利用者が書くファイルの形式と検証は、解析の規則と独立に変わるため |
 | ProjectScanner | Maven / Gradle の構成の読み方は、ソースの中身の解析と関係がないため |
