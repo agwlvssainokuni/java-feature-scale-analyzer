@@ -14,7 +14,7 @@ units:
     depends_on: [u1-walking-skeleton]
   - name: u3-call-graph
     kind: library
-    depends_on: [u1-walking-skeleton, u2-size-measurement]
+    depends_on: [u1-walking-skeleton, u2-size-measurement, u4-inputs]
   - name: u4-inputs
     kind: library
     depends_on: [u1-walking-skeleton]
@@ -43,6 +43,7 @@ graph LR
     u2 --> u1
     u3 --> u1
     u3 --> u2
+    u3 --> u4
     u4 --> u1
     u5 --> u2
     u5 --> u3
@@ -53,14 +54,14 @@ graph LR
     u7 --> u6
 ```
 
-<!-- Text fallback: 矢印は「左が右に依存する」。u2・u3・u4 は u1 に依存し、u3 は u2 にも依存する。u5 は u2・u3・u4 に依存する。u6 は u2・u4 に依存する。u7 は u5・u6 に依存する。循環はない。 -->
+<!-- Text fallback: 矢印は「左が右に依存する」。u2・u3・u4 は u1 に依存し、u3 は u2 と u4 にも依存する。u5 は u2・u3・u4 に依存する。u6 は u2・u4 に依存する。u7 は u5・u6 に依存する。循環はない。 -->
 
 ## 依存の理由
 
 | Unit | 依存先 | 理由 |
 |---|---|---|
 | u2-size-measurement | u1 | u1 の LineClassifier・StructureAnalyzer・CoreModel・ビルド設定の上に規則を足すため |
-| u3-call-graph | u1, u2 | u1 の CallGraphBuilder・ReachabilityAnalyzer を仕上げるため。暗黙の紐づけ（FR3.8）は u2 の implicitRole の判定（FR2.5）を、インターフェース・親クラス経由の呼び出し（FR3.4）は u2 の型の情報（TypeUnit の親クラスとインターフェース）を使うため |
+| u3-call-graph | u1, u2, u4 | u1 の CallGraphBuilder・ReachabilityAnalyzer を仕上げるため。暗黙の紐づけ（FR3.8）は u2 の implicitRole の判定（FR2.5）を、インターフェース・親クラス経由の呼び出し（FR3.4）は u2 の型の情報（TypeUnit の親クラスとインターフェース）を使うため。モジュールをまたぐ解決（FR3.1）のテストには、u4 のマルチモジュールの検出（FR1.1）と依存 JAR の指定を含む設定（FR1.4）を使うため |
 | u4-inputs | u1 | u1 の DefinitionLoader・ProjectScanner・Cli の上に規則を足すため |
 | u5-allocation-output | u2, u3, u4 | 全出力形式と report コマンドの end-to-end のテストに、6区分・暗黙の役割（u2）、呼び出し回数・到達の種別・最短経路（u3）、基盤コード定義と設定（u4）の実際の値が必要なため |
 | u6-entrypoint-suggester | u2, u4 | アノテーションと型の情報（u2 の TypeUnit）を使い、出力したひな形を u4 の DefinitionLoader で読めることを確かめるため |
