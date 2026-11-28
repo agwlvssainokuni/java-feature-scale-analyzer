@@ -10373,3 +10373,143 @@
 **Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
 
 ---
+
+## Unit Started
+**Timestamp**: 2026-11-28T14:05:49Z
+**Event**: UNIT_STARTED
+**Stage**: infrastructure-design
+**Unit**: u1-walking-skeleton
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T14:05:57Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/infrastructure-design/infrastructure-design-questions.md
+**Context**: construction > u1-walking-skeleton > infrastructure-design > infrastructure-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T14:05:59Z
+**Event**: DECISION_RECORDED
+**Stage**: infrastructure-design
+**Decision**: Q1
+**Options**: Q1: A 無効にしてコミットし実装で有効にする,Q1: B 実装と同じコミット,Q1: C テストだけのコミットで CI の失敗を認める
+**Unit**: u1-walking-skeleton
+**Question Id**: bf0c8433
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:934a8239a8db4f108f6ca915deef7ec6cbd094808ca6a72b58a30de76a88e3fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:07:28Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["C. CI の失敗を認める"]
+**Message Id**: 1db20e53
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/infrastructure-design/infrastructure-design-questions.md","entries":{"Q1":"b736680cc497c849"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T14:07:29Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] 「按分のテストを先に書き失敗を確かめる」「main へステップごとに直接コミット」「main のコミットは3 OS で通っていること」をどう両立しますか？失敗するテストだけをコミットすると、その時点の main は CI で失敗します。（おすすめ：A。ステップごとのコミットと「テストが先」の順番が履歴に残り、どのコミットでも CI が通るため）
+**Reply**: C. CI の失敗を認める
+**Options**: ["A. 無効にしてコミット","B. 実装と同じコミット","C. CI の失敗を認める"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T14:07:36Z
+**Event**: QUESTION_ANSWERED
+**Stage**: infrastructure-design
+**Details**: Q1: C. CI の失敗を認める
+**Unit**: u1-walking-skeleton
+**Person Reply**: C. CI の失敗を認める
+**Message Id**: 1db20e53
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T14:07:41Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/infrastructure-design/infrastructure-design-questions.md
+**Context**: construction > u1-walking-skeleton > infrastructure-design > infrastructure-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T14:07:44Z
+**Event**: DECISION_RECORDED
+**Stage**: infrastructure-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/infrastructure-design/infrastructure-design-questions.md
+**Unit**: u1-walking-skeleton
+**Question Id**: 9c0938c8
+**Question Type**: summary-confirmation
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:28f2ab906847ee0bc9bf8a57fc06306239df9a4049ec81bd0c5f4e61dd00a9d1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:08:05Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: ea4b7b8f
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 9c0938c8
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/infrastructure-design/infrastructure-design-questions.md","entries":{"Q1":"b736680cc497c849","Consolidated Summary Confirmation":"3b454d6c83420ace"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T14:08:05Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: - Q1：按分と総量の整合のテストを先に書くときは、失敗するテストだけのコミットを main に入れ、そのコミットで CI が失敗することを認める。「main のコミットは3 OS で通っていること」の例外はこのコミットに限る。次の実装のコミットで通る状態に戻し、Unit の完了の確認で最後のコミットが3 OS で通ることを確かめる。テストだけのコミットはメッセージで「テストを先に追加（失敗する）」と分かるようにする\n\nこの内容で設計を作ってよいですか？（おすすめ：Looks correct。例外の範囲を限り、戻し方も決めているため）
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T14:08:10Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/infrastructure-design/infrastructure-design-questions.md
+**Context**: construction > u1-walking-skeleton > infrastructure-design > infrastructure-design-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T14:08:11Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: infrastructure-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/infrastructure-design/infrastructure-design-questions.md
+**Questions SHA-256**: d077ba3087a3d5ce4419d9d227a21ae0702b9f41a2cbfe29424b60e05bdab548
+**Hash Scope**: confirmed-content-v2
+**Unit**: u1-walking-skeleton
+**Message Id**: ea4b7b8f
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 806d2b73846d6d3008ff3cd34fa467c25060e8b56f7abca19e2129a0ab2524c1
+**Git Name**: agwlvssainokuni
+
+---
