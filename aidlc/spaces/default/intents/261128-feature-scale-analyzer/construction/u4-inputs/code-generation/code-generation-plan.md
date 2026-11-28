@@ -77,7 +77,7 @@
 
 ## Steps
 
-- [ ] **Step 1：読み込みの入口・値の加工・glob・入力の誤りの型（core）**（NFR10.3・NFR10.6・NFR10.7、NFR4.2、BR2.1、BR6.1、`security-design.md` 1・5・6）
+- [x] **Step 1：読み込みの入口・値の加工・glob・入力の誤りの型（core）**（NFR10.3・NFR10.6・NFR10.7、NFR4.2、BR2.1、BR6.1、`security-design.md` 1・5・6）
   - `cherry.fsa.core.InputText`（`readBytes`・`readUtf8`・`readUtf8Lenient`。通常のファイルか、読みながら 10 MB を数える、BOM、厳密な UTF-8）
   - `cherry.fsa.core.DisplayText.quote`（コードポイントで 200 文字、制御文字・区切り・双方向の制御を `\uXXXX`）
   - `cherry.fsa.core.Glob`（`**`・`*`・`?` だけ、`/` 区切り、大文字と小文字を区別、`[`・`{` は誤り）

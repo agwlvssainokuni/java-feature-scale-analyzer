@@ -32,5 +32,17 @@ public enum DiagnosticKind {
     /** 対象ルートの外を指す記号リンク、または循環する記号リンクを辿らなかった（NFR5.6）。 */
     SYMLINK_SKIPPED,
     /** シグネチャか型の FQCN が重なったので、後のものを区別した（u2、BR6.5。C7 への互換のある追加）。 */
-    DUPLICATE_SIGNATURE
+    DUPLICATE_SIGNATURE,
+    /** ビルド定義に書かれたモジュールのディレクトリがない、対象ルートの外を指す（u4、BR1.2・BR1.3。C7 への互換のある追加）。 */
+    MODULE_NOT_FOUND,
+    /** Gradle の settings から拾えない書き方があり、見つかったモジュールだけで続けた（u4、BR1.3。C7 への互換のある追加）。 */
+    MODULE_DETECTION_INCOMPLETE,
+    /** ルート直下を1つのモジュールとして扱った（u4、BR1.4。C7 への互換のある追加）。 */
+    SINGLE_MODULE,
+    /** .java を含むディレクトリを既定の除外（**&#47;build&#47;**・**&#47;target&#47;**）で外した（u4、BR2.1。C7 への互換のある追加）。 */
+    EXCLUDED_BY_DEFAULT,
+    /** 依存 JAR の場所に指定したディレクトリに JAR が1つもない（u4、BR5.5。C7 への互換のある追加）。 */
+    CLASSPATH_EMPTY_DIRECTORY,
+    /** 依存 JAR のディレクトリの直下の記号リンクが、指定したディレクトリの外を指すため読まなかった（u4、NFR4.3。C7 への互換のある追加）。 */
+    CLASSPATH_ENTRY_SKIPPED
 }

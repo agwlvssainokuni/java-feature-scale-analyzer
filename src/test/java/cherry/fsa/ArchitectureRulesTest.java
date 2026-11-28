@@ -84,9 +84,20 @@ class ArchitectureRulesTest {
                 .importPackages(ROOT);
     }
 
+    /**
+     * インターフェース・record・enum・例外のほかに、公開してよいクラス。構文木を包む ParsedSources と、u4 の logical-components.md で「公開」とした入力の読み込みの部品
+     * （core の InputText・DisplayText・Glob、definition の SafeDocuments）。
+     */
+    private static final Set<String> PUBLIC_NON_CONTRACT_CLASSES = Set.of(
+            ROOT + ".structure.ParsedSources",
+            ROOT + ".core.InputText",
+            ROOT + ".core.DisplayText",
+            ROOT + ".core.Glob",
+            ROOT + ".definition.SafeDocuments");
+
     @Test
     void componentsExposeOnlyContractTypes() {
-        // 部品の外に見せるのは、インターフェース・record・enum・例外（と構文木を包む ParsedSources）だけ。実装は package-private
+        // 部品の外に見せるのは、インターフェース・record・enum・例外（と PUBLIC_NON_CONTRACT_CLASSES）だけ。実装は package-private
         ArchCondition<JavaClass> contractType = new ArchCondition<>("be an interface, record, enum or exception") {
             @Override
             public void check(JavaClass item, ConditionEvents events) {
@@ -94,7 +105,7 @@ class ArchitectureRulesTest {
                         || item.isRecord()
                         || item.isEnum()
                         || item.isAssignableTo(RuntimeException.class)
-                        || item.getName().equals(ROOT + ".structure.ParsedSources");
+                        || PUBLIC_NON_CONTRACT_CLASSES.contains(item.getName());
                 events.add(new SimpleConditionEvent(item, ok, item.getName() + " is public but not a contract type"));
             }
         };
