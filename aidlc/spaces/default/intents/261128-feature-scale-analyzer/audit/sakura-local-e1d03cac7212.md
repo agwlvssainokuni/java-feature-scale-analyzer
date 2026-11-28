@@ -4967,3 +4967,234 @@
 **Answer Mode**: guide (reused from intent-capture)
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:14:07Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/domain-design-questions.md
+**Context**: inception > domain-design > domain-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:14:09Z
+**Event**: DECISION_RECORDED
+**Stage**: domain-design
+**Decision**: Q1, Q2, Q3
+**Options**: Q1: A. 行の分類と構造の解析に分ける / B. 1つにまとめる / C. Not yet defined,Q2: A. コールグラフ構築と到達判定に分ける / B. 1つにまとめる / C. Not yet defined,Q3: A. 専用の部品（実行の記録）が持つ / B. 各部品が持つ / C. Not yet defined
+**Question Id**: 5ca508a9
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:6bf387842c14a30bf7aaf31ef692a69389e70085de917e48b65111807646139a
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T12:17:47Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 2つに分ける (Recommended)","A. 2つに分ける (Recommended)","A. 専用の部品が持つ (Recommended)"]
+**Message Id**: 16ace727
+**Open Questions**: 85aa2804, 407737ef, 5ca508a9
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/domain-design-questions.md","entries":{"Q1":"2b5be6ba3819acf5","Q2":"b11f70f979e0e677","Q3":"be9286eab96429bc","Q4":"45e211e4f3720650","Q5":"09ac5c14bd8a3803","Q6":"abfffc9529fc179e"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:17:48Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q1. 規模計測（①）は「行を CODE / COMMENT / BLANK に分ける処理」と「AST でメソッドの範囲を見つけて6区分に振り分ける処理」からなります。分けますか？
+**Reply**: A. 2つに分ける (Recommended)
+**Options**: ["A. 2つに分ける (Recommended)","B. 1つにまとめる","C. Not yet defined"]
+**Recommended**: ["A. 2つに分ける"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:17:48Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q2. 到達解析（②）は「全メソッドのコールグラフを作る処理」と「機能ごとに辿って到達を決める処理（暗黙の紐づけ・最短経路を含む）」からなります。分けますか？
+**Reply**: A. 2つに分ける (Recommended)
+**Options**: ["A. 2つに分ける (Recommended)","B. 1つにまとめる","C. Not yet defined"]
+**Recommended**: ["A. 2つに分ける"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:17:48Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q3. ①②の結果（中間データ）は report コマンドで読み直します。中間データの形と読み書きを、どの部品が持ちますか？
+**Reply**: A. 専用の部品が持つ (Recommended)
+**Options**: ["A. 専用の部品が持つ (Recommended)","B. 各部品が持つ","C. Not yet defined"]
+**Recommended**: ["A. 専用の部品が持つ"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T12:17:52Z
+**Event**: QUESTION_ANSWERED
+**Stage**: domain-design
+**Details**: Q1: A. 2つに分ける (Recommended); Q2: A. 2つに分ける (Recommended); Q3: A. 専用の部品が持つ (Recommended)
+**Person Reply**: A. 2つに分ける (Recommended)\nA. 2つに分ける (Recommended)\nA. 専用の部品が持つ (Recommended)
+**Message Id**: 16ace727
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:17:53Z
+**Event**: DECISION_RECORDED
+**Stage**: domain-design
+**Decision**: Q4, Q5, Q6
+**Options**: Q4: A. 共通のデータの部品に置く / B. 各部品が持ち境目で変換 / C. Not yet defined,Q5: A. 独立した部品にする / B. CLI の中に置く / C. Not yet defined,Q6: A. 文言の部品を1つ作る / B. 各自が持つ / C. Not yet defined
+**Question Id**: 556ea5b9
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:aa8c4bb78d3a7f1ec07aca320207d1209984efaccd977d2b622ab0cb7d677aef
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T12:19:57Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 共通のデータの部品 (Recommended)","A. 独立した部品 (Recommended)","A. 文言の部品を1つ (Recommended)"]
+**Message Id**: 0b4c31c6
+**Open Questions**: 85aa2804, 407737ef, 5ca508a9, 556ea5b9
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/domain-design-questions.md","entries":{"Q1":"2b5be6ba3819acf5","Q2":"b11f70f979e0e677","Q3":"be9286eab96429bc","Q4":"45e211e4f3720650","Q5":"09ac5c14bd8a3803","Q6":"abfffc9529fc179e"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:19:57Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q4. シグネチャ、行数の組（code / comment / blank）、分数の行数など、ほぼすべての部品で使う値をどう持ちますか？
+**Reply**: A. 共通のデータの部品 (Recommended)
+**Options**: ["A. 共通のデータの部品 (Recommended)","B. 各部品が自分用の型","C. Not yet defined"]
+**Recommended**: ["A. 共通のデータの部品"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:19:57Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q5. suggest-entrypoints コマンドの、アノテーションから候補を拾う処理をどこに置きますか？
+**Reply**: A. 独立した部品 (Recommended)
+**Options**: ["A. 独立した部品 (Recommended)","B. CLI の中","C. Not yet defined"]
+**Recommended**: ["A. 独立した部品"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:19:57Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q6. レポートとターミナル表示の日本語・英語の文言をどう持ちますか？
+**Reply**: A. 文言の部品を1つ (Recommended)
+**Options**: ["A. 文言の部品を1つ (Recommended)","B. 各自が持つ","C. Not yet defined"]
+**Recommended**: ["A. 文言の部品を1つ"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T12:20:02Z
+**Event**: QUESTION_ANSWERED
+**Stage**: domain-design
+**Details**: Q4: A. 共通のデータの部品 (Recommended); Q5: A. 独立した部品 (Recommended); Q6: A. 文言の部品を1つ (Recommended)
+**Person Reply**: A. 共通のデータの部品 (Recommended)\nA. 独立した部品 (Recommended)\nA. 文言の部品を1つ (Recommended)
+**Message Id**: 0b4c31c6
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:20:11Z
+**Event**: DECISION_RECORDED
+**Stage**: domain-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/domain-design-questions.md
+**Question Id**: 72d88742
+**Question Type**: summary-confirmation
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:14424dcf6447511242b8b640cd639ac66f7e5fe5286723956582251e744de1c7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T12:21:03Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: f29a4aed
+**Open Questions**: 85aa2804, 407737ef, 5ca508a9, 556ea5b9, 72d88742
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/domain-design-questions.md","entries":{"Q1":"2b5be6ba3819acf5","Q2":"b11f70f979e0e677","Q3":"be9286eab96429bc","Q4":"45e211e4f3720650","Q5":"09ac5c14bd8a3803","Q6":"abfffc9529fc179e","Consolidated Summary Confirmation":"035d20538d7576af"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:21:03Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: - 規模計測（①）：行の分類と、構造の解析の2つの部品に分ける\n- 到達解析（②）：コールグラフの構築と、機能ごとの到達の判定の2つの部品に分ける\n- 中間データ：専用の部品（実行の記録）が形と読み書きを持つ\n- 共通の値：シグネチャ・行数の組・分数の行数は、型だけの共通のデータの部品に置く\n- エントリポイント候補の抽出：独立した部品\n- 表示文言：日本語・英語の文言の部品を1つ\n- 基盤コード定義の当てはめは按分（③）の部品で行う\n\nDoes this all look correct before I generate the artifact?
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T12:21:11Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: domain-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/domain-design-questions.md
+**Questions SHA-256**: 110a1e99ab8e3213be471245e6f6b9b57dd19abad8af8e100331c55720772607
+**Hash Scope**: confirmed-content-v2
+**Message Id**: f29a4aed
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 765afaf514b749964fafa6dc4d809b60498fd96b7d2bc6cb29b0631491d1d59d
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:23:14Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/components.md
+**Context**: inception > domain-design > components.md
+**Summary Authorization Id**: 765afaf514b749964fafa6dc4d809b60498fd96b7d2bc6cb29b0631491d1d59d
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:23:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/decisions.md
+**Context**: inception > domain-design > decisions.md
+**Summary Authorization Id**: 765afaf514b749964fafa6dc4d809b60498fd96b7d2bc6cb29b0631491d1d59d
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:24:13Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/domain-design/traceability.json
+**Context**: inception > domain-design > traceability.json
+**Summary Authorization Id**: 765afaf514b749964fafa6dc4d809b60498fd96b7d2bc6cb29b0631491d1d59d
+
+---
