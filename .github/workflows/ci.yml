@@ -1,0 +1,56 @@
+# ビルドとテストを 3 つの OS で実行する（cicd-pipeline.md、NFR7.3・NFR7.11）。
+# 秘密の情報は使わず、権限はリポジトリの読み取りだけ。Actions はコミットの識別子で固定する。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    strategy:
+      # 1つの OS で失敗しても、ほかの OS は最後まで動かす
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: ソースを取得する
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Java 25（Temurin）を入れる
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Gradle を準備する（Wrapper の検証とキャッシュ）
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: ./gradlew check
+        run: ./gradlew check --console=plain
+
+      - name: テストの結果と JaCoCo の報告を保存する
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.os }}
+          path: |
+            build/reports/tests/
+            build/test-results/
+            build/reports/jacoco/
+          retention-days: 14
+          if-no-files-found: warn

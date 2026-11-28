@@ -164,7 +164,7 @@
 - [x] **Step 19：フィクスチャと end-to-end のテスト**（`functional-spec.md` 6、B1 の完了の条件、NFR5.3〜NFR5.8・NFR5.10・NFR5.11・NFR7.5〜NFR7.10）
   - フィクスチャ `src/test/resources/fixtures/walking-skeleton/`：`OrderController`・`OrderService`・`OrderLine`（record）と `entrypoints.yaml`（`ORDER_PLACE` は引数あり、`ORDER_CANCEL` は引数を省いた指定）。`var` と switch のパターン、外部ライブラリの呼び出し1つ、ファイル末尾のコメントを含める
   - テスト `AnalyzeEndToEndTest`（ツールを起動して実行する。1件ごとに 30 秒のタイムアウト）：整合 OK で終了コード 0、`validate` が2機能に半分ずつ、`register` が `ORDER_PLACE` に DIRECT、`legacyExport`・コンストラクタ・`OrderLine` が UNREACHED、末尾のコメントが UNATTRIBUTED、PLATFORM と UNPARSED が 0、未解決が1件以上で要約に件数、標準出力が進み具合3行＋要約だけ、report.md の2節、実行ディレクトリの外にファイルが増えない、待ち受けのポートがない、同じ入力で2回実行して実行IDの行以外が一致、`--verbose` で標準出力が同じで標準エラーに詳しいログ、必須の引数の欠落で 1 と出力先に何もできない、タグを含む YAML で 1
-- [ ] **Step 20：GitHub Actions の CI**（NFR7.3・NFR7.11、`cicd-pipeline.md`）
+- [x] **Step 20：GitHub Actions の CI**（NFR7.3・NFR7.11、`cicd-pipeline.md`）
   - `.github/workflows/ci.yml`：`push`（main）・`pull_request`（main）・`workflow_dispatch`。行列は `ubuntu-24.04`・`macos-15`・`windows-2025`（版を固定する。インフラのレビューの指摘）で、1つの OS で失敗してもほかは最後まで動かす。ジョブの上限は 20 分。権限は読み取りだけ。Actions はコミットの識別子で固定。Java 25（Temurin）、Gradle の準備とキャッシュ、bash で `./gradlew check`、テストの結果と JaCoCo の報告を成否にかかわらず14日保存
 - [ ] **Step 21：全体の確認**（NFR7.2・NFR7.3）
   - `./gradlew check` を手元で実行し、Spotless・Error Prone・依存の確認・全テスト・行カバレッジ 80% 以上が通ることを確かめる。push した後、3 OS の CI が通ることを確かめる
