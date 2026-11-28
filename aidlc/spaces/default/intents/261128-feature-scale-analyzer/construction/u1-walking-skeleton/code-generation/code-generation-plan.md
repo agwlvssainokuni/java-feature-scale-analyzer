@@ -178,7 +178,7 @@
   - Spotless に、フィクスチャだけを対象にした2つ目の Java の設定（`licenseHeaderFile` だけ。palantir-java-format の整形は当てない）を足し、ヘッダーの抜けを `spotlessCheck` で検出する。フィクスチャのコードの形と行の構成は変えない
   - ヘッダーで増えた行（ブロックコメントの行）に合わせて、フィクスチャの行数を期待する end-to-end のテスト（`AnalyzeEndToEndTest`）と、フィクスチャを読むほかのテストの期待値を直す。ヘッダーはメソッド外の最初のコードの前のコメントなので、BR4.3 でメソッド外のコメントに数えられ、按分では UNREACHED などファイルのメソッド外の行き先に入る。総量の整合が OK のままであることを確かめる
   - 確かめ：`./gradlew test --tests 'cherry.fsa.*'` と `./gradlew spotlessCheck` が通る
-- [ ] **Step 23：`FsaApplication` の起動を try-with-resources にする**（NFR7.6、`reliability-design.md` 1）
+- [x] **Step 23：`FsaApplication` の起動を try-with-resources にする**（NFR7.6、`reliability-design.md` 1）
   - `run` の中の `ConfigurableApplicationContext` を try-with-resources で受け取り、`SpringApplication.exit(context)` の終了コードを返す。起動そのものの失敗を終了コード 3 にする扱いは変えない
   - 確かめ：`./gradlew test --tests 'cherry.fsa.app.*'` と `./gradlew test --tests 'cherry.fsa.cli.*'` が通る（終了コード 0 / 1 / 2 / 3 のテストを含む）
 - [ ] **Step 24：設定を `application.properties` から `application.yml` に移す**（NFR5.2・NFR7.5）

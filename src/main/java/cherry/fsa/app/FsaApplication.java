@@ -46,12 +46,13 @@ public class FsaApplication {
     /**
      * ツールを起動し、終了コードを返す（{@link System#exit} は呼ばない）。
      *
+     * <p>コンテキストは try-with-resources で受け取り、終了コードを取り出した後に必ず閉じる。
+     *
      * @param args コマンドの引数
      * @return 終了コード
      */
     static int run(String[] args) {
-        try {
-            ConfigurableApplicationContext context = createApplication().run(args);
+        try (ConfigurableApplicationContext context = createApplication().run(args)) {
             return SpringApplication.exit(context);
         } catch (RuntimeException e) {
             // Spring Boot の起動そのものが失敗した（ツールの不具合）。終了コードは 3（reliability-design.md 1）
