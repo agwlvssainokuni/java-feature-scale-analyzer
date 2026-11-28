@@ -22,7 +22,6 @@
     { "path": "src/main/java/cherry/fsa/definition/PlatformRule.java" },
     { "path": "src/main/java/cherry/fsa/definition/PlatformRuleReader.java" },
     { "path": "src/main/java/cherry/fsa/definition/DefinitionLoader.java" },
-    { "path": "src/main/java/cherry/fsa/definition/YamlDefinitionLoader.java", "deleted": true },
     { "path": "src/main/java/cherry/fsa/scan/MavenModuleReader.java" },
     { "path": "src/main/java/cherry/fsa/scan/GradleSettingsReader.java" },
     { "path": "src/main/java/cherry/fsa/scan/ModuleResolver.java" },
