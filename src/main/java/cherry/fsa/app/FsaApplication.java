@@ -20,6 +20,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Import;
 
 /**
  * ツールの起動の入口。
@@ -27,6 +28,7 @@ import org.springframework.context.ConfigurableApplicationContext;
  * <p>Web の種類を「なし」に固定し、起動のロゴと起動時のログを出さず、コマンドの引数を Spring の設定値として読ませない（NFR7.4・NFR7.5）。
  */
 @SpringBootConfiguration(proxyBeanMethods = false)
+@Import(FsaConfiguration.class)
 public class FsaApplication {
 
     /** 予期しない内部エラーの終了コード（BR10.3）。 */
