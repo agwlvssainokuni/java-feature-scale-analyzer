@@ -1,0 +1,36 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+# To regenerate this file, run: ./gradlew :dependencies --write-locks
+ch.qos.logback:logback-classic:1.6.6=runtimeClasspath
+ch.qos.logback:logback-core:1.6.6=runtimeClasspath
+com.fasterxml.jackson.core:jackson-annotations:2.21=runtimeClasspath
+com.github.javaparser:javaparser-core:3.28.2=runtimeClasspath
+commons-logging:commons-logging:1.4.0=runtimeClasspath
+info.picocli:picocli-spring-boot-starter:4.7.7=runtimeClasspath
+info.picocli:picocli:4.7.7=runtimeClasspath
+io.micrometer:micrometer-commons:1.18.0=runtimeClasspath
+io.micrometer:micrometer-observation:1.18.0=runtimeClasspath
+jakarta.annotation:jakarta.annotation-api:3.0.0=runtimeClasspath
+org.apache.logging.log4j:log4j-api:2.26.1=runtimeClasspath
+org.apache.logging.log4j:log4j-to-slf4j:2.26.1=runtimeClasspath
+org.jspecify:jspecify:1.0.1=runtimeClasspath
+org.slf4j:jul-to-slf4j:2.0.20=runtimeClasspath
+org.slf4j:slf4j-api:2.0.20=runtimeClasspath
+org.snakeyaml:snakeyaml-engine:3.0.1=runtimeClasspath
+org.springframework.boot:spring-boot-autoconfigure:4.2.0=runtimeClasspath
+org.springframework.boot:spring-boot-dependencies:4.2.0=runtimeClasspath
+org.springframework.boot:spring-boot-starter-logging:4.2.0=runtimeClasspath
+org.springframework.boot:spring-boot-starter:4.2.0=runtimeClasspath
+org.springframework.boot:spring-boot:4.2.0=runtimeClasspath
+org.springframework:spring-aop:7.1.0=runtimeClasspath
+org.springframework:spring-beans:7.1.0=runtimeClasspath
+org.springframework:spring-context:7.1.0=runtimeClasspath
+org.springframework:spring-core:7.1.0=runtimeClasspath
+org.springframework:spring-expression:7.1.0=runtimeClasspath
+org.yaml:snakeyaml:2.7=runtimeClasspath
+tools.jackson.core:jackson-core:3.1.8=runtimeClasspath
+tools.jackson.core:jackson-databind:3.1.8=runtimeClasspath
+tools.jackson.dataformat:jackson-dataformat-yaml:3.1.8=runtimeClasspath
+tools.jackson:jackson-bom:3.1.8=runtimeClasspath
+empty=

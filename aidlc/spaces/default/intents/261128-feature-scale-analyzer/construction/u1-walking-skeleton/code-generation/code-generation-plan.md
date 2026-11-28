@@ -97,7 +97,7 @@
 - [x] **Step 3：JavaParser が Java 25 の構文を読めることを確かめる**（B1 の前提、raid-log.md R-01、`tech-stack-decisions.md` の未確認の点）
   - テスト `cherry.fsa.structure.JavaParserJava25ProbeTest`：record・`var`・switch のパターン（型のパターンとガード）を含むソースを、言語の水準を Java 25 にして構文解析し、エラーがないこと
   - 読めなければ、ここで止めてご本人に相談する（代替の検討。external-dependency-map.md）
-- [ ] **Step 4：許可した依存の一覧と依存のロック**（NFR5.2、`security-design.md` 1・5、`cicd-pipeline.md` 4）
+- [x] **Step 4：許可した依存の一覧と依存のロック**（NFR5.2、`security-design.md` 1・5、`cicd-pipeline.md` 4）
   - `runtimeClasspath` に依存のロックを使い、ロックのファイルをリポジトリに入れる
   - `gradle/runtime-dependency-allowlist.csv`（列：`module,version,license,chosenLicense,networkCapable,conditions,checkedAt`）に、Step 1 で入った実行時の依存をすべて、推移的な依存を含めて書く。JavaParser は `Apache-2.0` の側、Logback は `EPL-1.0` の側を選び、Logback の `conditions` に「変更しない・NOTICE に書く」と書く。各ライブラリのライセンスとネットワークを使う機能の有無を確かめて書く（project.md の Mandated）
   - 突き合わせのタスク `checkRuntimeDependencyAllowlist` を `buildSrc` ではなく `build.gradle.kts` に書き、`check` に入れる（一覧にない・版の違う・`chosenLicense` が空の依存で失敗）

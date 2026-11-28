@@ -82,6 +82,60 @@ tasks.check {
     dependsOn(tasks.jacocoTestCoverageVerification)
 }
 
+// 実行時に同梱する依存（推移的な依存を含む）と版をロックで固定する（NFR5.2、security-design.md 1）
+configurations.runtimeClasspath {
+    resolutionStrategy.activateDependencyLocking()
+}
+
+// 同梱する依存が、許可した一覧（gradle/runtime-dependency-allowlist.csv）と一致することを確かめる（cicd-pipeline.md 4）
+val checkRuntimeDependencyAllowlist by tasks.registering {
+    group = "verification"
+    description = "runtimeClasspath の依存が許可した一覧にあり、版が一致し、選んだライセンスが書かれていることを確かめる。"
+    val allowlistFile = layout.projectDirectory.file("gradle/runtime-dependency-allowlist.csv")
+    val resolvedArtifacts = configurations.runtimeClasspath.flatMap { it.incoming.artifacts.resolvedArtifacts }
+    inputs.file(allowlistFile)
+    doLast {
+        val lines = allowlistFile.asFile.readLines(Charsets.UTF_8).filter { it.isNotBlank() }
+        val header = lines.first().split(",")
+        val expectedHeader = listOf("module", "version", "license", "chosenLicense", "networkCapable", "conditions", "checkedAt")
+        if (header != expectedHeader) {
+            throw GradleException("許可した一覧の見出しが違います: $header（期待: $expectedHeader）")
+        }
+        val allowed = lines.drop(1).associate { line ->
+            val cells = line.split(",")
+            if (cells.size != expectedHeader.size) {
+                throw GradleException("許可した一覧の列の数が違います: $line")
+            }
+            cells[0] to cells
+        }
+        val problems = mutableListOf<String>()
+        val resolvedModules = resolvedArtifacts.get()
+            .map { it.id.componentIdentifier }
+            .filterIsInstance<org.gradle.api.artifacts.component.ModuleComponentIdentifier>()
+            .map { "${it.group}:${it.module}" to it.version }
+            .toSet()
+        for ((module, version) in resolvedModules.sortedBy { it.first }) {
+            val row = allowed[module]
+            when {
+                row == null -> problems += "一覧にない依存です: $module:$version"
+                row[1] != version -> problems += "版が一覧と違います: $module（一覧: ${row[1]}、実際: $version）"
+                row[3].isBlank() -> problems += "選んだライセンス（chosenLicense）が空です: $module"
+            }
+        }
+        val stale = allowed.keys - resolvedModules.map { it.first }.toSet()
+        if (stale.isNotEmpty()) {
+            logger.warn("一覧にあるが使っていない依存: ${stale.sorted()}")
+        }
+        if (problems.isNotEmpty()) {
+            throw GradleException("同梱する依存の確認に失敗しました:\n" + problems.joinToString("\n"))
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(checkRuntimeDependencyAllowlist)
+}
+
 springBoot {
     mainClass = "cherry.fsa.app.FsaApplication"
 }

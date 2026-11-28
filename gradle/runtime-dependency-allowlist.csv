@@ -1,0 +1,30 @@
+module,version,license,chosenLicense,networkCapable,conditions,checkedAt
+ch.qos.logback:logback-classic,1.6.6,EPL-2.0 OR LGPL-2.1-only,EPL-2.0,yes（SocketAppender・SMTPAppender などの遠隔の出力先を持つ。logback-spring.xml で標準エラーの出力先だけを使う）,変更しない・NOTICE に書く,2026-11-28
+ch.qos.logback:logback-core,1.6.6,EPL-2.0 OR LGPL-2.1-only,EPL-2.0,yes（遠隔の出力先の基盤を持つ。設定で使わない）,変更しない・NOTICE に書く,2026-11-28
+com.fasterxml.jackson.core:jackson-annotations,2.21,Apache-2.0,Apache-2.0,no,,2026-11-28
+com.github.javaparser:javaparser-core,3.28.2,LGPL-3.0 OR Apache-2.0,Apache-2.0,no,NOTICE に Apache-2.0 の側を選んだことを書く,2026-11-28
+commons-logging:commons-logging,1.4.0,Apache-2.0,Apache-2.0,no,,2026-11-28
+info.picocli:picocli,4.7.7,Apache-2.0,Apache-2.0,no,,2026-11-28
+info.picocli:picocli-spring-boot-starter,4.7.7,Apache-2.0,Apache-2.0,no,,2026-11-28
+io.micrometer:micrometer-commons,1.18.0,Apache-2.0,Apache-2.0,no,,2026-11-28
+io.micrometer:micrometer-observation,1.18.0,Apache-2.0,Apache-2.0,no（観測の記録だけ。送信の仕組みは別のライブラリで同梱しない）,,2026-11-28
+jakarta.annotation:jakarta.annotation-api,3.0.0,EPL-2.0 OR GPL-2.0-with-classpath-exception,EPL-2.0,no,変更しない・NOTICE に書く,2026-11-28
+org.apache.logging.log4j:log4j-api,2.26.1,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.apache.logging.log4j:log4j-to-slf4j,2.26.1,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.jspecify:jspecify,1.0.1,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.slf4j:jul-to-slf4j,2.0.20,MIT,MIT,no,NOTICE に書く,2026-11-28
+org.slf4j:slf4j-api,2.0.20,MIT,MIT,no,NOTICE に書く,2026-11-28
+org.snakeyaml:snakeyaml-engine,3.0.1,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.springframework.boot:spring-boot,4.2.0,Apache-2.0,Apache-2.0,yes（Web サーバーの起動の仕組みを持つ。Web の種類を「なし」に固定し Web のスターターを入れない）,,2026-11-28
+org.springframework.boot:spring-boot-autoconfigure,4.2.0,Apache-2.0,Apache-2.0,yes（通信する部品の自動設定を持つ。自動設定を有効にしない）,,2026-11-28
+org.springframework.boot:spring-boot-starter,4.2.0,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.springframework.boot:spring-boot-starter-logging,4.2.0,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.springframework:spring-aop,7.1.0,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.springframework:spring-beans,7.1.0,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.springframework:spring-context,7.1.0,Apache-2.0,Apache-2.0,yes（JNDI・RMI 連携の仕組みを持つ。使わない。ArchUnit で自分たちのコードからの参照を禁じる）,,2026-11-28
+org.springframework:spring-core,7.1.0,Apache-2.0,Apache-2.0,yes（URL の資源を読む仕組みを持つ。クラスパスの中だけを読む）,,2026-11-28
+org.springframework:spring-expression,7.1.0,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.yaml:snakeyaml,2.7,Apache-2.0,Apache-2.0,no,,2026-11-28
+tools.jackson.core:jackson-core,3.1.8,Apache-2.0,Apache-2.0,no,,2026-11-28
+tools.jackson.core:jackson-databind,3.1.8,Apache-2.0,Apache-2.0,no（ファイルと文字列だけから読む）,,2026-11-28
+tools.jackson.dataformat:jackson-dataformat-yaml,3.1.8,Apache-2.0,Apache-2.0,no,,2026-11-28
