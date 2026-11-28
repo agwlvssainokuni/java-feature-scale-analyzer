@@ -97,7 +97,7 @@
 - [x] **Step 5：基盤コード定義（YAML / JSON / CSV）**（FR1.3、BR4.1〜BR4.5）
   - `PlatformRule` と `PlatformRuleReader`。`DefinitionLoader` に `loadPlatformRules(Path)` を足す（C4 のとおり）。id の省略は `rule-<並びの番号>`、組み合わせと値の形の確かめ、CSV の見出しと4列
   - テスト：同じ内容の3形式で同じ並びの PlatformRule（sourceFile と sourceLine を除く）、ファイル glob・パッケージ・メソッドの混在、2つのキーを書いた規則、単純名のアノテーション、id の重複、見出しの誤り、0件の rules
-- [ ] **Step 6：Maven と Gradle の読み取り（scan）**（FR1.1、BR1.1〜BR1.3、NFR10.4・NFR10.5、`security-design.md` 3・4）
+- [x] **Step 6：Maven と Gradle の読み取り（scan）**（FR1.1、BR1.1〜BR1.3、NFR10.4・NFR10.5、`security-design.md` 3・4）
   - `MavenModuleReader`（StAX、DTD の出来事と実体の参照を拒む、深さ 64、`/project/modules/module` だけ）。`GradleSettingsReader`（コメントと文字列を見分ける字句の読み取り、`include` の文字列、途中のプロジェクトもモジュールに、拾えない書き方で警告1件）
   - テスト：入れ子の modules、pom.xml を指す module、profiles の modules を読まない、XXE と DOCTYPE で入力の誤り、壊れた pom.xml、Kotlin と Groovy の include、":web:api" → `web` と `web/api`、文字列の中の `//`、変数の include・includeBuild・projectDir で警告
 - [ ] **Step 7：モジュールの決め方とファイルの列挙（scan）**（FR1.1・FR1.5、BR1.4〜BR1.6・BR2.1〜BR2.3、NFR4.1）
