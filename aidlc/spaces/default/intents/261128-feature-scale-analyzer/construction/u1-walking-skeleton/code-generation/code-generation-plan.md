@@ -184,7 +184,7 @@
 - [x] **Step 24：設定を `application.properties` から `application.yml` に移す**（NFR5.2・NFR7.5）
   - `src/main/resources/application.yml` に同じ設定（Web の種類なし、起動のロゴなし、起動時のログなし、ログの既定の水準 OFF）を YAML で書き、`application.properties` を消す。値と意味は変えない
   - 確かめ：end-to-end のテスト（標準出力が進み具合3行＋要約だけ、Web サーバーがない）が通る
-- [ ] **Step 25：全体の確認（変更の後）**（NFR7.2）
+- [x] **Step 25：全体の確認（変更の後）**（NFR7.2）
   - `./gradlew check` を手元で実行し、Spotless・Error Prone・依存の確認・全テスト・行カバレッジ 80% 以上が通ることを確かめる。各ステップは日本語のメッセージで `main` にコミットし、push はご本人の了解を得てから行う
 
 ## Assumptions
