@@ -8,6 +8,7 @@
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-11-28T11:37:07Z — org.md の Code Style の例（Prettier・Black など）は Java に合わないため、Spotless・Error Prone などの Java 向けの候補に置き換えた。
+- 2026-11-28T11:47:24Z — Q1 の回答（squash は不要）により、org.md の既定である Bolt ごとの squash マージは採らず、コミットを保ったまま main へ取り込むと確定した。
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
