@@ -66,7 +66,7 @@ entities:
       - { name: modules, type: "list<string>", required: true, default: [] }
       - { name: excludeModules, type: "list<string>", required: true, default: [] }
       - { name: exclude, type: "list<string>", required: true, default: [], note: "指定したものだけ。既定の **/build/**・**/target/** は ProjectScanner が足す" }
-      - { name: classpath, type: "list<Path>", required: true, default: [] }
+      - { name: classpath, type: "list<Path>", required: true, default: [], note: "ディレクトリを展開した後の JAR の並び（BR5.5）" }
       - { name: sourceOfEachValue, type: "map<string, enum[argument, config, default]>", required: true, note: "BR5.1" }
   - name: InputProblem               # 持ち主：CoreModel（C7 への互換のある追加）
     changes: 新規
@@ -80,7 +80,7 @@ entities:
     changes: problems を追加
     attributes:
       - { name: "file, line, item, reason, fix", type: "u1 のとおり", required: true, note: "1件目の問題の値（u1 との互換）" }
-      - { name: problems, type: "list<InputProblem>", required: true, constraints: "1〜20 件（BR6.1）" }
+      - { name: problems, type: "list<InputProblem>", required: true, constraints: "確かめの段階ごとに 1〜20 件（BR6.1）" }
       - { name: omittedCount, type: int, required: true, default: 0, note: "20 件を超えた分の数" }
 ```
 

@@ -17,9 +17,9 @@ C4 のインターフェースは変えません。`DefinitionLoader.loadPlatfor
 ### WF1 analyze の入力の確かめ（BR6.2 の順）
 
 1. 引数を読む（picocli）。引数の形の誤り（知らないオプションなど）は入力の誤り。
-2. `--config` があれば設定ファイルを読む（BR3.5・BR5.3）。誤りがあれば最大 20 件を表示して終了コード 1。
-3. キーごとに値を決め、出どころを記録する（BR5.1・BR5.2）。必須の値を確かめる（BR5.4）。
-4. エントリポイント定義を読む（BR3）。`--platform` があれば基盤コード定義を読む（BR4）。誤りがあれば、ファイルごとに最大 20 件を表示して終了コード 1。
+2. `--config` があれば設定ファイルを読む（BR3.5・BR5.3）。
+3. キーごとに値を決め、出どころを記録する（BR5.1・BR5.2）。依存 JAR のディレクトリを展開する（BR5.5）。必須の値を確かめる（BR5.4）。ここまでの誤り（引数と設定）を合わせて最大 20 件を表示して終了コード 1。
+4. エントリポイント定義を読む（BR3）。`--platform` があれば基盤コード定義を読む（BR4）。2つのファイルの誤りを合わせて最大 20 件を表示して終了コード 1（BR6.1）。
 5. モジュールを検出して選ぶ（BR1）。知らないモジュールの名前は入力の誤り。
 6. ここまで通ってから、実行のディレクトリを作る（以降は u1〜u3 の流れ）。
 
@@ -84,7 +84,9 @@ erDiagram
 | フィクスチャ | 中身 | 確かめること |
 |---|---|---|
 | `maven-multi` | 親の pom.xml、`core`・`web`・`web/api`（入れ子）の pom.xml、各 `src/main/java` と `src/test/java` | 全モジュールの検出、入れ子、最も深いモジュールへの帰属、`--exclude-module web` で `web` と `web/api` が外れる（FR1.1） |
-| `gradle-multi` | `settings.gradle.kts`（`include(":core", ":web:api")`）、`settings.gradle`（Groovy の `include 'core'`）の2種類 | 文字列の include の検出、":web:api" → `web/api`、変数を使う include で警告（FR1.1） |
+| `gradle-multi` | `settings.gradle.kts`（`include(":core", ":web:api")`）、`settings.gradle`（Groovy の `include 'core'`）の2種類 | 文字列の include の検出、":web:api" → `web` と `web/api`、文字列の中の `//` をコメントにしない、変数を使う include で警告（FR1.1） |
+| `build-package` | `src/main/java/com/example/build/Foo.java` | 既定の除外で外れ、EXCLUDED_BY_DEFAULT の INFO が残る（BR2.1） |
+| `classpath` | JAR 2つと JAR でないファイル、入れ子のディレクトリの JAR | ディレクトリの直下の JAR だけが辞書順に入る、JAR でないファイルの直接の指定は入力の誤り（BR5.5） |
 | `plain` | ビルド定義のないディレクトリ | "." の1つだけ、SINGLE_MODULE（FR1.1） |
 | `test-and-generated` | `src/test`・`src/integrationTest`・`src/testFixtures`・`build/generated` にファイル | 既定でどれも入らない、`--include-tests` でテストだけ入り `build/generated` は入らない（FR1.5） |
 | 定義ファイル | 同じ内容のエントリポイント定義（YAML / JSON）、基盤コード定義（YAML / JSON / CSV） | 形式によらず同じ結果（FR1.2・FR1.3）、多対多（FR1.2）、ファイル glob・パッケージ・メソッドの混在（FR1.3） |
@@ -98,4 +100,4 @@ erDiagram
 
 - 基盤コードの規則をメソッドやファイルに当てはめて行を基盤枠に入れること（u5 の AllocationEngine、FR4.1）。u4 は規則の意味（BR4.6）を決めて、読み込んで渡すまで。
 - `report` と `suggest-entrypoints` のコマンドへの設定のつなぎ込み（u5・u6）。設定を決める部品は共通で使えるように作る。
-- 依存 JAR（`--classpath`）を使った型の解決（u3）。u4 は値を受け取って EffectiveSettings に入れるまで。
+- 依存 JAR（`--classpath`）を使った型の解決（u3）。u4 はパスを確かめ、ディレクトリを展開して（BR5.5）EffectiveSettings に入れるまで。

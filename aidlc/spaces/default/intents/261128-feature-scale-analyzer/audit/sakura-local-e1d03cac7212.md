@@ -15284,3 +15284,591 @@
 **Summary Authorization Id**: 935d3169a27649b8c116ced433ced15c477d4b44075fd403a992bd7e933e9dca
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:35:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: b3f3c7ff
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:35:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: b3f3c7ff
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:35:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: d4294731
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:35:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: d4294731
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:35:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: a30974f2
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:35:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: a30974f2
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:35:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 76f92fcd
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:35:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: 76f92fcd
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/traceability.json
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:35:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 54e14541
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:35:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: 54e14541
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+**Duration ms**: 91
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T18:35:46Z
+**Event**: SENSOR_FIRED
+**Fire id**: c4b63f16
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T18:35:46Z
+**Event**: SENSOR_PASSED
+**Fire id**: c4b63f16
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u4-inputs
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/traceability.json
+**Duration ms**: 85
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-28T18:35:46Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u4-inputs
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:770cd2fd4471b42645733c5a7e5bcf6b19939ad1d06d636e66f0b83877945c26
+**Request Id**: review:89f9cee1b789036089799797c7da446f
+**Review File**: .aidlc-engine/reviews/functional-design/units/u4-inputs/5b2acae71d6d086d/1.89f9cee1b789036089799797c7da446f.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T18:35:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-28T18:36:04Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:36:13Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u4-inputs)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:36:17Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir> (unit u4-inputs)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:36:47Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u4-inputs)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T18:37:25Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviews/functional-design/units/u4-inputs/5b2acae71d6d086d/1.89f9cee1b789036089799797c7da446f.review.md
+**Context**: .aidlc-engine > reviews > functional-design > units > u4-inputs > 5b2acae71d6d086d > 1.89f9cee1b789036089799797c7da446f.review.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-28T18:37:32Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-28T18:37:32Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a12c3832f814f185a
+**Review File Digest**: .aidlc-engine/reviews/functional-design/units/u4-inputs/5b2acae71d6d086d/1.89f9cee1b789036089799797c7da446f.review.md=7e70ad7d29c6eaf775fe8dfc2b84a226a03f2e33f1caabd36522e7646da03d7c
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:37:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-design-questions.md
+**Context**: construction > u4-inputs > functional-design > functional-design-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T18:38:22Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. JAR とディレクトリ (Recommended)"]
+**Message Id**: b590beb0
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-design-questions.md","entries":{"Q1":"b886b0d546d11636","Q2":"42ca56112dfd63ef","Q3":"9baad24dd1a72263","Q4":"f151754f27098123","Q5":"f5dedeae6e385bd4","Q6":"7e8de10a18462ef9","Q7":"7d5b20390297ef7d"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T18:38:22Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q7. 依存 JAR の場所（--classpath と設定の classpath）に、ディレクトリを指定できるようにしますか？（契約で未決のままだったのを、レビューに指摘されました）
+**Reply**: A. JAR とディレクトリ (Recommended)
+**Options**: ["A. JAR とディレクトリ (Recommended)","B. JAR のファイルだけ","C. 入れ子もたどる"]
+**Recommended**: ["A. JAR とディレクトリ"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:38:29Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-design-questions.md
+**Context**: construction > u4-inputs > functional-design > functional-design-questions.md
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T18:38:31Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q7: A（JAR とディレクトリ。ディレクトリは直下の *.jar）
+**Unit**: u4-inputs
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-28T18:38:32Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u4-inputs
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:770cd2fd4471b42645733c5a7e5bcf6b19939ad1d06d636e66f0b83877945c26
+**Artifact Fingerprint**: sha256:770cd2fd4471b42645733c5a7e5bcf6b19939ad1d06d636e66f0b83877945c26
+**Request Id**: review:89f9cee1b789036089799797c7da446f
+**Review Record**: .aidlc-engine/reviews/functional-design/units/u4-inputs/5b2acae71d6d086d/1.json
+**Review Record Digest**: sha256:c57200f15ea4e527071cc769fe48b95100e90a222d0bfef155c694408f7c3210
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:38:38Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:38:38Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Context**: construction > u4-inputs > functional-design > rules.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:38:41Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:38:41Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Context**: construction > u4-inputs > functional-design > rules.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:38:45Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:38:45Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Context**: construction > u4-inputs > functional-design > rules.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:38:50Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:38:50Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Context**: construction > u4-inputs > functional-design > rules.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:38:55Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:38:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Context**: construction > u4-inputs > functional-design > rules.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:38:59Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:38:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Context**: construction > u4-inputs > functional-design > rules.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:39:05Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:39:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/rules.md
+**Context**: construction > u4-inputs > functional-design > rules.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:39:07Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:39:07Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+**Context**: construction > u4-inputs > functional-design > entities.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:39:09Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:39:09Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/entities.md
+**Context**: construction > u4-inputs > functional-design > entities.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:39:13Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:39:13Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+**Context**: construction > u4-inputs > functional-design > functional-spec.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:39:17Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:39:17Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+**Context**: construction > u4-inputs > functional-design > functional-spec.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:39:19Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:39:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/functional-spec.md
+**Context**: construction > u4-inputs > functional-design > functional-spec.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T18:39:31Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/traceability.json
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T18:39:32Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u4-inputs/functional-design/traceability.json
+**Context**: construction > u4-inputs > functional-design > traceability.json
+
+---

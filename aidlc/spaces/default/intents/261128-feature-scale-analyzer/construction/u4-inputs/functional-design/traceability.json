@@ -6,7 +6,7 @@
     { "id": "FR1.1", "status": "OK", "target": "rules.md BR1.1・BR1.2・BR1.3・BR1.4・BR1.5・BR1.6・BR2.3、functional-spec.md WF2" },
     { "id": "FR1.2", "status": "OK", "target": "rules.md BR3.1・BR3.2・BR3.3・BR3.5" },
     { "id": "FR1.3", "status": "OK", "target": "rules.md BR4.1・BR4.2・BR4.3・BR4.4・BR4.5・BR4.6、entities.md PlatformRule" },
-    { "id": "FR1.4", "status": "OK", "target": "rules.md BR5.1・BR5.2・BR5.3・BR5.4、entities.md EffectiveSettings" },
+    { "id": "FR1.4", "status": "OK", "target": "rules.md BR5.1・BR5.2・BR5.3・BR5.4・BR5.5、entities.md EffectiveSettings" },
     { "id": "FR1.5", "status": "OK", "target": "rules.md BR2.1・BR2.2、functional-spec.md WF3" },
     { "id": "FR1.6", "status": "OK", "target": "rules.md BR6.1・BR6.2、entities.md InputProblem" },
     { "id": "FR1.7", "status": "OK", "target": "rules.md BR3.4" }

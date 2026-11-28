@@ -65,3 +65,14 @@ C. すべての誤りを件数の上限なしで表示する
 X. Other (please specify)
 
 [Answer]: A
+
+## Q7. [開発] 依存 JAR の場所（`--classpath` と設定の `classpath`）にディレクトリを指定できるか
+
+契約の未決事項（contract-summary.md の E1）で、u4 で決めることになっていました。レビューの指摘で追加した質問です。
+
+A. JAR のファイルとディレクトリの両方を指定できる。ディレクトリは、その直下の `*.jar` をすべて読む（下のディレクトリはたどらない。名前の辞書順）。存在しないパス、JAR でないファイルは入力の誤り (Recommended：Maven の `dependency:copy-dependencies` や Gradle のタスクで JAR を1つのディレクトリに集めて渡すのが普通で、何十個もの JAR を並べて書かずに済むため。たどらないので、思わぬ JAR を読む心配もない)
+B. JAR のファイルだけを指定できる（ディレクトリは入力の誤り）
+C. A に加えて、ディレクトリの下も入れ子にたどる
+X. Other (please specify)
+
+[Answer]: A

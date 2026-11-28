@@ -196,7 +196,7 @@ subcommands:
       --module:       { type: string, repeatable: true }      # 対象モジュールの明示
       --exclude-module: { type: string, repeatable: true }
       --exclude:      { type: glob, repeatable: true }        # 既定に追加："**/build/**", "**/target/**"
-      --classpath:    { type: "パスの並び（OS のパス区切り）", required: false }   # FR3.11
+      --classpath:    { type: "パスの並び（OS のパス区切り）。JAR かディレクトリ（直下の *.jar）", required: false }   # FR3.11、u4 の BR5.5
   report:
     options:
       --run-dir:      { type: path, required: true }          # 元の実行のディレクトリ
@@ -359,4 +359,4 @@ order: 機能は featureId の辞書順、明細は target・relativePath・sign
 | Contract | Question | Blocks |
 |---|---|---|
 | C2 | StructureResult の `parsed`（構文木への参照）の具体的な型は、選ぶ AST 解析ライブラリで決まる。ライブラリの選定（raid-log.md R-01：Java 25 の構文への対応とライセンスの確認）を、u1 に着手する前の条件として Delivery Planning に渡す。選定までは、`parsed` を不透明な型として扱う | u1, u2 |
-| E1 | 設定ファイルの `classpath` と `--classpath` で、ディレクトリ（`*.jar` をすべて読む）を指定できるようにするか | u4 |
+| E1 | 設定ファイルの `classpath` と `--classpath` で、ディレクトリ（`*.jar` をすべて読む）を指定できるようにするか（解決済み：u4 の Functional Design Q7 で A。ディレクトリは直下の `*.jar` を辞書順に読み、下はたどらない） | なし |
