@@ -3047,3 +3047,403 @@
 **Stage**: rough-mockups
 
 ---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-28T11:36:42Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-pipeline-deploy-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:38:10Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/team-practices.md
+**Context**: inception > practices-discovery > team-practices.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:38:14Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/discovered-rules.md
+**Context**: inception > practices-discovery > discovered-rules.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:38:15Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/practices-discovery-timestamp.md
+**Context**: inception > practices-discovery > practices-discovery-timestamp.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:38:43Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/evidence.md
+**Context**: inception > practices-discovery > evidence.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:38:45Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/memory.md
+**Context**: inception > practices-discovery > memory.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:38:47Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/memory.md
+**Context**: inception > practices-discovery > memory.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:38:50Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/memory.md
+**Context**: inception > practices-discovery > memory.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:38:52Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/memory.md
+**Context**: inception > practices-discovery > memory.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-28T11:39:20Z
+**Event**: HOST_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-28T11:39:20Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-pipeline-deploy-agent
+**Agent ID**: aa42151eed726c2b9
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:39:49Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/practices-discovery-questions.md
+**Context**: inception > practices-discovery > practices-discovery-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T11:39:51Z
+**Event**: DECISION_RECORDED
+**Stage**: practices-discovery
+**Decision**: Q1, Q2, Q3, Q4
+**Options**: Q1: A. トランクベース・main / B. ブランチとプルリクエスト / C. develop に統合 / D. Not yet defined,Q2: A. 作る（フィクスチャ1つで md 出力まで） / B. 作らない / C. Not yet defined,Q3: A. test-after / B. TDD / C. custom / D. Not yet defined,Q4: A. JUnit 5 ＋ AssertJ・JaCoCo 行 80% で失敗 / B. 計測のみ / C. 別の道具 / D. Not yet defined
+**Question Id**: 2c452196
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:b04b833fb639418aca5c1217e48ce09110b203a458d6c5fe03b966744f730674
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T11:42:06Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. ただしsquashは不要。","A. 作る (Recommended)","C. custom (Recommended)","A. JaCoCo 行80%で失敗 (Recommended)"]
+**Message Id**: 4cd56fa6
+**Open Questions**: 2c452196
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/practices-discovery-questions.md","entries":{"Q1":"3e864f4d36876481","Q2":"9a30853e20952d3a","Q3":"17aec7c21780e72b","Q4":"7c39c8a660452e0d","Q5":"9ad94b9e4b3f65ba","Q6":"f4e35e7c19e54c99","Q7":"3fb6344a5b85e2d1","Q8":"a62c456aebec5d4c","Q9":"d3b8edb0385b4aa5","Q10":"5c720874df91a68e","Q11":"519e9620671604ee","Q12":"0b0375d1a484253d"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:42:07Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【リリースエンジニア】Q1. 作業をどう main に取り込みますか？
+**Reply**: A. ただしsquashは不要。
+**Options**: ["A. トランクベース (Recommended)","B. ブランチ＋プルリクエスト","C. develop に統合","D. Not yet defined"]
+**Recommended**: ["A. トランクベース"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:42:07Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【リリースエンジニア】Q2. 最初に、端から端まで通る細い一本を作りますか？ walking skeleton とは、全体を最後まで通して動く最小の版で、本格的な機能を入れる前に部品がつながることを確かめるために最初に作ります。
+**Reply**: A. 作る (Recommended)
+**Options**: ["A. 作る (Recommended)","B. 作らない","C. Not yet defined"]
+**Recommended**: ["A. 作る"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:42:07Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【品質エンジニア】Q3. テストを、実装の前に書きますか、後に書きますか？
+**Reply**: C. custom (Recommended)
+**Options**: ["C. custom (Recommended)","A. test-after","B. TDD","D. Not yet defined"]
+**Recommended**: ["C. custom"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:42:07Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【品質エンジニア】Q4. テストの道具と、カバレッジ（テストで実行された行の割合）の扱いはどうしますか？
+**Reply**: A. JaCoCo 行80%で失敗 (Recommended)
+**Options**: ["A. JaCoCo 行80%で失敗 (Recommended)","B. 計測のみ","C. 別の道具","D. Not yet defined"]
+**Recommended**: ["A. JaCoCo 行80%で失敗"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T11:42:11Z
+**Event**: QUESTION_ANSWERED
+**Stage**: practices-discovery
+**Details**: Q1: A. ただしsquashは不要。; Q2: A. 作る (Recommended); Q3: C. custom (Recommended); Q4: A. JaCoCo 行80%で失敗 (Recommended)
+**Person Reply**: A. ただしsquashは不要。\nA. 作る (Recommended)\nC. custom (Recommended)\nA. JaCoCo 行80%で失敗 (Recommended)
+**Message Id**: 4cd56fa6
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T11:42:13Z
+**Event**: DECISION_RECORDED
+**Stage**: practices-discovery
+**Decision**: Q5, Q6, Q7, Q8
+**Options**: Q5: A. GitHub Actions 3 OS / B. Linux のみ / C. CI なし・ローカル / D. Not yet defined,Q6: A. Spotless ＋ palantir-java-format / B. Spotless ＋ google-java-format / C. 使わない / D. Not yet defined,Q7: A. Error Prone のみ・失敗させる / B. ＋Checkstyle・SpotBugs / C. 入れない / D. Not yet defined,Q8: A. 配布物のライブラリだけが対象 / B. ビルド時の道具も対象 / C. Not yet defined
+**Question Id**: 75e5ba00
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:74fcf75e3b403fc82e6b1728628ab63085b2554afbbfb76fc4f7d37300fb9cc3
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T11:44:05Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. GitHub Actions 3 OS (Recommended)","A. palantir-java-format (Recommended)","A. Error Prone のみ (Recommended)","A. 適用しない (Recommended)"]
+**Message Id**: 205c9472
+**Open Questions**: 2c452196, 75e5ba00
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/practices-discovery-questions.md","entries":{"Q1":"3e864f4d36876481","Q2":"9a30853e20952d3a","Q3":"17aec7c21780e72b","Q4":"7c39c8a660452e0d","Q5":"9ad94b9e4b3f65ba","Q6":"f4e35e7c19e54c99","Q7":"3fb6344a5b85e2d1","Q8":"a62c456aebec5d4c","Q9":"d3b8edb0385b4aa5","Q10":"5c720874df91a68e","Q11":"519e9620671604ee","Q12":"0b0375d1a484253d"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:44:05Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【リリースエンジニア】Q5. ツール自身のビルドとテストを、どこで回しますか？
+**Reply**: A. GitHub Actions 3 OS (Recommended)
+**Options**: ["A. GitHub Actions 3 OS (Recommended)","B. Linux のみ","C. CI なし","D. Not yet defined"]
+**Recommended**: ["A. GitHub Actions 3 OS"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:44:05Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q6. Java のコードの自動整形に何を使いますか？
+**Reply**: A. palantir-java-format (Recommended)
+**Options**: ["A. palantir-java-format (Recommended)","B. google-java-format","C. 使わない","D. Not yet defined"]
+**Recommended**: ["A. palantir-java-format"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:44:05Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【セキュリティエンジニア】Q7. コードの静的解析（バグになりやすい書き方の検出）に何を入れますか？
+**Reply**: A. Error Prone のみ (Recommended)
+**Options**: ["A. Error Prone のみ (Recommended)","B. ＋Checkstyle・SpotBugs","C. 入れない","D. Not yet defined"]
+**Recommended**: ["A. Error Prone のみ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:44:05Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【コンプライアンス】Q8. 「組み込むライブラリは Apache License 2.0 と互換」の制約を、配布物に含まれないビルド時だけの道具（LGPL の解析ツールなど）にも適用しますか？
+**Reply**: A. 適用しない (Recommended)
+**Options**: ["A. 適用しない (Recommended)","B. 適用する","C. Not yet defined"]
+**Recommended**: ["A. 適用しない"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T11:44:09Z
+**Event**: QUESTION_ANSWERED
+**Stage**: practices-discovery
+**Details**: Q5: A. GitHub Actions 3 OS (Recommended); Q6: A. palantir-java-format (Recommended); Q7: A. Error Prone のみ (Recommended); Q8: A. 適用しない (Recommended)
+**Person Reply**: A. GitHub Actions 3 OS (Recommended)\nA. palantir-java-format (Recommended)\nA. Error Prone のみ (Recommended)\nA. 適用しない (Recommended)
+**Message Id**: 205c9472
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T11:44:11Z
+**Event**: DECISION_RECORDED
+**Stage**: practices-discovery
+**Decision**: Q9, Q10, Q11, Q12
+**Options**: Q9: A. zip / tar（application） / B. 実行可能 JAR / C. 実行環境同梱 / D. Not yet defined,Q10: A. セマンティックバージョニング・初版 0.1.0 / B. 日付ベース / C. Not yet defined,Q11: A. 付ける（Spotless で自動） / B. 付けない / C. Not yet defined,Q12: A. io.github.agwlvssainokuni.fsa / B. AI に任せる / C. Not yet defined
+**Question Id**: 4a1fa990
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:cac45095ad7fbb86407a97caea173dd419af34e0a7988f805db5c0958f409479
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T11:45:44Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["B. 実行可能 JAR","A. SemVer・初版 0.1.0 (Recommended)","A. 付ける (Recommended)","cherry.fsa"]
+**Message Id**: 493f1b56
+**Open Questions**: 2c452196, 75e5ba00, 4a1fa990
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/practices-discovery-questions.md","entries":{"Q1":"3e864f4d36876481","Q2":"9a30853e20952d3a","Q3":"17aec7c21780e72b","Q4":"7c39c8a660452e0d","Q5":"9ad94b9e4b3f65ba","Q6":"f4e35e7c19e54c99","Q7":"3fb6344a5b85e2d1","Q8":"a62c456aebec5d4c","Q9":"d3b8edb0385b4aa5","Q10":"5c720874df91a68e","Q11":"519e9620671604ee","Q12":"0b0375d1a484253d"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:45:44Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【リリースエンジニア】Q9. ツールをどんな形で配りますか？
+**Reply**: B. 実行可能 JAR
+**Options**: ["A. zip / tar (Recommended)","B. 実行可能 JAR","C. 実行環境を同梱","D. Not yet defined"]
+**Recommended**: ["A. zip / tar"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:45:44Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【リリースエンジニア】Q10. バージョン番号をどう付けますか？
+**Reply**: A. SemVer・初版 0.1.0 (Recommended)
+**Options**: ["A. SemVer・初版 0.1.0 (Recommended)","B. 日付ベース","C. Not yet defined"]
+**Recommended**: ["A. SemVer・初版 0.1.0"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:45:44Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q11. 各ソースファイルの先頭に Apache License 2.0 のヘッダー（著作権とライセンスの短い表記）を付けますか？
+**Reply**: A. 付ける (Recommended)
+**Options**: ["A. 付ける (Recommended)","B. 付けない","C. Not yet defined"]
+**Recommended**: ["A. 付ける"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:45:44Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q12. Java のパッケージ名のルートを何にしますか？
+**Reply**: cherry.fsa
+**Options**: ["A. io.github.agwlvssainokuni.fsa (Recommended)","B. AI に任せる","C. Not yet defined"]
+**Recommended**: ["A. io.github.agwlvssainokuni.fsa"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T11:45:53Z
+**Event**: QUESTION_ANSWERED
+**Stage**: practices-discovery
+**Details**: Q9: B. 実行可能 JAR; Q10: A. SemVer・初版 0.1.0 (Recommended); Q11: A. 付ける (Recommended); Q12: cherry.fsa
+**Person Reply**: B. 実行可能 JAR\nA. SemVer・初版 0.1.0 (Recommended)\nA. 付ける (Recommended)\ncherry.fsa
+**Message Id**: 493f1b56
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T11:46:05Z
+**Event**: DECISION_RECORDED
+**Stage**: practices-discovery
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/practices-discovery-questions.md
+**Question Id**: 5ba48949
+**Question Type**: summary-confirmation
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:115572a12eaf97e78084d66991d0debcad5b9bcb08286f8d55cc08d366a9c0b6
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T11:46:42Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 82675026
+**Open Questions**: 2c452196, 75e5ba00, 4a1fa990, 5ba48949
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/practices-discovery-questions.md","entries":{"Q1":"3e864f4d36876481","Q2":"9a30853e20952d3a","Q3":"17aec7c21780e72b","Q4":"7c39c8a660452e0d","Q5":"9ad94b9e4b3f65ba","Q6":"f4e35e7c19e54c99","Q7":"3fb6344a5b85e2d1","Q8":"a62c456aebec5d4c","Q9":"d3b8edb0385b4aa5","Q10":"5c720874df91a68e","Q11":"519e9620671604ee","Q12":"0b0375d1a484253d","Consolidated Summary Confirmation":"ebce8900bffa479e"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:46:43Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: - ブランチ：トランクベース。main へ直接コミット、統合先も main。squash は不要\n- 最初の細い一本：作る（フィクスチャ1つで①→②→③を通し md 出力まで）\n- テストの順番：custom（按分と総量の整合は先にテスト、それ以外は実装の後）\n- テストの道具：JUnit 5 ＋ AssertJ、JaCoCo で行 80% 未満ならビルド失敗\n- CI：GitHub Actions で macOS / Windows / Linux\n- 自動整形：Spotless ＋ palantir-java-format\n- 静的解析：Error Prone のみ、違反でビルド失敗\n- ライセンス制約の範囲：配布物に含まれるライブラリだけが対象\n- 配布の形：1つの実行可能 JAR\n- バージョン：SemVer、vX.Y.Z タグ、初版 0.1.0\n- ライセンスヘッダー：付ける（Spotless で自動）\n- パッケージ名のルート：cherry.fsa\n\nDoes this all look correct before I generate the artifact?
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T11:46:51Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: practices-discovery
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/practices-discovery/practices-discovery-questions.md
+**Questions SHA-256**: 95d24cf5090ed093a4f52d958d0645e4868f99d2a3dd94a402b0245882b3677a
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 82675026
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 5b39defec2f552f8857b34b241e889ff4a25185afb22a513e3feda04c4658493
+**Git Name**: agwlvssainokuni
+
+---
