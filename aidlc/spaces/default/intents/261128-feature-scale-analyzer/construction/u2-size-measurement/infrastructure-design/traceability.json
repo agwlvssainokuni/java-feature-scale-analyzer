@@ -1,0 +1,22 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u2-size-measurement",
+  "upstream_ids": ["NFR9.1","NFR9.4","NFR4.1","NFR4.2","NFR2.1","NFR2.3","NFR4.3","NFR9.5","NFR9.2","NFR9.3","NFR2.2","NFR5.1","NFR5.2","NFR8.1","NFR8.3"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "OK", "target": "cicd-pipeline.md 2 の単体のテスト（Shift_JIS のバイト列）" },
+    { "id": "NFR9.4", "status": "OK", "target": "cicd-pipeline.md 2 の単体のテスト（読めないファイル）" },
+    { "id": "NFR4.1", "status": "OK", "target": "cicd-pipeline.md 2 の単体のテストを3 OS の行列で動かす" },
+    { "id": "NFR4.2", "status": "OK", "target": "cicd-pipeline.md 2 の ArchUnit（既定の文字コードの API の禁止）" },
+    { "id": "NFR2.1", "status": "OK", "target": "cicd-pipeline.md 2 の cloc との比較（保存した結果）" },
+    { "id": "NFR2.3", "status": "OK", "target": "cicd-pipeline.md 2 の既知の違いの一覧の確かめ" },
+    { "id": "NFR4.3", "status": "OK", "target": "cicd-pipeline.md 2 の ArchUnit" },
+    { "id": "NFR9.5", "status": "OK", "target": "cicd-pipeline.md 2 の単体のテスト（止めるべきものは終了コード 3）" },
+    { "id": "NFR9.2", "status": "OK", "target": "cicd-pipeline.md 2 の単体のテスト（構文エラー）" },
+    { "id": "NFR9.3", "status": "OK", "target": "cicd-pipeline.md 2 の単体のテスト（深い入れ子）" },
+    { "id": "NFR2.2", "status": "OK", "target": "cicd-pipeline.md 1 の Linux のジョブで版を固定した cloc を入れる" },
+    { "id": "NFR5.1", "status": "OK", "target": "cicd-pipeline.md 2 の ArchUnit（ネットワークの API の禁止、u1 のとおり）" },
+    { "id": "NFR5.2", "status": "OK", "target": "cicd-pipeline.md 2 の依存の確認" },
+    { "id": "NFR8.1", "status": "OK", "target": "cicd-pipeline.md 2 の ArchUnit（部品の境界）" },
+    { "id": "NFR8.3", "status": "OK", "target": "cicd-pipeline.md 2 の ArchUnit（依存の向き）" }
+  ]
+}
