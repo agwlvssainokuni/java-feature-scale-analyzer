@@ -44,6 +44,8 @@
 - **Construction Iteration**: unit-major
 - **Construction Execution**: serial
 
+- **Construction Verification Command**: ./gradlew check
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
