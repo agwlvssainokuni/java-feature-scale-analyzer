@@ -9077,3 +9077,377 @@
 **Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
 
 ---
+
+## Unit Started
+**Timestamp**: 2026-11-28T13:32:59Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-requirements
+**Unit**: u1-walking-skeleton
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T13:33:30Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:33:35Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-requirements
+**Decision**: Q1, Q2, Q3, Q4, Q5
+**Options**: Q1: A JavaParser / B javac の構文木の API / C Eclipse JDT Core,Q2: A picocli / B JCommander / C 自分で書く,Q3: A Jackson / B 形式ごとに選ぶ,Q4: A ArchUnit のテスト / B コードレビュー,Q5: A ログのライブラリなし / B ログのライブラリを入れる
+**Unit**: u1-walking-skeleton
+**Question Id**: 8596e7e1
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:e015735ecfcffddfe032bf397c662b3c75349b82b7bcc75a8321daa25f1141ef
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:41:58Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Bってライブラリとして使えるものなの？","A. picocli","A. Jackson","A. ArchUnit のテスト"]
+**Message Id**: ab0a03c7
+**Open Questions**: 2e7a697f, 8596e7e1
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"00f643a9ba12676d","Q2":"2af2e9caedd61ad6","Q3":"1260592caf041481","Q4":"399abc1b79fc9100","Q5":"1a548e2f485e5a5d"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:41:58Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] Java ソースの構文解析に何を使いますか？条件は Java 25 の構文を読めることと、ライセンスが Apache 2.0 と互換であることです。u3 では型の解決にも使います。（おすすめ：B。Java 25 の構文に確実に対応し、同梱するライブラリがないのでライセンスの確認も要りません。ただし利用者の PC に JRE ではなく JDK 25 が必要になります）
+**Reply**: Bってライブラリとして使えるものなの？
+**Options**: ["A. JavaParser","B. javac の構文木の API","C. Eclipse JDT Core"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:41:58Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] コマンドの引数の解釈に何を使いますか？（おすすめ：A。サブコマンド・繰り返せるオプション・--help・--version というコマンドの契約の形にそのまま合い、ライセンスも互換のため）
+**Reply**: A. picocli
+**Options**: ["A. picocli","B. JCommander","C. 自分で書く"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:41:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] YAML・JSON・CSV の読み書きに何を使いますか？（u1 で読むのは YAML だけですが、後の Unit で他の形式も扱います。おすすめ：A。すべての形式を同じ仕組みで扱え、決まった型にだけ読み込む使い方で安全に読めるため）
+**Reply**: A. Jackson
+**Options**: ["A. Jackson","B. 形式ごとに選ぶ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:41:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [品質] 「ネットワークに接続しない」（NFR5）をどう確かめますか？（おすすめ：A。ArchUnit は部品の境界のテストで使うことが決まっており、人の確認に頼らず毎回確かめられるため）
+**Reply**: A. ArchUnit のテスト
+**Options**: ["A. ArchUnit のテスト","B. コードレビュー"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T13:42:07Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-requirements
+**Details**: Q2: A. picocli; Q3: A. Jackson; Q4: A. ArchUnit のテスト
+**Unit**: u1-walking-skeleton
+**Person Reply**: Bってライブラリとして使えるものなの？\nA. picocli\nA. Jackson\nA. ArchUnit のテスト
+**Message Id**: ab0a03c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:42:14Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:42:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:42:17Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:44:59Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: typed
+**Message Id**: 46d64e2a
+**Open Questions**: 2e7a697f, 8596e7e1
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"00f643a9ba12676d","Q2":"2af2e9caedd61ad6","Q3":"1260592caf041481","Q4":"399abc1b79fc9100","Q5":"1a548e2f485e5a5d"}}
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T13:45:04Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-requirements
+**Details**: Q1: A. java 25をサポートしているそうです。
+**Unit**: u1-walking-skeleton
+**Person Reply**: A. java 25をサポートしているそうです。
+**Message Id**: 46d64e2a
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:45:06Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:47:24Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["B. このツール自体をSpring Bootで作りたい。実行可能JARにもしやすいだろう。ApplicationRunnerをツールのエントリポイントとする。"]
+**Message Id**: be930da4
+**Open Questions**: 2e7a697f, 8596e7e1
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"00f643a9ba12676d","Q2":"2af2e9caedd61ad6","Q3":"1260592caf041481","Q4":"399abc1b79fc9100","Q5":"1a548e2f485e5a5d"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:47:24Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [運用] 実行中の記録（ログ）はどうしますか？このツールは開発者が手で実行する CLI です。（おすすめ：A。必要な情報は診断と要約で足り、同梱する依存とライセンスの確認を増やさずに済むため）
+**Reply**: B. このツール自体をSpring Bootで作りたい。実行可能JARにもしやすいだろう。ApplicationRunnerをツールのエントリポイントとする。
+**Options**: ["A. ログのライブラリなし","B. ログのライブラリを入れる"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T13:47:41Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-requirements
+**Details**: Q5: B. このツール自体をSpring Bootで作りたい。実行可能JARにもしやすいだろう。ApplicationRunnerをツールのエントリポイントとする。
+**Unit**: u1-walking-skeleton
+**Person Reply**: B. このツール自体をSpring Bootで作りたい。実行可能JARにもしやすいだろう。ApplicationRunnerをツールのエントリポイントとする。
+**Message Id**: be930da4
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:47:50Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:47:52Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-requirements
+**Decision**: Q6, Q7（Q5 の追加の質問）
+**Options**: Q6: A Log4j2 に差し替える / B Logback を使い EPL-1.0 を選ぶ,Q7: A 実行ディレクトリの fsa.log / B 作業ディレクトリの fsa.log / C --verbose でターミナルに出す
+**Unit**: u1-walking-skeleton
+**Question Id**: 427788c1
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:100fe86396eee4291ab6b9c8b1534c93ccde42d375be8b7e9c0e581f4784a052
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:48:02Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: typed
+**Message Id**: 59f9b73d
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"00f643a9ba12676d","Q2":"2af2e9caedd61ad6","Q3":"1260592caf041481","Q4":"399abc1b79fc9100","Q5":"1a548e2f485e5a5d","Q6":"c08000a41f371f6a","Q7":"841539044af6efe5"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:49:04Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["B. Logback を使う","C. --verbose でターミナルに"]
+**Message Id**: 27256801
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"00f643a9ba12676d","Q2":"2af2e9caedd61ad6","Q3":"1260592caf041481","Q4":"399abc1b79fc9100","Q5":"1a548e2f485e5a5d","Q6":"c08000a41f371f6a","Q7":"841539044af6efe5"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:49:05Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] ログの出力に何を使いますか？Spring Boot の既定は Logback（EPL-1.0 / LGPL-2.1 の二重ライセンス）で、同梱するには EPL-1.0 を選んで NOTICE に書く必要があります。（おすすめ：A。同梱するもののライセンスがすべて Apache 2.0 にそろい、互換の確認と NOTICE が簡単になるため）
+**Reply**: B. Logback を使う
+**Options**: ["A. Log4j2 に差し替える","B. Logback を使う"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:49:05Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [運用] ログの出し先はどこにしますか？ターミナルには①②③の進み具合と要約だけを出す決まりです（FR5.6）。（おすすめ：A。ターミナル表示の決まりを守れ、ログが実行の出力と一緒に残って後から追えるため）
+**Reply**: C. --verbose でターミナルに
+**Options**: ["A. 実行ディレクトリの fsa.log","B. 作業ディレクトリの fsa.log","C. --verbose でターミナルに"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T13:49:12Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-requirements
+**Details**: Q6: B. Logback を使う; Q7: C. --verbose でターミナルに
+**Unit**: u1-walking-skeleton
+**Person Reply**: コマンドラインオプションの解析の推奨が変わる？\nB. Logback を使う\nC. --verbose でターミナルに
+**Message Id**: 27256801
+**Message Ids**: 59f9b73d,27256801
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:49:14Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:49:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:50:23Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: typed
+**Message Id**: 71ee76b0
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"00f643a9ba12676d","Q2":"2af2e9caedd61ad6","Q3":"1260592caf041481","Q4":"399abc1b79fc9100","Q5":"1a548e2f485e5a5d","Q6":"c08000a41f371f6a","Q7":"841539044af6efe5"}}
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:50:34Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:50:37Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-requirements
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Unit**: u1-walking-skeleton
+**Question Id**: becaaf5d
+**Question Type**: summary-confirmation
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:6b5b0316e5acc682960bfb9f517a9b4539ed1bf8454db7d6440488cbc66dfd91
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:51:18Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 69cb48bf
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, becaaf5d
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"00f643a9ba12676d","Q2":"2af2e9caedd61ad6","Q3":"1260592caf041481","Q4":"399abc1b79fc9100","Q5":"1a548e2f485e5a5d","Q6":"c08000a41f371f6a","Q7":"841539044af6efe5","Consolidated Summary Confirmation":"bb5df1f493317d59"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:51:19Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: - Q1：構文解析は JavaParser（Apache 2.0 の側を選ぶ。Code Generation の最初に Java 25 の構文を読めることをフィクスチャで確かめる）\n- Q2：引数の解釈は picocli。ApplicationRunner から渡し、引数を Spring の設定値としては読ませない\n- Q3：YAML・JSON・CSV は Jackson（決まった型にだけ読み込む）\n- Q4：ネットワークに接続しないことを ArchUnit のテストで確かめる\n- Q5：ツール自体を Spring Boot（Web サーバーなし）で作り、ApplicationRunner を入口にする\n- Q6：ログは Logback（EPL-1.0 の側を選び NOTICE に書く）\n- Q7：ログはファイルに書かず、--verbose のときだけターミナルに詳しく出す。ふだんは進み具合・要約・エラーだけで、起動のロゴと起動ログは出さない\n\nこの内容で成果物を作ってよいですか？（おすすめ：Looks correct。回答どうしに矛盾はありません）
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:51:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T13:51:25Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: nfr-requirements
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-requirements/nfr-requirements-questions.md
+**Questions SHA-256**: 31f71afe5fd1b80d5f782b4c9411b87d4b1ba09a4dba85758e2207d38736a2cd
+**Hash Scope**: confirmed-content-v2
+**Unit**: u1-walking-skeleton
+**Message Id**: 69cb48bf
+**Message Ids**: 71ee76b0,69cb48bf
+**Person Reply**: ok\nLooks correct
+**Summary Authorization Id**: 41166e0e810ac85bc7f48c2839611c83cb8ac8fbff9c321743a521501daed4de
+**Git Name**: agwlvssainokuni
+
+---
