@@ -735,4 +735,105 @@ class JavaParserStructureAnalyzerTest {
                 .singleElement()
                 .satisfies(d -> assertThat(d.kind()).isEqualTo(DiagnosticKind.DUPLICATE_SIGNATURE));
     }
+
+    // ---- Step 8：implicitRole（BR4.1〜BR4.4・BR6.3、FR2.5） ----
+
+    @Test
+    void implicitRolesFollowTheAcceptanceCriteria() throws IOException {
+        // FR2.5 の受け入れ基準：単純な getter・ログを含む getter・@Service の引数つきコンストラクタ・起点に指定した getter
+        fixture("Roles.java");
+
+        StructureResult result = analyze(Set.of(MethodSelector.parse(P + "RolesService#getEntry()")));
+
+        assertThat(result.methods())
+                .extracting(m -> m.signature().text() + " " + m.implicitRole())
+                .containsExactly(
+                        P + "RolesPlain#<init>(int) INJECT_CONSTRUCTOR",
+                        P + "RolesPlain#<init>(java.lang.String) NORMAL",
+                        P + "RolesPlain#getSize() GETTER_SETTER",
+                        P + "RolesPlain#setSize(int) GETTER_SETTER",
+                        P + "RolesService#<init>(java.lang.String) INJECT_CONSTRUCTOR",
+                        P + "RolesService#getDefaultName() NORMAL",
+                        P + "RolesService#getEntry() ENTRY_POINT",
+                        P + "RolesService#getName() GETTER_SETTER",
+                        P + "RolesService#getNameWithLog() NORMAL",
+                        P + "RolesService#isActive() GETTER_SETTER",
+                        P + "RolesService#isLabel() NORMAL",
+                        P + "RolesService#setActive(boolean) NORMAL",
+                        P + "RolesService#setLabel(java.lang.String) GETTER_SETTER");
+        assertThat(result.types())
+                .extracting(t -> t.fqcn() + " " + t.isSpringComponent())
+                .containsExactly(P + "RolesPlain false", P + "RolesService true");
+        assertThat(methodOf(result, P + "RolesPlain#<init>(int)").annotations())
+                .containsExactly("org.springframework.beans.factory.annotation.Autowired");
+    }
+
+    @Test
+    void customStereotypesMarkComponentsTransitively() throws IOException {
+        // BR6.3：ソースの中のアノテーション型に印が付いていれば、それも印（推移的に）
+        fixture("CustomStereotype.java");
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(result.types())
+                .extracting(t -> t.fqcn() + " " + t.isSpringComponent())
+                .containsExactly(
+                        P + "ApplicationUseCase true",
+                        P + "CancelOrderUseCase true",
+                        P + "NotAComponent false",
+                        P + "PlaceOrderUseCase true",
+                        P + "UseCase true");
+        assertThat(result.methods())
+                .extracting(m -> m.signature().text() + " " + m.implicitRole())
+                .containsExactly(
+                        P + "CancelOrderUseCase#<init>(java.lang.String) INJECT_CONSTRUCTOR",
+                        P + "NotAComponent#<init>(java.lang.String) NORMAL",
+                        P + "PlaceOrderUseCase#<init>(java.lang.String) INJECT_CONSTRUCTOR");
+    }
+
+    @Test
+    void recordComponentsCountAsParametersAndNoArgConstructorsAreNormal() throws IOException {
+        source("a/Config.java", """
+                package a;
+                import org.springframework.context.annotation.Configuration;
+                import org.springframework.stereotype.*;
+                @Configuration
+                record Config(String name) {
+                    Config {
+                    }
+                }
+                @Repository
+                class Store {
+                    Store() {
+                    }
+                    String getName() {
+                        return Config.class.getName();
+                    }
+                }
+                """);
+
+        StructureResult result = analyze(Set.of());
+
+        // @Repository は オンデマンドの import 1つ（BR6.2 の (7)）で org.springframework.stereotype.Repository に決まる
+        assertThat(result.methods())
+                .extracting(m -> m.signature().text() + " " + m.implicitRole())
+                .containsExactly(
+                        "a.Config#<init>(java.lang.String) INJECT_CONSTRUCTOR",
+                        "a.Store#<init>() NORMAL",
+                        "a.Store#getName() NORMAL");
+    }
+
+    @Test
+    void entryPointWinsOverOtherRoles() throws IOException {
+        // BR4.1：ENTRY_POINT ＞ INJECT_CONSTRUCTOR ＞ GETTER_SETTER
+        fixture("Roles.java");
+
+        StructureResult result = analyze(Set.of(
+                MethodSelector.parse(P + "RolesService#<init>"), MethodSelector.parse(P + "RolesService#getName")));
+
+        assertThat(methodOf(result, P + "RolesService#<init>(java.lang.String)").implicitRole())
+                .isEqualTo(ImplicitRole.ENTRY_POINT);
+        assertThat(methodOf(result, P + "RolesService#getName()").implicitRole())
+                .isEqualTo(ImplicitRole.ENTRY_POINT);
+    }
 }

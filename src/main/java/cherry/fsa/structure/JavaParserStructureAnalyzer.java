@@ -148,6 +148,7 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         collectedTypes.sort(Comparator.comparing(FileType::relativePath)
                 .thenComparingInt(t -> t.collected().startLine()));
         IdentityHashMap<Node, String> typeNames = new IdentityHashMap<>();
+        IdentityHashMap<Node, Boolean> springOwners = new IdentityHashMap<>();
         Set<String> seenTypes = new HashSet<>();
         List<TypeUnit> types = new ArrayList<>();
         for (FileType fileType : collectedTypes) {
@@ -168,6 +169,8 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
             }
             typeNames.put(c.node(), name);
             String enclosing = c.enclosing() == null ? null : typeNames.get(c.enclosing());
+            boolean springComponent = c.annotations().stream().anyMatch(marks::contains);
+            springOwners.put(c.node(), springComponent);
             types.add(new TypeUnit(
                     name,
                     fileType.relativePath(),
@@ -175,7 +178,7 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                     c.annotations(),
                     c.supertypes(),
                     c.kind() == TypeUnit.Kind.INTERFACE || c.kind() == TypeUnit.Kind.ANNOTATION,
-                    c.annotations().stream().anyMatch(marks::contains),
+                    springComponent,
                     enclosing));
         }
 
@@ -209,9 +212,13 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
             }
             MethodSignature finalSignature = signature;
             // 区別したメソッドは、エントリポイントの指定には当てはまらない（BR6.5）
-            ImplicitRole role = !distinguished && entrypoints.stream().anyMatch(s -> s.matches(finalSignature))
-                    ? ImplicitRole.ENTRY_POINT
-                    : ImplicitRole.NORMAL;
+            boolean entry = !distinguished && entrypoints.stream().anyMatch(s -> s.matches(finalSignature));
+            ImplicitRole role = ImplicitRoles.of(
+                    declared,
+                    m.annotations(),
+                    entry,
+                    springOwners.getOrDefault(declared.owner(), Boolean.FALSE),
+                    resolver);
             MethodUnit unit = new MethodUnit(
                     signature,
                     signature.declaringType(),

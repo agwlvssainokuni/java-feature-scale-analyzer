@@ -103,7 +103,7 @@
   - `TypeUnit` に `kind`・`annotations`・`supertypes`・`isInterface`・`isSpringComponent`・`enclosingType` を足す（entities.md）
   - シグネチャと FQCN が重なれば、後のものの declaringType に `@<relativePath>:<startLine>` を付けて区別し、DUPLICATE_SIGNATURE の診断を残す。`core/DiagnosticKind` に DUPLICATE_SIGNATURE を足す（C7 への互換のある追加）
   - テスト：総称型・可変長・入れ子・限定名（`Map.Entry` → `java.util.Map$Entry`）・完全修飾名・基本型の引数、enum 定数の本体、同じ FQCN の2ファイル（区別と診断）、型の情報（アノテーション・親の型・種類・外側の型）
-- [ ] **Step 8：implicitRole の仕上げ（StructureAnalyzer）**（BR4.1〜BR4.4・BR6.3、FR2.5）
+- [x] **Step 8：implicitRole の仕上げ（StructureAnalyzer）**（BR4.1〜BR4.4・BR6.3、FR2.5）
   - Spring の標準の印（Component・Service・Repository・Controller・RestController・ControllerAdvice・RestControllerAdvice・Configuration・SpringBootApplication）と、ソースの中で印が付いたアノテーション型（推移的に）で isSpringComponent を決める。INJECT_CONSTRUCTOR・GETTER_SETTER（厳密）を判定する
   - テスト：FR2.5 の受け入れ基準（単純な getter・ログを含む getter・@Service の引数つきコンストラクタ・起点に指定した getter → GETTER_SETTER・NORMAL・INJECT_CONSTRUCTOR・ENTRY_POINT）、@Autowired のコンストラクタ、独自の印のクラス、流れるような setter と is* で boolean 以外は NORMAL、static の getter は NORMAL
 - [ ] **Step 9：既定の文字コードを使わない ArchUnit の規則**（NFR4.2・NFR4.3）
