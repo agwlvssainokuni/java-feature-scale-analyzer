@@ -100,7 +100,7 @@
 - [x] **Step 6：Maven と Gradle の読み取り（scan）**（FR1.1、BR1.1〜BR1.3、NFR10.4・NFR10.5、`security-design.md` 3・4）
   - `MavenModuleReader`（StAX、DTD の出来事と実体の参照を拒む、深さ 64、`/project/modules/module` だけ）。`GradleSettingsReader`（コメントと文字列を見分ける字句の読み取り、`include` の文字列、途中のプロジェクトもモジュールに、拾えない書き方で警告1件）
   - テスト：入れ子の modules、pom.xml を指す module、profiles の modules を読まない、XXE と DOCTYPE で入力の誤り、壊れた pom.xml、Kotlin と Groovy の include、":web:api" → `web` と `web/api`、文字列の中の `//`、変数の include・includeBuild・projectDir で警告
-- [ ] **Step 7：モジュールの決め方とファイルの列挙（scan）**（FR1.1・FR1.5、BR1.4〜BR1.6・BR2.1〜BR2.3、NFR4.1）
+- [x] **Step 7：モジュールの決め方とファイルの列挙（scan）**（FR1.1・FR1.5、BR1.4〜BR1.6・BR2.1〜BR2.3、NFR4.1）
   - `ModuleResolver`（実際のパスでの対象ルートの内外の判定、"." を必ず含める、SINGLE_MODULE の書き分け、`--module`・`--exclude-module` を入れ子ごと、知らない名前は入力の誤り）。`DefaultProjectScanner` を広げる（既定と指定の glob、テストコードの場所、最も深いモジュールへの帰属、EXCLUDED_BY_DEFAULT、同じファイルは1回）。`Module` に `buildSystems`・`excluded`、`BuildSystem` に MAVEN・GRADLE を足す。u1 の「u4 まで使えない」の内部エラーを外す
   - フィクスチャ：`src/test/resources/fixtures/inputs/` に `maven-multi`・`gradle-multi`（kts と groovy）・`plain`・`test-and-generated`・`build-package`
   - テスト：functional-spec.md 6章の表の各行（FR1.1 の2つの受け入れ基準、FR1.5 の2つの受け入れ基準）、外を指す相対・絶対・記号リンクのモジュール

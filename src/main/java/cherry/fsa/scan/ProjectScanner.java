@@ -15,15 +15,16 @@
  */
 package cherry.fsa.scan;
 
-/** 対象ファイルの列挙（C4、BR2.1・BR2.2）。 */
+/** 対象ファイルの列挙（C4。u4 でモジュールの検出と選択・除外の glob・テストコードの場所を仕上げた）。 */
 public interface ProjectScanner {
 
     /**
-     * 対象ルートの下の .java ファイルを列挙する。
+     * 対象ルートの下のモジュールを検出し、.java ファイルを列挙する。
      *
      * @param request 列挙の指定
      * @return モジュールとファイルの一覧
-     * @throws cherry.fsa.core.FsaInputException 対象ルートがない・ディレクトリでないとき
+     * @throws cherry.fsa.core.FsaInputException 対象ルートがない・ディレクトリでない、pom.xml が壊れている、検出されていないモジュールの名前を指した、除外の
+     *     glob の書き方が誤っているとき
      */
     ScanResult scan(ScanRequest request);
 

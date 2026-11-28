@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Maven のマルチモジュールのフィクスチャ（u4）。テストの中で読むだけで、Maven として動かさない -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example</groupId>
+  <artifactId>maven-multi</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>core</module>
+    <module>web/pom.xml</module>
+  </modules>
+  <profiles>
+    <profile>
+      <id>extra</id>
+      <modules>
+        <module>only-in-profile</module>
+      </modules>
+    </profile>
+  </profiles>
+</project>

@@ -22,13 +22,11 @@ import java.util.Objects;
 /**
  * 列挙の指定（C4）。
  *
- * <p>u1 で使うのは projectRoot と includeTests だけ。modules・excludeModules・excludePatterns は u4 で使い、u1 では空でなければ内部エラーにする。
- *
  * @param projectRoot 対象ルート
- * @param modules 対象のモジュール（u4）
- * @param excludeModules 外すモジュール（u4）
- * @param excludePatterns 外す glob（u4）
- * @param includeTests テストのコードを含めるか
+ * @param modules 対象のモジュールの名前（空ならすべて。入れ子のモジュールを含む。BR1.6）
+ * @param excludeModules 外すモジュールの名前（入れ子のモジュールを含む。BR1.6）
+ * @param excludePatterns 外す glob（既定の {@code **}&#47;build&#47;{@code **}・{@code **}&#47;target&#47;{@code **} に足すもの。BR2.1）
+ * @param includeTests テストのコードを含めるか（BR2.2）
  */
 public record ScanRequest(
         Path projectRoot,

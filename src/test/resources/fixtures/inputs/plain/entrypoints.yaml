@@ -1,0 +1,4 @@
+features:
+  - featureId: PLAIN_RUN
+    entrypoints:
+      - method: com.example.plain.PlainService#run

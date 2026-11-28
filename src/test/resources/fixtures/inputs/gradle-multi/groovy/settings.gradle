@@ -1,0 +1,6 @@
+// Gradle（Groovy DSL）のフィクスチャ（u4）。テストの中で読むだけで、Gradle として動かさない
+rootProject.name = 'gradle-groovy'
+
+include 'core'
+def extra = 'web'
+include extra

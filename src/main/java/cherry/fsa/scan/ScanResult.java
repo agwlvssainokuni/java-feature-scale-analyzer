@@ -21,9 +21,9 @@ import java.util.List;
 /**
  * 列挙の結果（C4）。
  *
- * @param modules モジュール（u1 ではルートの1つだけ）
+ * @param modules モジュール（modulePath の辞書順。ルートの {@code "."} を必ず含み、外したモジュールも excluded = true で含む）
  * @param sourceFiles ソースファイル（相対パスの辞書順）
- * @param diagnostics 診断（辿らなかった記号リンクなど）
+ * @param diagnostics 診断（辿らなかった記号リンク、MODULE_NOT_FOUND・MODULE_DETECTION_INCOMPLETE・SINGLE_MODULE・EXCLUDED_BY_DEFAULT）
  */
 public record ScanResult(List<Module> modules, List<SourceFile> sourceFiles, List<Diagnostic> diagnostics) {
 

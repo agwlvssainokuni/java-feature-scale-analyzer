@@ -22,8 +22,8 @@ import java.util.Objects;
  * 解析の対象のソースファイル（持ち主：ProjectScanner）。
  *
  * @param relativePath 対象ルートからの相対パス（区切りは {@code /}。一意）
- * @param modulePath モジュールのパス（u1 では常に {@code "."}）
- * @param isTestCode テストのコードかどうか（u1 では常に false）
+ * @param modulePath そのファイルを含む最も深いモジュールのパス（u4 の BR1.4）
+ * @param isTestCode テストのコードかどうか（u4 の BR2.2）
  * @param absolutePath 内容を読むための絶対パス（ProjectScanner が対象ルートの中にあることを確かめたもの）
  */
 public record SourceFile(String relativePath, String modulePath, boolean isTestCode, Path absolutePath) {

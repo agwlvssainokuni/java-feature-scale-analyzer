@@ -1,0 +1,8 @@
+features:
+  - featureId: CORE_RUN
+    entrypoints:
+      - method: com.example.core.CoreService#run
+  - featureId: WEB_SHOW
+    entrypoints:
+      - method: com.example.web.WebController#show(java.lang.String)
+      - method: com.example.api.ApiController#count

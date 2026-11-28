@@ -1,0 +1,4 @@
+features:
+  - featureId: MAIN_RUN
+    entrypoints:
+      - method: com.example.gen.Main#run(int)
