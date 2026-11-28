@@ -37,6 +37,9 @@ final class DefaultDefinitionLoader implements DefinitionLoader {
     /** エントリポイント定義の項目の名前（誤りの表示に使う）。 */
     static final String ENTRYPOINTS_ITEM = "--entrypoints";
 
+    /** 基盤コード定義の項目の名前（誤りの表示に使う）。 */
+    static final String PLATFORM_ITEM = "--platform";
+
     @Override
     public List<FeatureDefinition> loadEntrypoints(Path path) {
         Optional<Format> format = Format.of(path).filter(f -> f != Format.CSV);
@@ -59,5 +62,39 @@ final class DefaultDefinitionLoader implements DefinitionLoader {
         }
         LOG.debug("loaded {} features from {}", features.size(), path);
         return features;
+    }
+
+    @Override
+    public List<PlatformRule> loadPlatformRules(Path path) {
+        Optional<Format> format = Format.of(path);
+        if (format.isEmpty()) {
+            throw new FsaInputException(
+                    path,
+                    null,
+                    PLATFORM_ITEM,
+                    "基盤コード定義の拡張子が正しくありません。",
+                    "基盤コード定義は YAML（.yaml・.yml）・JSON（.json）・CSV（.csv）のどれかで書き、その拡張子を付けてください。");
+        }
+        List<InputProblem> problems = new ArrayList<>();
+        PlatformRuleReader reader = new PlatformRuleReader(new TreeChecks(path, problems), path);
+        List<PlatformRule> rules = List.of();
+        if (format.get() == Format.CSV) {
+            SafeDocuments.CsvDocument csv = SafeDocuments.readCsv(path, PLATFORM_ITEM);
+            problems.addAll(csv.problems());
+            if (problems.isEmpty()) {
+                rules = reader.readCsv(csv.rows());
+            }
+        } else {
+            SafeDocuments.Document document = SafeDocuments.readTree(path, PLATFORM_ITEM, format.get());
+            problems.addAll(document.problems());
+            if (document.root() != null || problems.isEmpty()) {
+                rules = reader.readTree(document.root());
+            }
+        }
+        if (!problems.isEmpty()) {
+            throw FsaInputException.of(TreeChecks.sortedByLine(problems));
+        }
+        LOG.debug("loaded {} platform rules from {}", rules.size(), path);
+        return rules;
     }
 }

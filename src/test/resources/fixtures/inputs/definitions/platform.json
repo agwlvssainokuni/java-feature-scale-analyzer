@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "rules": [
+    {"id": "common-util", "file": "**/common/**/*.java"},
+    {"class": {"package": "cherry.app.common"}},
+    {"class": {"suffix": "Util"}},
+    {"class": {"annotation": "org.springframework.context.annotation.Configuration"}},
+    {"class": {"fqcn": "cherry.app.Outer$Inner"}},
+    {"method": "cherry.app.order.OrderService#audit(java.lang.String,int)"},
+    {"id": "all-saves", "method": "cherry.app.order.OrderService#save"}
+  ]
+}

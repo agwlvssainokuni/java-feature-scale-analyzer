@@ -35,6 +35,7 @@ import cherry.fsa.core.ReachKind;
 import cherry.fsa.core.SixBucketCounts;
 import cherry.fsa.definition.DefinitionLoader;
 import cherry.fsa.definition.FeatureDefinition;
+import cherry.fsa.definition.PlatformRule;
 import cherry.fsa.linecount.FileLineProfile;
 import cherry.fsa.linecount.LineClassifier;
 import cherry.fsa.messages.Messages;
@@ -79,7 +80,13 @@ class AnalyzeCommandTest {
     private Path sourcePath;
 
     // 偽物の振る舞いを差し替えるための入れ物
-    private DefinitionLoader definitionLoader;
+    private EntrypointLoading definitionLoader;
+
+    /** エントリポイント定義の読み込みだけを差し替える入れ物（基盤コード定義は空）。 */
+    private interface EntrypointLoading {
+        List<FeatureDefinition> loadEntrypoints(Path path);
+    }
+
     private StructureAnalyzer structureAnalyzer;
     private CallGraphBuilder callGraphBuilder;
     private AllocationEngine allocationEngine;
@@ -141,7 +148,17 @@ class AnalyzeCommandTest {
             return List.of(directory.resolve("report.md"));
         };
         return new AnalyzeCommand(
-                path -> definitionLoader.loadEntrypoints(path),
+                new DefinitionLoader() {
+                    @Override
+                    public List<FeatureDefinition> loadEntrypoints(Path path) {
+                        return definitionLoader.loadEntrypoints(path);
+                    }
+
+                    @Override
+                    public List<PlatformRule> loadPlatformRules(Path path) {
+                        return List.of();
+                    }
+                },
                 scanner,
                 runStore,
                 classifier,

@@ -31,6 +31,15 @@ public interface DefinitionLoader {
     List<FeatureDefinition> loadEntrypoints(Path path);
 
     /**
+     * 基盤コード定義を読む（E3、u4 の BR4.1〜BR4.5）。形式は拡張子で決める（.yaml・.yml は YAML、.json は JSON、.csv は CSV）。
+     *
+     * @param path 定義ファイル
+     * @return 規則の一覧（定義ファイルに書かれた順。0 件でもよい）
+     * @throws cherry.fsa.core.FsaInputException 読めない・形が正しくないとき（誤りは最大 20 件まとめる）
+     */
+    List<PlatformRule> loadPlatformRules(Path path);
+
+    /**
      * 既定の実装を作る。
      *
      * @return 定義の読み込みの部品

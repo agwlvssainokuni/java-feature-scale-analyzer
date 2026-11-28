@@ -208,11 +208,9 @@ public final class SafeDocuments {
         List<CsvRow> rows = new ArrayList<>();
         List<InputProblem> problems = new ArrayList<>();
         try (JsonParser parser = CSV_FACTORY.createParser(ObjectReadContext.empty(), new StringReader(text))) {
-            JsonToken token;
-            while ((token = parser.nextToken()) != null) {
-                if (token != JsonToken.START_ARRAY) {
-                    continue;
-                }
+            // WRAP_AS_ARRAY では、全体が1つの並び、その中の各行が並びになる
+            JsonToken token = parser.nextToken();
+            while (token != null && (token = parser.nextToken()) == JsonToken.START_ARRAY) {
                 Integer line = null;
                 List<String> cells = new ArrayList<>();
                 while ((token = parser.nextToken()) != JsonToken.END_ARRAY && token != null) {

@@ -1,0 +1,9 @@
+id,granularity,matchBy,pattern
+common-util,FILE,GLOB,**/common/**/*.java
+,CLASS,PACKAGE,cherry.app.common
+,CLASS,SUFFIX,Util
+
+,CLASS,ANNOTATION,org.springframework.context.annotation.Configuration
+,CLASS,FQCN,cherry.app.Outer$Inner
+,METHOD,SIGNATURE,"cherry.app.order.OrderService#audit(java.lang.String,int)"
+all-saves,METHOD,SIGNATURE,cherry.app.order.OrderService#save

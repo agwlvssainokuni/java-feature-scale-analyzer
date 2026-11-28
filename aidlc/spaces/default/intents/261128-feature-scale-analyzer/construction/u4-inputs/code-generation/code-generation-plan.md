@@ -94,7 +94,7 @@
 - [x] **Step 4：エントリポイント定義（YAML / JSON）と誤りの集め方**（FR1.2・FR1.6・FR1.7、BR3.1〜BR3.4、BR6.1）
   - `EntrypointDefinitionReader`（木を E2 の項目に照らす）と `DefaultDefinitionLoader`（u1 の `YamlDefinitionLoader` を置き換える）。誤りを最大 20 件集め、項目の行を付ける。BR3.4 の直し方（型引数・可変長・FQCN でない型名・入れ子の `$`）
   - テスト：YAML と JSON で同じ結果、多対多、同じ機能の中の重複、知らない項目、featureId の欠落（ファイル・行・項目・直し方）、21 件以上の誤りで 20 件と「ほかに N 件」、拡張子の誤り、正規形の誤りの直し方、`#save` と `#save(java.lang.String)`
-- [ ] **Step 5：基盤コード定義（YAML / JSON / CSV）**（FR1.3、BR4.1〜BR4.5）
+- [x] **Step 5：基盤コード定義（YAML / JSON / CSV）**（FR1.3、BR4.1〜BR4.5）
   - `PlatformRule` と `PlatformRuleReader`。`DefinitionLoader` に `loadPlatformRules(Path)` を足す（C4 のとおり）。id の省略は `rule-<並びの番号>`、組み合わせと値の形の確かめ、CSV の見出しと4列
   - テスト：同じ内容の3形式で同じ並びの PlatformRule（sourceFile と sourceLine を除く）、ファイル glob・パッケージ・メソッドの混在、2つのキーを書いた規則、単純名のアノテーション、id の重複、見出しの誤り、0件の rules
 - [ ] **Step 6：Maven と Gradle の読み取り（scan）**（FR1.1、BR1.1〜BR1.3、NFR10.4・NFR10.5、`security-design.md` 3・4）

@@ -273,6 +273,7 @@ class SafeDocumentsTest {
 
         assertThat(csv.problems()).isEmpty();
         assertThat(csv.rows()).extracting(SafeDocuments.CsvRow::line).containsExactly(1, 2, 3, 4, 6, 7);
+        assertThat(csv.rows().get(0).cells()).containsExactly("id", "granularity", "matchBy", "pattern");
         assertThat(csv.rows().get(2).cells())
                 .containsExactly(
                         "", "METHOD", "SIGNATURE", "cherry.app.order.OrderService#audit(java.lang.String,int)");
