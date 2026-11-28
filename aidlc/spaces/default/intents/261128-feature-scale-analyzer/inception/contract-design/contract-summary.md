@@ -12,10 +12,10 @@
 | C2 | u1-walking-skeleton → u2-size-measurement（LineClassifier・StructureAnalyzer） | u3, u5, u6 | Java のインターフェース（同じ JAR の中の同期呼び出し） | u2 |
 | C3 | u1-walking-skeleton → u3-call-graph（CallGraphBuilder・ReachabilityAnalyzer） | u5 | Java のインターフェース | u3 |
 | C4 | u1-walking-skeleton → u4-inputs（DefinitionLoader・ProjectScanner・設定） | u3, u5, u6 | Java のインターフェース | u4 |
-| C5 | u1-walking-skeleton → u5-allocation-output（AllocationEngine・RunStore・ReportWriter・Messages） | u6, u7（Cli から） | Java のインターフェース | u5 |
+| C5 | u1-walking-skeleton → u5-allocation-output（AllocationEngine・RunStore・ReportWriter・Messages） | Cli（u5 が仕上げる。u7 は Cli を通して使う） | Java のインターフェース | u5 |
 | C6 | u6-entrypoint-suggester（EntrypointSuggester） | u7（Cli から） | Java のインターフェース | u6 |
 | C7 | 全 Unit | Cli | エラーの契約（例外の種類と診断の記録） | u1 |
-| E1 | u5-allocation-output（Cli のコマンド） | External: 利用者（ターミナル） | CLI（引数・標準出力・終了コード） | u5 |
+| E1 | Cli のコマンド（analyze：u1 が作り u5 が仕上げる、report：u5、suggest-entrypoints：u6） | External: 利用者（ターミナル） | CLI（引数・標準出力・終了コード） | コマンドごと：analyze と report は u5、suggest-entrypoints は u6。共通のオプション（--config・--lang・--help・--version）と終了コードは u5 |
 | E2 | u4-inputs（DefinitionLoader） | External: 利用者が書くエントリポイント定義 | ファイル形式（YAML / JSON） | u4 |
 | E3 | u4-inputs（DefinitionLoader） | External: 利用者が書く基盤コード定義 | ファイル形式（YAML / JSON / CSV） | u4 |
 | E4 | u4-inputs（Cli の設定） | External: 利用者が書く設定ファイル | ファイル形式（YAML） | u4 |
@@ -130,10 +130,13 @@ interfaces:
   AllocationEngine:          # C5（u5 が仕上げる）
     allocate(AllocationInput) -> AllocationResult
     AllocationResult: { runId, allocationMode, shares: [AllocationShare], perFeature, buckets, grandTotals: LineCounts,
-                        reconciliation: { status: OK|NG, diff: FractionalCounts }, equalSplitFallbacks: [MethodSignature] }
+                        reconciliation: { status: OK|NG, diff: FractionalCounts }, equalSplitFallbacks: [MethodSignature],
+                        diagnostics: [Diagnostic] }   # 均等割りへの切り替えは kind: EQUAL_SPLIT_FALLBACK として diagnostics にも入れる
+    # Cli は各部品の diagnostics をまとめて RunStore に渡し、RunStore が intermediate/diagnostics.jsonl に書く
   RunStore:                  # C5（u5 が仕上げる）
     createRun(EffectiveSettings, sourceRunId?) -> Run
-    writeIntermediate(Run, ScanResult, StructureResult, CallGraph, ReachResult, List<FeatureDefinition>) -> void   # E5
+    writeIntermediate(Run, ScanResult, StructureResult, CallGraph, ReachResult, List<FeatureDefinition>, List<Diagnostic>) -> void   # E5
+    writeDiagnostics(Run, List<Diagnostic>) -> void   # 按分の段階の diagnostics を追記する
     readIntermediate(Path runDirectory) -> IntermediateData       # schemaVersion を確かめる
     IntermediateData: { run: Run, allocationInput: AllocationInput, entrypointDefinitionDigest: string, diagnostics: [Diagnostic] }
   ReportWriter:              # C5（u5 が仕上げる）
@@ -286,6 +289,14 @@ schemaVersion: "1.0"            # 互換のない変更で大きい方の番号�
 files:
   intermediate/run.json:        # 1つの JSON
     { schemaVersion, runId, rulesetVersion, toolVersion, startedAt, sourceRunId, settings, entrypointDefinitionDigest }
+    settings:                   # 実際に使った設定（E4 と同じキー。パスは絶対パスに解決したもの）と、各値の出どころ
+      { command, projectRoot, entrypoints, platform, config, outputDir, format, allocation, rulesetVersion, lang,
+        includeTests, modules, excludeModules, exclude, classpath,
+        sourceOfEachValue: { <キー>: "argument|config|default" } }
+  intermediate/features.jsonl:  # 機能の一覧（エントリポイント定義を読んだ結果。到達が 0 件の機能も含む）
+    { runId, rulesetVersion, featureId, description, entrypoints }   # entrypoints は FR1.7 の正規形の並び
+  intermediate/platform-rules.jsonl:   # 使った基盤コード定義（report で --platform を渡さないときに使う）
+    { runId, rulesetVersion, ruleId, granularity, matchBy, pattern }
   intermediate/files.jsonl:     # 1ファイル1行
     { runId, rulesetVersion, relativePath, module, parseStatus, parseFailureReason, totals, inMethod, outsideMethod, unattributed }
   intermediate/types.jsonl:
@@ -304,6 +315,7 @@ reading:
   - report は run.json の schemaVersion の大きい方の番号が違えば読まない（FsaSchemaMismatchException、終了コード 1）
   - 知らないキーは無視する（項目の追加は互換のある変更）
   - entrypointDefinitionDigest は、正規化したエントリポイント定義の SHA-256。report に渡された定義と比べる（FR4.9）
+  - report の AllocationInput の作り方：features は features.jsonl から、platformRules は --platform が渡されればそのファイルから、なければ platform-rules.jsonl から、files・methods・reaches・typeAnnotations は files / methods / reach / types の各 jsonl から組み立てる
 note: expressionText にはソースコードの断片が入る。出力先は利用者が管理する（decisions.md ADR-004）
 ```
 
@@ -346,5 +358,5 @@ order: 機能は featureId の辞書順、明細は target・relativePath・sign
 
 | Contract | Question | Blocks |
 |---|---|---|
-| C2 | StructureResult の `parsed`（構文木への参照）の具体的な型は、選ぶ AST 解析ライブラリで決まる。ライブラリの選定（raid-log.md R-01）の後に決める | u1, u2 |
+| C2 | StructureResult の `parsed`（構文木への参照）の具体的な型は、選ぶ AST 解析ライブラリで決まる。ライブラリの選定（raid-log.md R-01：Java 25 の構文への対応とライセンスの確認）を、u1 に着手する前の条件として Delivery Planning に渡す。選定までは、`parsed` を不透明な型として扱う | u1, u2 |
 | E1 | 設定ファイルの `classpath` と `--classpath` で、ディレクトリ（`*.jar` をすべて読む）を指定できるようにするか | u4 |
