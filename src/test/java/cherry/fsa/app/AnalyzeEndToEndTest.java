@@ -49,6 +49,8 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -56,6 +58,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -173,6 +176,34 @@ class AnalyzeEndToEndTest {
                         "②到達解析が終わりました（機能 2 件、呼び出し箇所 3 件）",
                         "③按分と出力が終わりました（総量の整合 OK）",
                         "要約：総量の整合 OK、未解決の呼び出し 6 件、解析不可のファイル 0 件、出力先 " + run);
+    }
+
+    @Test
+    void unreadableFileIsUnparsedAndTheRunContinues(CapturedOutput output) throws IOException {
+        // BR5.2・NFR9.4：読めないファイルは解析不可として続ける。読み取りの権限を外せない環境（Windows・root など）では飛ばす
+        Path line = project.resolve("src/main/java/com/example/order/OrderLine.java");
+        Assumptions.assumeTrue(
+                Files.getFileStore(line).supportsFileAttributeView(PosixFileAttributeView.class),
+                "POSIX の権限を扱えないファイルシステムのため飛ばす");
+        Set<PosixFilePermission> original = Files.getPosixFilePermissions(line);
+        Files.setPosixFilePermissions(line, Set.of());
+        try {
+            Assumptions.assumeFalse(Files.isReadable(line), "権限を外しても読めてしまう環境（root など）のため飛ばす");
+
+            int code = analyze();
+
+            assertThat(code).isZero();
+            assertThat(output.getOut()).contains("解析不可のファイル 1 件");
+            String report = Files.readString(onlyRunDirectory().resolve("report.md"));
+            // OrderLine の 19 行（2/16/1）は全体総量に入らない（行のない分類。totals 0）
+            assertThat(report)
+                    .contains("| code | 44 | 44.00 | 0 | OK |")
+                    .contains("| comment | 35 | 35.00 | 0 | OK |")
+                    .contains("| blank | 12 | 12.00 | 0 | OK |")
+                    .contains("総合の判定：OK");
+        } finally {
+            Files.setPosixFilePermissions(line, original);
+        }
     }
 
     @Test

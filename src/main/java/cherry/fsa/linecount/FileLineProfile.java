@@ -34,6 +34,7 @@ import java.util.Set;
  * @param lineTerminators ファイルの中で使われた改行の種類
  * @param decodedText BOM を除き、UTF-8 として読めないバイトを U+FFFD に置き換えた本文（BR1.6）。StructureAnalyzer は構文解析にこれを使い、ファイルを読み直さない
  * @param diagnostics 診断（ENCODING_INVALID など）
+ * @param readFailureReason ファイルを読めなかった理由（BR5.2。読めたときは null）。読めなかったファイルは行を持たず、StructureAnalyzer が UNPARSED にしてこの理由を写す
  */
 public record FileLineProfile(
         String relativePath,
@@ -42,7 +43,8 @@ public record FileLineProfile(
         boolean hasBom,
         Set<LineTerminator> lineTerminators,
         String decodedText,
-        List<Diagnostic> diagnostics) {
+        List<Diagnostic> diagnostics,
+        String readFailureReason) {
 
     /** 改行の種類（BR1.4）。 */
     public enum LineTerminator {
@@ -63,6 +65,9 @@ public record FileLineProfile(
         lineTerminators = Collections.unmodifiableSet(terminators);
         Objects.requireNonNull(decodedText, "decodedText");
         diagnostics = List.copyOf(diagnostics);
+        if (readFailureReason != null && (!lineClasses.isEmpty() || totals.total() != 0)) {
+            throw new IllegalArgumentException("an unreadable file must have no lines: " + relativePath);
+        }
     }
 
     /**
@@ -75,7 +80,35 @@ public record FileLineProfile(
      */
     public FileLineProfile(
             String relativePath, List<LineClass> lineClasses, LineCounts totals, List<Diagnostic> diagnostics) {
-        this(relativePath, lineClasses, totals, false, Set.of(), "", diagnostics);
+        this(relativePath, lineClasses, totals, false, Set.of(), "", diagnostics, null);
+    }
+
+    /**
+     * 読めなかったファイルの、行のない分類を作る（BR5.2）。
+     *
+     * @param relativePath 対象ルートからの相対パス
+     * @param reason 読めなかった理由（英語の内部の説明）
+     * @return totals 0 で理由つきの分類
+     */
+    public static FileLineProfile unreadable(String relativePath, String reason) {
+        return new FileLineProfile(
+                relativePath,
+                List.of(),
+                LineCounts.ZERO,
+                false,
+                Set.of(),
+                "",
+                List.of(),
+                Objects.requireNonNull(reason, "reason"));
+    }
+
+    /**
+     * 読めなかったファイルかどうか。
+     *
+     * @return 読めなかったなら true
+     */
+    public boolean isUnreadable() {
+        return readFailureReason != null;
     }
 
     /**

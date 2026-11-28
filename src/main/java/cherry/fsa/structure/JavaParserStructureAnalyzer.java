@@ -82,26 +82,31 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         for (SourceFile file : sorted) {
             FileLineProfile profile = profileOf(profiles, file);
             String failure;
-            try {
-                // LineClassifier が作った本文（BOM を除き、読めないバイトを置き換えたもの）を使い、ファイルを読み直さない
-                ParseResult<CompilationUnit> result = parser.parse(profile.decodedText());
-                if (result.isSuccessful() && result.getResult().isPresent()) {
-                    CompilationUnit unit = result.getResult().get();
-                    parsed.add(new Parsed(file, unit));
-                    for (TypeDeclaration<?> type : unit.findAll(TypeDeclaration.class)) {
-                        String fqcn = TypeNameResolver.fqcnOf(type);
-                        if (typeDeclarations.putIfAbsent(fqcn, type) == null) {
-                            types.add(new TypeUnit(fqcn, file.relativePath()));
+            if (profile.isUnreadable()) {
+                // BR5.2：読めなかったファイルは totals 0 の UNPARSED にし、理由を写す
+                failure = profile.readFailureReason();
+            } else {
+                try {
+                    // LineClassifier が作った本文（BOM を除き、読めないバイトを置き換えたもの）を使い、ファイルを読み直さない
+                    ParseResult<CompilationUnit> result = parser.parse(profile.decodedText());
+                    if (result.isSuccessful() && result.getResult().isPresent()) {
+                        CompilationUnit unit = result.getResult().get();
+                        parsed.add(new Parsed(file, unit));
+                        for (TypeDeclaration<?> type : unit.findAll(TypeDeclaration.class)) {
+                            String fqcn = TypeNameResolver.fqcnOf(type);
+                            if (typeDeclarations.putIfAbsent(fqcn, type) == null) {
+                                types.add(new TypeUnit(fqcn, file.relativePath()));
+                            }
                         }
+                        continue;
                     }
-                    continue;
+                    failure = result.getProblems().stream()
+                            .findFirst()
+                            .map(Problem::getVerboseMessage)
+                            .orElse("unknown parse problem");
+                } catch (RuntimeException e) {
+                    failure = "parser failed: " + e;
                 }
-                failure = result.getProblems().stream()
-                        .findFirst()
-                        .map(Problem::getVerboseMessage)
-                        .orElse("unknown parse problem");
-            } catch (RuntimeException e) {
-                failure = "parser failed: " + e;
             }
             // BR4.6：全行をメソッド外とし、解析不可として続ける
             String reason = failure.lines().findFirst().orElse(failure);

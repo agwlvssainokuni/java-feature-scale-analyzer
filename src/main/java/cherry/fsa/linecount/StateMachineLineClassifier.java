@@ -168,7 +168,7 @@ final class StateMachineLineClassifier implements LineClassifier {
             throw new FsaInternalException("line classification does not match the physical line count: "
                     + file.relativePath() + " (" + totals.total() + " != " + physicalLines + ")");
         }
-        return new FileLineProfile(file.relativePath(), classes, totals, hasBom, terminators, text, diagnostics);
+        return new FileLineProfile(file.relativePath(), classes, totals, hasBom, terminators, text, diagnostics, null);
     }
 
     /** {@code """} の後ろが行末まで空白だけなら、テキストブロックの始まり。 */

@@ -84,7 +84,7 @@
   - `StateMachineLineClassifier` を5つの状態（通常・ブロックコメント・文字列・文字リテラル・テキストブロック）に広げる。テキストブロックの中の空白だけの行は BLANK。LF・CRLF・CR で行を区切り、先頭の BOM を除く。UTF-8 の不正なバイトは置き換え、ENCODING_INVALID をファイルに1件
   - `FileLineProfile` に `hasBom`・`lineTerminators`・`decodedText` を足す（entities.md）。StructureAnalyzer はこの `decodedText` を構文解析に使う（読み直さない）
   - テスト `StateMachineLineClassifierTest` に追加：テキストブロック（空行は BLANK、中の `//`・`"` はコード）、文字リテラル（`'"'`・`'\''`・`'/'`）、文字列の中の `/*`、閉じていない文字列、CRLF・CR・混在・BOM 付きが LF と同じ結果、Shift_JIS のコメントで行数が同じで診断1件、合計＝物理行数（最終行に改行なし・空のファイル）
-- [ ] **Step 3：読めないファイルの扱い（Cli と StructureAnalyzer）**（BR5.2、NFR9.4）
+- [x] **Step 3：読めないファイルの扱い（Cli と StructureAnalyzer）**（BR5.2、NFR9.4）
   - `AnalyzeCommand` がファイルを読む入出力の例外をファイルごとに捕まえ、行のない FileLineProfile（totals 0、理由つき）を渡す。StructureAnalyzer はそのファイルを totals 0 の UNPARSED にし、PARSE_FAILED の診断を残す（理由を `parseFailureReason` に写す）
   - テスト：読めないファイルを含む実行で終了コード 0、そのファイルが UNPARSED（権限を外せない環境では理由を残して飛ばす）
 - [ ] **Step 4：構文解析の専用スレッドと入れ子の深さの上限**（NFR9.3・NFR9.5、`security-design.md` 1、NFR Design のレビューの指摘）

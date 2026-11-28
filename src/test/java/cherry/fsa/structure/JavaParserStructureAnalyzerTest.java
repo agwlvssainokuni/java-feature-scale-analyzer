@@ -251,6 +251,27 @@ class JavaParserStructureAnalyzerTest {
     }
 
     @Test
+    void unreadableFileBecomesUnparsedWithZeroTotalsAndTheReason() throws IOException {
+        source("a/Ok.java", "package a;\nclass Ok {\n  void m() {}\n}\n");
+        SourceFile gone = new SourceFile("a/Gone.java", ".", false, temp.resolve("a/Gone.java"));
+        files.add(gone);
+        profiles.put("a/Gone.java", FileLineProfile.unreadable("a/Gone.java", "cannot read file: NoSuchFileException"));
+
+        StructureResult result = analyze(Set.of());
+
+        FileMeasurement measurement = file(result, "a/Gone.java");
+        assertThat(measurement.parseStatus()).isEqualTo(ParseStatus.UNPARSED);
+        assertThat(measurement.parseFailureReason()).isEqualTo("cannot read file: NoSuchFileException");
+        assertThat(measurement.sixBucketCounts().outsideMethod()).isEqualTo(LineCounts.ZERO);
+        assertThat(measurement.unattributed()).isEqualTo(LineCounts.ZERO);
+        assertThat(result.diagnostics()).singleElement().satisfies(d -> {
+            assertThat(d.kind()).isEqualTo(DiagnosticKind.PARSE_FAILED);
+            assertThat(d.relativePath()).isEqualTo("a/Gone.java");
+        });
+        assertThat(file(result, "a/Ok.java").parseStatus()).isEqualTo(ParseStatus.PARSED);
+    }
+
+    @Test
     void nestedTypesAndGenericsAreErasedAndNamedWithDollar() throws IOException {
         source("a/Outer.java", """
                 package a;

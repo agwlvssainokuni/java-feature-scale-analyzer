@@ -53,7 +53,6 @@ import cherry.fsa.structure.StructureAnalyzer;
 import cherry.fsa.structure.StructureResult;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -190,7 +189,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
         // WF1 5：①規模計測
         Map<String, FileLineProfile> profiles = new HashMap<>();
         for (SourceFile file : scan.sourceFiles()) {
-            FileLineProfile profile = lineClassifier.classify(file, read(file));
+            FileLineProfile profile = classify(file);
             profiles.put(file.relativePath(), profile);
             diagnostics.addAll(profile.diagnostics());
         }
@@ -294,12 +293,21 @@ public final class AnalyzeCommand implements Callable<Integer> {
                 sources);
     }
 
-    private static byte[] read(SourceFile file) {
+    /**
+     * ファイルのバイト列を読んで行を分類する。読めなければ、行のない理由つきの分類にして続ける（BR5.2、NFR9.4）。
+     *
+     * <p>理由には例外の種類だけを入れ、絶対パスを含めない。
+     */
+    private FileLineProfile classify(SourceFile file) {
+        byte[] content;
         try {
-            return Files.readAllBytes(file.absolutePath());
+            content = Files.readAllBytes(file.absolutePath());
         } catch (IOException e) {
-            throw new UncheckedIOException("cannot read source file " + file.relativePath(), e);
+            LOG.debug("cannot read {}: {}", file.relativePath(), e.toString());
+            return FileLineProfile.unreadable(
+                    file.relativePath(), "cannot read file: " + e.getClass().getSimpleName());
         }
+        return lineClassifier.classify(file, content);
     }
 
     /** ①②の結果から按分の入力を組み立てる（C1。platformRules は空）。 */
