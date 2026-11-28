@@ -113,9 +113,12 @@
 
 
 
+
+
+
 - **Active Unit**: u3-call-graph
 
-- **Unit Stage**: functional-design
+- **Unit Stage**: nfr-requirements
 
 - **Unit State**: in-progress
 
@@ -179,7 +182,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-28T19:52:42Z
+- **Last Updated**: 2026-11-28T20:05:58Z
 
 - **Construction Autonomy Mode**: autonomous
 

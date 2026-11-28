@@ -18540,3 +18540,48 @@
 **Context**: construction > u3-call-graph > functional-design > functional-spec.md
 
 ---
+
+## Unit Completed
+**Timestamp**: 2026-11-28T20:05:37Z
+**Event**: UNIT_COMPLETED
+**Stage**: functional-design
+**Unit**: u3-call-graph
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Unit Started
+**Timestamp**: 2026-11-28T20:05:58Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-requirements
+**Unit**: u3-call-graph
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T20:06:28Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/security-requirements.md
+**Context**: construction > u3-call-graph > nfr-requirements > security-requirements.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T20:06:41Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/tech-stack-decisions.md
+**Context**: construction > u3-call-graph > nfr-requirements > tech-stack-decisions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T20:06:43Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/traceability.json
+**Context**: construction > u3-call-graph > nfr-requirements > traceability.json
+
+---

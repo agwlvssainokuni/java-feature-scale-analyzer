@@ -1,0 +1,8 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u3-call-graph",
+  "upstream_ids": ["NFR1"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "security-requirements.md 3（NFR1.1・NFR1.2・NFR1.3）、tech-stack-decisions.md の結果の貯め方" }
+  ]
+}
