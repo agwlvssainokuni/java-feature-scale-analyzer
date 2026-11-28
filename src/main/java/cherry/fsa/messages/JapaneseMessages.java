@@ -36,12 +36,19 @@ final class JapaneseMessages implements Messages {
         texts.put(MessageKey.PROGRESS_REACH, "②到達解析が終わりました（機能 {0} 件、呼び出し箇所 {1} 件）");
         texts.put(MessageKey.PROGRESS_ALLOCATE, "③按分と出力が終わりました（総量の整合 {0}）");
         texts.put(MessageKey.SUMMARY, "要約：総量の整合 {0}、未解決の呼び出し {1} 件、解析不可のファイル {2} 件、出力先 {3}");
-        texts.put(MessageKey.WARNING_ENTRYPOINT_NOT_FOUND, "警告：機能 {0} の起点 {1} に当てはまるメソッドがありません（ほかの起点の解析は続けます）。");
+        texts.put(
+                MessageKey.SUMMARY_SINGLE_MODULE_NO_BUILD_FILE,
+                "モジュール：ビルド定義（pom.xml・settings.gradle(.kts)）がないため、ルート直下を1つのモジュールとして扱いました。");
+        texts.put(MessageKey.SUMMARY_SINGLE_MODULE_NO_SUBMODULES, "モジュール：ビルド定義にサブモジュールがないため、ルート直下を1つのモジュールとして扱いました。");
+        texts.put(
+                MessageKey.WARNING_ENTRYPOINT_NOT_FOUND,
+                "警告：機能 {0} の起点 {1} に当てはまるメソッドがありません（ほかの起点の解析は続けます）。入れ子の型は $ で区切って書きます（例：cherry.app.Outer$Inner#run）。");
         texts.put(MessageKey.ERROR_INPUT, "入力の誤り：{0}");
         texts.put(MessageKey.ERROR_INPUT_FILE, "  ファイル：{0}");
         texts.put(MessageKey.ERROR_INPUT_LINE, "  行：{0}");
         texts.put(MessageKey.ERROR_INPUT_ITEM, "  項目：{0}");
         texts.put(MessageKey.ERROR_INPUT_FIX, "  直し方：{0}");
+        texts.put(MessageKey.ERROR_INPUT_OMITTED, "ほかに {0} 件の入力の誤りがあります（最初の 20 件を表示しました）。");
         texts.put(MessageKey.ERROR_INTERNAL, "内部エラー：{0}（詳しい情報は --verbose を付けて実行すると標準エラーに出ます）");
         texts.put(MessageKey.ERROR_MISSING_OPTION, "必須の引数がありません：{0}");
         texts.put(MessageKey.ERROR_UNKNOWN_ARGUMENT, "知らない引数です：{0}");

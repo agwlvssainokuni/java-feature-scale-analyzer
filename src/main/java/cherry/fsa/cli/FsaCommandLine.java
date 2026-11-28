@@ -124,20 +124,9 @@ public final class FsaCommandLine {
         return spec instanceof OptionSpec option ? option.longestName() : spec.paramLabel();
     }
 
+    /** 入力の誤りを、集めた分（最大 20 件と「ほかに N 件」）まとめて書く（u4 の BR6.1）。 */
     private static void printInputError(FsaInputException ex, Messages messages, Language language, PrintWriter err) {
-        err.println(messages.text(MessageKey.ERROR_INPUT, language, ex.reason()));
-        if (ex.file() != null) {
-            err.println(messages.text(
-                    MessageKey.ERROR_INPUT_FILE, language, ex.file().toString()));
-        }
-        if (ex.line() != null) {
-            err.println(messages.text(MessageKey.ERROR_INPUT_LINE, language, ex.line()));
-        }
-        if (ex.item() != null) {
-            err.println(messages.text(MessageKey.ERROR_INPUT_ITEM, language, ex.item()));
-        }
-        err.println(messages.text(MessageKey.ERROR_INPUT_FIX, language, ex.fix()));
-        err.flush();
+        InputErrorPrinter.print(ex, messages, language, err);
         LOG.debug("input error", ex);
     }
 

@@ -18,6 +18,7 @@ package cherry.fsa.callgraph;
 import cherry.fsa.callgraph.UnresolvedCall.Reason;
 import cherry.fsa.core.Diagnostic;
 import cherry.fsa.core.DiagnosticKind;
+import cherry.fsa.core.DisplayText;
 import cherry.fsa.core.MethodSignature;
 import cherry.fsa.structure.MethodUnit;
 import cherry.fsa.structure.ParsedSources;
@@ -120,7 +121,8 @@ final class SourceOnlyCallGraphBuilder implements CallGraphBuilder {
                 .thenComparing(UnresolvedCall::callSiteId));
         List<Diagnostic> diagnostics = new ArrayList<>();
         for (UnresolvedCall call : collector.unresolved) {
-            String message = call.reason() + ": " + call.expressionText();
+            // 式はソースの断片（信頼できない入力）なので、診断の文に入れる前に加工する（u4 の NFR10.7）
+            String message = call.reason() + ": " + DisplayText.quote(call.expressionText());
             diagnostics.add(
                     call.reason() == Reason.NOT_IN_SOURCE
                             ? Diagnostic.info(DiagnosticKind.CALL_UNRESOLVED, call.relativePath(), call.line(), message)

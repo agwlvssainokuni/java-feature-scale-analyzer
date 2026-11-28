@@ -108,7 +108,7 @@
   - `ConfigFileReader`（SafeDocuments で E4 を読み、知らないキー・型・値の誤りを集める、パスは設定ファイルの場所から）、`SettingsResolver`（キーごとに引数 > 設定ファイル > 既定値、並びは置き換え、出どころの記録）、`ClasspathExpander`（JAR とディレクトリの直下の `*.jar`、記号リンクの外は警告）
   - `run.EffectiveSettings` を E1・E4 のすべてのキーと `sourceOfEachValue` に広げる（u1 の項目は残す）。`AnalyzeCommand` に E1 の残りのオプション（`--platform`・`--config`・`--format`・`--allocation`・`--ruleset-version`・`--lang`・`--include-tests`・`--module`・`--exclude-module`・`--exclude`・`--classpath`）を足し、`--project-root` と `--entrypoints` は設定ファイルでも渡せるよう picocli の必須を外して BR5.4 で確かめる
   - テスト：FR1.4 の受け入れ基準（設定で EQUAL_REACH、引数で CALL_COUNT → CALL_COUNT で出どころ argument）、並びの置き換え、相対パスの解き方、知らないキー、必須の値がないときの直し方、依存 JAR の並び（`;` と `:`、ディレクトリの直下だけ、辞書順、重複、JAR でないファイル）
-- [ ] **Step 9：入力の誤りの表示と確かめの順番、診断の値の加工（cli）**（FR1.6、BR6.1・BR6.2、NFR10.7・NFR10.8）
+- [x] **Step 9：入力の誤りの表示と確かめの順番、診断の値の加工（cli）**（FR1.6、BR6.1・BR6.2、NFR10.7・NFR10.8）
   - `InputErrorPrinter`（標準エラーに、ファイル・行・項目・理由・直し方を最大 20 件と「ほかに N 件」）。`AnalyzeCommand` の順番を、設定 → 定義ファイル → モジュールの確かめが通ってから実行のディレクトリを作るようにする。基盤コード定義を読んで `AllocationInput.platformRules` に渡す（当てはめは u5）
   - u1〜u3 で入力の値を入れている診断（ENTRYPOINT_NOT_FOUND など）を `DisplayText.quote` に通す
   - テスト：制御文字と長い値を含む定義・pom.xml の表示、設定の誤りがあれば定義ファイルを読まないこと

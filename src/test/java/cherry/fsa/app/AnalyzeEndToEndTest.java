@@ -170,12 +170,15 @@ class AnalyzeEndToEndTest {
 
         List<String> lines = output.getOut().lines().toList();
         Path run = onlyRunDirectory();
+        // u4：walking-skeleton のフィクスチャにはビルド定義がないので、ルート直下を1つのモジュールとして扱った旨を要約の次の行に出す
+        // （FR1.1 の2つめの受け入れ基準、BR1.4）
         assertThat(lines)
                 .containsExactly(
                         "①規模計測が終わりました（ファイル 3 件、メソッド 6 件）",
                         "②到達解析が終わりました（機能 2 件、呼び出し箇所 3 件）",
                         "③按分と出力が終わりました（総量の整合 OK）",
-                        "要約：総量の整合 OK、未解決の呼び出し 6 件、解析不可のファイル 0 件、出力先 " + run);
+                        "要約：総量の整合 OK、未解決の呼び出し 6 件、解析不可のファイル 0 件、出力先 " + run,
+                        "モジュール：ビルド定義（pom.xml・settings.gradle(.kts)）がないため、ルート直下を1つのモジュールとして扱いました。");
     }
 
     @Test

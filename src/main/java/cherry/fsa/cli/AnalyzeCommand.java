@@ -24,11 +24,14 @@ import cherry.fsa.core.AllocationInput;
 import cherry.fsa.core.AllocationMode;
 import cherry.fsa.core.Diagnostic;
 import cherry.fsa.core.DiagnosticKind;
+import cherry.fsa.core.DisplayText;
+import cherry.fsa.core.FsaInputException;
 import cherry.fsa.core.FsaInternalException;
 import cherry.fsa.core.MethodSelector;
 import cherry.fsa.core.ParseStatus;
 import cherry.fsa.definition.DefinitionLoader;
 import cherry.fsa.definition.FeatureDefinition;
+import cherry.fsa.definition.PlatformRule;
 import cherry.fsa.linecount.FileLineProfile;
 import cherry.fsa.linecount.LineClassifier;
 import cherry.fsa.messages.Language;
@@ -43,6 +46,7 @@ import cherry.fsa.report.ReportWriter;
 import cherry.fsa.run.EffectiveSettings;
 import cherry.fsa.run.Run;
 import cherry.fsa.run.RunStore;
+import cherry.fsa.scan.Module;
 import cherry.fsa.scan.ProjectScanner;
 import cherry.fsa.scan.ScanRequest;
 import cherry.fsa.scan.ScanResult;
@@ -62,6 +66,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import org.slf4j.Logger;
@@ -221,14 +226,20 @@ public final class AnalyzeCommand implements Callable<Integer> {
         PrintWriter err = spec.commandLine().getErr();
         Language language = Language.JA;
 
-        // WF1 1〜3：引数と設定ファイルから設定を決める（BR5.1〜BR5.5）
+        // 入力の確かめは 設定 → 定義ファイル → モジュール の順に行い、すべて通ってから実行のディレクトリを作る（BR6.2、NFR10.8）。
+        // それぞれの段階の誤りは FsaInputException（最大 20 件）として FsaCommandLine が標準エラーに書き、終了コード 1 にする
+
+        // WF1 1〜3：引数と設定ファイルから設定を決める（BR5.1〜BR5.5）。誤りがあれば定義ファイルは読まない
         SettingsResolver.Result resolved = SettingsResolver.resolve(
                 EffectiveSettings.Command.ANALYZE, arguments(), Path.of("").toAbsolutePath());
         EffectiveSettings settings = resolved.settings();
         LOG.debug("effective settings: {}", settings);
 
-        // WF1 4・5：定義を読み、モジュールを検出して対象ファイルを列挙する（入力の誤りはここまでで見つける）
-        List<FeatureDefinition> features = definitionLoader.loadEntrypoints(settings.entrypointsPath());
+        // WF1 4：エントリポイント定義と基盤コード定義を読む。2つのファイルの誤りを合わせて数える（BR6.1）
+        Definitions definitions = loadDefinitions(settings);
+        List<FeatureDefinition> features = definitions.features();
+
+        // WF1 5：モジュールを検出して選び、対象ファイルを列挙する
         ScanResult scan = projectScanner.scan(new ScanRequest(
                 settings.projectRoot(),
                 settings.modules(),
@@ -236,7 +247,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
                 settings.exclude(),
                 settings.includeTests()));
 
-        // WF1 6：入力の検証が終わったので実行を作る
+        // WF1 6：入力の確かめが終わったので実行を作る
         Run run = runStore.createRun(settings);
         List<Diagnostic> diagnostics = new ArrayList<>(resolved.diagnostics());
         diagnostics.addAll(scan.diagnostics());
@@ -270,14 +281,18 @@ public final class AnalyzeCommand implements Callable<Integer> {
             for (MethodSelector selector : feature.entrypoints()) {
                 boolean found = structure.methods().stream().anyMatch(m -> selector.matches(m.signature()));
                 if (!found) {
-                    // BR5.4：見つからない起点は警告して続ける
+                    // BR3.3：見つからない起点は警告して続ける。定義ファイルの値は表示の前に加工する（NFR10.7）
+                    String shown = DisplayText.quote(selector.text());
                     diagnostics.add(Diagnostic.warning(
                             DiagnosticKind.ENTRYPOINT_NOT_FOUND,
                             null,
                             null,
-                            "no method matches entrypoint " + selector.text() + " of " + feature.featureId()));
+                            "no method matches entrypoint " + shown + " of " + DisplayText.quote(feature.featureId())));
                     err.println(messages.text(
-                            MessageKey.WARNING_ENTRYPOINT_NOT_FOUND, language, feature.featureId(), selector.text()));
+                            MessageKey.WARNING_ENTRYPOINT_NOT_FOUND,
+                            language,
+                            DisplayText.quote(feature.featureId()),
+                            shown));
                 }
             }
         }
@@ -289,8 +304,9 @@ public final class AnalyzeCommand implements Callable<Integer> {
         out.flush();
 
         // WF1 7・8：③按分
+        // 基盤コード定義は AllocationInput.platformRules に渡す（当てはめは u5 の AllocationEngine）
         AllocationResult result = allocationEngine.allocate(
-                allocationInput(run, settings.allocationMode(), features, profiles, structure, reach));
+                allocationInput(run, settings.allocationMode(), definitions, profiles, structure, reach));
         diagnostics.addAll(result.diagnostics());
 
         // WF1 9：md を書く
@@ -320,8 +336,55 @@ public final class AnalyzeCommand implements Callable<Integer> {
                 callGraph.unresolved().size(),
                 unparsed,
                 run.runDirectory().toString()));
+        singleModuleLine(scan).ifPresent(key -> out.println(messages.text(key, language)));
         out.flush();
         return result.reconciliation().isOk() ? EXIT_OK : EXIT_RECONCILIATION_NG;
+    }
+
+    /**
+     * エントリポイント定義と基盤コード定義（{@code --platform} があれば）。
+     *
+     * @param features 機能の一覧
+     * @param platformRules 基盤コードの規則
+     */
+    private record Definitions(List<FeatureDefinition> features, List<PlatformRule> platformRules) {}
+
+    /** 2つの定義ファイルを読み、両方の誤りを合わせて1つの入力の誤りにする（BR6.1）。 */
+    private Definitions loadDefinitions(EffectiveSettings settings) {
+        List<FsaInputException> errors = new ArrayList<>();
+        List<FeatureDefinition> features = List.of();
+        List<PlatformRule> rules = List.of();
+        try {
+            features = definitionLoader.loadEntrypoints(settings.entrypointsPath());
+        } catch (FsaInputException e) {
+            errors.add(e);
+        }
+        if (settings.platformPath() != null) {
+            try {
+                rules = definitionLoader.loadPlatformRules(settings.platformPath());
+            } catch (FsaInputException e) {
+                errors.add(e);
+            }
+        }
+        if (!errors.isEmpty()) {
+            throw FsaInputException.combine(errors);
+        }
+        return new Definitions(features, rules);
+    }
+
+    /** ルート直下を1つのモジュールとして扱ったときに、要約の次に出す行（FR1.1 の2つめの受け入れ基準）。 */
+    private static Optional<MessageKey> singleModuleLine(ScanResult scan) {
+        boolean single = scan.diagnostics().stream().anyMatch(d -> d.kind() == DiagnosticKind.SINGLE_MODULE);
+        if (!single) {
+            return Optional.empty();
+        }
+        boolean noBuildFile = scan.modules().stream()
+                .filter(m -> m.modulePath().equals(Module.ROOT))
+                .allMatch(m -> m.buildSystems().isEmpty());
+        return Optional.of(
+                noBuildFile
+                        ? MessageKey.SUMMARY_SINGLE_MODULE_NO_BUILD_FILE
+                        : MessageKey.SUMMARY_SINGLE_MODULE_NO_SUBMODULES);
     }
 
     /** {@code --verbose} が付いているか（エラーの表示で使う）。 */
@@ -378,12 +441,12 @@ public final class AnalyzeCommand implements Callable<Integer> {
     private static AllocationInput allocationInput(
             Run run,
             AllocationMode allocationMode,
-            List<FeatureDefinition> features,
+            Definitions definitions,
             Map<String, FileLineProfile> profiles,
             StructureResult structure,
             ReachResult reach) {
         List<AllocationInput.FeatureInput> featureInputs = new ArrayList<>();
-        for (FeatureDefinition feature : features) {
+        for (FeatureDefinition feature : definitions.features()) {
             featureInputs.add(new AllocationInput.FeatureInput(feature.featureId(), feature.description()));
         }
         List<AllocationInput.FileInput> files = new ArrayList<>();
@@ -414,6 +477,13 @@ public final class AnalyzeCommand implements Callable<Integer> {
             reaches.add(new AllocationInput.ReachInput(r.featureId(), r.signature(), r.reachKind(), r.callCount()));
         }
         return new AllocationInput(
-                run.runId(), allocationMode, featureInputs, files, methods, reaches, List.of(), List.of());
+                run.runId(),
+                allocationMode,
+                featureInputs,
+                files,
+                methods,
+                reaches,
+                definitions.platformRules().stream().map(PlatformRule::toInput).toList(),
+                List.of());
     }
 }

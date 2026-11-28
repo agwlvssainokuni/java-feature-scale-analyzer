@@ -23,9 +23,13 @@ import cherry.fsa.allocation.Reconciliation;
 import cherry.fsa.callgraph.CallGraph;
 import cherry.fsa.callgraph.CallGraphBuilder;
 import cherry.fsa.callgraph.UnresolvedCall;
+import cherry.fsa.core.AllocationInput;
+import cherry.fsa.core.Diagnostic;
+import cherry.fsa.core.DiagnosticKind;
 import cherry.fsa.core.FractionalCounts;
 import cherry.fsa.core.FsaInputException;
 import cherry.fsa.core.ImplicitRole;
+import cherry.fsa.core.InputProblem;
 import cherry.fsa.core.LineClass;
 import cherry.fsa.core.LineCounts;
 import cherry.fsa.core.MethodSelector;
@@ -43,6 +47,7 @@ import cherry.fsa.reach.FeatureReach;
 import cherry.fsa.reach.ReachResult;
 import cherry.fsa.reach.ReachabilityAnalyzer;
 import cherry.fsa.report.ReportWriter;
+import cherry.fsa.run.EffectiveSettings;
 import cherry.fsa.run.Run;
 import cherry.fsa.run.RunStore;
 import cherry.fsa.scan.Module;
@@ -82,10 +87,21 @@ class AnalyzeCommandTest {
     // 偽物の振る舞いを差し替えるための入れ物
     private EntrypointLoading definitionLoader;
 
-    /** エントリポイント定義の読み込みだけを差し替える入れ物（基盤コード定義は空）。 */
+    /** エントリポイント定義の読み込みを差し替える入れ物。 */
     private interface EntrypointLoading {
         List<FeatureDefinition> loadEntrypoints(Path path);
     }
+
+    /** 基盤コード定義の読み込みを差し替える入れ物（u4）。 */
+    private interface PlatformLoading {
+        List<PlatformRule> loadPlatformRules(Path path);
+    }
+
+    private PlatformLoading platformLoader = path -> List.of();
+    private ProjectScanner projectScanner;
+    private final AtomicInteger definitionsRead = new AtomicInteger();
+    private final List<EffectiveSettings> createdSettings = new ArrayList<>();
+    private final List<AllocationInput> allocationInputs = new ArrayList<>();
 
     private StructureAnalyzer structureAnalyzer;
     private CallGraphBuilder callGraphBuilder;
@@ -120,13 +136,14 @@ class AnalyzeCommandTest {
                         "A.java:2:1", RUN, "x.y()", UnresolvedCall.Reason.NOT_IN_SOURCE, "A.java", 2)),
                 List.of());
         allocationEngine = AllocationEngine.create();
-    }
-
-    private AnalyzeCommand command() {
-        ProjectScanner scanner = request -> new ScanResult(
+        projectScanner = request -> new ScanResult(
                 List.of(new Module(".", Module.BuildSystem.NONE)),
                 List.of(new SourceFile("A.java", ".", false, sourcePath)),
                 List.of());
+    }
+
+    private AnalyzeCommand command() {
+        ProjectScanner scanner = request -> projectScanner.scan(request);
         LineClassifier classifier = (file, content) -> new FileLineProfile(
                 file.relativePath(),
                 List.of(LineClass.CODE, LineClass.CODE, LineClass.CODE),
@@ -136,6 +153,7 @@ class AnalyzeCommandTest {
                 new ReachResult(List.of(new FeatureReach("F1", RUN, ReachKind.ENTRY_POINT, 0)), List.of(), List.of());
         RunStore runStore = settings -> {
             runsCreated.incrementAndGet();
+            createdSettings.add(settings);
             return new Run(
                     "20261128T100000Z-00000001",
                     settings.rulesetVersion(),
@@ -151,12 +169,14 @@ class AnalyzeCommandTest {
                 new DefinitionLoader() {
                     @Override
                     public List<FeatureDefinition> loadEntrypoints(Path path) {
+                        definitionsRead.incrementAndGet();
                         return definitionLoader.loadEntrypoints(path);
                     }
 
                     @Override
                     public List<PlatformRule> loadPlatformRules(Path path) {
-                        return List.of();
+                        definitionsRead.incrementAndGet();
+                        return platformLoader.loadPlatformRules(path);
                     }
                 },
                 scanner,
@@ -165,7 +185,10 @@ class AnalyzeCommandTest {
                 (files, profiles, entrypoints) -> structureAnalyzer.analyze(files, profiles, entrypoints),
                 (structure, classpath) -> callGraphBuilder.build(structure, classpath),
                 reach,
-                input -> allocationEngine.allocate(input),
+                input -> {
+                    allocationInputs.add(input);
+                    return allocationEngine.allocate(input);
+                },
                 writer,
                 Messages.create(),
                 () -> verboseEnabled.set(true));
@@ -329,5 +352,153 @@ class AnalyzeCommandTest {
         assertThat(out.toString()).startsWith("fsa ");
         assertThat(run("analyze", "--help")).isZero();
         assertThat(out.toString()).contains("--project-root", "--entrypoints", "--output-dir", "--verbose");
+        assertThat(out.toString())
+                .contains(
+                        "--platform",
+                        "--config",
+                        "--format",
+                        "--allocation",
+                        "--ruleset-version",
+                        "--lang",
+                        "--include-tests",
+                        "--module",
+                        "--exclude-module",
+                        "--exclude",
+                        "--classpath");
+    }
+
+    // ---- u4：設定・定義ファイル・モジュールの確かめの順番と、誤りの表示（BR6.1・BR6.2、NFR10.7・NFR10.8） ----
+
+    @Test
+    void settingsErrorStopsBeforeReadingDefinitions() {
+        int code = analyze("--allocation", "RANDOM", "--format", "xml");
+
+        assertThat(code).isEqualTo(1);
+        assertThat(definitionsRead).hasValue(0);
+        assertThat(runsCreated).hasValue(0);
+        assertThat(err.toString())
+                .contains("入力の誤り：出力の形式「xml」は使えません。", "  項目：--format")
+                .contains("入力の誤り：按分方式「RANDOM」は使えません。", "  項目：--allocation");
+    }
+
+    @Test
+    void errorsOfBothDefinitionFilesAreShownTogetherUpToTwenty() throws IOException {
+        List<InputProblem> twelve = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            twelve.add(new InputProblem(temp.resolve("e.yaml"), i, "features[" + i + "]", "理由E" + i, "直し方E" + i));
+        }
+        definitionLoader = path -> {
+            throw FsaInputException.of(twelve);
+        };
+        platformLoader = path -> {
+            throw FsaInputException.of(twelve.stream()
+                    .map(p -> new InputProblem(temp.resolve("p.csv"), p.line(), "rules", "理由P" + p.line(), "直し方P"))
+                    .toList());
+        };
+        Files.writeString(temp.resolve("p.csv"), "id,granularity,matchBy,pattern\n");
+
+        int code = analyze("--platform", temp.resolve("p.csv").toString());
+
+        assertThat(code).isEqualTo(1);
+        String text = err.toString();
+        assertThat(text).contains("入力の誤り：理由E1", "入力の誤り：理由E12", "入力の誤り：理由P1", "入力の誤り：理由P8");
+        assertThat(text).doesNotContain("理由P9");
+        assertThat(text).contains("ほかに 4 件の入力の誤りがあります");
+        assertThat(text.lines().filter(l -> l.startsWith("入力の誤り：")).count()).isEqualTo(20);
+        assertThat(runsCreated).hasValue(0);
+    }
+
+    @Test
+    void moduleErrorAlsoCreatesNoRun() {
+        projectScanner = request -> {
+            throw FsaInputException.of(
+                    List.of(new InputProblem(null, null, "--module", "モジュール「x」は検出されていません。", "見つかったモジュール：.")));
+        };
+
+        assertThat(analyze("--module", "x")).isEqualTo(1);
+        assertThat(err.toString()).contains("モジュール「x」は検出されていません。", "  項目：--module");
+        assertThat(runsCreated).hasValue(0);
+    }
+
+    @Test
+    void controlCharactersAndLongValuesAreEscapedWhenShown() throws IOException {
+        definitionLoader = path -> DefinitionLoader.create().loadEntrypoints(path);
+        // YAML の二重引用符の中の \e は ESC（U+001B）。featureId の形の誤りの文に、その値が入る
+        Files.writeString(
+                temp.resolve("entrypoints.yaml"),
+                "features:\n  - featureId: \"A\\e[2J" + "x".repeat(300) + "\"\n    entrypoints: [{method: a.A#run}]\n");
+
+        int code = analyze();
+
+        assertThat(code).isEqualTo(1);
+        assertThat(err.toString()).doesNotContain(new String(new int[] {0x1B}, 0, 1));
+        assertThat(err.toString()).contains("A\\u001B[2J").contains("…");
+    }
+
+    @Test
+    void platformRulesAreHandedToTheAllocationInput() throws IOException {
+        Files.writeString(temp.resolve("p.yaml"), "rules: []\n");
+        platformLoader = path -> List.of(new PlatformRule(
+                "rule-1",
+                AllocationInput.PlatformRuleInput.Granularity.CLASS,
+                AllocationInput.PlatformRuleInput.MatchBy.SUFFIX,
+                "Util",
+                path,
+                2));
+
+        int code = analyze("--platform", temp.resolve("p.yaml").toString());
+
+        assertThat(code).isZero();
+        assertThat(allocationInputs)
+                .singleElement()
+                .satisfies(input -> assertThat(input.platformRules())
+                        .containsExactly(new AllocationInput.PlatformRuleInput(
+                                "rule-1",
+                                AllocationInput.PlatformRuleInput.Granularity.CLASS,
+                                "Util",
+                                AllocationInput.PlatformRuleInput.MatchBy.SUFFIX)));
+    }
+
+    @Test
+    void settingsFromConfigAndArgumentsReachTheRunWithTheirSources() throws IOException {
+        Files.writeString(
+                temp.resolve("fsa.yaml"),
+                "rulesetVersion: \"2.0\"\nlang: en\nexcludeModules: [web]\nformat: [jsonl]\nallocation: EQUAL_REACH\n");
+
+        int code = analyze("--config", temp.resolve("fsa.yaml").toString(), "--ruleset-version", "3.0");
+
+        assertThat(code).isZero();
+        assertThat(createdSettings).singleElement().satisfies(s -> {
+            assertThat(s.rulesetVersion()).isEqualTo("3.0");
+            assertThat(s.reportLanguage()).isEqualTo("en");
+            assertThat(s.excludeModules()).containsExactly("web");
+            assertThat(s.sourceOfEachValue())
+                    .containsEntry("rulesetVersion", EffectiveSettings.ValueSource.ARGUMENT)
+                    .containsEntry("lang", EffectiveSettings.ValueSource.CONFIG)
+                    .containsEntry("projectRoot", EffectiveSettings.ValueSource.ARGUMENT)
+                    .containsEntry("format", EffectiveSettings.ValueSource.CONFIG);
+        });
+        // md を含まない形式の指定では、u1 の ReportWriter に渡す形式は空（jsonl などは u5）
+        assertThat(reportsWritten).hasValue(1);
+    }
+
+    @Test
+    void singleModuleIsShownAfterTheSummary() {
+        projectScanner = request -> new ScanResult(
+                List.of(new Module(".", Module.BuildSystem.NONE)),
+                List.of(new SourceFile("A.java", ".", false, sourcePath)),
+                List.of(Diagnostic.info(DiagnosticKind.SINGLE_MODULE, null, null, "no build definition")));
+
+        assertThat(analyze()).isZero();
+        assertThat(outLines()).hasSize(5);
+        assertThat(outLines().get(4)).startsWith("モジュール：ビルド定義（pom.xml・settings.gradle(.kts)）がないため");
+
+        out.getBuffer().setLength(0);
+        projectScanner = request -> new ScanResult(
+                List.of(Module.of(".", java.util.Set.of(Module.BuildSystem.MAVEN), false)),
+                List.of(new SourceFile("A.java", ".", false, sourcePath)),
+                List.of(Diagnostic.info(DiagnosticKind.SINGLE_MODULE, null, null, "no submodules")));
+        assertThat(analyze()).isZero();
+        assertThat(outLines().get(4)).startsWith("モジュール：ビルド定義にサブモジュールがないため");
     }
 }

@@ -22,6 +22,9 @@ public enum MessageKey {
     PROGRESS_REACH,
     PROGRESS_ALLOCATE,
     SUMMARY,
+    // u4：ルート直下を1つのモジュールとして扱ったこと（FR1.1。要約の次の行）
+    SUMMARY_SINGLE_MODULE_NO_BUILD_FILE,
+    SUMMARY_SINGLE_MODULE_NO_SUBMODULES,
     // 警告とエラー（標準エラー）
     WARNING_ENTRYPOINT_NOT_FOUND,
     ERROR_INPUT,
@@ -29,6 +32,8 @@ public enum MessageKey {
     ERROR_INPUT_LINE,
     ERROR_INPUT_ITEM,
     ERROR_INPUT_FIX,
+    // u4：20 件を超えた入力の誤りの数（BR6.1）
+    ERROR_INPUT_OMITTED,
     ERROR_INTERNAL,
     ERROR_MISSING_OPTION,
     ERROR_UNKNOWN_ARGUMENT,

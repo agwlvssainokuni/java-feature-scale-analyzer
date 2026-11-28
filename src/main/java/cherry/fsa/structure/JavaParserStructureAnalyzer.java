@@ -17,6 +17,7 @@ package cherry.fsa.structure;
 
 import cherry.fsa.core.Diagnostic;
 import cherry.fsa.core.DiagnosticKind;
+import cherry.fsa.core.DisplayText;
 import cherry.fsa.core.FsaInternalException;
 import cherry.fsa.core.ImplicitRole;
 import cherry.fsa.core.LineClass;
@@ -160,7 +161,8 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                         DiagnosticKind.DUPLICATE_SIGNATURE,
                         fileType.relativePath(),
                         c.startLine(),
-                        "duplicate type " + name + "; distinguished as " + distinct));
+                        "duplicate type " + DisplayText.quote(name) + "; distinguished as "
+                                + DisplayText.quote(String.valueOf(distinct))));
                 name = distinct;
                 seenTypes.add(name);
                 if (c.node() instanceof TypeDeclaration<?> declaration) {
@@ -206,7 +208,8 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                         DiagnosticKind.DUPLICATE_SIGNATURE,
                         m.relativePath(),
                         declared.startLine(),
-                        "duplicate method signature " + signature.text() + "; distinguished with " + distinct));
+                        "duplicate method signature " + DisplayText.quote(signature.text()) + "; distinguished with "
+                                + DisplayText.quote(String.valueOf(distinct))));
                 signature = new MethodSignature(distinct, signature.name(), signature.parameterTypes());
                 distinguished = true;
             }
@@ -337,7 +340,9 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                 LineCounts.ZERO,
                 ParseStatus.UNPARSED,
                 reason));
-        diagnostics.add(Diagnostic.warning(DiagnosticKind.PARSE_FAILED, file.relativePath(), null, reason));
+        // 構文解析の誤りの文はソースの断片を含みうるので、診断の文に入れる前に加工する（u4 の NFR10.7）
+        diagnostics.add(
+                Diagnostic.warning(DiagnosticKind.PARSE_FAILED, file.relativePath(), null, DisplayText.quote(reason)));
         LOG.debug("cannot parse {}: {}", file.relativePath(), reason);
     }
 
