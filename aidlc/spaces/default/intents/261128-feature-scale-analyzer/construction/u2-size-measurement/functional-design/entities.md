@@ -34,12 +34,12 @@ entities:
     identifier: signature
     changes: 項目を追加
     attributes:
-      - { name: signature, type: MethodSignature, required: true, unique: true, constraints: BR6.1 }
+      - { name: signature, type: MethodSignature, required: true, unique: "実行の中で一意（BR6.5）", constraints: BR6.1 }
       - { name: declaringType, type: string, required: true }
       - { name: relativePath, type: string, required: true }
-      - { name: startLine, type: integer, required: true, min: 1, constraints: BR2.2 }
-      - { name: endLine, type: integer, required: true }
-      - { name: inMethod, type: LineCounts, required: true }
+      - { name: startLine, type: integer, required: true, min: 1, constraints: "構文上の範囲の始まり（BR2.2）" }
+      - { name: endLine, type: integer, required: true, constraints: "構文上の範囲の終わり。startLine 以上（BR2.3）" }
+      - { name: inMethod, type: LineCounts, required: true, constraints: "持ち主の行だけを数える。持ち主の行がなければ 0（BR2.3）" }
       - { name: annotations, type: "list<string>", required: true, default: [], constraints: "FQCN（BR6.2）" }
       - { name: implicitRole, type: ImplicitRole, required: true, constraints: BR4.1 }
       - { name: kind, type: "enum[METHOD, CONSTRUCTOR, COMPACT_CONSTRUCTOR, ANNOTATION_ELEMENT]", required: true, note: 追加（BR2.1） }
@@ -49,9 +49,9 @@ entities:
     identifier: fqcn
     changes: 項目を追加（components.md の属性まで仕上げる）
     attributes:
-      - { name: fqcn, type: string, required: true, unique: true, constraints: "入れ子は $ 区切り" }
+      - { name: fqcn, type: string, required: true, unique: "実行の中で一意（重なれば BR6.5 で区別）", constraints: "入れ子は $ 区切り。enum 定数の本体は enum の FQCN $ 定数名" }
       - { name: relativePath, type: string, required: true }
-      - { name: kind, type: "enum[CLASS, INTERFACE, ENUM, RECORD, ANNOTATION]", required: true, note: 追加 }
+      - { name: kind, type: "enum[CLASS, INTERFACE, ENUM, RECORD, ANNOTATION, ENUM_CONSTANT_BODY]", required: true, note: 追加 }
       - { name: annotations, type: "list<string>", required: true, default: [], constraints: BR6.4 }
       - { name: supertypes, type: "list<string>", required: true, default: [], constraints: BR6.4 }
       - { name: isInterface, type: boolean, required: true }
@@ -81,4 +81,5 @@ value_types:
 - **MethodUnit**：宣言の種類・本体の有無・static かを足しました。GETTER_SETTER の判定（BR4.4）とテストに使います。
 - **TypeUnit**：components.md の属性（アノテーション・親の型・インターフェースか・コンポーネントか）まで仕上げ、種類と外側の型を足しました。中間データ（E5 の types.jsonl）の書き出しは u5 です。
 - **cloc の比較の値**：テストだけで使います。
-- C1 の値の型と C2 のインターフェースは変えません。Diagnostic の種類（ENCODING_INVALID・PARSE_FAILED）は C7 にすでにあります。
+- C1 の値の型と C2 のインターフェースは変えません。Diagnostic の種類は、ENCODING_INVALID・PARSE_FAILED が C7 にすでにあり、DUPLICATE_SIGNATURE（BR6.5）を互換のある追加として足します。
+- シグネチャと型の FQCN は、C1 の AllocationInput・u3 の到達・u5 の中間データでの結合のキーなので、実行の中で一意にします（BR6.5）。

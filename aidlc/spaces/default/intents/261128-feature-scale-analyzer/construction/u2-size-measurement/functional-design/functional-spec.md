@@ -18,7 +18,7 @@
 
 ### WF1 1つのファイルの計測
 
-1. ProjectScanner が列挙したファイルのバイト列を読む。読めなければ BR5.2（UNPARSED、totals 0）で次のファイルへ。
+1. Cli が、ProjectScanner が列挙したファイルのバイト列を読む。読めなければ、行のない FileLineProfile（totals 0、理由つき）を作り、StructureAnalyzer がそのファイルを UNPARSED にする（BR5.2）。次のファイルへ。
 2. LineClassifier が、BOM を除き（BR1.4）、UTF-8 で読む。読めないバイトは置き換え、ENCODING_INVALID を残す（BR1.6）。
 3. LineClassifier が、改行（LF・CRLF・CR）で行に分け、状態機械（ST1）で各行を分類し、合計を確かめる（BR1.5）。
 4. StructureAnalyzer が、手順 2 の本文を Java 25 として構文解析する。失敗すれば BR5.1 で UNPARSED にし、手順 8 へ。
@@ -34,6 +34,7 @@ Spring の独自の印（BR6.3）と型の名前の解決（BR6.2 の (4)・(6)�
 1. 第1段：全ファイルを構文解析し、型の一覧（FQCN・アノテーション・親の型）を作る。
 2. 印を決める：標準の印を持つアノテーション型から始め、印が付いたアノテーション型を、増えなくなるまで印に加える。
 3. 第2段：ファイルごとに WF1 の手順 5〜8 を行う。シグネチャと INJECT_CONSTRUCTOR の判定には、第1段の型の一覧と手順 2 の印を使う。
+4. 全ファイルの後に、シグネチャと型の FQCN が重なっていないかを確かめ、重なれば後のものを区別して DUPLICATE_SIGNATURE を残す（BR6.5）。
 
 構文木はファイルごとに一度だけ作り、2段で使い回します（`ParsedSources` として CallGraphBuilder にも渡す。C2）。
 
@@ -119,7 +120,7 @@ erDiagram
 
 ## 6. 境界の場合のフィクスチャ（テスト）
 
-`src/test/resources/fixtures/measurement/` に、1つの場合を1ファイルで置きます（team.md の Code Style のとおり、フィクスチャにもライセンスヘッダーを付け、整形はしない）。
+LF・UTF-8 の場合は `src/test/resources/fixtures/measurement/` に、1つの場合を1ファイルで置きます（team.md の Code Style のとおり、フィクスチャにもライセンスヘッダーを付け、整形はしない）。CRLF・CR・混在・BOM・Shift_JIS の場合は、`.gitattributes` の LF への統一とライセンスヘッダーの付与で中身が変わってしまうため、ファイルとして置かず、テストの中でバイト列として作って一時ディレクトリに書き出します（BR7.3）。
 
 | 場合 | 確かめること | 規則 |
 |---|---|---|
@@ -131,7 +132,10 @@ erDiagram
 | Shift_JIS のコメントを含むファイル | 行数が同じ、ENCODING_INVALID、構文解析は通る | BR1.6 |
 | アノテーション2行・宣言1行・本体3行・閉じ括弧1行 | メソッド内のコードが7行（FR2.3 の AC） | BR2.2 |
 | 抽象メソッド・default メソッド・record のコンパクトコンストラクタ・enum 定数の本体のメソッド・アノテーション型の要素 | それぞれ1つのメソッド。record の成分の並びと enum の定数の並びはメソッド外（FR2.3 の AC） | BR2.1・BR2.4 |
-| 1行に2つのメソッド | 先のメソッドの行 | BR2.3 |
+| 1行に2つのメソッド（2つ目の本体も同じ行） | 行は先のメソッド。後のメソッドは startLine ≦ endLine のまま inMethod が 0 | BR2.3 |
+| 同じ FQCN の型を持つ2つのファイル | 後のものの declaringType を区別し、DUPLICATE_SIGNATURE | BR6.5 |
+| enum 定数の本体のメソッド | declaringType は enum の FQCN $ 定数名 | BR6.1 |
+| 限定名（`Map.Entry`）・完全修飾名・基本型の引数 | シグネチャの正規形 | BR6.2 |
 | メソッドの中のラムダ・無名クラス・ローカルクラス | 囲むメソッドの行 | BR2.1 |
 | フィールドの初期化の中の無名クラス | メソッド外 | BR2.1 |
 | 名前付きの内部クラスのメソッド | 独立したメソッド（FQCN は $ 区切り） | BR2.1・BR6.1 |

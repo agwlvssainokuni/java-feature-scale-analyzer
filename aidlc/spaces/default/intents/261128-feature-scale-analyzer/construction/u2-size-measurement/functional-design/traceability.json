@@ -17,6 +17,8 @@
     { "id": "BR6.1", "status": "N/A", "target": "FR1.7（シグネチャの正規形）の生成側。指定の解釈は u4-inputs" },
     { "id": "BR6.2", "status": "N/A", "target": "FR1.7 のための型の名前の解決。呼び出しの解決の精度は u3-call-graph" },
     { "id": "BR7.1", "status": "N/A", "target": "NFR2（cloc との一致）。U2 が持つ非機能要件" },
-    { "id": "BR7.2", "status": "N/A", "target": "NFR2（cloc との一致）。U2 が持つ非機能要件" }
+    { "id": "BR7.2", "status": "N/A", "target": "NFR2（cloc との一致）。U2 が持つ非機能要件" },
+    { "id": "BR7.3", "status": "N/A", "target": "NFR4（改行と BOM の境界を3 OS で確かめる）。U2 が持つ非機能要件" },
+    { "id": "BR6.5", "status": "N/A", "target": "FR1.7 のシグネチャを結合のキーとして一意に保つための規則（u3・u5 が使う）" }
   ]
 }
