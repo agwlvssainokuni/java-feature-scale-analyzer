@@ -1,3 +1,23 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Java
+*.class
+*.log
+hs_err_pid*
+
+# IntelliJ IDEA（.idea/ の共有する設定はコミットする。個人の設定は .idea/.gitignore で除外）
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ツールの実行結果（手元で試したとき）
+fsa-out/
+
 # BEGIN AI-DLC:gitignore
 # AI-DLC: local working files
 aidlc/active-space
