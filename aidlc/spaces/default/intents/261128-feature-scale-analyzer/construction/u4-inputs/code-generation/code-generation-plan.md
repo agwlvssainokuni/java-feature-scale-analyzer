@@ -88,7 +88,7 @@
   - `gradle/libs.versions.toml` と `build.gradle.kts`（実行時の依存）に足す。版は Spring Boot の BOM のまま
   - `gradle/runtime-dependency-allowlist.csv` に全列を埋めた行を足す（ライセンスを jar の中の表記で確かめる）。`./gradlew dependencies --write-locks` でロックファイルを更新し、同じコミットにする
   - 確かめ：`./gradlew checkRuntimeDependencyAllowlist`
-- [ ] **Step 3：位置つきの安全な読み込み（definition の SafeDocuments）**（NFR10.1〜NFR10.3、BR3.5、`security-design.md` 2）
+- [x] **Step 3：位置つきの安全な読み込み（definition の SafeDocuments）**（NFR10.1〜NFR10.3、BR3.5、`security-design.md` 2）
   - `SafeDocuments` と `DocumentNode`（位置つきの木）。YAML は `LoadSettings.setCodePointLimit(10 MB)` と `StreamReadConstraints`（深さ 64）。字句の段でタグ・アンカー・別名（`isCurrentAlias`）・2つめの文書・深さを、木の段で重複キー・文字列でないキー・マージキーを拒む。CSV は jackson-dataformat-csv の字句から行と列を作る
   - テスト：タグ、アンカー、別名、マージキー、重複キー、2つめの文書、深さ 65、3 MB を超え 10 MB 以下の YAML が読める、構文の誤りの行、JSON の同じ確かめ、CSV の引用と値の中の改行と行番号
 - [ ] **Step 4：エントリポイント定義（YAML / JSON）と誤りの集め方**（FR1.2・FR1.6・FR1.7、BR3.1〜BR3.4、BR6.1）
