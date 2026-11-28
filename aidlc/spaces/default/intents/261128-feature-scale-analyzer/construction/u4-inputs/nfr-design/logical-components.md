@@ -9,13 +9,13 @@
 | パッケージ | 要素 | 公開 | 役割 |
 |---|---|---|---|
 | `cherry.fsa.core` | `InputText` | 公開 | 信頼できない入力のファイルを、大きさの上限つきで読む唯一の入口（security-design 1） |
+| `cherry.fsa.core` | `Glob` | 公開 | 除外の glob（scan）と、基盤コード定義の FILE / GLOB の当てはめ（u5 の allocation）の両方が使う。allocation は core にしか依存できない（ArchitectureRulesTest の許可表）ため core に置く |
 | `cherry.fsa.core` | `DisplayText` | 公開 | 診断と誤りの文に入れる値の加工（security-design 6） |
 | `cherry.fsa.core` | `InputProblem`、`FsaInputException` の problems | 公開 | 入力の誤りの集まり（entities.md、C7 への互換のある追加） |
 | `cherry.fsa.core` | `DiagnosticKind` に MODULE_NOT_FOUND・MODULE_DETECTION_INCOMPLETE・SINGLE_MODULE・EXCLUDED_BY_DEFAULT・CLASSPATH_EMPTY_DIRECTORY・CLASSPATH_ENTRY_SKIPPED | 公開 | C7 への互換のある追加 |
 | `cherry.fsa.scan` | `MavenModuleReader` | 非公開 | pom.xml の `<modules>` を StAX で読む（security-design 3） |
 | `cherry.fsa.scan` | `GradleSettingsReader` | 非公開 | settings.gradle(.kts) の include の文字列を拾う（functional-spec ST1） |
 | `cherry.fsa.scan` | `ModuleResolver` | 非公開 | 検出の結果をまとめ、選択と除外を当てる（BR1.4〜BR1.6） |
-| `cherry.fsa.scan` | `Glob` | 公開 | 除外の glob と、基盤コード定義の FILE / GLOB の当てはめ（u5 も使う） |
 | `cherry.fsa.scan` | `DefaultProjectScanner` | 非公開 | 上を組み合わせて列挙する（u1 の実装を広げる） |
 | `cherry.fsa.definition` | `SafeDocuments`、`DocumentNode` | 公開 | YAML / JSON / CSV を位置つきの木として安全に読む（security-design 2）。Cli の設定ファイルの読み込みも使う |
 | `cherry.fsa.definition` | `EntrypointDefinitionReader`、`PlatformRuleReader` | 非公開 | 木を E2・E3 の項目に照らして確かめ、FeatureDefinition・PlatformRule にする |
@@ -35,7 +35,7 @@ flowchart LR
     scan --> core
 ```
 
-テキストでの説明：Cli は DefinitionLoader と ProjectScanner を使い、どちらも CoreModel だけに依存します。`scan` と `definition` は互いに依存しません（`Glob` は `scan` に置き、u5 の AllocationEngine が `scan` から使います。u5 の Functional Design で依存の向きを確かめます）。
+テキストでの説明：Cli は DefinitionLoader と ProjectScanner を使い、どちらも CoreModel だけに依存します。`scan` と `definition` は互いに依存しません。`Glob` は `scan` と u5 の `allocation` の両方が使うので `core` に置き、ArchitectureRulesTest の許可表（`allocation` は `core` だけ）は変えません。
 
 ## 外の依存
 
