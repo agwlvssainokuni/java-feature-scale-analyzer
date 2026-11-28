@@ -49,7 +49,8 @@ rules:
     trigger: 呼び出し先が決まったとき
     logic: >
       呼び出しの式は、メソッドの呼び出し・new・super(...) / this(...)・メソッド参照。callSiteId は <relativePath>:<line>:<column>（式の始まり）。
-      1つの式に呼び出し先が複数あるとき（BR4）は、呼び出し先ごとに1件の CallSite を作り、同じ callSiteId を持たせる。CallSite は (callSiteId, callee) で一意（契約 C3 の「一意」をこの形に改める）。
+      1つの式に呼び出し先が複数あるとき（BR4）や、1つの式を複数の呼び出し元が持つとき（BR3.3 の初期化）は、組ごとに1件の CallSite を作り、同じ callSiteId を持たせる。
+      CallSite は (callSiteId, caller, callee) で一意、UnresolvedCall は (callSiteId, caller) で一意（契約 C3 の「一意」をこの形に改める）。
     violation: なし
     source: FR3.2
   - id: BR2.2
@@ -67,7 +68,9 @@ rules:
     category: calculation
     applies_to: CallSite.caller
     trigger: 呼び出しの式が、ラムダ・無名クラス・ローカルクラスの中にあるとき
-    logic: 入れ子になっていても、いちばん外の囲むメソッド（u2 で行の持ち主になるメソッド）を呼び出し元にする
+    logic: >
+      入れ子になっていても、いちばん外の囲むメソッド（u2 で行の持ち主になるメソッド）を呼び出し元にする。
+      囲むものがメソッドでなく、フィールドの初期化か初期化ブロック（static を含む）のときは、BR3.3・BR3.4 の呼び出し元（各コンストラクタか <clinit>()）にする。
     violation: なし
     source: FR3.3
   - id: BR3.2
@@ -99,6 +102,7 @@ rules:
       既定のコンストラクタ：コンストラクタが1つも書かれていないクラスに X#<init>() を置く（行は持たない。record の正準コンストラクタも同じ）。
       static の初期化：static のフィールドの初期化と static の初期化ブロックの中の呼び出しは、X#<clinit>() からの呼び出しとする。
       X#<clinit>() は、ある機能が X のメソッドかコンストラクタのどれか（合成を含む）に到達したとき、その機能で到達したものとする（クラスが読み込まれるため）。
+      幅優先の中では「X のメンバーに初めて到達したら、そのメンバーから X#<clinit>() への辺がある」ものとして扱い、距離と直前のメソッドを BR8.1 のとおりに決める（CallSite は作らない）。
       合成のメソッドは行を持たないので、FeatureReach と未到達の一覧には出さない（按分に関わらない）。最短経路の途中には出る。
     violation: なし
     source: FR3.3
@@ -121,8 +125,11 @@ rules:
     applies_to: CallSite
     trigger: インスタンスのメソッドの呼び出しで、受け手の型が決まったとき
     logic: >
-      子の型は、ソースの中で直接・間接にその型を継承・実装する型（u2 の TypeUnit.supertypes を推移的にたどる）。上書きは、同じ名前で、型引数を消した引数の型が同じメソッド。
+      子の型は、ソースの中で直接・間接にその型を継承・実装する名前のある型（u2 の TypeUnit.supertypes を推移的にたどる）。
+      呼び出し先は、宣言の型 D と D の各子の型 C について「C（または D）のインスタンスで実際に動くメソッド」を集めたもの：C 自身が上書きしていればそれ、していなければ C の親のクラスをたどって最初に見つかる本体のあるメソッド（親から受け継いだ実装がインターフェースのメソッドを満たす場合を含む）。重なりは1つにまとめる。
+      上書きの判定：同じ名前・同じ引数の数で、各引数の型が「親の型のメソッドの引数の型に、子の型が親の型に渡した型引数を当てはめて、型引数を消したもの」と同じ（例：`Handler<Order>` を実装した `handle(Order)` は `Handler<T>#handle(T)` を上書きする）。型引数が分からない（raw の継承など）ときは、型変数の引数はどの型とも一致するものとして判定する。判定は型の解決の部品の結果を使い、使えないときにこの規則で行う。
       インターフェースの default メソッドは本体があるものとして含める。呼び出し先の数を dispatchTargetCount に記録する（全 CallSite で同じ値）。
+      無名クラスとローカルクラスの実装は呼び出し先に入れない（そのメソッドの行と呼び出しは、囲むメソッドのものとして扱われているため。BR3.1、u2 の帰属の規則）。
       インターフェースでもクラスでも同じ規則（Q2）。
     violation: なし
     source: FR3.4、Q2
@@ -150,7 +157,8 @@ rules:
     applies_to: CallGraph
     trigger: ソースから作ったグラフができた後
     logic: >
-      差し込んだ CallEdgeContributor を、登録した順に呼ぶ。返した CallSite のうち、呼び出し元と呼び出し先がソースのメソッド（合成を含む）で、(callSiteId, callee) がまだないものだけを足す。
+      差し込み口は `CallGraphBuilder.create(List<CallEdgeContributor>)`（C3 への互換のある追加。引数なしの `create()` は空の並びと同じ）。
+      差し込んだ CallEdgeContributor を、登録した順に呼ぶ。返した CallSite のうち、呼び出し元と呼び出し先がソースのメソッド（合成を含む）で、(callSiteId, caller, callee) がまだないものだけを足す。
       それ以外は CONTRIBUTION_IGNORED の診断にして捨てる。初版の本番の構成では、CallEdgeContributor を1つも登録しない（差し込み口だけ）。
     violation: なし
     source: FR3.5
@@ -163,7 +171,8 @@ rules:
     trigger: 型の解決が尽きたとき
     logic: >
       理由：RECEIVER_UNKNOWN（受け手の型が分からない）、NOT_IN_SOURCE（受け手や引数の型がソースにも JDK にも依存 JAR にもない。依存 JAR の指定がないときの外部ライブラリなど）、
-      AMBIGUOUS（候補が複数）、NO_IMPLEMENTATION（BR4.3）、DYNAMIC（BR6.2）、NOT_SUPPORTED_YET（まだ扱わない書き方。u3 の後に残るものは 0 件を目指す）。
+      AMBIGUOUS（候補が複数）、NO_IMPLEMENTATION（BR4.3）、DYNAMIC（BR6.2）、RESOLVER_ERROR（型の解決の部品が例外を投げ、自前の解決でも決まらない）、NOT_SUPPORTED_YET（まだ扱わない書き方。u3 の後に残るものは 0 件を目指す）。
+      型の解決の部品の例外（解決できない記号・扱わない書き方・そのほかの実行時の例外）は式ごとに捕まえ、自前の解決へ進む。部品の中の StackOverflowError は、その式を RESOLVER_ERROR にする（構文解析の専用スレッドの上で動くため。u2）。OutOfMemoryError などそのほかの Error は捕まえない（終了コード 3）。
       名前と引数の数だけで推測して当てることはしない（Q4）。expressionText は DisplayText で加工する（NFR10.7）。
     violation: なし
     source: FR3.6、Q4
@@ -198,6 +207,7 @@ rules:
       「呼び出し元がない」は、グラフの中にそのメソッドを呼び出し先とする CallSite が1つもないこと（どの機能かによらない）。
       「同じクラス」は declaringType が同じ型（入れ子の型は別の型）。そのクラスのほかのメソッド（合成を除く）に ENTRY_POINT か DIRECT で到達した機能に紐づける。
       紐づけたメソッドの中の呼び出しも、その機能でたどる（たどった先は DIRECT）。新たに到達したクラスがあれば、紐づけをもう一度行い、増えなくなるまで繰り返す。
+      手順は決まった順に行う：(1) 幅優先を最後まで行う → (2) 紐づけの候補をシグネチャの辞書順に並べ、各候補の距離を「同じクラスの到達したメソッドの最小の距離 + 1」、直前のメソッドを「その最小の距離のメソッドのうちシグネチャの辞書順で最小のもの」として一度に加える → (3) 加えたメソッドを起点の続きとして幅優先を続ける（すでに到達したメソッドの距離と直前のメソッドは変えない）→ 増えなくなるまで (2)(3) を繰り返す。
       どの機能もそのクラスに到達しなければ未到達（FR3.8 の2つめの受け入れ基準）。
     violation: なし
     source: FR3.8
@@ -226,10 +236,26 @@ rules:
     trigger: 到達の後
     logic: >
       幅優先の距離で、各メソッドの直前のメソッドを「距離が1つ少ない呼び出し元のうちシグネチャの辞書順で最小のもの」に決め、起点までたどって並べる（起点から順に、そのメソッドで終わる）。
+      幅優先は、同じ距離のメソッドをシグネチャの辞書順に処理する（直前のメソッドが処理の順に左右されないように）。
       起点が複数あれば、すべて距離 0。起点そのものの経路は、そのメソッド1つ。
-      IMPLICIT_CLASS_FALLBACK のメソッドの経路は、同じクラスの到達したメソッドのうち距離が最小（同じならシグネチャの辞書順で最小）のものの経路に、そのメソッドを足したもの。
+      <clinit>() の辺（BR3.4）と、IMPLICIT_CLASS_FALLBACK の紐づけ（BR7.2 の手順）で加えたメソッドも、それぞれの規則で決めた距離と直前のメソッドで同じようにたどる。
+      したがって経路は「BR7.2 の手順で決まる距離」での最短で、どのメソッドにも1本だけ決まる。
     violation: なし
     source: FR3.10、NFR3
+
+  # BR10 性能の設計上の制約（NFR1：約10万行を10分以内）
+  - id: BR10.1
+    statement: グラフは1回だけ作って全機能で使い回し、型の解決は式ごとに1回だけ行う
+    category: constraint
+    applies_to: CallGraphBuilder、ReachabilityAnalyzer
+    trigger: 常に
+    logic: >
+      型の解決の部品は1つだけ作り、ソースの型・JDK・JAR の解決の結果をその中に貯めて使い回す（型の名前ごとの結果と、メソッドの宣言ごとの結果）。
+      構文木は u2 が作った1つだけを使い、作り直さない。子の型の一覧と上書きの判定の結果は、型とメソッドの名前ごとに1回だけ求めて貯める。
+      グラフは「呼び出し元 → CallSite の並び」と「呼び出し先 → CallSite の並び」の2つの対応表で持つ。機能ごとの幅優先は O(到達したメソッド + その辺) で、機能の数に比例する。
+      計算の時間の目安：約10万行で、グラフ作り（型の解決を含む）を 6 分以内、到達を 1 分以内にする（残りは計測・按分・出力）。Build and Test の性能の確かめで測る。
+    violation: なし（目安を超えたら NFR Design で方式を見直す）
+    source: NFR1、unit-of-work.md U3 の実装上の注意
 
   # BR9 並びと再現性（NFR3）
   - id: BR9.1
@@ -247,6 +273,7 @@ rules:
 ## Assumptions
 
 - BR1.2 で、ソースの外（JDK・依存 JAR）に解決できた呼び出しを「外部の呼び出し」として数だけ数え、未解決にしません。FR3.6 の「外部ライブラリの呼び出しは未解決」は、依存 JAR がなく型が分からない場合（NOT_IN_SOURCE）に当たると解釈しました。JDK の呼び出し（`String#length` など）で未解決があふれないようにし、FR3.11 の「依存 JAR を指定すれば未解決が減る」と両立させるためです。
-- BR2.1 で、契約 C3 の CallSite の「callSiteId は一意」を「(callSiteId, callee) で一意」に改めます（1つの式に呼び出し先が複数あるため。FR3.4）。E5 の callsites.jsonl の行の形は変わりません。
+- BR2.1 で、契約 C3 の CallSite の「callSiteId は一意」を「(callSiteId, caller, callee) で一意」に、UnresolvedCall を「(callSiteId, caller) で一意」に改めます（1つの式に呼び出し先や呼び出し元が複数あるため。FR3.3・FR3.4）。E5 の callsites.jsonl・unresolved.jsonl の行の形は変わりません。
+- BR5.1 で、C3 に `CallGraphBuilder.create(List<CallEdgeContributor>)` を足します（互換のある追加）。
 - BR3.4 の合成のメソッド（書かれていない既定のコンストラクタと `<clinit>`）は、行を持たないので按分には関わりません。
-- 未解決の理由に RECEIVER_UNKNOWN・NO_IMPLEMENTATION・DYNAMIC を、診断に CONTRIBUTION_IGNORED を足します（C7 への互換のある追加）。CallGraph に externalCallCount、FeatureReach に shortestPath を足します（E5 の reach.jsonl の shortestPath に当たる）。
+- 未解決の理由に RECEIVER_UNKNOWN・NO_IMPLEMENTATION・DYNAMIC・RESOLVER_ERROR を、診断に CONTRIBUTION_IGNORED を足します（C7 への互換のある追加）。CallGraph に externalCallCount、FeatureReach に shortestPath を足します（E5 の reach.jsonl の shortestPath に当たる）。

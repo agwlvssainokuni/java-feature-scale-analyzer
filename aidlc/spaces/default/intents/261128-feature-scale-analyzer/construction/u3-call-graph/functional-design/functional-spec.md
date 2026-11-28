@@ -22,8 +22,8 @@
 ### WF2 到達をたどる（ReachabilityAnalyzer）
 
 1. 機能ごとに、起点を決める（BR7.1）。
-2. 幅優先でたどり、各メソッドの距離と直前のメソッドを記録する（BR7.1・BR8.1）。クラスのメソッドに到達したら、そのクラスの `<clinit>()` も到達とする（BR3.4）。
-3. 暗黙の紐づけを行い、紐づけたメソッドからたどる。増えなくなるまで繰り返す（BR7.2）。
+2. 幅優先でたどり、各メソッドの距離と直前のメソッドを記録する（同じ距離はシグネチャの辞書順に処理。BR7.1・BR8.1）。クラスのメンバーに初めて到達したら、そのメンバーから `<clinit>()` への辺があるものとしてたどる（BR3.4）。
+3. 暗黙の紐づけの候補を辞書順に加え（距離は同じクラスの最小の距離 + 1）、加えたものから幅優先を続ける。増えなくなるまで繰り返す（BR7.2）。
 4. 到達の種別・呼び出し回数・最短経路を決める（BR7.3・BR2.2・BR8.1）。
 5. 全機能の後で、未到達を決める（BR7.4）。
 
@@ -79,6 +79,7 @@ erDiagram
 | BR7 | 幅優先、暗黙の紐づけは増えなくなるまで、種別の優先、未到達 |
 | BR8 | 最短経路は距離と呼び出し元の辞書順で1本 |
 | BR9 | 決まった並び |
+| BR10 | グラフは1回作って使い回し、型の解決は式ごとに1回、結果を貯める。約10万行でグラフ 6 分・到達 1 分を目安 |
 
 ## 6. テストのフィクスチャ
 
@@ -88,11 +89,11 @@ erDiagram
 | `cycle` | 互いに呼び合う2つのメソッド | 解析が終わり、どちらも1回ずつ（FR3.1） |
 | `call-sites` | X の中で y() を2か所から呼ぶ | 2件・行つき・呼び出し回数 2（FR3.2） |
 | `lambda-ref-init` | `list.forEach(x -> service.handle(x))`、`this::process`、フィールドの初期化、初期化ブロック、static の初期化、無名クラス | 囲むメソッド・各コンストラクタ・`<clinit>` からの呼び出し（FR3.3） |
-| `dispatch` | `PaymentService` に実装2つ、具象クラスの継承と上書き、default メソッド、final・static・private | 2つの実装に到達し dispatchTargetCount 2、広げないもの（FR3.4） |
+| `dispatch` | `PaymentService` に実装2つ、具象クラスの継承と上書き、default メソッド、final・static・private、総称型の `Handler<T>` を `handle(Order)` で実装、親のクラスから受け継いだ実装でインターフェースを満たすクラス | 2つの実装に到達し dispatchTargetCount 2、広げないもの、総称型と受け継いだ実装を取りこぼさない（FR3.4） |
 | `constructors` | new、super(...)、this(...)、書かれていない super()、既定のコンストラクタ、親が Object | 親の <init>() への呼び出し、Object への呼び出しは記録しない（Q3） |
 | `unresolved` | リフレクション、外部ライブラリの型の呼び出し、型の分からない受け手 | DYNAMIC・NOT_IN_SOURCE・RECEIVER_UNKNOWN（FR3.6） |
 | `implicit` | 機能 F が `OrderService.place` に到達、呼び出し元のない DI コンストラクタと getter、どこからも到達しないクラスの getter | IMPLICIT_CLASS_FALLBACK と未到達（FR3.7・FR3.8） |
-| `paths` | E → A → C と E → B → C、起点でもあり呼ばれもするメソッド | C の最短経路は E → A → C、ENTRY_POINT（FR3.9・FR3.10） |
+| `paths` | E → A → C と E → B → C、起点でもあり呼ばれもするメソッド、static の初期化から呼ぶメソッド、暗黙の紐づけの getter | C の最短経路は E → A → C、ENTRY_POINT、`<clinit>` と紐づけの経路が1本に決まる（FR3.9・FR3.10・NFR3） |
 | `classpath` | 外部ライブラリの型を引数に取るオーバーロード、小さな JAR（テストの中で作る） | JAR を指定すると呼び出し先が1つに決まり、未解決が減る（FR3.11） |
 
 到達の規則（BR7・BR8）は、手で作った小さなグラフ（CallGraph を直接組み立てたもの）でもテストします（ADR-002）。差し込み口は、呼び出し元→呼び出し先の組を1つ足すだけのテスト用の CallEdgeContributor で確かめます（FR3.5）。フィクスチャの `.java` にはライセンスヘッダーと `package` の行を付け、整形はしません。

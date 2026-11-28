@@ -17837,3 +17837,434 @@
 **Context**: construction > u3-call-graph > functional-design > rules.md
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T19:58:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7b1e7a1b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T19:58:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7b1e7a1b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T19:58:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: aaaf8d25
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T19:58:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: aaaf8d25
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T19:58:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: 021d4827
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T19:58:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: 021d4827
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T19:58:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6604d622
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T19:58:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6604d622
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/traceability.json
+**Duration ms**: 99
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T19:58:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5d7e05b4
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T19:58:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5d7e05b4
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+**Duration ms**: 108
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T19:58:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0e0a2766
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T19:58:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0e0a2766
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/traceability.json
+**Duration ms**: 95
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-28T19:58:54Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-call-graph
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:df32a0375fbbdf8c9d8e00eec5e54fb6776a2d6556c2b8965fb9f0900dd941f7
+**Request Id**: review:407444dc217776f759f1c7dcade244e7
+**Review File**: .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/1.407444dc217776f759f1c7dcade244e7.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T19:59:01Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-28T19:59:13Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T19:59:21Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir> (unit u3-call-graph)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T19:59:26Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir> (unit u3-call-graph)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-28T19:59:45Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir> (unit u3-call-graph)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T20:00:24Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/1.407444dc217776f759f1c7dcade244e7.review.md
+**Context**: .aidlc-engine > reviews > functional-design > units > u3-call-graph > 5b2acae71d6d086d > 1.407444dc217776f759f1c7dcade244e7.review.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-28T20:00:32Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-28T20:00:32Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a738ba8f7a3021613
+**Review File Digest**: .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/1.407444dc217776f759f1c7dcade244e7.review.md=4f9880baf63fdacb4ebef165e2dd78ebdea09cba513f625361cf1e81330093c5
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-28T20:00:50Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-call-graph
+**Iteration**: 1
+**Verdict**: NOT-READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:df32a0375fbbdf8c9d8e00eec5e54fb6776a2d6556c2b8965fb9f0900dd941f7
+**Artifact Fingerprint**: sha256:df32a0375fbbdf8c9d8e00eec5e54fb6776a2d6556c2b8965fb9f0900dd941f7
+**Request Id**: review:407444dc217776f759f1c7dcade244e7
+**Review Record**: .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/1.json
+**Review Record Digest**: sha256:3ac736996d83a54d818830f3c424dfdd0273e91db6e6d8f3a2795e0c18e4f340
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:00:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:00:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:02Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:10Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:14Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:22Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:28Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:34Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:37Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:39Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:42Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+**Context**: construction > u3-call-graph > functional-design > entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:44Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+**Context**: construction > u3-call-graph > functional-design > entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:47Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+**Context**: construction > u3-call-graph > functional-design > entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:49Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/entities.md
+**Context**: construction > u3-call-graph > functional-design > entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:53Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md
+**Context**: construction > u3-call-graph > functional-design > functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:55Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md
+**Context**: construction > u3-call-graph > functional-design > functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:01:58Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md
+**Context**: construction > u3-call-graph > functional-design > functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:02:01Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md
+**Context**: construction > u3-call-graph > functional-design > functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T20:02:03Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/traceability.json
+**Context**: construction > u3-call-graph > functional-design > traceability.json
+
+---

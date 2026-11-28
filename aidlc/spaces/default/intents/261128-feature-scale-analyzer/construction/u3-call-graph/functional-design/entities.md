@@ -10,10 +10,10 @@ u1 で作ったエンティティに、要件で必要な項目と値を互換�
 # source-of-truth: u3-call-graph で足す・仕上げるエンティティ
 entities:
   - name: CallSite                   # 持ち主：CallGraphBuilder
-    identifier: "(callSiteId, callee)"
+    identifier: "(callSiteId, caller, callee)"
     changes: 一意の条件を改める。dispatchTargetCount に実際の値を入れる
     attributes:
-      - { name: callSiteId, type: string, required: true, constraints: "<relativePath>:<line>:<column>。1つの式に呼び出し先が複数なら同じ値（BR2.1）" }
+      - { name: callSiteId, type: string, required: true, constraints: "<relativePath>:<line>:<column>。1つの式に呼び出し先や呼び出し元が複数なら同じ値（BR2.1）" }
       - { name: caller, type: MethodSignature, required: true, note: "合成のメソッド（<init>()・<clinit>()）のこともある（BR3.4）" }
       - { name: callee, type: MethodSignature, required: true }
       - { name: relativePath, type: string, required: true }
@@ -21,13 +21,13 @@ entities:
       - { name: column, type: int, required: true }
       - { name: dispatchTargetCount, type: int, required: true, constraints: "1 以上。BR4.1 の呼び出し先の数" }
   - name: UnresolvedCall             # 持ち主：CallGraphBuilder
-    identifier: callSiteId
-    changes: 理由の値を追加
+    identifier: "(callSiteId, caller)"
+    changes: 理由の値を追加、一意の条件を改める
     attributes:
       - { name: callSiteId, type: string, required: true }
       - { name: caller, type: MethodSignature, required: true }
       - { name: expressionText, type: string, required: true, note: "DisplayText で加工する" }
-      - { name: reason, type: "enum[NOT_IN_SOURCE, NOT_SUPPORTED_YET, AMBIGUOUS, RECEIVER_UNKNOWN, NO_IMPLEMENTATION, DYNAMIC]", required: true, note: "RECEIVER_UNKNOWN・NO_IMPLEMENTATION・DYNAMIC を追加（BR6.1）" }
+      - { name: reason, type: "enum[NOT_IN_SOURCE, NOT_SUPPORTED_YET, AMBIGUOUS, RECEIVER_UNKNOWN, NO_IMPLEMENTATION, DYNAMIC, RESOLVER_ERROR]", required: true, note: "RECEIVER_UNKNOWN・NO_IMPLEMENTATION・DYNAMIC・RESOLVER_ERROR を追加（BR6.1）" }
       - { name: relativePath, type: string, required: true }
       - { name: line, type: int, required: true }
   - name: CallGraph                  # 持ち主：CallGraphBuilder
@@ -45,7 +45,7 @@ entities:
   - name: CallEdgeContributor        # 持ち主：CallGraphBuilder（差し込み口）
     changes: 新規（契約 C3 のとおり）
     attributes:
-      - { name: "contribute(StructureResult, CallGraph)", type: "list<CallSite>", required: true, note: "初版の本番の構成では登録しない（BR5.1）" }
+      - { name: "contribute(StructureResult, CallGraph)", type: "list<CallSite>", required: true, note: "初版の本番の構成では登録しない（BR5.1）。登録は CallGraphBuilder.create(List<CallEdgeContributor>)" }
   - name: FeatureReach               # 持ち主：ReachabilityAnalyzer
     identifier: "featureId + signature"
     changes: 項目を追加
