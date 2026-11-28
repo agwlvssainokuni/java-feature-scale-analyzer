@@ -2707,3 +2707,249 @@
 **Summary Authorization Id**: 56c523f92ac767cefec13eaa19ead3471e480390e9e20bc86b731978fc64d225
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:34:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9d149826
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:34:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9d149826
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:34:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3568c6ab
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/user-flow.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:34:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3568c6ab
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/user-flow.md
+**Duration ms**: 86
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:34:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8d252bd8
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:34:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8d252bd8
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:34:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: 35f9c821
+**Sensor ID**: upstream-coverage
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:34:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: 35f9c821
+**Sensor ID**: upstream-coverage
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+**Duration ms**: 74
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-28T11:34:16Z
+**Event**: REVIEW_REQUESTED
+**Stage**: rough-mockups
+**Reviewer**: aidlc-product-lead-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:99b1e010961604643cc02e53f603af6ab59207970feb62114bf010c469af777b
+**Request Id**: review:4a618155c0e205f5fdfa49a64af2ded8
+**Review File**: .aidlc-engine/reviews/rough-mockups/stage/f83e639f0b71b477/1.4a618155c0e205f5fdfa49a64af2ded8.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-28T11:34:28Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-product-lead-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:34:51Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviews/rough-mockups/stage/f83e639f0b71b477/1.4a618155c0e205f5fdfa49a64af2ded8.review.md
+**Context**: .aidlc-engine > reviews > rough-mockups > stage > f83e639f0b71b477 > 1.4a618155c0e205f5fdfa49a64af2ded8.review.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-28T11:34:55Z
+**Event**: HOST_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-28T11:34:55Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-product-lead-agent
+**Agent ID**: a9f96aac2d2503798
+**Review File Digest**: .aidlc-engine/reviews/rough-mockups/stage/f83e639f0b71b477/1.4a618155c0e205f5fdfa49a64af2ded8.review.md=e18940e095932b260504efded3a743972a78e822c867f38c00f89a3d9af4714e
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-28T11:34:59Z
+**Event**: REVIEW_COMPLETED
+**Stage**: rough-mockups
+**Reviewer**: aidlc-product-lead-agent
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:99b1e010961604643cc02e53f603af6ab59207970feb62114bf010c469af777b
+**Artifact Fingerprint**: sha256:99b1e010961604643cc02e53f603af6ab59207970feb62114bf010c469af777b
+**Request Id**: review:4a618155c0e205f5fdfa49a64af2ded8
+**Review Record**: .aidlc-engine/reviews/rough-mockups/stage/f83e639f0b71b477/1.json
+**Review Record Digest**: sha256:5dc8137ffc2273bb9b8d2dfb197108af274a118b7bf1b5fd736b52294065159d
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:35:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: bbcd9ff8
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:35:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: bbcd9ff8
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:35:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8a9b49e3
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/user-flow.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:35:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8a9b49e3
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/user-flow.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:35:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: a886e61f
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:35:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: a886e61f
+**Sensor ID**: required-sections
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:35:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 356d5a71
+**Sensor ID**: upstream-coverage
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:35:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 356d5a71
+**Sensor ID**: upstream-coverage
+**Stage slug**: rough-mockups
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+**Duration ms**: 75
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-28T11:35:01Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: rough-mockups
+**Next Stage**: practices-discovery
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md=passed; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/user-flow.md=passed; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md=passed
+**Open Decisions**: 0
+**Question Id**: cc8c44fc
+**Question Type**: gate
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:3265c1711f459d0233fdfc227f27be36e216d639f6dbbaa34babbdefe88e1b73
+
+---
