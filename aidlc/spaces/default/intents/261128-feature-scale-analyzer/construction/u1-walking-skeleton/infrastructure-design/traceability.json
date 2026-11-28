@@ -1,0 +1,30 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": ["NFR7.10", "NFR7.11", "NFR8.2", "NFR5.1", "NFR5.7", "NFR5.2", "NFR5.3", "NFR5.5", "NFR5.6", "NFR5.4", "NFR8.1", "NFR8.4", "NFR8.3", "NFR7.6", "NFR7.1", "NFR7.9", "NFR7.5", "NFR7.4", "NFR5.8", "NFR7.7", "NFR7.8", "NFR7.2", "NFR7.3"],
+  "coverage": [
+    { "id": "NFR7.10", "status": "OK", "target": "cicd-pipeline.md 3 の end-to-end のテスト、monitoring-design.md の時間の指標" },
+    { "id": "NFR7.11", "status": "OK", "target": "cicd-pipeline.md 2 の Gradle のキャッシュ、monitoring-design.md の時間の指標" },
+    { "id": "NFR8.2", "status": "OK", "target": "cicd-pipeline.md 3 の境界のテスト（ArchUnit）" },
+    { "id": "NFR5.1", "status": "OK", "target": "cicd-pipeline.md 3 の境界のテスト（ネットワーク API の禁止）" },
+    { "id": "NFR5.7", "status": "OK", "target": "infrastructure-specification.md の保存、cicd-pipeline.md 3 の end-to-end のテスト" },
+    { "id": "NFR5.2", "status": "OK", "target": "cicd-pipeline.md 4 の依存のロックと許可した一覧の突き合わせ" },
+    { "id": "NFR5.3", "status": "OK", "target": "infrastructure-specification.md の保存、cicd-pipeline.md 3 の end-to-end のテスト" },
+    { "id": "NFR5.5", "status": "OK", "target": "cicd-pipeline.md 3 の end-to-end のテスト（タグを含む YAML）" },
+    { "id": "NFR5.6", "status": "OK", "target": "cicd-pipeline.md 3 の記号リンクのテスト（Windows で作れなければ飛ばす）" },
+    { "id": "NFR5.4", "status": "OK", "target": "cicd-pipeline.md 3 の end-to-end のテスト、monitoring-design.md の Logs & Tracing" },
+    { "id": "NFR8.1", "status": "OK", "target": "cicd-pipeline.md 3 の境界のテスト（公開の範囲）" },
+    { "id": "NFR8.4", "status": "OK", "target": "cicd-pipeline.md 3 の単体のテスト（偽物の実装への差し替え）" },
+    { "id": "NFR8.3", "status": "OK", "target": "cicd-pipeline.md 3 の境界のテスト（依存の向き）" },
+    { "id": "NFR7.6", "status": "OK", "target": "cicd-pipeline.md 3 の end-to-end のテスト（終了コード）" },
+    { "id": "NFR7.1", "status": "OK", "target": "cicd-pipeline.md 5 の先に書いたテストのコミットの扱い" },
+    { "id": "NFR7.9", "status": "OK", "target": "cicd-pipeline.md 3 の単体のテスト（2回の実行の比較）" },
+    { "id": "NFR7.5", "status": "OK", "target": "cicd-pipeline.md 3 の end-to-end のテスト（標準出力の比較）" },
+    { "id": "NFR7.4", "status": "OK", "target": "cicd-pipeline.md 3 の end-to-end のテスト（引数と設定値の分離）" },
+    { "id": "NFR5.8", "status": "OK", "target": "cicd-pipeline.md 3 の end-to-end のテスト（進み具合と要約）" },
+    { "id": "NFR7.7", "status": "OK", "target": "cicd-pipeline.md 3 の単体のテスト（構文エラーのファイル）" },
+    { "id": "NFR7.8", "status": "OK", "target": "cicd-pipeline.md 3 の end-to-end のテスト（入力の誤りで何も残さない）" },
+    { "id": "NFR7.2", "status": "OK", "target": "cicd-pipeline.md 3 のカバレッジの段階（JaCoCo 80%）" },
+    { "id": "NFR7.3", "status": "OK", "target": "cicd-pipeline.md 2 の3 OS の行列" }
+  ]
+}
