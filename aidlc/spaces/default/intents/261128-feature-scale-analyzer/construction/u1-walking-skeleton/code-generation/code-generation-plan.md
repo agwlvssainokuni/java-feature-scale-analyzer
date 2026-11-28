@@ -181,7 +181,7 @@
 - [x] **Step 23：`FsaApplication` の起動を try-with-resources にする**（NFR7.6、`reliability-design.md` 1）
   - `run` の中の `ConfigurableApplicationContext` を try-with-resources で受け取り、`SpringApplication.exit(context)` の終了コードを返す。起動そのものの失敗を終了コード 3 にする扱いは変えない
   - 確かめ：`./gradlew test --tests 'cherry.fsa.app.*'` と `./gradlew test --tests 'cherry.fsa.cli.*'` が通る（終了コード 0 / 1 / 2 / 3 のテストを含む）
-- [ ] **Step 24：設定を `application.properties` から `application.yml` に移す**（NFR5.2・NFR7.5）
+- [x] **Step 24：設定を `application.properties` から `application.yml` に移す**（NFR5.2・NFR7.5）
   - `src/main/resources/application.yml` に同じ設定（Web の種類なし、起動のロゴなし、起動時のログなし、ログの既定の水準 OFF）を YAML で書き、`application.properties` を消す。値と意味は変えない
   - 確かめ：end-to-end のテスト（標準出力が進み具合3行＋要約だけ、Web サーバーがない）が通る
 - [ ] **Step 25：全体の確認（変更の後）**（NFR7.2）

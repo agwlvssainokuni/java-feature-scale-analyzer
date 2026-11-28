@@ -1,0 +1,11 @@
+spring:
+  main:
+    # Web サーバーを起動しない（NFR5.2）
+    web-application-type: none
+    # 起動のロゴと起動時のログを出さない（NFR7.5）
+    banner-mode: "off"
+    log-startup-info: false
+logging:
+  level:
+    # ログの既定の水準は「出さない」。--verbose のときだけ、Cli が cherry.fsa を DEBUG、ほかを WARN にする
+    root: "OFF"
