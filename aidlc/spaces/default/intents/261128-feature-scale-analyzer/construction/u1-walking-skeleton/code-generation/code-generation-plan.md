@@ -107,7 +107,7 @@
 
 ### 共通の値の型（CoreModel）
 
-- [ ] **Step 6：`cherry.fsa.core` の値の型**（C1、`entities.md` の value_types・errors、BR1.1・BR1.2・BR1.3、FR1.7、FR4.6）
+- [x] **Step 6：`cherry.fsa.core` の値の型**（C1、`entities.md` の value_types・errors、BR1.1・BR1.2・BR1.3、FR1.7、FR4.6）
   - record：`MethodSignature`（`text()`・辞書順）、`MethodSelector`（`matches`）、`LineCounts`、`SixBucketCounts`、`Fraction`（既約・分母正・任意の桁の整数・足し算・掛け算・割り算・比較・`"10/3"` の文字列）、`FractionalCounts`、`AllocationTarget`、`Diagnostic`、`AllocationInput`（と、その中の `FileInput`・`MethodInput`・`ReachInput`・`FeatureInput`）
   - enum：`Bucket`・`ImplicitRole`・`ReachKind`・`AllocationMode`・`ShareKind`・`LineClass`・`ParseStatus`・`DiagnosticKind`・`Severity`
   - 例外：`FsaInputException`（file・line・item・reason・fix）、`FsaSchemaMismatchException`、`FsaInternalException`
