@@ -90,7 +90,7 @@
   - `.editorconfig`（UTF-8・LF・末尾の改行）、`.gitattributes`（`* text=auto eol=lf`、`gradlew.bat` だけ CRLF、JAR はバイナリ）
   - `cherry.fsa.app.FsaApplication`（`main`。Web の種類を「なし」に固定、起動のロゴなし、引数を設定値として読ませない。NFR7.4・NFR7.5）と、`src/main/resources/application.properties`（ログの既定の水準を「出さない」）
   - 確かめ：`./gradlew build -x test` が通る
-- [ ] **Step 2：テストの道具を用意する**（NFR7.2、Testing Contract の runner_step）
+- [x] **Step 2：テストの道具を用意する**（NFR7.2、Testing Contract の runner_step）
   - JUnit 5・AssertJ・ArchUnit・Spring Boot のテストの部品をテスト時だけの依存に入れる。JaCoCo の報告と、行カバレッジ 80% 未満で失敗する確認を `check` に入れる
   - 動作確認のテスト `cherry.fsa.ToolchainSmokeTest`（JUnit が動く、ArchUnit が Java 25 のクラスファイルを読める。`cicd-pipeline.md` 8）
   - `unit-test-instructions.md` のコマンドがここから動くことを確かめる
