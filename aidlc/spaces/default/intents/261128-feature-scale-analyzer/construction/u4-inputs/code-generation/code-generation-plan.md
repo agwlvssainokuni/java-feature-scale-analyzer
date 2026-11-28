@@ -120,7 +120,7 @@
   - `maven-multi` と `gradle-multi` に対して analyze を動かし、全モジュールのファイルが入り、`--exclude-module` のファイルが入らない。`plain` で要約に SINGLE_MODULE が出る。`test-and-generated` で `--include-tests` の有無
   - featureId の欠落で終了コード 1、標準エラーにファイル・行・項目・直し方、出力ディレクトリができない
   - 1つの機能に2つの起点・1つの起点に2つの機能、存在しないクラスの起点で警告して続ける（FR1.2）。設定ファイルと引数の優先が `intermediate/run.json` の `sourceOfEachValue` に出る（FR1.4）
-- [ ] **Step 12：全体の確認**（NFR7.2・NFR7.3）
+- [x] **Step 12：全体の確認**（NFR7.2・NFR7.3）
   - u1・u2 のテストの期待値がこの Unit の変更（モジュールの名前・テストコードの場所・誤りの表示）で変わるなら、規則にもとづいて直し、理由をテストのコメントに書く
   - `./gradlew check` を手元で実行し、Spotless・Error Prone・依存の確認・全テスト・行カバレッジ 80% 以上が通ることを確かめる
 
