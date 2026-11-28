@@ -84,7 +84,7 @@
   - `cherry.fsa.core.InputProblem`、`FsaInputException` に `problems`・`omittedCount`（u1 の項目は1件目の値として残す）
   - `DiagnosticKind` に MODULE_NOT_FOUND・MODULE_DETECTION_INCOMPLETE・SINGLE_MODULE・EXCLUDED_BY_DEFAULT・CLASSPATH_EMPTY_DIRECTORY・CLASSPATH_ENTRY_SKIPPED を足す
   - テスト：10 MB ちょうどと超え、ディレクトリ、名前付きパイプ（Windows のときだけ作れなければ飛ばす）、BOM、壊れた UTF-8 の行、加工（長さ・制御文字・U+202E）、glob の当てはまりと誤り
-- [ ] **Step 2：依存 jackson-dataformat-csv を足す**（NFR5.2、tech-stack-decisions.md、cicd-pipeline.md 1）
+- [x] **Step 2：依存 jackson-dataformat-csv を足す**（NFR5.2、tech-stack-decisions.md、cicd-pipeline.md 1）
   - `gradle/libs.versions.toml` と `build.gradle.kts`（実行時の依存）に足す。版は Spring Boot の BOM のまま
   - `gradle/runtime-dependency-allowlist.csv` に全列を埋めた行を足す（ライセンスを jar の中の表記で確かめる）。`./gradlew dependencies --write-locks` でロックファイルを更新し、同じコミットにする
   - 確かめ：`./gradlew checkRuntimeDependencyAllowlist`

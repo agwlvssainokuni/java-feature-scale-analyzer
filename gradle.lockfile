@@ -31,6 +31,7 @@ org.springframework:spring-expression:7.1.0=runtimeClasspath
 org.yaml:snakeyaml:2.7=runtimeClasspath
 tools.jackson.core:jackson-core:3.1.8=runtimeClasspath
 tools.jackson.core:jackson-databind:3.1.8=runtimeClasspath
+tools.jackson.dataformat:jackson-dataformat-csv:3.1.8=runtimeClasspath
 tools.jackson.dataformat:jackson-dataformat-yaml:3.1.8=runtimeClasspath
 tools.jackson:jackson-bom:3.1.8=runtimeClasspath
 empty=

@@ -30,6 +30,8 @@ dependencies {
     implementation(libs.javaparser.core)
     implementation(libs.jackson.databind)
     implementation(libs.jackson.dataformat.yaml)
+    // 基盤コード定義の CSV の読み込み（u4、tech-stack-decisions.md。Apache-2.0）
+    implementation(libs.jackson.dataformat.csv)
 
     // ビルド時だけ使う道具（配布物に含めない）
     errorprone(libs.errorprone.core)
