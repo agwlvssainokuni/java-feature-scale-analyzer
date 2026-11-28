@@ -21,6 +21,8 @@
 
 - コミットメッセージ（コミットコメント）は日本語で書く。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:intent-capture:9cdc16bfa6b05579a95ecb07be7c3b136d1e954ce9ec48748a58a678622e94a4 -->
 
+- Code Generation では、計画のステップの単位でもできるだけコミットする。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:code-generation:6381d3e134bed36a222ac83bc6d0233bcf3d5cec91991f8e6c8ede5c43dcd8f0 -->
+
 ## Walking Skeleton
 
 <!-- Project-specific specialisation. Example: -->
@@ -42,6 +44,8 @@
 ## Code Style
 
 <!-- Project-specific specialisation. -->
+
+- ソースのライセンスヘッダー（Apache License 2.0）の著作者は agwlvssainokuni とする（Copyright <年> agwlvssainokuni）。 (learned 2026-11-28) <!-- cid:261128-feature-scale-analyzer:code-generation:f586ad605c7be38094f8158e39cd2616e79cb6aa461bab1baa633e5b36af4c14 -->
 
 ## Tech Stack
 

@@ -56,6 +56,12 @@
 - end-to-end のフィクスチャは `src/test/resources/fixtures/walking-skeleton/`。期待する行数はテストの中に書く。
 - テストのデータのファイルは UTF-8・LF にする（`.gitattributes` で固定）。改行の違いを試すテストは、CRLF の内容をテストの中で作る。
 
+## 変更の依頼への対応（Step 22〜25）
+
+- Step 22 でフィクスチャの `.java` にライセンスヘッダーを付けると、ファイルの行数が増える。`AnalyzeEndToEndTest` などフィクスチャの行数を期待するテストの値を、ヘッダーの行を含めた数に直す（ヘッダーはメソッド外のコメント）。総量の整合が OK のままであることも確かめる。
+- Step 23・24 は振る舞いを変えないため、既存のテスト（終了コード 0 / 1 / 2 / 3、標準出力の形、Web サーバーがないこと）がそのまま通ることで確かめる。
+- 各ステップの確かめには、上の `./gradlew test --tests 'cherry.fsa.*'`（または部品ごとの絞り込み）を使い、最後に `./gradlew check` を実行する。
+
 ## 先に書くテスト（Step 7）
 
 - `cherry.fsa.allocation.DefaultAllocationEngineTest` を先に書き、`./gradlew test --tests 'cherry.fsa.allocation.*'` が失敗することを確かめてからコミットする（そのコミットでは CI が失敗する。`infrastructure-design-questions.md` Q1）。
