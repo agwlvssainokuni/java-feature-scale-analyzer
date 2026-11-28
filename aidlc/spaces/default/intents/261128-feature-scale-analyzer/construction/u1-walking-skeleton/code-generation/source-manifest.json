@@ -1,0 +1,27 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-walking-skeleton",
+  "version": 1,
+  "writes": [
+    { "path": "settings.gradle.kts" },
+    { "path": "build.gradle.kts" },
+    { "path": "gradlew" },
+    { "path": "gradlew.bat" },
+    { "path": "gradle/wrapper/" },
+    { "path": "gradle/libs.versions.toml" },
+    { "path": "gradle/license-header.txt" },
+    { "path": "gradle/runtime-dependency-allowlist.csv" },
+    { "path": "gradle.lockfile" },
+    { "path": "settings-gradle.lockfile" },
+    { "path": ".editorconfig" },
+    { "path": ".gitattributes" },
+    { "path": ".gitignore" },
+    { "path": ".github/workflows/ci.yml" },
+    { "path": "src/main/resources/application.properties" },
+    { "path": "src/main/resources/logback-spring.xml" },
+    { "path": "src/main/resources/fsa-version.properties" },
+    { "path": "src/main/java/cherry/fsa/" },
+    { "path": "src/test/java/cherry/fsa/" },
+    { "path": "src/test/resources/fixtures/walking-skeleton/" }
+  ]
+}
