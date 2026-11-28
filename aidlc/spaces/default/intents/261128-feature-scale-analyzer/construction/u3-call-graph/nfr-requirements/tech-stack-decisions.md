@@ -23,7 +23,8 @@
 | `org.checkerframework:checker-qual` | 3.55.1 | MIT | — | なし |
 
 - MIT は Apache-2.0 と互換があり、配布物に含めてよい（NOTICE にライセンスの表記を書く）。
-- 実際の版と、guava の依存の一覧は、Code Generation で Gradle の依存の解決の結果とロックファイルで確かめ、上と違えば許可した一覧に実際の値を書く。違うライセンスのものが入れば、採用せずにご本人に相談する。
+- 実際の版と、guava の依存の一覧は、Code Generation で Gradle の依存の解決の結果とロックファイル（`gradle.lockfile`）で固定し、許可した一覧に実際の値を書く。すでに一覧にある依存（例：`jspecify` 1.0.1）と版が食い違えば、Gradle が選んだ1つの版を一覧に書き、古い行を直す。違うライセンスのものが入れば、採用せずにご本人に相談する。
+- guava のネットワークまわり（`com.google.common.net` など）は使わない。u1 の ArchUnit の規則（`java.net` の禁止）に、`com.google.common.net` と `com.google.common.io.Resources`（URL を読む）の禁止を足す。
 
 ## 依存の変更
 
