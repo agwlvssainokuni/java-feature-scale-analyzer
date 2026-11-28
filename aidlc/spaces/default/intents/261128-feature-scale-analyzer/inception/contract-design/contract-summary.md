@@ -113,7 +113,7 @@ interfaces:
     classify(SourceFile, byte[] content) -> FileLineProfile
     FileLineProfile: { relativePath, lineClasses: [CODE|COMMENT|BLANK], totals: LineCounts, diagnostics: [Diagnostic] }
   StructureAnalyzer:         # C2（u2 が仕上げる）
-    analyze(List<SourceFile>, Map<relativePath, FileLineProfile>, Set<MethodSignature> entrypoints) -> StructureResult
+    analyze(List<SourceFile>, Map<relativePath, FileLineProfile>, Set<MethodSelector> entrypoints) -> StructureResult   # 定義での指定のまま受け取る（引数を省いた指定は、メソッドの一覧ができるまで展開できないため。u1 の Code Generation で変更）
     StructureResult: { files: [FileMeasurement], methods: [MethodUnit], types: [TypeUnit], parsed: ParsedSources, diagnostics: [Diagnostic] }
     # ParsedSources は構文木への参照。CallGraphBuilder と EntrypointSuggester だけが使う（不透明な型として渡す）
   CallGraphBuilder:          # C3（u3 が仕上げる）

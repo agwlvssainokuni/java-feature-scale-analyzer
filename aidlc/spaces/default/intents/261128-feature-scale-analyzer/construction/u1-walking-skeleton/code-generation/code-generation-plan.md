@@ -101,7 +101,7 @@
   - `runtimeClasspath` に依存のロックを使い、ロックのファイルをリポジトリに入れる
   - `gradle/runtime-dependency-allowlist.csv`（列：`module,version,license,chosenLicense,networkCapable,conditions,checkedAt`）に、Step 1 で入った実行時の依存をすべて、推移的な依存を含めて書く。JavaParser は `Apache-2.0` の側、Logback は `EPL-1.0` の側を選び、Logback の `conditions` に「変更しない・NOTICE に書く」と書く。各ライブラリのライセンスとネットワークを使う機能の有無を確かめて書く（project.md の Mandated）
   - 突き合わせのタスク `checkRuntimeDependencyAllowlist` を `buildSrc` ではなく `build.gradle.kts` に書き、`check` に入れる（一覧にない・版の違う・`chosenLicense` が空の依存で失敗）
-- [ ] **Step 5：契約 C2 の StructureAnalyzer の入力を、定義での指定（MethodSelector）に直す**（Functional Design のレビューの指摘：エントリポイントの展開の順番の循環）
+- [x] **Step 5：契約 C2 の StructureAnalyzer の入力を、定義での指定（MethodSelector）に直す**（Functional Design のレビューの指摘：エントリポイントの展開の順番の循環）
   - `inception/contract-design/contract-summary.md` の C2 の `analyze(..., Set<MethodSignature> entrypoints)` を `analyze(..., Set<MethodSelector> entrypoints)` に直し、理由（引数を省いた指定は、メソッドの一覧ができるまで展開できない）を1行添える。u2 以降の部品はまだ作られていないため、使う側の作り直しはない
   - これで、StructureAnalyzer がメソッドを記録するときに指定と照らして ENTRY_POINT を付け（BR4.5）、Cli が照らした結果から見つからない起点を警告する（BR5.4）。照らし合わせは `MethodSelector.matches(MethodSignature)`（Step 6）の1か所で行う
 
