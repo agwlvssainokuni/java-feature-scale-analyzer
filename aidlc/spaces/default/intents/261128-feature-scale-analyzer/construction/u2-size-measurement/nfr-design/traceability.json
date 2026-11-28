@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-size-measurement",
+  "upstream_ids": ["NFR9.1","NFR9.2","NFR9.3","NFR9.4","NFR4.1","NFR4.2","NFR2.1","NFR2.2","NFR2.3","NFR5.1","NFR5.2","NFR8.1","NFR8.3"],
+  "coverage": [
+    { "id": "NFR9.1", "status": "OK", "target": "security-design.md 1：置き換えるデコーダと ENCODING_INVALID" },
+    { "id": "NFR9.2", "status": "OK", "target": "security-design.md 1：構文の問題でファイルごとに UNPARSED" },
+    { "id": "NFR9.3", "status": "OK", "target": "security-design.md 1：スタック 64 MB の専用スレッドで StackOverflowError を UNPARSED に" },
+    { "id": "NFR9.4", "status": "OK", "target": "security-design.md 1：Cli がファイルごとに入出力の例外を捕まえる" },
+    { "id": "NFR4.1", "status": "OK", "target": "security-design.md 2：バイト列のフィクスチャを3 OS で比べる" },
+    { "id": "NFR4.2", "status": "OK", "target": "security-design.md 2：既定の文字コードの API を禁じる ArchUnit の規則" },
+    { "id": "NFR2.1", "status": "OK", "target": "security-design.md 3：expected.csv（cloc の版つき）" },
+    { "id": "NFR2.2", "status": "OK", "target": "security-design.md 3：手元の cloc と Linux の CI での実物との比較" },
+    { "id": "NFR2.3", "status": "OK", "target": "security-design.md 3：known-differences.csv の機械的な確かめ" },
+    { "id": "NFR5.1", "status": "OK", "target": "security-design.md 4：ソースを実行せず、ネットワークの API を使わない" },
+    { "id": "NFR5.2", "status": "OK", "target": "security-design.md 4：新しい同梱の依存なし" },
+    { "id": "NFR8.1", "status": "OK", "target": "logical-components.md：部品の境界とパッケージは変えない" },
+    { "id": "NFR8.3", "status": "OK", "target": "logical-components.md：依存の向きは変えない（構文解析のスレッドは structure の中だけ）" }
+  ]
+}
