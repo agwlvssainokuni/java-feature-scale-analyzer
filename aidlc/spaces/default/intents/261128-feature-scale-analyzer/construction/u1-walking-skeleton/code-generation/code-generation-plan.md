@@ -128,7 +128,7 @@
 - [x] **Step 9：行の分類（LineClassifier）**（BR3.1・BR3.2、FR2.1・FR2.2、`functional-spec.md` ST1）
   - `cherry.fsa.linecount`：インターフェース `LineClassifier`（`classify(SourceFile, byte[]) -> FileLineProfile`）と状態機械の実装。改行は LF と CRLF の両方で行を区切る（境界の仕上げは u2）
   - テスト `StateMachineLineClassifierTest`：文字列の中の `//` は CODE、行末コメント付きは CODE、閉じていないブロックコメントの続きは COMMENT、空白だけは BLANK、エスケープした `\"`、最終行に改行がない／あるファイルの合計＝物理行数、空のファイルは 0 行
-- [ ] **Step 10：対象ファイルの列挙（ProjectScanner）**（BR2.1・BR2.2、NFR5.6、NFR4 の一部）
+- [x] **Step 10：対象ファイルの列挙（ProjectScanner）**（BR2.1・BR2.2、NFR5.6、NFR4 の一部）
   - `cherry.fsa.scan`：`ProjectScanner`（`scan(ScanRequest) -> ScanResult`）。ルートを1モジュールとし、`.java` を列挙、`build`・`target`・`src/test` を外す、相対パスを `/` 区切りで辞書順。記号リンクは実際のパスが対象ルートの外なら辿らず、INFO の診断を残す。循環は実際のパスを覚えて止める
   - テスト `DefaultProjectScannerTest`：除外、`/` 区切りと順番、ルートがない・ディレクトリでないときの FsaInputException、外を指す記号リンクを辿らない、循環する記号リンクで終わる（記号リンクを作れない環境では理由を残して飛ばす）
 - [ ] **Step 11：エントリポイント定義の読み込み（DefinitionLoader）**（BR5.1〜BR5.3、FR1.2、E2、NFR5.5）
