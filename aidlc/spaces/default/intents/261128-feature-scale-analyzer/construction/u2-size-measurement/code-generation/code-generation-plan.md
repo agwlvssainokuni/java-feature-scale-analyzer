@@ -76,7 +76,7 @@
 
 ## Steps
 
-- [ ] **Step 1：テストのための道具とフィクスチャの置き場所**（BR7.3、NFR4.1）
+- [x] **Step 1：テストのための道具とフィクスチャの置き場所**（BR7.3、NFR4.1）
   - `src/test/java/cherry/fsa/testing/ByteFixtures`：LF の本文から CRLF・CR・混在・BOM 付き・Shift_JIS のコメントを含む版・入れ子が深い式のバイト列を作り、JUnit の一時ディレクトリに書き出す小さな道具（テストだけで使う）
   - `src/test/resources/fixtures/measurement/`：LF・UTF-8 の境界の場合のフィクスチャ（`functional-spec.md` 6章の表のうち、改行・BOM・文字コード以外のもの）。それぞれ `package` の行とライセンスヘッダーを持つ
   - 確かめ：`./gradlew spotlessCheck` が通る
