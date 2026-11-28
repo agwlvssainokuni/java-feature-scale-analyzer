@@ -119,7 +119,7 @@
   - `cherry.fsa.allocation` に、インターフェース `AllocationEngine`（`allocate(AllocationInput) -> AllocationResult`）と結果の型 `AllocationResult`・`AllocationShare`・`FeatureTotals`・`Reconciliation` を作り、実装 `DefaultAllocationEngine` は「まだ実装していない」例外を投げるだけにする
   - `DefaultAllocationEngineTest`（手で作った AllocationInput だけで動かす。NFR8.4）：10 行を3機能で分けて各 10/3・合計 10（FR4.2・FR4.6 の AC）、1機能だけなら DIRECT・2機能以上なら ALLOCATED、未到達のメソッドは UNREACHED、メソッド外 8 行を 30:10 で F1 に 6・F2 に 2（FR4.4 の AC）、メソッドのないファイルは UNREACHED（FR4.4 の AC）、未帰属は UNATTRIBUTED、解析不可のファイルは全行 UNPARSED、PLATFORM は 0、code・comment・blank の3つで整合が OK、行き先の合計が総量と違えば NG と差（細工した入力で）、内訳の和が機能の規模と一致、到達が0の機能も0で含まれる、並び順が入力の順に左右されない
   - `./gradlew test --tests 'cherry.fsa.allocation.*'` が失敗することを確かめ、その出力を `code-summary.md` に記録する。コミットのメッセージは「按分と総量の整合: テストを先に追加（失敗する）」
-- [ ] **Step 8：按分の部品を実装する**（BR8.1〜BR8.7）
+- [x] **Step 8：按分の部品を実装する**（BR8.1〜BR8.7）
   - `DefaultAllocationEngine` を `functional-spec.md` の WF5 の手順どおりに実装する（分数で正確に計算し、丸めない）
   - Step 7 のテストがすべて通ることを確かめる
 
