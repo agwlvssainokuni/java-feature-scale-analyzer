@@ -77,7 +77,7 @@
 - [S] user-stories — EXECUTE
 - [S] refined-mockups — EXECUTE
 - [x] domain-design — EXECUTE
-- [-] units-generation — EXECUTE
+- [?] units-generation — EXECUTE
 - [ ] contract-design — EXECUTE
 - [ ] delivery-planning — EXECUTE
 
@@ -104,7 +104,7 @@
 - **Current Stage**: units-generation
 - **Next Stage**: contract-design
 - **Status**: Running
-- **Last Updated**: 2026-11-28T12:28:42Z
+- **Last Updated**: 2026-11-28T12:43:25Z
 
 ## Session Resume Point
 - **Last Completed Stage**: domain-design
