@@ -166,4 +166,9 @@ spotless {
         endWithNewline()
         trimTrailingWhitespace()
     }
+    // end-to-end のフィクスチャの .java（解析の入力）。ヘッダーの抜けだけを確かめ、コードの形と行の構成は変えない（整形は当てない）
+    format("fixtureJava") {
+        target("src/test/resources/fixtures/**/*.java")
+        licenseHeaderFile(rootProject.file("gradle/license-header.txt"), "package ")
+    }
 }

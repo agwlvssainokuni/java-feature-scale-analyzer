@@ -139,19 +139,22 @@ class AnalyzeEndToEndTest {
 
         assertThat(code).isZero();
         String report = Files.readString(onlyRunDirectory().resolve("report.md"));
-        // 全体総量：OrderController 19/2/6、OrderService 25/3/6、OrderLine 2/1/1
+        // 全体総量（code/comment/blank）：OrderController 19/17/6、OrderService 25/18/6、OrderLine 2/16/1
+        // 各ファイルの先頭のライセンスヘッダー 15 行は、メソッド外のコメント（BR4.3）
         assertThat(report)
                 .contains("| code | 46 | 46.00 | 0 | OK |")
-                .contains("| comment | 6 | 6.00 | 0 | OK |")
+                .contains("| comment | 51 | 51.00 | 0 | OK |")
                 .contains("| blank | 13 | 13.00 | 0 | OK |")
                 .contains("総合の判定：OK");
         // 機能別の規模（validate は2機能に半分ずつ、register は ORDER_PLACE に DIRECT、メソッド外は比率で按分）
+        // ヘッダーの 15 行は、OrderService ではメソッドの行数の比 6.5:11.5:4、OrderController では 6:6:4 で
+        // ORDER_CANCEL・ORDER_PLACE・UNREACHED に按分され、メソッドのない OrderLine では全行が UNREACHED に入る
         assertThat(report)
-                .contains("| ORDER_CANCEL | 14.19 | 2.17 | 3.51 | 4.00 | 10.19 |")
-                .contains("| ORDER_PLACE | 20.78 | 1.40 | 5.19 | 9.00 | 11.78 |");
+                .contains("| ORDER_CANCEL | 14.19 | 12.23 | 3.51 | 4.00 | 10.19 |")
+                .contains("| ORDER_PLACE | 20.78 | 14.86 | 5.19 | 9.00 | 11.78 |");
         assertThat(report)
                 .contains("| 基盤（PLATFORM） | 0.00 | 0.00 | 0.00 |")
-                .contains("| 未到達（UNREACHED） | 11.02 | 1.43 | 4.30 |")
+                .contains("| 未到達（UNREACHED） | 11.02 | 22.91 | 4.30 |")
                 .contains("| 未帰属（UNATTRIBUTED） | 0.00 | 1.00 | 0.00 |")
                 .contains("| 解析不可（UNPARSED） | 0.00 | 0.00 | 0.00 |");
         assertThat(report.indexOf("## 総量の整合")).isLessThan(report.indexOf("## 機能別の規模"));
@@ -258,7 +261,8 @@ class AnalyzeEndToEndTest {
                 .singleElement()
                 .satisfies(s -> {
                     assertThat(s.target()).isEqualTo(AllocationTarget.bucket(Bucket.UNREACHED));
-                    assertThat(s.counts()).isEqualTo(FractionalCounts.of(new LineCounts(2, 1, 1)));
+                    // code 2・comment 16（ライセンスヘッダー 15 行と Javadoc 1 行）・blank 1
+                    assertThat(s.counts()).isEqualTo(FractionalCounts.of(new LineCounts(2, 16, 1)));
                 });
         // ファイルの末尾のコメントは UNATTRIBUTED
         assertThat(result.shares())
