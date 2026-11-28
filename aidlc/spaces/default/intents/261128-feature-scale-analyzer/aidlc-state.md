@@ -101,9 +101,12 @@
 
 
 
+
+
+
 - **Active Unit**: u4-inputs
 
-- **Unit Stage**: nfr-requirements
+- **Unit Stage**: nfr-design
 
 - **Unit State**: in-progress
 
@@ -167,7 +170,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-28T18:39:54Z
+- **Last Updated**: 2026-11-28T18:44:21Z
 
 - **Construction Autonomy Mode**: autonomous
 

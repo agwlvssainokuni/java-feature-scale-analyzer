@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-design",
+  "unit": "u4-inputs",
+  "upstream_ids": ["NFR10.1","NFR10.2","NFR10.3","NFR10.4","NFR10.5","NFR10.6","NFR5.1","NFR5.2","NFR4.1","NFR4.2","NFR4.3","NFR10.7","NFR10.8"],
+  "coverage": [
+    { "id": "NFR10.1", "status": "OK", "target": "security-design.md 2：木から自前で record を作る、ArchUnit で default typing を禁じる" },
+    { "id": "NFR10.2", "status": "OK", "target": "security-design.md 2：段1（タグ・別名・文書の数）と段2（重複キー・マージキー）" },
+    { "id": "NFR10.3", "status": "OK", "target": "security-design.md 1：InputText が読みながら数える。2：StreamReadConstraints。3：XML の入れ子" },
+    { "id": "NFR10.4", "status": "OK", "target": "security-design.md 3：StAX の設定と DTD の出来事の拒否" },
+    { "id": "NFR10.5", "status": "OK", "target": "security-design.md 4：GradleSettingsReader、ArchUnit で javax.script を禁じる" },
+    { "id": "NFR10.6", "status": "OK", "target": "security-design.md 1：UTF-8 を REPORT で読む" },
+    { "id": "NFR5.1", "status": "OK", "target": "security-design.md 3・4：親の pom を取りに行かない、ProcessBuilder の禁止" },
+    { "id": "NFR5.2", "status": "OK", "target": "logical-components.md 外の依存：jackson-dataformat-csv" },
+    { "id": "NFR4.1", "status": "OK", "target": "security-design.md 5：実際のパスでの判定" },
+    { "id": "NFR4.2", "status": "OK", "target": "security-design.md 5：Glob" },
+    { "id": "NFR4.3", "status": "OK", "target": "security-design.md 5：依存 JAR のディレクトリ" },
+    { "id": "NFR10.7", "status": "OK", "target": "security-design.md 6：DisplayText.quote" },
+    { "id": "NFR10.8", "status": "OK", "target": "security-design.md 7：確かめが通るまで実行のディレクトリを作らない" }
+  ]
+}
