@@ -83,6 +83,12 @@
 
 
 
+- **Active Unit**: u2-size-measurement
+
+- **Unit Stage**: functional-design
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -143,7 +149,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-28T15:30:15Z
+- **Last Updated**: 2026-11-28T15:35:06Z
 
 - **Construction Autonomy Mode**: autonomous
 

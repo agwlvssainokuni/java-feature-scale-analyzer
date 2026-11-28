@@ -12956,3 +12956,207 @@
 **Message Id**: e929751b
 
 ---
+
+## Unit Started
+**Timestamp**: 2026-11-28T15:35:06Z
+**Event**: UNIT_STARTED
+**Stage**: functional-design
+**Unit**: u2-size-measurement
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T15:35:33Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md
+**Context**: construction > u2-size-measurement > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T15:35:35Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1, Q2, Q3, Q4
+**Options**: Q1: A 空行だけ cloc に合わせる / B すべて cloc / C すべて FR2.1,Q2: A 保存した結果と比べ手元に cloc があれば実物とも / B CI に cloc / C 保存した結果だけ,Q3: A 標準の印と独自の印 / B 標準の印だけ / C 設定で指定,Q4: A 厳密 / B 流れるような setter も含める
+**Unit**: u2-size-measurement
+**Question Id**: 4a97db02
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:61854d7e68e18bb97f1996dbbbaa62daf22dfd85b9425482c058f06c2cdc6418
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T15:37:51Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 空行だけ cloc に合わせる","A. 保存した結果＋手元の cloc","A. 標準の印＋独自の印","A. 厳密に判定"]
+**Message Id**: fa12eb76
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md","entries":{"Q1":"13f70bacf0cba230","Q2":"4606c93523ffc004","Q3":"0624f1da1406b545","Q4":"aaa4d07603af3bf9","Q5":"a0e6265dedb2a4e0","Q6":"240ade105799c956"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T15:37:52Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] cloc と要件の数え方が食い違うとき、どちらに合わせますか？cloc はテキストブロックの中の空行も blank と数え、文字列の中のコメント記号の扱いも完全ではありません。仮定 A-01 は「食い違えば cloc に合わせる」です。（おすすめ：A。空行は cloc に合わせて比べやすくし、コメント記号は誤ると規模が正しくなくなるため正しさを優先）
+**Reply**: A. 空行だけ cloc に合わせる
+**Options**: ["A. 空行だけ cloc に合わせる","B. すべて cloc に合わせる","C. すべて FR2.1 のとおり"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T15:37:52Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [品質] cloc との比較のテスト（NFR2）はどう行いますか？（おすすめ：A。3 OS の CI に cloc を入れなくても毎回比べられ、外部の道具の版で結果が変わるのも防げるため）
+**Reply**: A. 保存した結果＋手元の cloc
+**Options**: ["A. 保存した結果＋手元の cloc","B. CI に cloc を入れる","C. 保存した結果だけ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T15:37:52Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] Spring のコンポーネント（INJECT_CONSTRUCTOR の判定）をどう見分けますか？依存 JAR がなくても判定できる必要があります。（おすすめ：A。Spring Boot のアプリでよくある独自の印を、依存 JAR なしで拾えるため）
+**Reply**: A. 標準の印＋独自の印
+**Options**: ["A. 標準の印＋独自の印","B. 標準の印だけ","C. 設定で指定"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T15:37:52Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] GETTER_SETTER の判定はどのくらい厳しくしますか？（おすすめ：A。要件の文言どおりで判定がぶれず、暗黙の紐づけ（FR3.8）に入るメソッドを狭く保てるため）
+**Reply**: A. 厳密に判定
+**Options**: ["A. 厳密に判定","B. 流れるような setter も含める"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T15:37:57Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: A. 空行だけ cloc に合わせる; Q2: A. 保存した結果＋手元の cloc; Q3: A. 標準の印＋独自の印; Q4: A. 厳密に判定
+**Unit**: u2-size-measurement
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T15:37:58Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q5, Q6
+**Options**: Q5: A すべてメソッド外 / B 無名クラスのメソッドは独立,Q6: A 置き換え文字で読む / B 別の文字コードを試す / C UNPARSED
+**Unit**: u2-size-measurement
+**Question Id**: 5c43ac09
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:2b2372b934daa7f87e83fb3c5f84b5d11f658a1068d179e64fd3e1c217487ac3
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T15:39:06Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. すべてメソッド外","A. 置き換え文字で読む"]
+**Message Id**: fed40015
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md","entries":{"Q1":"13f70bacf0cba230","Q2":"4606c93523ffc004","Q3":"0624f1da1406b545","Q4":"aaa4d07603af3bf9","Q5":"a0e6265dedb2a4e0","Q6":"240ade105799c956"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T15:39:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] フィールドの初期化の中にある無名クラスやラムダの行はどう数えますか？（例：private final Comparator<X> c = new Comparator<>() { public int compare(...) {...} };。おすすめ：A。FR2.3 の「フィールドの宣言と初期化はメソッド外」に合い、FR3.3 の「フィールドの初期化の中の呼び出しは各コンストラクタから」とも揃うため）
+**Reply**: A. すべてメソッド外
+**Options**: ["A. すべてメソッド外","B. 無名クラスのメソッドは独立"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T15:39:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [開発] UTF-8 として読めないバイトを含むファイル（BOM のない Shift_JIS など。NFR9）はどう扱いますか？（おすすめ：A。行数は改行のバイトで決まるため置き換えても変わらず、ほかのファイルの解析も止めずに済むため）
+**Reply**: A. 置き換え文字で読む
+**Options**: ["A. 置き換え文字で読む","B. 別の文字コードを試す","C. UNPARSED にする"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T15:39:11Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q5: A. すべてメソッド外; Q6: A. 置き換え文字で読む
+**Unit**: u2-size-measurement
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:39:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md
+**Context**: construction > u2-size-measurement > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:39:24Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md
+**Context**: construction > u2-size-measurement > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:39:26Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md
+**Context**: construction > u2-size-measurement > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:39:28Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md
+**Context**: construction > u2-size-measurement > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:39:30Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md
+**Context**: construction > u2-size-measurement > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T15:39:31Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u2-size-measurement/functional-design/functional-design-questions.md
+**Context**: construction > u2-size-measurement > functional-design > functional-design-questions.md
+
+---
