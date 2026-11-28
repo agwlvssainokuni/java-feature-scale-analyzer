@@ -131,7 +131,7 @@
 - [x] **Step 10：対象ファイルの列挙（ProjectScanner）**（BR2.1・BR2.2、NFR5.6、NFR4 の一部）
   - `cherry.fsa.scan`：`ProjectScanner`（`scan(ScanRequest) -> ScanResult`）。ルートを1モジュールとし、`.java` を列挙、`build`・`target`・`src/test` を外す、相対パスを `/` 区切りで辞書順。記号リンクは実際のパスが対象ルートの外なら辿らず、INFO の診断を残す。循環は実際のパスを覚えて止める
   - テスト `DefaultProjectScannerTest`：除外、`/` 区切りと順番、ルートがない・ディレクトリでないときの FsaInputException、外を指す記号リンクを辿らない、循環する記号リンクで終わる（記号リンクを作れない環境では理由を残して飛ばす）
-- [ ] **Step 11：エントリポイント定義の読み込み（DefinitionLoader）**（BR5.1〜BR5.3、FR1.2、E2、NFR5.5）
+- [x] **Step 11：エントリポイント定義の読み込み（DefinitionLoader）**（BR5.1〜BR5.3、FR1.2、E2、NFR5.5）
   - `cherry.fsa.definition`：`DefinitionLoader.loadEntrypoints(Path) -> List<FeatureDefinition>`。Jackson の YAML で決まった record にだけ読み込む（多態の型の指定を使わない）、タグ（`!!`）を含む入力・10 MB を超える定義ファイルは入力の誤り（10 MB の上限は定義ファイルだけ。`.java` には設けない）、`featureId` の形と一意、`entrypoints` が1件以上、`method` を MethodSelector に読む
   - テスト `YamlDefinitionLoaderTest`：正しい定義、`featureId` の欠落（項目名・理由・直し方つき）、`featureId` の重複、形の誤り、`entrypoints` が空、タグを含む YAML、1つの起点に2機能・1機能に2起点、引数を省いた指定
 - [ ] **Step 12：メソッドの範囲と6区分（StructureAnalyzer）**（BR4.1〜BR4.6、FR2.3〜FR2.6）
