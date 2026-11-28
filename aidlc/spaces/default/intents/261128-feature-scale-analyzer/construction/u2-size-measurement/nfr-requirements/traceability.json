@@ -1,0 +1,10 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u2-size-measurement",
+  "upstream_ids": ["NFR2", "NFR4", "NFR9"],
+  "coverage": [
+    { "id": "NFR2", "status": "OK", "target": "NFR2.1, NFR2.2, NFR2.3" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.1, NFR4.2, NFR4.3" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.1, NFR9.2, NFR9.3, NFR9.4, NFR9.5" }
+  ]
+}
