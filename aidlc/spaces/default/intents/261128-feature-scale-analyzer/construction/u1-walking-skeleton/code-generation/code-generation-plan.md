@@ -156,7 +156,7 @@
   - `cherry.fsa.cli`：picocli のコマンド `fsa` とサブコマンド `analyze`（`--project-root`・`--entrypoints`・`--output-dir`・`--verbose`、`--help`・`--version`）。`functional-spec.md` の WF1〜WF4 の順に部品を呼び、進み具合3行と要約を標準出力に、エラーを標準エラーに出す。FsaInputException は 1、整合 NG は出力の後に 2、それ以外の例外は 3。`--verbose` のときだけ Spring Boot のログの仕組みで `cherry.fsa` を DEBUG、ほかを WARN にし、出力先は標準エラーだけ
   - `cherry.fsa.app`：部品の実装を Spring に登録する設定のクラス、`ApplicationRunner`（引数を picocli に渡すだけ。例外を外へ出さない）、`ExitCodeHolder` と `ExitCodeGenerator`、`main` で起動の失敗を 3 にする
   - テスト `AnalyzeCommandTest`（部品を偽物に差し替える。NFR8.4）：正常で 0、入力の誤りで 1 と標準エラーの説明、NG で 2（出力の後）、部品の例外で 3、知らないオプションで 1、進み具合3行と要約の形、`--verbose` で標準出力が変わらない
-- [ ] **Step 18：部品の境界とネットワークの禁止の ArchUnit のテスト**（NFR5.1・NFR8.1〜NFR8.3、`scalability-design.md` 3）
+- [x] **Step 18：部品の境界とネットワークの禁止の ArchUnit のテスト**（NFR5.1・NFR8.1〜NFR8.3、`scalability-design.md` 3）
   - テスト `ArchitectureRulesTest`：部品の外に見せるのは決めたインターフェースと型だけ、`cli`・`app` 以外は `org.springframework` を参照しない、`components.md` の依存の向き以外の参照がない、循環がない、ネットワークの API（`java.net` のソケット・URL 接続・HTTP、`java.net.http`、RMI、JNDI）を参照しない
 
 ### end-to-end

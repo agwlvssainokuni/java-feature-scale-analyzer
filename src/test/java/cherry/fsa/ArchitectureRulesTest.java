@@ -1,0 +1,197 @@
+/*
+ * Copyright 2026 agwlvssainokuni
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package cherry.fsa;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * 部品の境界とネットワークの禁止（NFR5.1・NFR8.1〜NFR8.3、scalability-design.md 3、security-design.md 1）。
+ */
+class ArchitectureRulesTest {
+
+    private static final String ROOT = "cherry.fsa";
+
+    /**
+     * 部品のパッケージごとに、参照してよいほかの部品（scalability-design.md 2 の依存の向き）。
+     *
+     * <p>components.md の向き（StructureAnalyzer → LineClassifier、CallGraphBuilder → StructureAnalyzer、ReachabilityAnalyzer →
+     * CallGraphBuilder、ReportWriter → Messages、Messages 以外 → CoreModel）に加え、契約 C2〜C5 のインターフェースの引数と結果の型が要る向き
+     * （LineClassifier と StructureAnalyzer が受け取る SourceFile、ReachabilityAnalyzer が受け取る StructureResult と FeatureDefinition、
+     * ReportModel が持つ AllocationResult）を認める。cli と app は全部品を参照してよい。
+     */
+    private static final Map<String, Set<String>> ALLOWED = allowed();
+
+    private static Map<String, Set<String>> allowed() {
+        Map<String, Set<String>> map = new LinkedHashMap<>();
+        map.put("core", Set.of());
+        map.put("allocation", Set.of("core"));
+        map.put("scan", Set.of("core"));
+        map.put("linecount", Set.of("core", "scan"));
+        map.put("structure", Set.of("core", "scan", "linecount"));
+        map.put("callgraph", Set.of("core", "structure"));
+        map.put("definition", Set.of("core"));
+        map.put("reach", Set.of("core", "callgraph", "structure", "definition"));
+        map.put("run", Set.of("core"));
+        map.put("messages", Set.of());
+        map.put("report", Set.of("core", "allocation", "messages"));
+        return map;
+    }
+
+    private static JavaClasses classes;
+
+    @BeforeAll
+    static void importClasses() {
+        classes = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages(ROOT);
+    }
+
+    @Test
+    void componentsExposeOnlyContractTypes() {
+        // 部品の外に見せるのは、インターフェース・record・enum・例外（と構文木を包む ParsedSources）だけ。実装は package-private
+        ArchCondition<JavaClass> contractType = new ArchCondition<>("be an interface, record, enum or exception") {
+            @Override
+            public void check(JavaClass item, ConditionEvents events) {
+                boolean ok = item.isInterface()
+                        || item.isRecord()
+                        || item.isEnum()
+                        || item.isAssignableTo(RuntimeException.class)
+                        || item.getName().equals(ROOT + ".structure.ParsedSources");
+                events.add(new SimpleConditionEvent(item, ok, item.getName() + " is public but not a contract type"));
+            }
+        };
+        classes()
+                .that()
+                .resideInAnyPackage(packages(ALLOWED.keySet()))
+                .and()
+                .haveModifier(JavaModifier.PUBLIC)
+                .and()
+                .areTopLevelClasses()
+                .should(contractType)
+                .check(classes);
+    }
+
+    @Test
+    void onlyCliAndAppDependOnSpring() {
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .and()
+                .resideOutsideOfPackages(ROOT + ".cli..", ROOT + ".app..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("org.springframework..", "picocli..")
+                .check(classes);
+    }
+
+    @Test
+    void coreAndAllocationArePureJava() {
+        classes()
+                .that()
+                .resideInAnyPackage(ROOT + ".core..", ROOT + ".allocation..")
+                .should()
+                .onlyDependOnClassesThat()
+                .resideInAnyPackage("java..", ROOT + ".core..", ROOT + ".allocation..")
+                .check(classes);
+    }
+
+    @Test
+    void componentsFollowTheDependencyDirections() {
+        Set<String> all = ALLOWED.keySet();
+        for (Map.Entry<String, Set<String>> entry : ALLOWED.entrySet()) {
+            Set<String> forbidden = all.stream()
+                    .filter(p -> !p.equals(entry.getKey()) && !entry.getValue().contains(p))
+                    .collect(Collectors.toSet());
+            forbidden = new java.util.HashSet<>(forbidden);
+            forbidden.add("cli");
+            forbidden.add("app");
+            noClasses()
+                    .that()
+                    .resideInAPackage(ROOT + "." + entry.getKey() + "..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(packages(forbidden))
+                    .because("components.md の依存の向き（" + entry.getKey() + " → " + entry.getValue() + "）")
+                    .check(classes);
+        }
+    }
+
+    @Test
+    void componentsAreFreeOfCycles() {
+        slices().matching(ROOT + ".(*)..").should().beFreeOfCycles().check(classes);
+    }
+
+    @Test
+    void noNetworkApis() {
+        DescribedPredicate<JavaClass> network = new DescribedPredicate<>("a network API") {
+            private final Set<String> types = Set.of(
+                    "java.net.Socket",
+                    "java.net.ServerSocket",
+                    "java.net.DatagramSocket",
+                    "java.net.MulticastSocket",
+                    "java.net.URL",
+                    "java.net.URLConnection",
+                    "java.net.HttpURLConnection",
+                    "java.net.JarURLConnection",
+                    "java.net.InetAddress",
+                    "java.net.InetSocketAddress",
+                    "java.net.SocketAddress",
+                    "java.nio.channels.SocketChannel",
+                    "java.nio.channels.ServerSocketChannel",
+                    "java.nio.channels.DatagramChannel",
+                    "java.nio.channels.AsynchronousSocketChannel",
+                    "java.nio.channels.AsynchronousServerSocketChannel");
+            private final List<String> packages = List.of("java.net.http", "java.rmi", "javax.naming", "javax.net");
+
+            @Override
+            public boolean test(JavaClass input) {
+                String name = input.getName();
+                return types.contains(name)
+                        || packages.stream().anyMatch(p -> name.equals(p) || name.startsWith(p + "."));
+            }
+        };
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .should()
+                .dependOnClassesThat(network)
+                .because("実行中にネットワークへ接続しない（NFR5.1、project.md の Forbidden）")
+                .check(classes);
+    }
+
+    private static String[] packages(Set<String> names) {
+        return names.stream().map(n -> ROOT + "." + n + "..").toArray(String[]::new);
+    }
+}
