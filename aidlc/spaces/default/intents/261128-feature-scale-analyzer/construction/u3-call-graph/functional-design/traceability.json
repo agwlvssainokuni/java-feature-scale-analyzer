@@ -1,0 +1,63 @@
+{
+  "stage": "functional-design",
+  "unit": "u3-call-graph",
+  "upstream_ids": [
+    "FR3.1",
+    "FR3.2",
+    "FR3.3",
+    "FR3.4",
+    "FR3.5",
+    "FR3.6",
+    "FR3.7",
+    "FR3.8",
+    "FR3.9",
+    "FR3.10",
+    "FR3.11"
+  ],
+  "coverage": [
+    {
+      "id": "FR3.1",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.2",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.3",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.4",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.5",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.6",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.7",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.8",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.9",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.10",
+      "status": "GAP"
+    },
+    {
+      "id": "FR3.11",
+      "status": "GAP"
+    }
+  ]
+}
