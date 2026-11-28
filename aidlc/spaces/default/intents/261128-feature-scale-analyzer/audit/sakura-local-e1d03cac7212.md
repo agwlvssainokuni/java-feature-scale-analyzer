@@ -1907,3 +1907,287 @@
 **Stage**: feasibility
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T10:55:18Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Context**: ideation > scope-definition > scope-definition-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T10:55:21Z
+**Event**: DECISION_RECORDED
+**Stage**: scope-definition
+**Decision**: Q1, Q2, Q3, Q4
+**Options**: Q1: A. 3段階と全出力形式 / B. csv は後回し / C. ①のみ先行 / D. Not yet defined,Q2: A. EQUAL_REACH と CALL_COUNT / B. EQUAL_REACH のみ / C. さらに別方式も / D. Not yet defined,Q3: A. JSON と YAML（基盤は CSV も） / B. YAML のみ / C. JSON のみ / D. Not yet defined,Q4: A. 定義ファイルのみ / B. 候補をひな形として出力 / C. 定義なしなら自動候補を使う / D. Not yet defined
+**Question Id**: 2d7a5e2d
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:2b6a1ba84ad20140d278edb535a821ca7cbb8c1ce919def2b181fce23365e714
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T10:57:14Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 3段階と全出力形式 (Recommended)","A. EQUAL_REACH と CALL_COUNT (Recommended)","A. JSON と YAML（基盤は CSV も） (Recommended)","B. 候補をひな形として出力"]
+**Message Id**: a6c949f6
+**Open Questions**: 2d7a5e2d
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md","entries":{"Q1":"b4f7d63c2343a012","Q2":"c4c6343d0898d0e4","Q3":"3ae384ad26d3c573","Q4":"ae485b5557148253","Q5":"a60b62b5a279eef7","Q6":"906148555325da20"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:57:14Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q1. 初版で「使える」と言うには、どこまでそろっている必要がありますか？
+**Reply**: A. 3段階と全出力形式 (Recommended)
+**Options**: ["A. 3段階と全出力形式 (Recommended)","B. csv は後回し","C. ①のみ先行","D. Not yet defined"]
+**Recommended**: ["A. 3段階と全出力形式"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:57:14Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q2. 初版で用意する按分方式はどれですか？（EQUAL_REACH＝到達した機能数で均等割り、CALL_COUNT＝静的な呼び出し回数の比）
+**Reply**: A. EQUAL_REACH と CALL_COUNT (Recommended)
+**Options**: ["A. EQUAL_REACH と CALL_COUNT (Recommended)","B. EQUAL_REACH のみ","C. さらに別の方式も","D. Not yet defined"]
+**Recommended**: ["A. EQUAL_REACH と CALL_COUNT"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:57:14Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q3. 機能エントリポイント定義と基盤コード定義は、どの形式で書けるようにしますか？
+**Reply**: A. JSON と YAML（基盤は CSV も） (Recommended)
+**Options**: ["A. JSON と YAML（基盤は CSV も） (Recommended)","B. YAML のみ","C. JSON のみ","D. Not yet defined"]
+**Recommended**: ["A. JSON と YAML（基盤は CSV も）"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:57:14Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q4. 定義ファイルに加えて、Controller などのアノテーションからエントリポイントの候補を自動で拾う機能は要りますか？
+**Reply**: B. 候補をひな形として出力
+**Options**: ["A. 定義ファイルのみ (Recommended)","B. 候補をひな形として出力","C. 定義がなければ自動候補を使う","D. Not yet defined"]
+**Recommended**: ["A. 定義ファイルのみ"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T10:57:18Z
+**Event**: QUESTION_ANSWERED
+**Stage**: scope-definition
+**Details**: Q1: A. 3段階と全出力形式 (Recommended); Q2: A. EQUAL_REACH と CALL_COUNT (Recommended); Q3: A. JSON と YAML（基盤は CSV も） (Recommended); Q4: B. 候補をひな形として出力
+**Person Reply**: A. 3段階と全出力形式 (Recommended)\nA. EQUAL_REACH と CALL_COUNT (Recommended)\nA. JSON と YAML（基盤は CSV も） (Recommended)\nB. 候補をひな形として出力
+**Message Id**: a6c949f6
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T10:57:19Z
+**Event**: DECISION_RECORDED
+**Stage**: scope-definition
+**Decision**: Q5, Q6
+**Options**: Q5: A. 既定で除外・オプションで含める / B. 常に含める / C. 別枠で集計 / D. Not yet defined,Q6: A. リスク先行 / B. 最小の通しの流れを先に / C. 依存順 / D. Not yet defined
+**Question Id**: 361a80e5
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:90db1e4e9c274319c0e569692702afb85a9840edb72857a7b45da92e731e4bfc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T10:58:39Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 既定で除外・含められる (Recommended)","B. 最小の通しの流れを先に (Recommended)"]
+**Message Id**: 2dd32cfd
+**Open Questions**: 2d7a5e2d, 361a80e5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md","entries":{"Q1":"b4f7d63c2343a012","Q2":"c4c6343d0898d0e4","Q3":"3ae384ad26d3c573","Q4":"ae485b5557148253","Q5":"a60b62b5a279eef7","Q6":"906148555325da20"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:58:40Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q5. 解析対象のテストコード（src/test 配下など）は、規模の集計でどう扱いますか？
+**Reply**: A. 既定で除外・含められる (Recommended)
+**Options**: ["A. 既定で除外・含められる (Recommended)","B. 常に含める","C. 別枠で集計","D. Not yet defined"]
+**Recommended**: ["A. 既定で除外・含められる"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:58:40Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【デリバリー】Q6. 初版の中で、何から作っていきますか？
+**Reply**: B. 最小の通しの流れを先に (Recommended)
+**Options**: ["B. 最小の通しの流れを先に (Recommended)","A. リスク先行","C. 依存順","D. Not yet defined"]
+**Recommended**: ["B. 最小の通しの流れを先に"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T10:58:45Z
+**Event**: QUESTION_ANSWERED
+**Stage**: scope-definition
+**Details**: Q5: A. 既定で除外・含められる (Recommended); Q6: B. 最小の通しの流れを先に (Recommended)
+**Person Reply**: A. 既定で除外・含められる (Recommended)\nB. 最小の通しの流れを先に (Recommended)
+**Message Id**: 2dd32cfd
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:58:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Context**: ideation > scope-definition > scope-definition-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:58:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Context**: ideation > scope-definition > scope-definition-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:58:49Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Context**: ideation > scope-definition > scope-definition-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:58:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Context**: ideation > scope-definition > scope-definition-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:58:53Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Context**: ideation > scope-definition > scope-definition-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:58:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Context**: ideation > scope-definition > scope-definition-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T10:59:00Z
+**Event**: DECISION_RECORDED
+**Stage**: scope-definition
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Question Id**: 2bb474bc
+**Question Type**: summary-confirmation
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:b7805fc24fab51dddc523539578c37a682281b16cd9578f0998ebff580c0c701
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T10:59:25Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: b9cffcdf
+**Open Questions**: 2d7a5e2d, 361a80e5, 2bb474bc
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md","entries":{"Q1":"b4f7d63c2343a012","Q2":"c4c6343d0898d0e4","Q3":"3ae384ad26d3c573","Q4":"ae485b5557148253","Q5":"a60b62b5a279eef7","Q6":"906148555325da20","Consolidated Summary Confirmation":"17637cd43fac22d4"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T10:59:26Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: - 初版の範囲：①規模計測・②到達解析・③按分と、jsonl / json・csv・md の全出力形式\n- 按分方式：EQUAL_REACH と CALL_COUNT の2つ\n- 定義ファイルの形式：JSON と YAML。基盤コード定義は CSV でも書ける\n- エントリポイントの自動抽出：アノテーションから候補を拾い、定義ファイルのひな形として出力する機能を初版に入れる\n- テストコード：既定では集計から外し、オプションで含められる\n- 作る順番：小さなサンプルで①→②→③が通しで動く最小の流れを先に作り、そのあと深める\n\nDoes this all look correct before I generate the artifact?
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T10:59:30Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Context**: ideation > scope-definition > scope-definition-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T10:59:32Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: scope-definition
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Questions SHA-256**: ce42404f4ab4dba3438b1b56cc74ba169e65abf4dfd8dd5168ca99c3629be242
+**Hash Scope**: confirmed-content-v2
+**Message Id**: b9cffcdf
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 557857557aec41284afbdcdb1b5b9d499e121281e1876ca3165ed3518c467321
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T10:59:52Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+**Context**: ideation > scope-definition > scope-document.md
+**Summary Authorization Id**: 557857557aec41284afbdcdb1b5b9d499e121281e1876ca3165ed3518c467321
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:00:06Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/intent-backlog.md
+**Context**: ideation > scope-definition > intent-backlog.md
+**Summary Authorization Id**: 557857557aec41284afbdcdb1b5b9d499e121281e1876ca3165ed3518c467321
+
+---
