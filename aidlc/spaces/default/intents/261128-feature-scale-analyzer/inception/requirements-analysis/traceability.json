@@ -8,6 +8,7 @@
     { "id": "FR1.4", "kind": "functional", "of": "FR1" },
     { "id": "FR1.5", "kind": "functional", "of": "FR1" },
     { "id": "FR1.6", "kind": "functional", "of": "FR1" },
+    { "id": "FR1.7", "kind": "functional", "of": "FR1" },
     { "id": "FR2", "kind": "functional" },
     { "id": "FR2.1", "kind": "functional", "of": "FR2" },
     { "id": "FR2.2", "kind": "functional", "of": "FR2" },
