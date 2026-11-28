@@ -6074,3 +6074,231 @@
 **Summary Authorization Id**: 765afaf514b749964fafa6dc4d809b60498fd96b7d2bc6cb29b0631491d1d59d
 
 ---
+
+## Stage Output Amended
+**Timestamp**: 2026-11-28T12:29:11Z
+**Event**: STAGE_OUTPUT_AMENDED
+**Stage**: domain-design
+**Validation Basis**: {"graphContract":"sha256:4e5ba0b6334a8c25f8dea5929cee93c113f34e58b422ef110b998ef5ff29e179","inputs":[{"artifact":"requirements","contentHash":"sha256:ffaa1e6aa1661f013a2b73f39c12f0ebffbc2153686de1bd7c1c571fa55f4043","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:b319e7cc5f8086103577ac27fc9c8fdf72d8863adfdd22c060a1bf1b4c47f363"},{"artifact":"team-practices","contentHash":"sha256:e24d18f3fa2418000f77e1c65f6f4937ef68ad57998289339766a556c9fb4122","instanceCount":1,"presentCount":1,"producer":"practices-discovery","required":false,"structureHash":"sha256:feadbdff4f3c7c9c0cf346ad977110bbfd177b46fd4468a251d30a42ba601674"}],"outputs":[{"artifact":"components","contentHash":"sha256:f97bf1dc272c1fc50ebf1fd6c86fbed9a385b663ca415775a47ba3f1644e9b4d","instanceCount":1,"presentCount":1,"producer":"domain-design","required":true,"structureHash":"sha256:74cc8fcb80c067aa02b0eadeadedef97baa26b2e4fb4063e243b60e90d069b44"},{"artifact":"decisions","contentHash":"sha256:981b106eda9beafbd5825c0c4d7afb80a985a781c5bd7000dc92da1a1470d16d","instanceCount":1,"presentCount":1,"producer":"domain-design","required":true,"structureHash":"sha256:05f0ae0be50b906ea5d8b8fdc36b3febc802575ba5b46b48ffe037880af364c1"},{"artifact":"traceability","contentHash":"sha256:b7854868be96b48ee0351c48cd89ad420604d490642603e2ec6b8c9d499a729c","instanceCount":1,"presentCount":1,"producer":"domain-design","required":true,"structureHash":"sha256:66becb91455e5af0ecce649ea4d4881dc3399253a0ff7ac3c07bd3bef42e6029"}],"projectType":"greenfield","schema":3}
+**Message Id**: e812bc39
+**Details**: changed before the person's next message after e812bc39; receipt renewed
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:29:42Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/units-generation-questions.md
+**Context**: inception > units-generation > units-generation-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:29:44Z
+**Event**: DECISION_RECORDED
+**Stage**: units-generation
+**Decision**: Q1, Q2, Q3
+**Options**: Q1: A. 細い一本＋段階ごとに深める 7 Unit / B. 部品ごと 13 Unit / C. 粗く 3 Unit / D. Not yet defined,Q2: A. 同時に作れる形にする / B. すべて1列 / C. Not yet defined,Q3: A. ビルドと CI は細い一本、配布物は最後 / B. すべて最後 / C. Not yet defined
+**Question Id**: 6016f513
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:62b0d8915259600b3db0c22138e34b84aaf886cd219118a6721bf7f3dcddda2f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T12:31:07Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 細い一本＋段階ごと 7 Unit (Recommended)","A. 同時に作れる形 (Recommended)","A. ビルドと CI は細い一本で (Recommended)"]
+**Message Id**: 0e847d15
+**Open Questions**: 85aa2804, 407737ef, 6016f513
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/units-generation-questions.md","entries":{"Q1":"0e57380795f52d3c","Q2":"59f9c824b57bc765","Q3":"7da0a9a2c5fe83b2"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:31:08Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q1. 最初の細い一本の後を、どう Unit に分けますか？
+**Reply**: A. 細い一本＋段階ごと 7 Unit (Recommended)
+**Options**: ["A. 細い一本＋段階ごと 7 Unit (Recommended)","B. 部品ごと 13 Unit","C. 粗く 3 Unit","D. Not yet defined"]
+**Recommended**: ["A. 細い一本＋段階ごと 7 Unit"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:31:08Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【アーキテクト】Q2. 細い一本の後、互いに依存しない Unit（①の完成・②の完成・入力の完成など）は、同時に作れる形にしますか？
+**Reply**: A. 同時に作れる形 (Recommended)
+**Options**: ["A. 同時に作れる形 (Recommended)","B. すべて1列","C. Not yet defined"]
+**Recommended**: ["A. 同時に作れる形"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:31:08Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【リリースエンジニア】Q3. Gradle のビルド設定（Spotless・Error Prone・JaCoCo）と 3 OS の CI を、どの Unit で作りますか？
+**Reply**: A. ビルドと CI は細い一本で (Recommended)
+**Options**: ["A. ビルドと CI は細い一本で (Recommended)","B. すべて最後","C. Not yet defined"]
+**Recommended**: ["A. ビルドと CI は細い一本で"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T12:31:12Z
+**Event**: QUESTION_ANSWERED
+**Stage**: units-generation
+**Details**: Q1: A. 細い一本＋段階ごと 7 Unit (Recommended); Q2: A. 同時に作れる形 (Recommended); Q3: A. ビルドと CI は細い一本で (Recommended)
+**Person Reply**: A. 細い一本＋段階ごと 7 Unit (Recommended)\nA. 同時に作れる形 (Recommended)\nA. ビルドと CI は細い一本で (Recommended)
+**Message Id**: 0e847d15
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:31:21Z
+**Event**: DECISION_RECORDED
+**Stage**: units-generation
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/units-generation-questions.md
+**Question Id**: 9bacb7b5
+**Question Type**: summary-confirmation
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:e0d47ed074b440788b4b3f825b2e6dfda6740cdba48eec704248d1f00785fc2f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T12:32:08Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 9c831988
+**Open Questions**: 85aa2804, 407737ef, 6016f513, 9bacb7b5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/units-generation-questions.md","entries":{"Q1":"0e57380795f52d3c","Q2":"59f9c824b57bc765","Q3":"7da0a9a2c5fe83b2","Consolidated Summary Confirmation":"2709cc75fa9fbbc1"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:32:09Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: - Unit の分け方：7 Unit（u1 最初の細い一本、u2 ①の完成、u3 ②の完成、u4 入力の完成、u5 ③と出力の完成（report コマンドを含む）、u6 候補の抽出、u7 配布物の仕上げ）\n- 依存：本当に必要なものだけにし、依存しない Unit は同時に作れる形にする\n- ビルドと CI：Gradle の設定と 3 OS の CI は u1、実行可能 JAR・LICENSE/NOTICE・リリース手順は u7\n- 配布は1つの実行可能 JAR（Unit は同じ JAR に入る部分）\n\nDoes this all look correct before I generate the artifact?
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T12:32:17Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: units-generation
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/units-generation-questions.md
+**Questions SHA-256**: e6be189bfca7678a4a4ff5c1101b46baacc71a03eed8a9c9164ed83a005ae453
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 9c831988
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 303e8f984adeb83b7ee449fc0589d8f9ba1ddd890bd093f9e8a626832009b237
+**Git Name**: agwlvssainokuni
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T12:32:29Z
+**Event**: DECISION_RECORDED
+**Stage**: units-generation
+**Decision**: Unit の分け方の計画の承認（7 Unit・依存関係・種類）
+**Options**: Approve Plan,Revise Plan
+**Question Id**: 77ffd663
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:f1f824f9a92cfaec0f129cfdea78891cbdc3760b1652d1ede70eccc0b4e6f3c1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T12:40:37Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve Plan"]
+**Message Id**: 686c1208
+**Open Questions**: 85aa2804, 407737ef, 6016f513, 77ffd663
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/units-generation-questions.md","entries":{"Q1":"0e57380795f52d3c","Q2":"59f9c824b57bc765","Q3":"7da0a9a2c5fe83b2","Consolidated Summary Confirmation":"2709cc75fa9fbbc1"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T12:40:37Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: この Unit の分け方（7 Unit、依存関係、種類）で進めてよいですか？
+**Reply**: Approve Plan
+**Options**: ["Approve Plan","Revise Plan"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T12:40:42Z
+**Event**: QUESTION_ANSWERED
+**Stage**: units-generation
+**Details**: Approve Plan
+**Person Reply**: Approve Plan
+**Message Id**: 686c1208
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:41:10Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/unit-of-work.md
+**Context**: inception > units-generation > unit-of-work.md
+**Summary Authorization Id**: 303e8f984adeb83b7ee449fc0589d8f9ba1ddd890bd093f9e8a626832009b237
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:41:25Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/unit-of-work-dependency.md
+**Context**: inception > units-generation > unit-of-work-dependency.md
+**Summary Authorization Id**: 303e8f984adeb83b7ee449fc0589d8f9ba1ddd890bd093f9e8a626832009b237
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:41:56Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/unit-of-work-story-map.md
+**Context**: inception > units-generation > unit-of-work-story-map.md
+**Summary Authorization Id**: 303e8f984adeb83b7ee449fc0589d8f9ba1ddd890bd093f9e8a626832009b237
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T12:42:11Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/inception/units-generation/traceability.json
+**Context**: inception > units-generation > traceability.json
+**Summary Authorization Id**: 303e8f984adeb83b7ee449fc0589d8f9ba1ddd890bd093f9e8a626832009b237
+
+---
