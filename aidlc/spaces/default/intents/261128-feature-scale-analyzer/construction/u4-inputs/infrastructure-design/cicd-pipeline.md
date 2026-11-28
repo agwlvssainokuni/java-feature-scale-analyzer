@@ -8,15 +8,15 @@
 
 | 段階 | 中身 | 止める条件 | 要件 |
 |---|---|---|---|
-| 単体のテスト | 安全な読み込み（タグ・アンカー・別名・マージキー・重複キー・2つめの文書・深さ・10 MB の上限・3 MB を超える YAML・特殊なファイル・XXE と DOCTYPE・壊れた UTF-8）、パスの判定（外を指す相対・絶対・記号リンク）、glob、依存 JAR のディレクトリ、値の加工 | 失敗 | NFR10.1〜NFR10.7・NFR4.1〜NFR4.3 |
+| 単体のテスト | 安全な読み込み（タグ・アンカー・別名・マージキー・重複キー・2つめの文書・深さ・10 MB の上限・3 MB を超える YAML・特殊なファイル・XXE と DOCTYPE・壊れた UTF-8）、パスの判定（外を指す相対・絶対・記号リンク）、glob、依存 JAR のディレクトリ、値の加工、基盤コード定義の CSV（引用・値の中の改行・見出しの誤り・行番号、YAML / JSON と同じ結果） | 失敗 | NFR10.1〜NFR10.7・NFR4.1〜NFR4.3 |
 | end-to-end のテスト | Maven / Gradle のマルチモジュールのフィクスチャ、入力の誤りで終了コード 1 と出力ディレクトリを作らないこと | 失敗 | NFR10.8・NFR4.1 |
 | 境界のテスト（ArchUnit） | 入口（`InputText`）以外で入力のファイルを読まない、default typing を使わない、`ProcessBuilder`・`Runtime.exec`・`javax.script` を使わない。部品の境界と依存の向き、ネットワークの API の禁止は u1 のとおり | 違反 | NFR10.1・NFR10.3・NFR10.5・NFR5.1 |
-| 依存の確認 | 許可した一覧に `jackson-dataformat-csv` の行を足す。一覧にない同梱の依存があれば失敗（u1 のタスク） | 一覧との食い違い | NFR5.2 |
+| 依存の確認 | 許可した一覧に `jackson-dataformat-csv` の行を、すべての列（module・version・license・chosenLicense・networkCapable・conditions・checkedAt）を埋めて足す。`gradle/libs.versions.toml`・`build.gradle.kts`・ロックファイル（`gradle.lockfile`）の更新と同じコミットで行う。一覧にない同梱の依存があれば失敗（u1 のタスク） | 一覧との食い違い | NFR5.2 |
 
 ## 2. OS ごとの扱い
 
 - 3 OS の行列（u1）で、パスの区切り（Windows の `\`、依存 JAR の並びの `;`）と glob が同じ結果になることを確かめる（NFR4.2・NFR4.3）。
-- 記号リンクと名前付きパイプを作るテストは、作れない環境（Windows の権限のない利用者など）では理由を残して飛ばす。飛ばしたことはテストの記録に出る。Linux と macOS では必ず動く（NFR4.1・NFR10.3）。
+- 記号リンクと名前付きパイプを作るテストは、Windows のときだけ、作れなければ理由を残して飛ばす（JUnit の `@DisabledOnOs(WINDOWS)` か、Windows に限った前提の確かめ）。Linux と macOS では飛ばさず、作れなければ失敗にする（NFR4.1・NFR10.3）。
 - テストで作る大きなファイル（10 MB を超えるもの）は JUnit の一時ディレクトリに作り、リポジトリには入れない。
 
 ## 3. 変えないもの
