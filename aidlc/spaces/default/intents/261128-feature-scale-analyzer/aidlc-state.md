@@ -59,6 +59,12 @@
 
 
 
+- **Active Unit**: u1-walking-skeleton
+
+- **Unit Stage**: nfr-design
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -119,7 +125,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-28T13:54:59Z
+- **Last Updated**: 2026-11-28T13:55:10Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning

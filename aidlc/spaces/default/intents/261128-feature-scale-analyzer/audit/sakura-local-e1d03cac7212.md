@@ -9834,3 +9834,162 @@
 **Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
 
 ---
+
+## Unit Started
+**Timestamp**: 2026-11-28T13:55:10Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-design
+**Unit**: u1-walking-skeleton
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T13:55:42Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-design/nfr-design-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-design > nfr-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:55:44Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-design
+**Decision**: Q1, Q2
+**Options**: Q1: A 許可した一覧で固定 / B A＋接続を失敗させた状態でのテスト / C 自分たちのコードだけ,Q2: A 標準エラー / B 標準出力
+**Unit**: u1-walking-skeleton
+**Question Id**: 45d50014
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:76d31864698264a3d866e0fb3f060d3b5d57f248756fb9ffdfeb3e0cae706347
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:56:43Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 許可した一覧で固定","A. 標準エラー"]
+**Message Id**: 9438524a
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-design/nfr-design-questions.md","entries":{"Q1":"51518d16cb21053f","Q2":"4c6f6d0b8fe76178"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:56:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [品質] 同梱するライブラリ（Spring Boot・Logback・Jackson・JavaParser）がネットワークに接続しないことを、どう確かめますか？今の ArchUnit のテストは自分たちのコードだけが対象です。（おすすめ：A。「入れるときに確かめ、確かめていないものは入らない」仕組みにでき、ライセンスの確認も同じ一覧で行えるため）
+**Reply**: A. 許可した一覧で固定
+**Options**: ["A. 許可した一覧で固定","B. A＋接続を失敗させたテスト","C. 自分たちのコードだけ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:56:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: [運用] --verbose の詳しいログはどこに出しますか？標準出力には進み具合と要約を決まった形で出します。（おすすめ：A。標準出力の形が変わらず、スクリプトでの利用やテストの比べ方が --verbose に左右されないため）
+**Reply**: A. 標準エラー
+**Options**: ["A. 標準エラー","B. 標準出力"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T13:56:47Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-design
+**Details**: Q1: A. 許可した一覧で固定; Q2: A. 標準エラー
+**Unit**: u1-walking-skeleton
+**Person Reply**: A. 許可した一覧で固定\nA. 標準エラー
+**Message Id**: 9438524a
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:56:49Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-design/nfr-design-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-design > nfr-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:56:52Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-design/nfr-design-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-design > nfr-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:56:55Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-design/nfr-design-questions.md
+**Unit**: u1-walking-skeleton
+**Question Id**: 1fe0596b
+**Question Type**: summary-confirmation
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:27102009a842be22ca58093be7e66a3f15ab9c754bdaa7bf06d1e8ad5d2bf449
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T14:02:04Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 4f370ae4
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, 1fe0596b
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-design/nfr-design-questions.md","entries":{"Q1":"51518d16cb21053f","Q2":"4c6f6d0b8fe76178","Consolidated Summary Confirmation":"b19fd22bc8938184"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T14:02:04Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: - Q1：同梱するライブラリは「許可した一覧」で固定。依存のロックで依存と版を固定し、一覧にないものが入ったらビルドを失敗させる。足すときはライセンスと通信する機能の有無を記録し、接続しうる機能は設定で使わない\n- Q2：--verbose の詳しいログは標準エラーに出し、標準出力は常に進み具合と要約だけ\n\nこの内容で設計を作ってよいですか？（おすすめ：Looks correct）
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T14:02:09Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-design/nfr-design-questions.md
+**Context**: construction > u1-walking-skeleton > nfr-design > nfr-design-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T14:02:11Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: nfr-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u1-walking-skeleton/nfr-design/nfr-design-questions.md
+**Questions SHA-256**: a5e001f52a10e132a9ffa971cae925cbd785b41790c2a4d9043fc0d0eafe2364
+**Hash Scope**: confirmed-content-v2
+**Unit**: u1-walking-skeleton
+**Message Id**: 4f370ae4
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 932cea56a7c8ae5725268afa648cd8eb4e22686f02f59ad5252bbd4ebba62dac
+**Git Name**: agwlvssainokuni
+
+---
