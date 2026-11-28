@@ -93,7 +93,7 @@ erDiagram
 | `constructors` | new、super(...)、this(...)、書かれていない super()、既定のコンストラクタ、親が Object | 親の <init>() への呼び出し、Object への呼び出しは記録しない（Q3） |
 | `unresolved` | リフレクション、外部ライブラリの型の呼び出し、型の分からない受け手 | DYNAMIC・NOT_IN_SOURCE・RECEIVER_UNKNOWN（FR3.6） |
 | `implicit` | 機能 F が `OrderService.place` に到達、呼び出し元のない DI コンストラクタと getter、どこからも到達しないクラスの getter | IMPLICIT_CLASS_FALLBACK と未到達（FR3.7・FR3.8） |
-| `paths` | E → A → C と E → B → C、起点でもあり呼ばれもするメソッド、static の初期化から呼ぶメソッド、暗黙の紐づけの getter | C の最短経路は E → A → C、ENTRY_POINT、`<clinit>` と紐づけの経路が1本に決まる（FR3.9・FR3.10・NFR3） |
+| `paths` | E → A → C と E → B → C、起点でもあり呼ばれもするメソッド、static の初期化から呼ぶメソッド、暗黙の紐づけの getter | C の最短経路は E → A → C、ENTRY_POINT、`<clinit>` と紐づけの経路が1本に決まる（例：E → X#m → X#<clinit>() → Y#n で、Y#n の距離は 3。FR3.9・FR3.10・NFR3） |
 | `classpath` | 外部ライブラリの型を引数に取るオーバーロード、小さな JAR（テストの中で作る） | JAR を指定すると呼び出し先が1つに決まり、未解決が減る（FR3.11） |
 
 到達の規則（BR7・BR8）は、手で作った小さなグラフ（CallGraph を直接組み立てたもの）でもテストします（ADR-002）。差し込み口は、呼び出し元→呼び出し先の組を1つ足すだけのテスト用の CallEdgeContributor で確かめます（FR3.5）。フィクスチャの `.java` にはライセンスヘッダーと `package` の行を付け、整形はしません。
