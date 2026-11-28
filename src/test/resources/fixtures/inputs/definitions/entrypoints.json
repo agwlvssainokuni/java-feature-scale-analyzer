@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "features": [
+    {
+      "featureId": "ORDER_PLACE",
+      "description": "受注登録",
+      "entrypoints": [
+        {"method": "cherry.app.order.OrderController#place(cherry.app.order.OrderForm,int)"},
+        {"method": "cherry.app.order.OrderBatch#run"}
+      ]
+    },
+    {
+      "featureId": "ORDER_CANCEL",
+      "entrypoints": [
+        {"method": "cherry.app.order.OrderController#place(cherry.app.order.OrderForm,int)"},
+        {"method": "cherry.app.order.OrderController$Inner#<init>(java.lang.String[],long)"}
+      ]
+    }
+  ]
+}

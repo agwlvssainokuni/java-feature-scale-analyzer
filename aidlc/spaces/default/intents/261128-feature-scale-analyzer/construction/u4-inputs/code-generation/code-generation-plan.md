@@ -91,7 +91,7 @@
 - [x] **Step 3：位置つきの安全な読み込み（definition の SafeDocuments）**（NFR10.1〜NFR10.3、BR3.5、`security-design.md` 2）
   - `SafeDocuments` と `DocumentNode`（位置つきの木）。YAML は `LoadSettings.setCodePointLimit(10 MB)` と `StreamReadConstraints`（深さ 64）。字句の段でタグ・アンカー・別名（`isCurrentAlias`）・2つめの文書・深さを、木の段で重複キー・文字列でないキー・マージキーを拒む。CSV は jackson-dataformat-csv の字句から行と列を作る
   - テスト：タグ、アンカー、別名、マージキー、重複キー、2つめの文書、深さ 65、3 MB を超え 10 MB 以下の YAML が読める、構文の誤りの行、JSON の同じ確かめ、CSV の引用と値の中の改行と行番号
-- [ ] **Step 4：エントリポイント定義（YAML / JSON）と誤りの集め方**（FR1.2・FR1.6・FR1.7、BR3.1〜BR3.4、BR6.1）
+- [x] **Step 4：エントリポイント定義（YAML / JSON）と誤りの集め方**（FR1.2・FR1.6・FR1.7、BR3.1〜BR3.4、BR6.1）
   - `EntrypointDefinitionReader`（木を E2 の項目に照らす）と `DefaultDefinitionLoader`（u1 の `YamlDefinitionLoader` を置き換える）。誤りを最大 20 件集め、項目の行を付ける。BR3.4 の直し方（型引数・可変長・FQCN でない型名・入れ子の `$`）
   - テスト：YAML と JSON で同じ結果、多対多、同じ機能の中の重複、知らない項目、featureId の欠落（ファイル・行・項目・直し方）、21 件以上の誤りで 20 件と「ほかに N 件」、拡張子の誤り、正規形の誤りの直し方、`#save` と `#save(java.lang.String)`
 - [ ] **Step 5：基盤コード定義（YAML / JSON / CSV）**（FR1.3、BR4.1〜BR4.5）

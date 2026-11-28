@@ -18,24 +18,24 @@ package cherry.fsa.definition;
 import java.nio.file.Path;
 import java.util.List;
 
-/** 定義ファイルの読み込み（C4、E2）。u1 はエントリポイント定義（YAML）だけ。基盤コード定義は u4。 */
+/** 定義ファイルの読み込み（C4、E2・E3）。u4 でエントリポイント定義の YAML / JSON を仕上げた。 */
 public interface DefinitionLoader {
 
     /**
-     * エントリポイント定義を読む（BR5.1〜BR5.3）。
+     * エントリポイント定義を読む（E2、u4 の BR3.1〜BR3.5）。形式は拡張子で決める（.yaml・.yml は YAML、.json は JSON）。
      *
      * @param path 定義ファイル
      * @return 機能の一覧（定義ファイルに書かれた順）
-     * @throws cherry.fsa.core.FsaInputException 読めない・形が正しくないとき
+     * @throws cherry.fsa.core.FsaInputException 読めない・形が正しくないとき（誤りは最大 20 件まとめる）
      */
     List<FeatureDefinition> loadEntrypoints(Path path);
 
     /**
-     * YAML の既定の実装を作る。
+     * 既定の実装を作る。
      *
      * @return 定義の読み込みの部品
      */
     static DefinitionLoader create() {
-        return new YamlDefinitionLoader();
+        return new DefaultDefinitionLoader();
     }
 }
