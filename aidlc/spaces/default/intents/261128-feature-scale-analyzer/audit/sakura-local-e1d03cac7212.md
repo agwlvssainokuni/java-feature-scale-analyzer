@@ -2191,3 +2191,255 @@
 **Summary Authorization Id**: 557857557aec41284afbdcdb1b5b9d499e121281e1876ca3165ed3518c467321
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:00:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: 66a903d4
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:00:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: 66a903d4
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:00:09Z
+**Event**: SENSOR_FIRED
+**Fire id**: a1b596da
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/intent-backlog.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:00:09Z
+**Event**: SENSOR_PASSED
+**Fire id**: a1b596da
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/intent-backlog.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:00:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9e18e661
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:00:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9e18e661
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:00:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: c6904779
+**Sensor ID**: upstream-coverage
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:00:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: c6904779
+**Sensor ID**: upstream-coverage
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:00:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 79fb9298
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:00:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 79fb9298
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:00:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: c1e64695
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/intent-backlog.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:00:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: c1e64695
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/intent-backlog.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:00:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: f487ee0a
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:00:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: f487ee0a
+**Sensor ID**: required-sections
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T11:00:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7ccb7c9e
+**Sensor ID**: upstream-coverage
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T11:00:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7ccb7c9e
+**Sensor ID**: upstream-coverage
+**Stage slug**: scope-definition
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md
+**Duration ms**: 77
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-28T11:00:11Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: scope-definition
+**Next Stage**: rough-mockups
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md=passed; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/intent-backlog.md=passed; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-document.md=passed
+**Open Decisions**: 0
+**Question Id**: 66dc16d3
+**Question Type**: gate
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:32a245d6ced0cda8cefbb846b371466762e1402c76d1352eb1ad12f4dbe72a1e
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T11:02:10Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 50258207
+**Open Questions**: 2d7a5e2d, 361a80e5, 66dc16d3
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/scope-definition/scope-definition-questions.md","entries":{"Q1":"b4f7d63c2343a012","Q2":"c4c6343d0898d0e4","Q3":"3ae384ad26d3c573","Q4":"ae485b5557148253","Q5":"a60b62b5a279eef7","Q6":"906148555325da20","Consolidated Summary Confirmation":"17637cd43fac22d4"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:02:10Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: Scope Definition が完了しました。どう進めますか？
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-11-28T11:02:14Z
+**Event**: GATE_APPROVED
+**Stage**: scope-definition
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: 50258207
+**Brief Digest**: none
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-28T11:02:14Z
+**Event**: STAGE_COMPLETED
+**Stage**: scope-definition
+**Validation Basis**: {"graphContract":"sha256:f507bca6811bab5a3fbe73663d1debe5d0de707829c0a8a0d3c77b97f91a29c7","inputs":[{"artifact":"constraint-register","contentHash":"sha256:d7ff55294f7f59f50f17f77262b9843fc2b70b3cc7ced8eada564cd9a1b3ea23","instanceCount":1,"presentCount":1,"producer":"feasibility","required":false,"structureHash":"sha256:4ffe9ad049c0d1dd5ec19044b188f1720cd546b584283144d23d784e234b29eb"},{"artifact":"feasibility-assessment","contentHash":"sha256:2102b67e11af07a0243cd0888e79337a559e98307a58e3ba98ab4f89cc266c8c","instanceCount":1,"presentCount":1,"producer":"feasibility","required":false,"structureHash":"sha256:8b42fc05a7f919994632bb59bab4006fd98bd7cd2a374d2ed035e0dbf26a79b8"},{"artifact":"intent-statement","contentHash":"sha256:d586b1c1a953de0501915d6a92b48a11771b5ec3db52c7589ab6c38ef72bd71c","instanceCount":1,"presentCount":1,"producer":"intent-capture","required":true,"structureHash":"sha256:54936cfcaf3c85f72eb49b2ae668092b0c87d1251b04fc2958e62b05e0e39596"}],"outputs":[{"artifact":"intent-backlog","contentHash":"sha256:23c35c04a354b5a29a0820e711f74f4802294fcd9e95c17afb7831b3d33c6f3e","instanceCount":1,"presentCount":1,"producer":"scope-definition","required":true,"structureHash":"sha256:d4d9b3c01aa0be3e4167417a196423620f1e4227a85477350cb4cd21defed3ec"},{"artifact":"scope-definition-questions","contentHash":"sha256:26ca1de5f7d7b9f1a002f769082ddecafe843eb8ccdcfd4e5784386e7d18e00a","instanceCount":1,"presentCount":1,"producer":"scope-definition","required":true,"structureHash":"sha256:1f270a02fffa6c91242b0cc98ecc7c3f7adddc04e4019125dddbef7060c4f0ff"},{"artifact":"scope-document","contentHash":"sha256:f374b8ed571d7d672157513670420edef97101bf9b32655329c9859e3b0c76ee","instanceCount":1,"presentCount":1,"producer":"scope-definition","required":true,"structureHash":"sha256:c6d2e8c5138224d1a5ddda1978977e3f4fd23b88a55563dfc4ce02e517ce1104"}],"projectType":"greenfield","schema":3}
+**Details**: Stage Scope Definition approved by gate
+**Tokens In**: 24
+**Tokens Out**: 17647
+**Cache Read**: 4384313
+**Cache Write**: 32429
+**Cost USD**: 1.49
+**By Model**: opus-5-5=1.49
+**By Agent**: main=1.49
+**Tokens By Model**: opus-5-5=24/17.6k/4.4M/32.4k
+**Tokens By Agent**: main=24/17.6k/4.4M/32.4k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-28T11:02:14Z
+**Event**: STAGE_STARTED
+**Stage**: rough-mockups
+**Agent**: aidlc-design-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-11-28T11:02:14Z
+**Event**: MEMORY_EMPTY
+**Stage**: scope-definition
+
+---
