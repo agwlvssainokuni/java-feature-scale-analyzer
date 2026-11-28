@@ -87,7 +87,7 @@
 - [x] **Step 3：読めないファイルの扱い（Cli と StructureAnalyzer）**（BR5.2、NFR9.4）
   - `AnalyzeCommand` がファイルを読む入出力の例外をファイルごとに捕まえ、行のない FileLineProfile（totals 0、理由つき）を渡す。StructureAnalyzer はそのファイルを totals 0 の UNPARSED にし、PARSE_FAILED の診断を残す（理由を `parseFailureReason` に写す）
   - テスト：読めないファイルを含む実行で終了コード 0、そのファイルが UNPARSED（権限を外せない環境では理由を残して飛ばす）
-- [ ] **Step 4：構文解析の専用スレッドと入れ子の深さの上限**（NFR9.3・NFR9.5、`security-design.md` 1、NFR Design のレビューの指摘）
+- [x] **Step 4：構文解析の専用スレッドと入れ子の深さの上限**（NFR9.3・NFR9.5、`security-design.md` 1、NFR Design のレビューの指摘）
   - StructureAnalyzer の、1つのファイルの構文解析と構文木の走査（範囲・帰属・役割・型の情報の取り出し）を、まとめてスタック 64 MB の専用スレッド1本の上で行う。CallGraphBuilder（u3）も同じスレッドの上で走査できるよう、そのスレッドで仕事を動かす小さな部品を `cherry.fsa.structure` の中に置き、`ParsedSources` から使えるようにする
   - 構文解析の前に、本文の括弧（`(` `{` `[`）の入れ子の深さを数え、上限 `MAX_NESTING_DEPTH = 1000`（Assumptions）を超えるファイルは構文解析せず UNPARSED（理由「入れ子が深すぎる」）にする。上限の内でも `StackOverflowError` が起きればそのファイルを UNPARSED にする。`OutOfMemoryError` などそのほかの Error と不変条件の破れは捕まえず、終了コード 3
   - テスト：入れ子 2,000 段のファイルが UNPARSED で理由つき、ほかのファイルは変わらない。入れ子 500 段は通常どおり解析される

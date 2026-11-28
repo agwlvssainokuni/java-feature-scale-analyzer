@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 
 /**
  * JavaParser の構文木を包む型（C2 の {@code parsed}）。
@@ -54,6 +55,19 @@ public final class ParsedSources {
     /** 何も解析していない空の結果（テストの偽物などに使う）。 */
     public static ParsedSources empty() {
         return new ParsedSources(Map.of(), new IdentityHashMap<>(), Map.of(), new TypeNameResolver(java.util.Set.of()));
+    }
+
+    /**
+     * 構文木を走査する仕事を、StructureAnalyzer と同じスタック 64 MB の専用のスレッドの上で動かす（NFR9.3、security-design.md 1）。
+     *
+     * <p>深い構文木を再帰で辿る部品（CallGraphBuilder など）が使う。仕事の中で起きた例外と {@link Error}（{@link StackOverflowError} を含む）は、そのまま呼び出し元へ投げ直す。
+     *
+     * @param <T> 結果の型
+     * @param task 仕事
+     * @return 仕事の結果
+     */
+    public <T> T onParserThread(Supplier<T> task) {
+        return ParserThread.call(task);
     }
 
     /**

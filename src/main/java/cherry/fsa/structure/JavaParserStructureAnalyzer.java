@@ -40,6 +40,7 @@ import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.AnnotationExpr;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -51,18 +52,27 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * JavaParser（言語の水準は Java 25）による構造の解析（BR4.1〜BR4.6）。
+ * JavaParser（言語の水準は Java 25）による構造の解析（BR2〜BR6）。
  *
- * <p>u1 で記録するのは、最上位の型に直接宣言された、本体のある通常のメソッドとコンストラクタだけ。インターフェースのメソッド・record のコンパクトコンストラクタ・名前付きの入れ子の型のメソッドは u2 で扱い、u1 ではその行はメソッド外になる。
+ * <p>1つのファイルの構文解析と構文木の走査は、スタック 64 MB の専用のスレッド（{@link ParserThread}）の上で行う。構文解析の前に括弧の入れ子の深さを数え、{@link #MAX_NESTING_DEPTH} を超えるファイルは構文解析せずに解析不可にする。上限の内でも {@link StackOverflowError} が起きれば、そのファイルを解析不可にする。そのほかの {@link Error} と不変条件の破れは捕まえない（内部エラー、終了コード 3。NFR9.5）。
  */
 final class JavaParserStructureAnalyzer implements StructureAnalyzer {
 
+    /** 括弧（丸括弧・波括弧・角括弧）の入れ子の深さの上限。超えるファイルは解析不可にする。 */
+    static final int MAX_NESTING_DEPTH = 1000;
+
     private static final Logger LOG = LoggerFactory.getLogger(JavaParserStructureAnalyzer.class);
 
-    private record Parsed(SourceFile file, CompilationUnit unit) {}
+    private record Parsed(SourceFile file, FileLineProfile profile, CompilationUnit unit) {}
+
+    /** 1つのファイルの構文解析の結果。unit が null なら failure が理由。 */
+    private record ParseOutcome(CompilationUnit unit, String failure) {}
 
     private record Range(
             CallableDeclaration<?> declaration, MethodSignature signature, int start, int end, int column) {}
+
+    /** 1つのファイルの計測の結果（全部そろってから全体に加える）。 */
+    private record FileResult(FileMeasurement measurement, List<MethodUnit> methods, List<Range> ranges) {}
 
     @Override
     public StructureResult analyze(
@@ -76,48 +86,23 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         List<FileMeasurement> measurements = new ArrayList<>();
         List<Parsed> parsed = new ArrayList<>();
 
-        // 1回目：構文解析と型の収集
+        // 第1段：構文解析と型の収集
         Map<String, TypeDeclaration<?>> typeDeclarations = new TreeMap<>();
         List<TypeUnit> types = new ArrayList<>();
         for (SourceFile file : sorted) {
             FileLineProfile profile = profileOf(profiles, file);
-            String failure;
-            if (profile.isUnreadable()) {
-                // BR5.2：読めなかったファイルは totals 0 の UNPARSED にし、理由を写す
-                failure = profile.readFailureReason();
-            } else {
-                try {
-                    // LineClassifier が作った本文（BOM を除き、読めないバイトを置き換えたもの）を使い、ファイルを読み直さない
-                    ParseResult<CompilationUnit> result = parser.parse(profile.decodedText());
-                    if (result.isSuccessful() && result.getResult().isPresent()) {
-                        CompilationUnit unit = result.getResult().get();
-                        parsed.add(new Parsed(file, unit));
-                        for (TypeDeclaration<?> type : unit.findAll(TypeDeclaration.class)) {
-                            String fqcn = TypeNameResolver.fqcnOf(type);
-                            if (typeDeclarations.putIfAbsent(fqcn, type) == null) {
-                                types.add(new TypeUnit(fqcn, file.relativePath()));
-                            }
-                        }
-                        continue;
-                    }
-                    failure = result.getProblems().stream()
-                            .findFirst()
-                            .map(Problem::getVerboseMessage)
-                            .orElse("unknown parse problem");
-                } catch (RuntimeException e) {
-                    failure = "parser failed: " + e;
+            ParseOutcome outcome = parse(parser, profile);
+            if (outcome.unit() == null) {
+                unparsed(file, profile, outcome.failure(), measurements, diagnostics);
+                continue;
+            }
+            parsed.add(new Parsed(file, profile, outcome.unit()));
+            for (TypeDeclaration<?> type : outcome.unit().findAll(TypeDeclaration.class)) {
+                String fqcn = TypeNameResolver.fqcnOf(type);
+                if (typeDeclarations.putIfAbsent(fqcn, type) == null) {
+                    types.add(new TypeUnit(fqcn, file.relativePath()));
                 }
             }
-            // BR4.6：全行をメソッド外とし、解析不可として続ける
-            String reason = failure.lines().findFirst().orElse(failure);
-            measurements.add(new FileMeasurement(
-                    file.relativePath(),
-                    new SixBucketCounts(LineCounts.ZERO, profile.totals()),
-                    LineCounts.ZERO,
-                    ParseStatus.UNPARSED,
-                    reason));
-            diagnostics.add(Diagnostic.warning(DiagnosticKind.PARSE_FAILED, file.relativePath(), null, reason));
-            LOG.debug("cannot parse {}: {}", file.relativePath(), reason);
         }
 
         TypeNameResolver resolver = new TypeNameResolver(typeDeclarations.keySet());
@@ -125,28 +110,31 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         Map<MethodSignature, MethodUnit> methods = new TreeMap<>();
         Map<String, CompilationUnit> units = new HashMap<>();
 
-        // 2回目：メソッドの範囲と6区分
+        // 第2段：ファイルごとのメソッドの範囲と6区分
         for (Parsed p : parsed) {
             String path = p.file().relativePath();
-            FileLineProfile profile = profileOf(profiles, p.file());
-            units.put(path, p.unit());
-            List<Range> ranges = new ArrayList<>();
-            for (CallableDeclaration<?> declaration : recordedCallables(p.unit())) {
-                MethodSignature signature = signatureOf(resolver, declaration);
-                int start = declaration.getBegin().orElseThrow().line;
-                int end = declaration.getEnd().orElseThrow().line;
-                if (end > profile.lineClasses().size()) {
-                    throw new FsaInternalException("method range exceeds the file length: " + signature);
-                }
-                ranges.add(new Range(
-                        declaration,
-                        signature,
-                        start,
-                        end,
-                        declaration.getBegin().orElseThrow().column));
+            FileResult result;
+            try {
+                result = ParserThread.call(() -> measureFile(path, p.profile(), p.unit(), entrypoints, resolver));
+            } catch (StackOverflowError e) {
+                unparsed(
+                        p.file(),
+                        p.profile(),
+                        "nesting too deep: stack overflow while walking the syntax tree",
+                        measurements,
+                        diagnostics);
+                continue;
             }
-            ranges.sort(Comparator.comparingInt(Range::start).thenComparingInt(Range::column));
-            measureFile(path, profile, ranges, entrypoints, resolver, measurements, methods, signatures);
+            for (MethodUnit unit : result.methods()) {
+                if (methods.putIfAbsent(unit.signature(), unit) != null) {
+                    throw new FsaInternalException("duplicate method signature: " + unit.signature());
+                }
+            }
+            for (Range range : result.ranges()) {
+                signatures.put(range.declaration(), range.signature());
+            }
+            units.put(path, p.unit());
+            measurements.add(result.measurement());
         }
 
         measurements.sort(Comparator.comparing(FileMeasurement::relativePath));
@@ -154,7 +142,7 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         LOG.debug(
                 "structure: {} files, {} parsed, {} methods, {} types",
                 sorted.size(),
-                parsed.size(),
+                units.size(),
                 methods.size(),
                 types.size());
         return new StructureResult(
@@ -163,6 +151,58 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                 types,
                 new ParsedSources(units, signatures, typeDeclarations, resolver),
                 diagnostics);
+    }
+
+    /** 構文解析する。読めなかったファイル・入れ子が深すぎるファイル・構文の誤りは理由を返す。 */
+    private static ParseOutcome parse(JavaParser parser, FileLineProfile profile) {
+        if (profile.isUnreadable()) {
+            // BR5.2：読めなかったファイルは totals 0 の UNPARSED にし、理由を写す
+            return new ParseOutcome(null, profile.readFailureReason());
+        }
+        String text = profile.decodedText();
+        int depth = NestingDepth.maxDepth(text);
+        if (depth > MAX_NESTING_DEPTH) {
+            return new ParseOutcome(
+                    null, "nesting too deep: " + depth + " levels of brackets (limit " + MAX_NESTING_DEPTH + ")");
+        }
+        try {
+            // LineClassifier が作った本文（BOM を除き、読めないバイトを置き換えたもの）を使い、ファイルを読み直さない
+            return ParserThread.call(() -> {
+                try {
+                    ParseResult<CompilationUnit> result = parser.parse(text);
+                    if (result.isSuccessful() && result.getResult().isPresent()) {
+                        return new ParseOutcome(result.getResult().get(), null);
+                    }
+                    String failure = result.getProblems().stream()
+                            .findFirst()
+                            .map(Problem::getVerboseMessage)
+                            .orElse("unknown parse problem");
+                    return new ParseOutcome(null, failure);
+                } catch (RuntimeException e) {
+                    return new ParseOutcome(null, "parser failed: " + e);
+                }
+            });
+        } catch (StackOverflowError e) {
+            return new ParseOutcome(null, "nesting too deep: stack overflow while parsing");
+        }
+    }
+
+    /** BR5.1：全行をメソッド外とし、解析不可として理由を記録して続ける。 */
+    private static void unparsed(
+            SourceFile file,
+            FileLineProfile profile,
+            String failure,
+            List<FileMeasurement> measurements,
+            List<Diagnostic> diagnostics) {
+        String reason = failure.lines().findFirst().orElse(failure);
+        measurements.add(new FileMeasurement(
+                file.relativePath(),
+                new SixBucketCounts(LineCounts.ZERO, profile.totals()),
+                LineCounts.ZERO,
+                ParseStatus.UNPARSED,
+                reason));
+        diagnostics.add(Diagnostic.warning(DiagnosticKind.PARSE_FAILED, file.relativePath(), null, reason));
+        LOG.debug("cannot parse {}: {}", file.relativePath(), reason);
     }
 
     private static FileLineProfile profileOf(Map<String, FileLineProfile> profiles, SourceFile file) {
@@ -206,19 +246,29 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         return new MethodSignature(TypeNameResolver.fqcnOf(owner), name, parameterTypes);
     }
 
-    private static void measureFile(
+    private static FileResult measureFile(
             String path,
             FileLineProfile profile,
-            List<Range> ranges,
+            CompilationUnit compilationUnit,
             Set<MethodSelector> entrypoints,
-            TypeNameResolver resolver,
-            List<FileMeasurement> measurements,
-            Map<MethodSignature, MethodUnit> methods,
-            IdentityHashMap<CallableDeclaration<?>, MethodSignature> signatures) {
+            TypeNameResolver resolver) {
+        List<Range> ranges = new ArrayList<>();
+        for (CallableDeclaration<?> declaration : recordedCallables(compilationUnit)) {
+            MethodSignature signature = signatureOf(resolver, declaration);
+            int start = declaration.getBegin().orElseThrow().line;
+            int end = declaration.getEnd().orElseThrow().line;
+            if (end > profile.lineClasses().size()) {
+                throw new FsaInternalException("method range exceeds the file length: " + signature);
+            }
+            ranges.add(new Range(
+                    declaration, signature, start, end, declaration.getBegin().orElseThrow().column));
+        }
+        ranges.sort(Comparator.comparingInt(Range::start).thenComparingInt(Range::column));
+
         int lineCount = profile.lineClasses().size();
-        // 行ごとの持ち主（ranges の添字、なければ -1）。1行に2つの範囲がかかるときは先に始まるメソッド（BR4.2）
+        // 行ごとの持ち主（ranges の添字、なければ -1）。1行に2つの範囲がかかるときは先に始まるメソッド（BR2.3）
         int[] owner = new int[lineCount + 2];
-        java.util.Arrays.fill(owner, -1);
+        Arrays.fill(owner, -1);
         for (int r = 0; r < ranges.size(); r++) {
             Range range = ranges.get(r);
             for (int line = range.start(); line <= range.end(); line++) {
@@ -229,11 +279,11 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
         }
 
         LineCounts[] inMethod = new LineCounts[ranges.size()];
-        java.util.Arrays.fill(inMethod, LineCounts.ZERO);
+        Arrays.fill(inMethod, LineCounts.ZERO);
         LineCounts outside = LineCounts.ZERO;
         LineCounts unattributed = LineCounts.ZERO;
 
-        // BR4.3：範囲の外のコメント・空行は、後ろへ向かって最初の「範囲の行」か「範囲の外のコード行」の持ち主に属する
+        // BR3.1：範囲の外のコメント・空行は、後ろへ向かって最初の「範囲の行」か「範囲の外のコード行」の持ち主に属する
         int nextOwner = -2; // -2：見つからない（未帰属）、-1：メソッド外、0 以上：そのメソッド
         int[] attributedTo = new int[lineCount + 2];
         for (int line = lineCount; line >= 1; line--) {
@@ -260,6 +310,7 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
             }
         }
 
+        List<MethodUnit> methods = new ArrayList<>();
         LineCounts methodSum = LineCounts.ZERO;
         for (int r = 0; r < ranges.size(); r++) {
             Range range = ranges.get(r);
@@ -272,7 +323,7 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                 String written = annotation.getNameAsString();
                 annotations.add(resolver.resolveName(annotation, written).orElse(written));
             }
-            MethodUnit unit = new MethodUnit(
+            methods.add(new MethodUnit(
                     range.signature(),
                     range.signature().declaringType(),
                     path,
@@ -280,18 +331,15 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                     range.end(),
                     inMethod[r],
                     annotations,
-                    role);
-            if (methods.putIfAbsent(range.signature(), unit) != null) {
-                throw new FsaInternalException("duplicate method signature: " + range.signature());
-            }
-            signatures.put(range.declaration(), range.signature());
+                    role));
         }
 
-        // BR4.4：各メソッドの和 ＋ メソッド外 ＋ 未帰属 ＝ ファイル合計
+        // BR2.5：各メソッドの和 ＋ メソッド外 ＋ 未帰属 ＝ ファイル合計
         if (!methodSum.plus(outside).plus(unattributed).equals(profile.totals())) {
             throw new FsaInternalException("six-bucket counts do not add up to the file totals: " + path);
         }
-        measurements.add(new FileMeasurement(
-                path, new SixBucketCounts(methodSum, outside), unattributed, ParseStatus.PARSED, null));
+        FileMeasurement measurement = new FileMeasurement(
+                path, new SixBucketCounts(methodSum, outside), unattributed, ParseStatus.PARSED, null);
+        return new FileResult(measurement, methods, ranges);
     }
 }

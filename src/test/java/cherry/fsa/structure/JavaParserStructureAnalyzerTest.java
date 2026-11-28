@@ -26,7 +26,9 @@ import cherry.fsa.core.ParseStatus;
 import cherry.fsa.linecount.FileLineProfile;
 import cherry.fsa.linecount.LineClassifier;
 import cherry.fsa.scan.SourceFile;
+import cherry.fsa.testing.ByteFixtures;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -49,9 +51,11 @@ class JavaParserStructureAnalyzerTest {
     private final Map<String, FileLineProfile> profiles = new HashMap<>();
 
     private void source(String relativePath, String content) throws IOException {
-        Path file = temp.resolve(relativePath);
-        Files.createDirectories(file.getParent());
-        Files.writeString(file, content);
+        bytes(relativePath, content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void bytes(String relativePath, byte[] content) throws IOException {
+        Path file = ByteFixtures.write(temp, relativePath, content);
         SourceFile sourceFile = new SourceFile(relativePath, ".", false, file);
         files.add(sourceFile);
         profiles.put(relativePath, classifier.classify(sourceFile, Files.readAllBytes(file)));
@@ -269,6 +273,37 @@ class JavaParserStructureAnalyzerTest {
             assertThat(d.relativePath()).isEqualTo("a/Gone.java");
         });
         assertThat(file(result, "a/Ok.java").parseStatus()).isEqualTo(ParseStatus.PARSED);
+    }
+
+    @Test
+    void tooDeepNestingMakesOnlyThatFileUnparsed() throws IOException {
+        // NFR9.3：入れ子が上限（1000 段）を超えるファイルは構文解析せずに UNPARSED、ほかのファイルは変わらない
+        bytes("a/Deep.java", ByteFixtures.deepNesting(2_000));
+        source("a/Ok.java", "package a;\nclass Ok {\n  void m() {}\n}\n");
+
+        StructureResult result = analyze(Set.of());
+
+        FileMeasurement deep = file(result, "a/Deep.java");
+        assertThat(deep.parseStatus()).isEqualTo(ParseStatus.UNPARSED);
+        // class の { と、式の 2,000 段の (
+        assertThat(deep.parseFailureReason()).startsWith("nesting too deep: 2001 levels");
+        assertThat(deep.sixBucketCounts().outsideMethod()).isEqualTo(new LineCounts(4, 0, 0));
+        assertThat(result.diagnostics())
+                .singleElement()
+                .satisfies(d -> assertThat(d.kind()).isEqualTo(DiagnosticKind.PARSE_FAILED));
+        assertThat(file(result, "a/Ok.java").parseStatus()).isEqualTo(ParseStatus.PARSED);
+        assertThat(result.methods()).extracting(m -> m.signature().text()).containsExactly("a.Ok#m()");
+    }
+
+    @Test
+    void nestingWithinTheLimitIsParsedNormally() throws IOException {
+        bytes("a/Deep.java", ByteFixtures.deepNesting(500));
+
+        StructureResult result = analyze(Set.of());
+
+        assertThat(file(result, "a/Deep.java").parseStatus()).isEqualTo(ParseStatus.PARSED);
+        assertThat(result.diagnostics()).isEmpty();
+        assertThat(JavaParserStructureAnalyzer.MAX_NESTING_DEPTH).isEqualTo(1000);
     }
 
     @Test
