@@ -2443,3 +2443,267 @@
 **Stage**: scope-definition
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:02:49Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Context**: ideation > rough-mockups > rough-mockups-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T11:02:52Z
+**Event**: DECISION_RECORDED
+**Stage**: rough-mockups
+**Decision**: Q1, Q2, Q3, Q4
+**Options**: Q1: A. 用途ごとのサブコマンド / B. 1コマンド＋オプション / C. AI に任せる / D. Not yet defined,Q2: A. 段階の進み具合と最後に要約 / B. 何も出さない / C. 詳しいログを常に / D. Not yet defined,Q3: A. 日本語 / B. 英語 / C. 実行時に選べる / D. Not yet defined,Q4: A. 出力したうえでエラー終了・明示 / B. 警告のみ / C. 出力せず止める / D. Not yet defined
+**Question Id**: 3d213f6c
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:5a44886446d01c780e776042efd3baf3a4a3212375b68903cf92a01609cd1f7f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T11:04:08Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 用途ごとのサブコマンド (Recommended)","A. 進み具合と最後に要約 (Recommended)","C. 実行時に選べる","A. 出力してエラー終了 (Recommended)"]
+**Message Id**: 0ffb191c
+**Open Questions**: 3d213f6c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md","entries":{"Q1":"7ac6a4a0d8583677","Q2":"7854bee5f6688938","Q3":"601703f4ff912bc0","Q4":"1326204dc8e1a2fa","Q5":"287aecc1ec09df06"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:04:09Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q1. ツールの使い方（コマンドの形）はどれがよいですか？
+**Reply**: A. 用途ごとのサブコマンド (Recommended)
+**Options**: ["A. 用途ごとのサブコマンド (Recommended)","B. 1コマンド＋オプション","C. AI に任せる","D. Not yet defined"]
+**Recommended**: ["A. 用途ごとのサブコマンド"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:04:09Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q2. 実行中と実行後に、ターミナルに何を出しますか？
+**Reply**: A. 進み具合と最後に要約 (Recommended)
+**Options**: ["A. 進み具合と最後に要約 (Recommended)","B. 何も出さない","C. 詳しいログを常に","D. Not yet defined"]
+**Recommended**: ["A. 進み具合と最後に要約"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:04:09Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【プロダクトオーナー】Q3. Markdown の要約レポートは、どの言語で書きますか？（csv・jsonl の項目名は英語にします）
+**Reply**: C. 実行時に選べる
+**Options**: ["A. 日本語 (Recommended)","B. 英語","C. 実行時に選べる","D. Not yet defined"]
+**Recommended**: ["A. 日本語"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:04:09Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q4. 万一「各機能合計＋基盤枠＋未到達／未帰属枠＝全体総量」が成り立たなかったとき、どうしますか？
+**Reply**: A. 出力してエラー終了 (Recommended)
+**Options**: ["A. 出力してエラー終了 (Recommended)","B. 警告のみ","C. 出力せず止める","D. Not yet defined"]
+**Recommended**: ["A. 出力してエラー終了"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T11:04:13Z
+**Event**: QUESTION_ANSWERED
+**Stage**: rough-mockups
+**Details**: Q1: A. 用途ごとのサブコマンド (Recommended); Q2: A. 進み具合と最後に要約 (Recommended); Q3: C. 実行時に選べる; Q4: A. 出力してエラー終了 (Recommended)
+**Person Reply**: A. 用途ごとのサブコマンド (Recommended)\nA. 進み具合と最後に要約 (Recommended)\nC. 実行時に選べる\nA. 出力してエラー終了 (Recommended)
+**Message Id**: 0ffb191c
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T11:04:14Z
+**Event**: DECISION_RECORDED
+**Stage**: rough-mockups
+**Decision**: Q5
+**Options**: A. 引数と設定ファイル（引数優先）,B. 引数のみ,C. 設定ファイルのみ,D. Not yet defined
+**Question Id**: 5812e93a
+**Question Type**: stage-question
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:a7d06f5c1c15af40ed15c734174fd785a6f8d1e15c23d9020f38efe53aab7f6d
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T11:05:07Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 引数と設定ファイル (Recommended)"]
+**Message Id**: 915710b1
+**Open Questions**: 3d213f6c, 5812e93a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md","entries":{"Q1":"7ac6a4a0d8583677","Q2":"7854bee5f6688938","Q3":"601703f4ff912bc0","Q4":"1326204dc8e1a2fa","Q5":"287aecc1ec09df06"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:05:07Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: 【開発者】Q5. 出力先・出力形式・按分方式・除外の指定などは、どう渡しますか？
+**Reply**: A. 引数と設定ファイル (Recommended)
+**Options**: ["A. 引数と設定ファイル (Recommended)","B. 引数のみ","C. 設定ファイルのみ","D. Not yet defined"]
+**Recommended**: ["A. 引数と設定ファイル"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T11:05:11Z
+**Event**: QUESTION_ANSWERED
+**Stage**: rough-mockups
+**Details**: Q5: A. 引数と設定ファイル (Recommended)
+**Person Reply**: A. 引数と設定ファイル (Recommended)
+**Message Id**: 915710b1
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:05:13Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Context**: ideation > rough-mockups > rough-mockups-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:05:14Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Context**: ideation > rough-mockups > rough-mockups-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:05:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Context**: ideation > rough-mockups > rough-mockups-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:05:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Context**: ideation > rough-mockups > rough-mockups-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:05:22Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Context**: ideation > rough-mockups > rough-mockups-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T11:05:24Z
+**Event**: DECISION_RECORDED
+**Stage**: rough-mockups
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Question Id**: f4f017be
+**Question Type**: summary-confirmation
+**Question Chat**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question Shows**: sha256:865ffaeae6a66190161fdca6d6960a3e073152d0bd3c1ac6cd7a5a6a90c48bac
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T11:33:19Z
+**Event**: HUMAN_TURN
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 81b7a8df
+**Open Questions**: 3d213f6c, 5812e93a, f4f017be
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md","entries":{"Q1":"7ac6a4a0d8583677","Q2":"7854bee5f6688938","Q3":"601703f4ff912bc0","Q4":"1326204dc8e1a2fa","Q5":"287aecc1ec09df06","Consolidated Summary Confirmation":"e22465073084f9d2"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T11:33:19Z
+**Event**: QUESTION_REPLIED
+**Session**: f1155945-d941-41b8-bc39-b1c6b99f7c2a
+**Question**: - コマンドの形：用途ごとのサブコマンド（analyze / suggest-entrypoints / report）\n- 表示：実行中は①→②→③の進み具合、最後に要約（総量の整合・未解決や解析できなかった件数・出力先）\n- Markdown レポートの言語：実行時に日本語と英語を選べる。csv・jsonl の項目名は英語\n- 総量の整合が崩れたとき：結果は出力してエラー終了し、不一致を明示する\n- 設定の渡し方：引数と設定ファイル（YAML）の両方。両方にあれば引数が優先\n\nDoes this all look correct before I generate the artifact?
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T11:33:24Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Context**: ideation > rough-mockups > rough-mockups-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-11-28T11:33:25Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: rough-mockups
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/rough-mockups-questions.md
+**Questions SHA-256**: 20296604f75dc6786d70a8e05f98d4e50adece479ec1c3c2d02f278349273ad6
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 81b7a8df
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 56c523f92ac767cefec13eaa19ead3471e480390e9e20bc86b731978fc64d225
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:33:57Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/wireframes.md
+**Context**: ideation > rough-mockups > wireframes.md
+**Summary Authorization Id**: 56c523f92ac767cefec13eaa19ead3471e480390e9e20bc86b731978fc64d225
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T11:34:12Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/ideation/rough-mockups/user-flow.md
+**Context**: ideation > rough-mockups > user-flow.md
+**Summary Authorization Id**: 56c523f92ac767cefec13eaa19ead3471e480390e9e20bc86b731978fc64d225
+
+---
