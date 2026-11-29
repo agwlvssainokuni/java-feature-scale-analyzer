@@ -89,7 +89,7 @@
   - `RunDirectories`（作り直し最大 16 回）、`IntermediateRecordWriter`（JsonGenerator で E5 の列の順、分数の文字列、UTF-8・LF、CREATE_NEW）、`writeIntermediate`（run.json を最後に）・`writeDiagnostics`（自分の diagnostics.jsonl に APPEND）、`EntrypointDigest.digestOf`
   - `ArchitectureRulesTest` の許可表の `run` を `{core, scan, structure, callgraph, reach, definition}` に広げ、`EntrypointDigest` を `PUBLIC_NON_CONTRACT_CLASSES` に足す
   - テスト：既にある実行 ID、実行のディレクトリに同じ名前のファイル、すべてのレコードに runId と rulesetVersion、digest が書き方（YAML / JSON・順・空白）によらず同じ、値の `../` がファイル名に使われない
-- [ ] **Step 5：中間データの読み込み（RunStore）**（BR6.1、NFR10.9〜NFR10.11、`security-design.md` 4）
+- [x] **Step 5：中間データの読み込み（RunStore）**（BR6.1、NFR10.9〜NFR10.11、`security-design.md` 4）
   - `BoundedLineReader`（1 MB）、`IntermediateRecordReader`（行ごとのパーサー、UTF-8 に固定、重複キーと後ろの字句は誤り、知らない項目は無視）、`readIntermediate`（run.json がなければ断る、schemaVersion、値の確かめを最大 20 件、AllocationInput の組み立て）
   - テスト：cicd-pipeline.md 2 の中間データの読み込みのテストの各行（改行のない 2 MB の行など）、正常な中間データからの AllocationInput が analyze のものと同じ
 - [ ] **Step 6：jsonl・json・csv の出力（ReportWriter）**（BR8.1・BR8.2、FR5.2・FR5.4、NFR10.12、`security-design.md` 5）

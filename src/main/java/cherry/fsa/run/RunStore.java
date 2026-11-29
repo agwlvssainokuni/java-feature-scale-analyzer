@@ -22,6 +22,7 @@ import cherry.fsa.definition.FeatureDefinition;
 import cherry.fsa.reach.ReachResult;
 import cherry.fsa.scan.ScanResult;
 import cherry.fsa.structure.StructureResult;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -106,6 +107,25 @@ public interface RunStore {
      * @param diagnostics ③の段階の診断
      */
     void writeDiagnostics(Run run, List<Diagnostic> diagnostics);
+
+    /**
+     * 元の実行の中間データを読む（BR6.1、security-design.md 4）。按分を始める前にすべての値を確かめる。
+     *
+     * @param runDirectory 元の実行のディレクトリ（--run-dir）
+     * @return 中間データ
+     * @throws cherry.fsa.core.FsaInputException run.json がない・読めない・値が壊れているとき（最大 20 件）
+     * @throws cherry.fsa.core.FsaSchemaMismatchException schemaVersion の大きい方の番号が違うとき
+     */
+    IntermediateData readIntermediate(Path runDirectory);
+
+    /**
+     * report の新しい実行に、元の実行の中間データを写す（BR6.1）。run.json は最後に新しく書く。
+     *
+     * @param run 新しい実行（sourceRunId に元の実行 ID を持つ）
+     * @param source 元の実行の中間データ
+     * @param platformRules この実行で使った基盤コード定義
+     */
+    void writeIntermediateFrom(Run run, IntermediateData source, List<PlatformRuleInput> platformRules);
 
     /**
      * ファイルシステムの既定の実装を作る。時刻と乱数は外から受け取る（NFR7.9）。

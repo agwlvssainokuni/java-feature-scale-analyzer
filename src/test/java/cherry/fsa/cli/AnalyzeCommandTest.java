@@ -49,6 +49,7 @@ import cherry.fsa.reach.ReachResult;
 import cherry.fsa.reach.ReachabilityAnalyzer;
 import cherry.fsa.report.ReportWriter;
 import cherry.fsa.run.EffectiveSettings;
+import cherry.fsa.run.IntermediateData;
 import cherry.fsa.run.Run;
 import cherry.fsa.run.RunStore;
 import cherry.fsa.scan.Module;
@@ -187,6 +188,17 @@ class AnalyzeCommandTest {
             @Override
             public void writeDiagnostics(Run run, List<Diagnostic> diagnostics) {
                 stageThreeDiagnostics.addAll(diagnostics);
+            }
+
+            @Override
+            public IntermediateData readIntermediate(Path runDirectory) {
+                throw new UnsupportedOperationException("analyze does not read intermediate data");
+            }
+
+            @Override
+            public void writeIntermediateFrom(
+                    Run run, IntermediateData source, List<AllocationInput.PlatformRuleInput> platformRules) {
+                throw new UnsupportedOperationException("analyze does not copy intermediate data");
             }
         };
         ReportWriter writer = (model, formats, language, directory) -> {
