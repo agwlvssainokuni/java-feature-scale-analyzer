@@ -1,0 +1,21 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-allocation-output",
+  "version": 1,
+  "writes": [
+    { "path": "src/main/java/cherry/fsa/allocation/" },
+    { "path": "src/main/java/cherry/fsa/run/" },
+    { "path": "src/main/java/cherry/fsa/report/" },
+    { "path": "src/main/java/cherry/fsa/messages/" },
+    { "path": "src/main/java/cherry/fsa/cli/AnalyzeCommand.java" },
+    { "path": "src/main/java/cherry/fsa/cli/FsaCommand.java" },
+    { "path": "src/main/java/cherry/fsa/cli/FsaCommandLine.java" },
+    { "path": "src/main/java/cherry/fsa/cli/SuggestEntrypointsCommand.java" },
+    { "path": "src/main/java/cherry/fsa/cli/ReportCommand.java" },
+    { "path": "src/main/java/cherry/fsa/cli/ReportModels.java" },
+    { "path": "src/main/java/cherry/fsa/cli/SummaryPrinter.java" },
+    { "path": "src/main/java/cherry/fsa/app/FsaConfiguration.java" },
+    { "path": "src/test/java/cherry/fsa/" },
+    { "path": "src/test/resources/fixtures/allocation/" }
+  ]
+}
