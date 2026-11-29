@@ -111,7 +111,7 @@
   - `src/test/resources/fixtures/callgraph/` の `multi-module`・`dispatch`・`implicit`・`paths` などで analyze を動かし、到達・未到達・最短経路を確かめる。同じ入力を2回で同じ
   - 300 本の小さな JAR で型を解決し、Linux と macOS では開いたファイルの数の増え方が 20 以内（`UnixOperatingSystemMXBean`）。Windows は解決が通ることだけ
   - 回数で見る小さな性能の確かめ（数千行の生成したソースで、内側の解決の部品と上書きの一覧の呼び出しの回数が、型と宣言の数を超えない）
-- [ ] **Step 12：全体の確認**（NFR7.2・NFR7.3）
+- [x] **Step 12：全体の確認**（NFR7.2・NFR7.3）
   - u1・u2・u4 のテストの期待値がこの Unit の変更（呼び出しの解決の広がり・到達の広がり・未解決の理由）で変わるなら、規則にもとづいて直し、理由をテストのコメントに書く
   - 追加したテストの所要時間を測り（各 OS で 3 分以内の目安）、テストの JVM のヒープが足りなければ `build.gradle.kts` の `test` の `maxHeapSize` を 1 GB にして記録する
   - `./gradlew check` を手元で実行し、Spotless・Error Prone・依存の確認・全テスト・行カバレッジ 80% 以上が通ることを確かめる
