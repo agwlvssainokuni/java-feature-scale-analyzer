@@ -94,7 +94,7 @@
 - [x] **Step 4：既存のテストの期待値を直す**（FR3.1・FR3.2）
   - `./gradlew test` を動かし、落ちたテストを1つずつ見る。不具合の症状を期待値にしていたもの（`SymbolSolverCallGraphBuilderTest` の stream の RESOLVER_ERROR など、件数・辺の数・end-to-end の結果・`ResourceUsageTest` の回数）だけを正しい値に直し、テストのコメントに理由を書く
   - それ以外の理由で落ちたテストがあれば、期待値を変えずに止まって原因を調べる
-- [ ] **Step 5：版を 0.1.1 にする**（FR4）
+- [x] **Step 5：版を 0.1.1 にする**（FR4）
   - `build.gradle.kts` の `version` を `0.1.1` にし、`./gradlew -q printVersion` が `0.1.1`、`./gradlew bootJar` で `build/libs/feature-scale-analyzer-0.1.1.jar` ができ、`java -jar … --version` が `fsa 0.1.1` を出すことを確かめる。0.1.0 を名指ししているテストや README の箇所があれば直す（`v0.1.0` のタグと下書きは変えない）
 - [ ] **Step 6：このプロジェクト自身を計測し直し、サンプルを入れる**（FR5.1〜FR5.5、NFR1）
   - 同梱の依存 JAR を `build/self-analysis-cp/` に取り出し直し、前の出力（`samples/self-analysis/output/` の下）を消してから `java -jar build/libs/feature-scale-analyzer-0.1.1.jar analyze --config samples/self-analysis/fsa.yaml` を実行する。`--verbose` でもう一度（出力先は `build/` の下）動かし、`Symbol resolution not configured` がログに出ないことを確かめる

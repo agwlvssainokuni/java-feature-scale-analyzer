@@ -25,21 +25,21 @@ Java のプロジェクトのソースコードを読み、**機能ごとのコ�
 
    ```bash
    # Linux
-   sha256sum -c feature-scale-analyzer-0.1.0.jar.sha256
+   sha256sum -c feature-scale-analyzer-0.1.1.jar.sha256
    # macOS
-   shasum -a 256 -c feature-scale-analyzer-0.1.0.jar.sha256
+   shasum -a 256 -c feature-scale-analyzer-0.1.1.jar.sha256
    ```
 
    ```powershell
    # Windows（PowerShell）：表示された値が .sha256 の先頭の値と同じことを確かめる
-   Get-FileHash feature-scale-analyzer-0.1.0.jar -Algorithm SHA256
-   Get-Content feature-scale-analyzer-0.1.0.jar.sha256
+   Get-FileHash feature-scale-analyzer-0.1.1.jar -Algorithm SHA256
+   Get-Content feature-scale-analyzer-0.1.1.jar.sha256
    ```
 
 3. 起動を確かめます。
 
    ```bash
-   java -jar feature-scale-analyzer-0.1.0.jar --version
+   java -jar feature-scale-analyzer-0.1.1.jar --version
    ```
 
 以下では `java -jar feature-scale-analyzer-<版>.jar` を `fsa` と書きます。
