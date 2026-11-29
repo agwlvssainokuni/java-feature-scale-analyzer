@@ -1,0 +1,29 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1","FR1.2","FR1.3","FR2.1","FR2.2","FR3.1","FR4.1","FR4.2","FR4.3","FR4.4","FR4.5","FR4.6","FR4.7","FR4.8","FR5","FR6","FR7.1","FR7.2","NFR1","NFR2","NFR3","NFR4","NFR5"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java" },
+    { "id": "FR1.2", "status": "OK", "target": "src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java" },
+    { "id": "FR1.3", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordConstructorEdgesTest.java" },
+    { "id": "FR2.1", "status": "OK", "target": "src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java" },
+    { "id": "FR2.2", "status": "OK", "target": "samples/self-analysis/README.md" },
+    { "id": "FR3.1", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordConstructorEdgesTest.java" },
+    { "id": "FR4.1", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordConstructorEdgesTest.java" },
+    { "id": "FR4.2", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordConstructorEdgesTest.java" },
+    { "id": "FR4.3", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordConstructorEdgesTest.java" },
+    { "id": "FR4.4", "status": "OK", "target": "src/test/java/cherry/fsa/app/CallGraphEndToEndTest.java" },
+    { "id": "FR4.5", "status": "OK", "target": "aidlc/spaces/default/intents/261129-record-ctor-edges/construction/code-generation/code-summary.md" },
+    { "id": "FR4.6", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordConstructorEdgesTest.java" },
+    { "id": "FR4.7", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordConstructorEdgesTest.java" },
+    { "id": "FR4.8", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/UnmappedConstructorTypeSolver.java" },
+    { "id": "FR5", "status": "OK", "target": "aidlc/spaces/default/intents/261129-record-ctor-edges/construction/code-generation/code-summary.md" },
+    { "id": "FR6", "status": "OK", "target": "build.gradle.kts" },
+    { "id": "FR7.1", "status": "OK", "target": "samples/self-analysis/README.md" },
+    { "id": "FR7.2", "status": "OK", "target": "samples/self-analysis/README.md" },
+    { "id": "NFR1", "status": "OK", "target": "aidlc/spaces/default/intents/261129-record-ctor-edges/construction/code-generation/code-summary.md" },
+    { "id": "NFR2", "status": "OK", "target": "aidlc/spaces/default/intents/261129-record-ctor-edges/construction/code-generation/code-summary.md" },
+    { "id": "NFR3", "status": "OK", "target": "src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java" },
+    { "id": "NFR4", "status": "N/A", "target": "公開 OSS での性能の測り直しは Build and Test で行う" },
+    { "id": "NFR5", "status": "N/A", "target": "同じ入力での再現性は Build and Test で確かめる" }
+  ]
+}
