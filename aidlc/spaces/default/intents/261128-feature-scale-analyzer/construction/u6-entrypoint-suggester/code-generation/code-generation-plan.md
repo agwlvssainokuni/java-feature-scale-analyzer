@@ -88,7 +88,7 @@
 - [x] **Step 4：説明のパスと HTTP のメソッド**（BR3.1）
   - `MappingDescriber`（ParsedSources の構文木で、シグネチャからメソッドの宣言と型の宣言を見つけ、value / path の文字列のリテラルを読んでつなぐ。合成アノテーションは @interface に付いた標準のアノテーションから。`RequestMapping` の method 属性。専用スレッドの上で。DisplayText で加工）
   - テスト：型とメソッドのパスをつなぐ、`@GetMapping` と `@RequestMapping(method = RequestMethod.POST)`、文字列の並び、定数（パスを書かない）、合成アノテーションのパス、制御文字と長い値
-- [ ] **Step 5：ひな形の YAML**（BR3.1・BR3.3、NFR11.1、`security-design.md` 1）
+- [x] **Step 5：ひな形の YAML**（BR3.1・BR3.3、NFR11.1、`security-design.md` 1）
   - `TemplateWriter`（`ObjectNode` の木、`MINIMIZE_QUOTES` 無効の明示・`WRITE_DOC_START_MARKER` 無効・`SPLIT_LINES` 無効、`\r\n`・`\r` を `\n` に、先頭のコメントに版（英数字・.・- だけ）、候補なしの空のひな形）
   - テスト：出力を u4 の `DefinitionLoader.loadEntrypoints` で読み戻して同じ値、YAML の記号・改行・制御文字・`yes`・`null`・150 文字を超える値、`---`・`\r`・折り返しがない、同じ入力で同じバイト列、空のひな形
 - [ ] **Step 6：上書きしない書き出し**（BR3.2、NFR11.2〜NFR11.4、`security-design.md` 2）
