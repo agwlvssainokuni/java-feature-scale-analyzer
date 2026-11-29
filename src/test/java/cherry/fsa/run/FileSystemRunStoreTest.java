@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.fsa.core.AllocationMode;
 import cherry.fsa.core.FsaInputException;
+import cherry.fsa.core.FsaInternalException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -110,11 +111,12 @@ class FileSystemRunStoreTest {
         Path out = temp.resolve("out");
         Files.createDirectories(out.resolve("20261128T100000Z-00000005"));
 
-        RunStore store = new FileSystemRunStore(CLOCK, sequence(5, 5, 5, 5, 5), "v");
+        RunStore store = new FileSystemRunStore(CLOCK, sequence(5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5), "v");
 
+        // u5（BR7.1）：作り直しは最大 16 回で、16 回とも重なれば内部の誤り（u1 は 3 回の作り直しの後に入力の誤りだった）
         assertThatThrownBy(() -> store.createRun(settings(out)))
-                .isInstanceOfSatisfying(
-                        FsaInputException.class, e -> assertThat(e.item()).isEqualTo("--output-dir"));
+                .isInstanceOf(FsaInternalException.class)
+                .hasMessageContaining("16 attempts");
     }
 
     @Test

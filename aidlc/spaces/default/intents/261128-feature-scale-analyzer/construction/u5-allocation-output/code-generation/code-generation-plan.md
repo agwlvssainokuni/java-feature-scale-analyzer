@@ -85,7 +85,7 @@
   - Step 1 のテストがすべて通ることを確かめる
 - [x] **Step 3：按分の性能の小さなテスト**（NFR1.4・NFR1.5、cicd-pipeline.md 2）
   - 10,000 メソッド × 50 機能、200 機能に分かれるメソッド、CALL_COUNT で分母の種類が 10,000 の入力で、結果が正しく 30 秒以内（`@Timeout`）
-- [ ] **Step 4：実行のディレクトリと中間データの書き出し（RunStore）**（BR7、BR6.2 の digest、NFR5.6・NFR5.7、`security-design.md` 2・3）
+- [x] **Step 4：実行のディレクトリと中間データの書き出し（RunStore）**（BR7、BR6.2 の digest、NFR5.6・NFR5.7、`security-design.md` 2・3）
   - `RunDirectories`（作り直し最大 16 回）、`IntermediateRecordWriter`（JsonGenerator で E5 の列の順、分数の文字列、UTF-8・LF、CREATE_NEW）、`writeIntermediate`（run.json を最後に）・`writeDiagnostics`（自分の diagnostics.jsonl に APPEND）、`EntrypointDigest.digestOf`
   - `ArchitectureRulesTest` の許可表の `run` を `{core, scan, structure, callgraph, reach, definition}` に広げ、`EntrypointDigest` を `PUBLIC_NON_CONTRACT_CLASSES` に足す
   - テスト：既にある実行 ID、実行のディレクトリに同じ名前のファイル、すべてのレコードに runId と rulesetVersion、digest が書き方（YAML / JSON・順・空白）によらず同じ、値の `../` がファイル名に使われない

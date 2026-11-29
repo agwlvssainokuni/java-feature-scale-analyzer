@@ -37,7 +37,7 @@ import java.util.TreeMap;
  * @param allocationMode 按分方式
  * @param rulesetVersion ルールのバージョン
  * @param reportLanguage レポートの言語（{@code ja} か {@code en}）
- * @param sourceOfEachValue 各値の出どころ（E4 のキーから、引数・設定ファイル・既定値のどれか。BR5.1）
+ * @param sourceOfEachValue 各値の出どころ（E4 のキーから、引数・設定ファイル・既定値・元の実行のどれか。BR5.1、u5 の BR6.3）
  * @param platformPath 基盤コード定義（なければ null）
  * @param configPath 設定ファイル（なければ null）
  * @param formats 出力の形式（{@code jsonl}・{@code json}・{@code csv}・{@code md} の1つ以上。重複は1つにまとめ、書かれた順）
@@ -86,7 +86,9 @@ public record EffectiveSettings(
         /** 設定ファイル（u4）。 */
         CONFIG,
         /** 既定値。 */
-        DEFAULT
+        DEFAULT,
+        /** report で、元の実行の値を引き継いだ（u5、BR6.3。互換のある追加）。 */
+        SOURCE_RUN
     }
 
     public EffectiveSettings {

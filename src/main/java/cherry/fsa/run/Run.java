@@ -20,15 +20,24 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * 1回の実行（持ち主：RunStore）。
+ * 1回の実行（持ち主：RunStore。u5 の entities.md で sourceRunId と settings を足した）。
  *
- * @param runId 実行 ID（{@code YYYYMMDDTHHMMSSZ-<8桁の16進>}。E5、BR9.1）
+ * @param runId 実行 ID（{@code YYYYMMDDTHHMMSSZ-<8桁の16進>}。E5、BR7.1）
  * @param rulesetVersion ルールのバージョン
- * @param startedAt 開始時刻（UTC）
+ * @param startedAt 開始時刻（UTC、秒の単位）
  * @param toolVersion ツールの版
- * @param runDirectory 実行ディレクトリ（{@code <outputDir>/<runId>}）
+ * @param runDirectory 実行のディレクトリ（{@code <outputDir>/<runId>}）
+ * @param sourceRunId report のときの元の実行 ID（analyze では null）
+ * @param settings この実行で使った設定
  */
-public record Run(String runId, String rulesetVersion, Instant startedAt, String toolVersion, Path runDirectory) {
+public record Run(
+        String runId,
+        String rulesetVersion,
+        Instant startedAt,
+        String toolVersion,
+        Path runDirectory,
+        String sourceRunId,
+        EffectiveSettings settings) {
 
     public Run {
         Objects.requireNonNull(runId, "runId");
@@ -36,5 +45,6 @@ public record Run(String runId, String rulesetVersion, Instant startedAt, String
         Objects.requireNonNull(startedAt, "startedAt");
         Objects.requireNonNull(toolVersion, "toolVersion");
         Objects.requireNonNull(runDirectory, "runDirectory");
+        Objects.requireNonNull(settings, "settings");
     }
 }

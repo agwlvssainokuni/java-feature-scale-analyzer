@@ -110,6 +110,8 @@ class AnalyzeCommandTest {
     private AllocationEngine allocationEngine;
     private final AtomicInteger runsCreated = new AtomicInteger();
     private final AtomicInteger reportsWritten = new AtomicInteger();
+    private final AtomicInteger intermediateWrites = new AtomicInteger();
+    private final List<Diagnostic> stageThreeDiagnostics = new ArrayList<>();
     private final AtomicBoolean verboseEnabled = new AtomicBoolean();
 
     private final StringWriter out = new StringWriter();
@@ -153,15 +155,39 @@ class AnalyzeCommandTest {
                 List.of());
         ReachabilityAnalyzer reach = (graph, structure, features) ->
                 new ReachResult(List.of(new FeatureReach("F1", RUN, ReachKind.ENTRY_POINT, 0)), List.of(), List.of());
-        RunStore runStore = settings -> {
-            runsCreated.incrementAndGet();
-            createdSettings.add(settings);
-            return new Run(
-                    "20261128T100000Z-00000001",
-                    settings.rulesetVersion(),
-                    Instant.parse("2026-11-28T10:00:00Z"),
-                    "test",
-                    temp.resolve("out").resolve("20261128T100000Z-00000001"));
+        // u5：RunStore に中間データの書き出し（C5）を足したので、ラムダでなく偽物のクラスにした
+        RunStore runStore = new RunStore() {
+            @Override
+            public Run createRun(EffectiveSettings settings, String sourceRunId) {
+                runsCreated.incrementAndGet();
+                createdSettings.add(settings);
+                return new Run(
+                        "20261128T100000Z-00000001",
+                        settings.rulesetVersion(),
+                        Instant.parse("2026-11-28T10:00:00Z"),
+                        "test",
+                        temp.resolve("out").resolve("20261128T100000Z-00000001"),
+                        sourceRunId,
+                        settings);
+            }
+
+            @Override
+            public void writeIntermediate(
+                    Run run,
+                    ScanResult scan,
+                    StructureResult structure,
+                    CallGraph callGraph,
+                    ReachResult reach,
+                    List<FeatureDefinition> features,
+                    List<AllocationInput.PlatformRuleInput> platformRules,
+                    List<Diagnostic> diagnostics) {
+                intermediateWrites.incrementAndGet();
+            }
+
+            @Override
+            public void writeDiagnostics(Run run, List<Diagnostic> diagnostics) {
+                stageThreeDiagnostics.addAll(diagnostics);
+            }
         };
         ReportWriter writer = (model, formats, language, directory) -> {
             reportsWritten.incrementAndGet();

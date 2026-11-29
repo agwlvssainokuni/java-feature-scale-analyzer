@@ -70,7 +70,10 @@ class ArchitectureRulesTest {
         map.put("callgraph", Set.of("core", "structure"));
         map.put("definition", Set.of("core"));
         map.put("reach", Set.of("core", "callgraph", "structure", "definition"));
-        map.put("run", Set.of("core"));
+        // u5：RunStore は契約 C5 の writeIntermediate(Run, ScanResult, StructureResult, CallGraph, ReachResult,
+        // List<FeatureDefinition>, ...)
+        // の引数の型を読むため、scan・structure・callgraph・reach・definition に依存する（logical-components.md の依存の向き）
+        map.put("run", Set.of("core", "scan", "structure", "callgraph", "reach", "definition"));
         map.put("messages", Set.of());
         map.put("report", Set.of("core", "allocation", "messages"));
         // u6：EntrypointSuggester は StructureResult（とそれが参照する SourceFile）と CoreModel だけを使う（ADR-006、NFR8）
@@ -96,7 +99,9 @@ class ArchitectureRulesTest {
             ROOT + ".core.InputText",
             ROOT + ".core.DisplayText",
             ROOT + ".core.Glob",
-            ROOT + ".definition.SafeDocuments");
+            ROOT + ".definition.SafeDocuments",
+            // u5：エントリポイント定義の digest（analyze の RunStore と report の Cli が使う。logical-components.md）
+            ROOT + ".run.EntrypointDigest");
 
     @Test
     void componentsExposeOnlyContractTypes() {
