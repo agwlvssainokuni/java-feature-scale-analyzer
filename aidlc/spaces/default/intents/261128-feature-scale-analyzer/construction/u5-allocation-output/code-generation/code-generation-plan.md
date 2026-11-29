@@ -77,7 +77,7 @@
 
 ## Steps
 
-- [ ] **Step 1：按分の規則と総量の整合のテストを先に書く**（FR4.1〜FR4.8、BR1〜BR5、ADR-005）
+- [x] **Step 1：按分の規則と総量の整合のテストを先に書く**（FR4.1〜FR4.8、BR1〜BR5、ADR-005）
   - `src/test/java/cherry/fsa/allocation/` に、手で作った AllocationInput で、FR4.1〜FR4.8 の各受け入れ基準（`*Util` の基盤、10/3、9 行を 6 と 3、IMPLICIT の DI コンストラクタを CALL_COUNT で全部 F に・0 で割らない、メソッド外 8 行を 6 と 2、DTO の UNREACHED、3つの枠、3.33 ×3 と差 0.01 の注記、両方式で OK、内訳の和）と、重みの合計 0 の均等と記録、ファイル単位の基盤（解析不可のファイルを含む）、matchedRuleId の決め方、行の種類ごとの比率（comment の合計 0 で code の比率）、NG の判定（1行を落とす細工）のテストを書く
   - `./gradlew test --tests 'cherry.fsa.allocation.*'` を実行して、新しいテストが失敗することを確かめる（失敗の内容を記録）。コミットのメッセージは「Step 1: テストを先に追加（失敗する）按分の規則と総量の整合」
 - [ ] **Step 2：按分を仕上げる（AllocationEngine）**（BR1〜BR5、NFR1.5、`security-design.md` 1）
