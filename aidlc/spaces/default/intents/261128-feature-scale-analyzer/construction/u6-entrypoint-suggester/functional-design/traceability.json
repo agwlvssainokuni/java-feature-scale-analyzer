@@ -1,0 +1,13 @@
+{
+  "stage": "functional-design",
+  "unit": "u6-entrypoint-suggester",
+  "upstream_ids": [
+    "FR6.1"
+  ],
+  "coverage": [
+    {
+      "id": "FR6.1",
+      "status": "GAP"
+    }
+  ]
+}
