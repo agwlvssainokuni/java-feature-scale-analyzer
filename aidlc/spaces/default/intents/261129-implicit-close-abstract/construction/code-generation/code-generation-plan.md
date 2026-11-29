@@ -167,7 +167,7 @@
     - 3 つの README のコマンドとインストールの例に `feature-scale-analyzer-0.1.3.jar` が残らない。
     - 受け付ける拡張子の書き方が、エラーの文・説明・README・仕様書でそろっている（grep で確かめる）。
   - コミットする。
-- [ ] **Step 8：サンプルを計測し直し、0.1.3 と比べる**（FR7、NFR1）
+- [x] **Step 8：サンプルを計測し直し、0.1.3 と比べる**（FR7、NFR1）
   - 同梱の依存 JAR を `build/self-analysis-cp/` に取り出し直す。
   - 0.1.3 の JAR を `gh release download v0.1.3 --pattern '*.jar' --dir build/baseline` で落とす（下書きのリリースの添付。SHA-256 を `4cc7fbab…` と照らす）。
   - 同じ 0.1.4 のソースで、0.1.3 の JAR と 0.1.4 の JAR の両方で `samples/self-analysis/fsa.yaml` を計測する（`build/` の下に出力する）。
