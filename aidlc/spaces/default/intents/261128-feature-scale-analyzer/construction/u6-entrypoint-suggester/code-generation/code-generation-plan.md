@@ -94,7 +94,7 @@
 - [x] **Step 6：上書きしない書き出し**（BR3.2、NFR11.2〜NFR11.4、`security-design.md` 2）
   - `TemplateFileWriter`（`toAbsolutePath().normalize()`、NOFOLLOW_LINKS の確かめ、`.fsa-suggest-<乱数>.tmp` を `createFile`、`createLink`、`FileAlreadyExistsException` 以外の失敗は `CREATE_NEW` + NOFOLLOW_LINKS の直接書き、finally で一時ファイルを消す、書き込みの IOException は入力の誤り）と、差し替えの口 `FileOps`（package-private、本番は `Files`）。どちらの経路で書いたかを結果に持つ
   - テスト：既存のファイル、既存のファイルを指す記号リンク、宛先のない記号リンク、親のない相対パス、長いファイル名、正常に書いたときハードリンクの経路を通る、`createLink` の失敗の差し込みで直接書きに回り上書きしない、書き込みの失敗の差し込みで一時ファイルも出力先も残らない、POSIX で権限が `createFile` と同じ（記号リンクは作れない Windows だけ飛ばす。権限は Windows で飛ばす）
-- [ ] **Step 7：DefaultEntrypointSuggester**（WF2、C6）
+- [x] **Step 7：DefaultEntrypointSuggester**（WF2、C6）
   - 上を組み合わせ、`suggest` は候補をシグネチャの辞書順に、`writeTemplate` は TemplateWriter と TemplateFileWriter で書く
 - [ ] **Step 8：suggest-entrypoints コマンド**（BR4.1、E1、FR7.1、`logical-components.md`）
   - `SuggestEntrypointsCommand`（picocli。`--project-root`・`--output`（既定 `./entrypoints.yaml`）・`--config`・`--include-tests`・`--module`・`--exclude-module`・`--exclude`・`--lang`）。設定は u4 の `SettingsResolver`、流れは ProjectScanner → LineClassifier → StructureAnalyzer → EntrypointSuggester。出力先の確かめを解析の前に行う。表示（種類ごとの数、書いたファイル、解析できなかったファイルの数、候補なし）は Messages のキーで（日本語。英語は u5）。版は `ToolVersion` から取って `EntrypointSuggester.create` に渡す

@@ -42,4 +42,14 @@ public interface EntrypointSuggester {
      * @throws cherry.fsa.core.FsaInputException 出力先が既にある・親のディレクトリがない・書けないとき（終了コード 1）
      */
     void writeTemplate(List<EntrypointCandidate> candidates, Path output);
+
+    /**
+     * 既定の実装を作る。
+     *
+     * @param toolVersion ツールの版（ひな形の先頭のコメントに書く。英数字・{@code .}・{@code -} 以外を含めば書かない）。cli が ToolVersion から取って渡す
+     * @return 候補の抽出の部品
+     */
+    static EntrypointSuggester create(String toolVersion) {
+        return new DefaultEntrypointSuggester(new TemplateWriter(toolVersion), TemplateFileWriter.create());
+    }
 }
