@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "cherry.fsa"
-version = "0.1.0-SNAPSHOT"
+version = "0.1.0"
 
 java {
     toolchain {
@@ -142,6 +142,16 @@ tasks.check {
 
 springBoot {
     mainClass = "cherry.fsa.app.FsaApplication"
+}
+
+// 版だけを1行で出す（CI とリリースのワークフローが、JAR の名前とタグの版を比べるために使う。security-design 2）
+tasks.register("printVersion") {
+    group = "help"
+    description = "ビルドの版（project.version）だけを1行で出す。"
+    val toolVersion = project.version.toString()
+    doLast {
+        println(toolVersion)
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {

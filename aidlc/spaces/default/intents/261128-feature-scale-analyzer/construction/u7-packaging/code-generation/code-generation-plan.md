@@ -76,7 +76,7 @@
 
 ## Steps
 
-- [ ] **Step 1：版と小さな下準備**（NFR6.6、security-design 1・2）
+- [x] **Step 1：版と小さな下準備**（NFR6.6、security-design 1・2）
   - `build.gradle.kts` の `version` を `0.1.0` にし、`printVersion` のタスクを足す。`.gitattributes` に `NOTICE text eol=lf` を足す
   - `gradle/licenses/Apache-2.0.txt`（リポジトリの `LICENSE` と同じ本文）・`EPL-2.0.txt`・`MIT.txt` を置く。EPL-2.0 と MIT の本文は、同梱する jar の中のライセンスの本文（Logback の EPL-2.0、slf4j の MIT など）から写す（MIT は著作権の行を `<year> <copyright holders>` の形の公式の本文にする）。どこから写したかを各ファイルの先頭の行にコメントせず、コミットのメッセージと code-summary に書く
 - [ ] **Step 2：buildSrc（NOTICE の組み立ての純粋な関数とそのテスト）**（NFR6.2〜NFR6.5、security-design 1 の「試せる作り」）

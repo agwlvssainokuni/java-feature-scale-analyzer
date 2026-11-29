@@ -1,6 +1,9 @@
 # 3 つの OS で同じ内容になるよう、テキストの改行は LF に固定する（制約 C-07）
 * text=auto eol=lf
 
+# 生成した NOTICE とバイト列で比べるため、どの OS でも LF に固定する（NFR6.2）
+NOTICE text eol=lf
+
 # Windows のバッチファイルだけは CRLF
 *.bat text eol=crlf
 gradlew.bat text eol=crlf
