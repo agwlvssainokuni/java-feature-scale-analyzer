@@ -483,6 +483,74 @@ class IntermediateReadTest {
                 .anySatisfy(r -> assertThat(r).contains("files.jsonl にない"));
     }
 
+    /** 中間データのファイルの、指定した文字列を含む行だけを置き換える。 */
+    private void rewriteLine(String name, String marker, String from, String to) throws IOException {
+        List<String> lines = Files.readAllLines(file(name), StandardCharsets.UTF_8);
+        List<String> rewritten = new ArrayList<>();
+        int changed = 0;
+        for (String line : lines) {
+            if (line.contains(marker) && line.contains(from)) {
+                rewritten.add(line.replace(from, to));
+                changed++;
+            } else {
+                rewritten.add(line);
+            }
+        }
+        assertThat(changed).as(name + " の " + marker + " の行").isEqualTo(1);
+        Files.write(file(name), rewritten, StandardCharsets.UTF_8);
+    }
+
+    private static int lineOf(Path file, String marker) throws IOException {
+        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).contains(marker)) {
+                return i + 1;
+            }
+        }
+        throw new AssertionError(marker + " の行がありません");
+    }
+
+    @Test
+    void methodInMethodThatDoesNotAddUpToTheFileIsAnInputErrorOnTheFileLine() throws IOException {
+        // u5 のコードのレビューの R-02：壊れた中間データを按分の不整合（終了コード 2）と読ませない
+        rewriteLine(
+                "methods.jsonl", "a.web.TextUtil#format()", "\"inMethod\":{\"code\":2", "\"inMethod\":{\"code\":50");
+
+        List<InputProblem> problems = readFails().problems();
+
+        assertThat(problems).singleElement().satisfies(p -> {
+            assertThat(p.file()).isEqualTo(file("files.jsonl"));
+            assertThat(p.line()).isEqualTo(lineOf(file("files.jsonl"), "web/TextUtil.java"));
+            assertThat(p.item()).isEqualTo("inMethod");
+            assertThat(p.reason())
+                    .contains("web/TextUtil.java", "code 2・comment 0・blank 0", "code 50・comment 0・blank 0");
+        });
+    }
+
+    @Test
+    void fileWithoutMethodsMustHaveNoLinesInMethods() throws IOException {
+        rewriteLine("files.jsonl", "web/Broken.java", "\"inMethod\":{\"code\":0", "\"inMethod\":{\"code\":1");
+        rewriteLine("files.jsonl", "web/Broken.java", "\"totals\":{\"code\":3", "\"totals\":{\"code\":4");
+
+        assertThat(readFails().problems()).singleElement().satisfies(p -> {
+            assertThat(p.item()).isEqualTo("inMethod");
+            assertThat(p.reason()).contains("web/Broken.java", "code 0・comment 0・blank 0");
+        });
+    }
+
+    @Test
+    void brokenFileLineDoesNotCascadeToItsMethods() throws IOException {
+        // u5 のコードのレビューの R-01：files.jsonl の1行の誤りから、同じファイルのメソッドの誤りが連鎖して出ない
+        rewriteLine("files.jsonl", "web/Ctl.java", "\"totals\":{\"code\":8", "\"totals\":{\"code\":80");
+
+        List<InputProblem> problems = readFails().problems();
+
+        assertThat(problems).singleElement().satisfies(p -> {
+            assertThat(p.file()).isEqualTo(file("files.jsonl"));
+            assertThat(p.item()).isEqualTo("totals");
+        });
+    }
+
     @Test
     void atMostTwentyProblemsAreShown() throws IOException {
         for (int i = 0; i < 25; i++) {

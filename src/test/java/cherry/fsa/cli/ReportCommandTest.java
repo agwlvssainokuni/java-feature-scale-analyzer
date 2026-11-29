@@ -381,6 +381,27 @@ class ReportCommandTest {
     }
 
     @Test
+    void brokenMethodLinesInIntermediateDataExitOneInsteadOfReconciliationNg() throws IOException {
+        // u5 のコードのレビューの R-02：メソッドの inMethod を書き換えた中間データは、総量の整合 NG（2）ではなく入力の誤り（1）
+        Path methods = source.runDirectory().resolve("intermediate/methods.jsonl");
+        String original = Files.readString(methods);
+        String rewritten = original.lines()
+                .map(line -> line.contains("a.Ctl#place()")
+                        ? line.replace("\"inMethod\":{\"code\":9", "\"inMethod\":{\"code\":50")
+                        : line)
+                .collect(java.util.stream.Collectors.joining("\n", "", "\n"));
+        assertThat(rewritten).isNotEqualTo(original);
+        Files.writeString(methods, rewritten);
+
+        int code = run("report", "--run-dir", source.runDirectory().toString());
+
+        assertThat(code).isEqualTo(1);
+        assertThat(err.toString()).contains("files.jsonl", "inMethod", "a/Ctl.java");
+        assertThat(out.toString()).doesNotContain("総量の整合 NG");
+        assertThat(runs()).containsExactly(source.runDirectory());
+    }
+
+    @Test
     void failureWhileWritingResultsKeepsTheRunAndCanBeRetried() throws IOException {
         // FR7.2：予期しない内部エラーは終了コード 3。③で失敗しても中間データはそろっていて、report でやり直せる
         reportWriter = (model, formats, language, directory) -> {

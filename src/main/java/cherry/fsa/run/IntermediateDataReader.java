@@ -23,6 +23,7 @@ import cherry.fsa.core.Diagnostic;
 import cherry.fsa.core.DiagnosticKind;
 import cherry.fsa.core.FsaInputException;
 import cherry.fsa.core.FsaSchemaMismatchException;
+import cherry.fsa.core.LineCounts;
 import cherry.fsa.core.MethodSignature;
 import cherry.fsa.core.ParseStatus;
 import cherry.fsa.run.EffectiveSettings.Command;
@@ -40,6 +41,7 @@ import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -331,6 +333,15 @@ final class IntermediateDataReader {
         private final Set<MethodSignature> signatures = new TreeSet<>();
         private final Set<String> reachKeys = new HashSet<>();
 
+        /** files.jsonl で誤りにした行の relativePath（そのファイルのメソッドの誤りを連鎖して出さないため）。 */
+        private final Set<String> rejectedFilePaths = new HashSet<>();
+
+        /** files.jsonl の各ファイルの行番号と inMethod（メソッドの inMethod の和と比べるため）。 */
+        private final Map<String, FileInMethod> fileInMethods = new LinkedHashMap<>();
+
+        /** methods.jsonl のメソッドの inMethod の、ファイルごとの和。 */
+        private final Map<String, LineCounts> methodInMethodSums = new HashMap<>();
+
         Reading(Path directory, Problems problems) {
             this.directory = directory;
             this.problems = problems;
@@ -368,11 +379,12 @@ final class IntermediateDataReader {
                     file(IntermediateRecordWriter.FILES),
                     IntermediateRecords.FILE_FIELDS,
                     problems,
-                    IntermediateRecords::file,
+                    values -> rememberPathOnFailure(values, rejectedFilePaths, IntermediateRecords::file),
                     (r, line) -> {
                         if (!filePaths.add(r.relativePath())) {
                             throw new RecordException("relativePath", "relativePath が重なっています。");
                         }
+                        fileInMethods.put(r.relativePath(), new FileInMethod(line, r.inMethod()));
                         files.add(new AllocationInput.FileInput(
                                 r.relativePath(), r.parseStatus(), r.totals(), r.outsideMethod(), r.unattributed()));
                         if (r.parseStatus() == ParseStatus.UNPARSED) {
@@ -394,11 +406,16 @@ final class IntermediateDataReader {
                     IntermediateRecords::method,
                     (r, line) -> {
                         if (!filePaths.contains(r.relativePath())) {
+                            if (rejectedFilePaths.contains(r.relativePath())) {
+                                // そのファイルの files.jsonl の行を誤りとして示してあるので、連鎖した誤りは出さない
+                                return;
+                            }
                             throw new RecordException("relativePath", "files.jsonl にないファイルのメソッドです。");
                         }
                         if (!signatures.add(r.signature())) {
                             throw new RecordException("signature", "signature が重なっています。");
                         }
+                        methodInMethodSums.merge(r.relativePath(), r.inMethod(), LineCounts::plus);
                         methods.add(new AllocationInput.MethodInput(
                                 r.signature(),
                                 r.relativePath(),
@@ -407,6 +424,7 @@ final class IntermediateDataReader {
                                 r.implicitRole(),
                                 r.inMethod()));
                     });
+            checkInMethodSums();
             IntermediateRecordReader.forEach(
                     file(IntermediateRecordWriter.REACH),
                     IntermediateRecords.REACH_FIELDS,
@@ -450,6 +468,63 @@ final class IntermediateDataReader {
                             diagnostics.add(r.diagnostic());
                         }
                     });
+        }
+
+        /**
+         * files.jsonl の inMethod が、そのファイルのメソッドの inMethod の和と等しいことを確かめる。
+         *
+         * <p>違えば、壊れた中間データを按分の不整合（終了コード 2）と読ませないよう、入力の誤り（files.jsonl のその行）にする。
+         * files.jsonl・methods.jsonl の読み込みで既に誤りがあれば、和が欠けて連鎖した誤りになるので確かめない。
+         */
+        private void checkInMethodSums() {
+            if (!problems.isEmpty()) {
+                return;
+            }
+            for (Map.Entry<String, FileInMethod> entry : fileInMethods.entrySet()) {
+                LineCounts expected = entry.getValue().inMethod();
+                LineCounts sum = methodInMethodSums.getOrDefault(entry.getKey(), LineCounts.ZERO);
+                if (!sum.equals(expected)) {
+                    problems.add(
+                            file(IntermediateRecordWriter.FILES),
+                            entry.getValue().line(),
+                            "inMethod",
+                            "relativePath「" + entry.getKey() + "」の inMethod（" + describe(expected)
+                                    + "）が、methods.jsonl のこのファイルのメソッドの inMethod の和（" + describe(sum) + "）と違います。");
+                }
+            }
+        }
+
+        private static String describe(LineCounts counts) {
+            return "code " + counts.code() + "・comment " + counts.comment() + "・blank " + counts.blank();
+        }
+    }
+
+    /**
+     * files.jsonl の1ファイルの行番号と inMethod。
+     *
+     * @param line files.jsonl の行番号
+     * @param inMethod そのファイルのメソッドの中の行数
+     */
+    private record FileInMethod(int line, LineCounts inMethod) {}
+
+    /**
+     * レコードを作り、作れなかったときは、その行の relativePath を覚えてから誤りを投げ直す。
+     *
+     * @param values 項目の値
+     * @param rejectedPaths 誤りにした行の relativePath を足す入れ物
+     * @param factory レコードの作り方
+     * @param <T> レコードの型
+     * @return レコード
+     */
+    private static <T> T rememberPathOnFailure(
+            Map<String, Object> values, Set<String> rejectedPaths, IntermediateRecordReader.RecordFactory<T> factory) {
+        try {
+            return factory.create(values);
+        } catch (RecordException e) {
+            if (values.get("relativePath") instanceof String path) {
+                rejectedPaths.add(path);
+            }
+            throw e;
         }
     }
 
