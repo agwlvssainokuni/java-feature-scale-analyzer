@@ -90,7 +90,7 @@
 - [x] **Step 4：型の階層と上書きの判定（callgraph）**（BR4.1〜BR4.3、FR3.4、`ResolutionCache`）
   - `TypeHierarchy`（子の型を推移的に、型引数の当てはめ、raw のときの扱い、受け継いだ実装、default メソッド、広げないもの）、`ResolutionCache`（メソッドの宣言 → 実装の一覧、型 → 子の型）
   - テスト：`PaymentService` の実装2つ、具象クラスの上書き、`Handler<T>#handle(T)` を `handle(Order)` で実装、親から受け継いだ実装でインターフェースを満たす、final・static・private・super.m()、実装がないときの NO_IMPLEMENTATION、ラムダと無名クラスだけが実装のとき未解決にしない
-- [ ] **Step 5：呼び出しの式の収集と呼び出し元（callgraph）**（BR2・BR3、FR3.2・FR3.3、NFR9.8）
+- [x] **Step 5：呼び出しの式の収集と呼び出し元（callgraph）**（BR2・BR3、FR3.2・FR3.3、NFR9.8）
   - `CallSiteCollector`（`Node.walk(TreeTraversal.PREORDER)` で再帰を使わずに走査、u2 の専用スレッドの上で）、`SyntheticMethods`（`<init>()`・`<clinit>()`）。ラムダ・無名・ローカルクラスは囲むメソッド、初期化は各コンストラクタ（this(...) へ渡すものを除く）、static の初期化は `<clinit>()`、暗黙の super()（親がソースにないときは記録しない）、メソッド参照。CallSite は (callSiteId, caller, callee)、UnresolvedCall は (callSiteId, caller) で一意
   - テスト：FR3.2 の受け入れ基準（2か所・行つき）、FR3.3 の受け入れ基準2つ、初期化と複数のコンストラクタ、`<clinit>`、Q3 の暗黙の super() と Object、30,000 項の連結式で止まらない
 - [ ] **Step 6：解決と未解決、差し込み口、新しいグラフ作りの実装（callgraph）**（BR1.2・BR5.1・BR6・BR9.1、FR3.5・FR3.6・FR3.11）
