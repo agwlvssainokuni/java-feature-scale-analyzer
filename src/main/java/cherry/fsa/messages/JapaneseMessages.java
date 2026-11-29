@@ -15,10 +15,8 @@
  */
 package cherry.fsa.messages;
 
-import java.text.MessageFormat;
 import java.util.Collections;
 import java.util.EnumMap;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -28,7 +26,8 @@ import java.util.Map;
  */
 final class JapaneseMessages implements Messages {
 
-    private static final Map<MessageKey, String> TEXTS = createTexts();
+    /** 鍵ごとの日本語の文言。 */
+    static final Map<MessageKey, String> TEXTS = createTexts();
 
     private static Map<MessageKey, String> createTexts() {
         Map<MessageKey, String> texts = new EnumMap<>(MessageKey.class);
@@ -150,17 +149,13 @@ final class JapaneseMessages implements Messages {
     @Override
     public String text(MessageKey key, Language language, Object... args) {
         if (language != Language.JA) {
-            throw new IllegalStateException("language not supported in u1: " + language);
+            throw new IllegalStateException("JapaneseMessages has Japanese texts only: " + language);
         }
         String pattern = TEXTS.get(key);
         if (pattern == null) {
             throw new IllegalStateException("no message for key " + key);
         }
-        Object[] values = new Object[args.length];
-        for (int i = 0; i < args.length; i++) {
-            values[i] = args[i] instanceof Number || args[i] == null ? String.valueOf(args[i]) : args[i];
-        }
-        return new MessageFormat(pattern, Locale.JAPANESE).format(values);
+        return DefaultMessages.format(pattern, language, args);
     }
 
     /** 文言のある鍵（テストで全鍵を確かめるため）。 */

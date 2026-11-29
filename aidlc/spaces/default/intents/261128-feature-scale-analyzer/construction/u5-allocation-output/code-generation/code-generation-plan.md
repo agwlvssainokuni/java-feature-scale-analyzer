@@ -98,7 +98,7 @@
 - [x] **Step 7：Markdown のレポートの6節（ReportWriter）**（BR8.3、FR5.5、Q3）
   - `MarkdownReportWriter` を6節に広げる（総量の整合、機能別の規模と内訳、基盤・共通枠の規則ごと、3つの枠、要確認（理由ごとに 50 件と「ほかに N 件」、解析不可は全件）、算出方法（設定と出どころ・元の実行 ID・csv の ' の扱い））。`MarkdownText`（`|` と改行を逃がし、DisplayText）
   - テスト：6節の見出し、50 件の上限、表を壊さない値、丸めの注記の文
-- [ ] **Step 8：英語の文言（Messages）**（BR10.1、FR5.5・FR5.6）
+- [x] **Step 8：英語の文言（Messages）**（BR10.1、FR5.5・FR5.6）
   - `EnglishMessages`（すべての MessageKey。u6 の SUGGEST_* を含む）、`DefaultMessages`（欠けたら日本語に戻して MESSAGE_FALLBACK を1回）
   - テスト：すべての鍵に日本語と英語がある、欠けたときの戻し方
 - [ ] **Step 9：コマンド（Cli）**（BR6・BR9、FR4.9・FR5.6・FR7.1・FR7.2、E1）

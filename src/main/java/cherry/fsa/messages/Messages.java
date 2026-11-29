@@ -15,7 +15,9 @@
  */
 package cherry.fsa.messages;
 
-/** 表示とレポートの文言（C5、BR9.4）。 */
+import java.util.List;
+
+/** 表示とレポートの文言（C5、u1 の BR9.4、u5 の BR10.1）。 */
 public interface Messages {
 
     /**
@@ -30,11 +32,20 @@ public interface Messages {
     String text(MessageKey key, Language language, Object... args);
 
     /**
-     * u1 の既定の実装（日本語だけ）を作る。
+     * 英語の文言が欠けていて日本語に戻した鍵（u5、BR10.1。一度ずつ、起きた順）。Cli が MESSAGE_FALLBACK の診断にする。
+     *
+     * @return 日本語に戻した鍵（なければ空）
+     */
+    default List<MessageKey> fallbackKeys() {
+        return List.of();
+    }
+
+    /**
+     * 既定の実装（日本語と英語。--lang で選ぶ）を作る。
      *
      * @return 文言の部品
      */
     static Messages create() {
-        return new JapaneseMessages();
+        return new DefaultMessages(JapaneseMessages.TEXTS, EnglishMessages.TEXTS);
     }
 }

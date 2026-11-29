@@ -15,8 +15,36 @@
  */
 package cherry.fsa.messages;
 
-/** 表示とレポートの言語。u1 は日本語だけ（英語は u5）。 */
+import java.util.Locale;
+
+/** 表示とレポートの言語（E1 の --lang。u5 で英語を足した）。 */
 public enum Language {
     /** 日本語。 */
-    JA
+    JA,
+    /** 英語（u5）。 */
+    EN;
+
+    /**
+     * --lang の値（{@code ja} か {@code en}）から言語を選ぶ。
+     *
+     * @param code 言語の値（設定の確かめで ja・en だけに絞ったもの）
+     * @return 言語
+     * @throws IllegalArgumentException ja でも en でもないとき
+     */
+    public static Language of(String code) {
+        return switch (code) {
+            case "ja" -> JA;
+            case "en" -> EN;
+            default -> throw new IllegalArgumentException("unknown language: " + code);
+        };
+    }
+
+    /**
+     * --lang の値。
+     *
+     * @return {@code ja} か {@code en}
+     */
+    public String code() {
+        return name().toLowerCase(Locale.ROOT);
+    }
 }
