@@ -300,7 +300,7 @@ BUCKET,,UNATTRIBUTED,,src/main/java/demo/Calc.java,,,0,1,0,UNATTRIBUTED
 | ラムダの型の推論の限界 | ラムダの引数の型を型の解決の部品が推論できず、その中の呼び出しが未解決になり、呼び出し先へ辺がない | `PlatformMatcher#packageOf(java.lang.String)`・`simpleName(...)`（`RESOLVER_ERROR`）、`IntermediateData$UnparsedFile#<init>(...)`（`NOT_IN_SOURCE`） | `unresolved.jsonl` で呼び出し元と式を確かめる。必要なら呼び出し先を機能の起点に足す |
 | ライブラリから呼ばれるメソッド | 呼び出しがライブラリ（JDK を含む）の中にあり、ソースにない | `DefaultAllocationEngine$RatioKey#compareTo(...)`（`TreeMap` が呼ぶ）。サンプルの基盤の定義にある JavaParser・Jackson・SnakeYAML の差し込み口 | クラス単位の基盤の規則にするか、機能の起点に足す |
 | DI の組み立てのメソッド・コンストラクタ | フレームワーク（Spring など）が呼ぶので、ソースの中に呼び出し元がない | サンプルでは `FsaConfiguration` の `@Bean` のメソッドを起点に入れて避けている（[サンプルの README](../samples/self-analysis/README.md)） | 組み立てのメソッドを、使う機能の起点に足す |
-| メソッドのないファイル・どのメソッドにも届かないファイル | メソッド外の行の比率の元がないか、すべて UNREACHED（[3.5](#35-メソッド外の行の分け方)） | 定数だけの enum（`core/Bucket.java` など）。サンプルではファイル単位の規則 `core-model` で PLATFORM にしている | 使われているならファイル単位の基盤の規則にする（クラス単位の規則ではメソッド外の行は残る） |
+| メソッドのないファイル・どのメソッドにも届かないファイル | メソッド外の行の比率の元がないか、すべて UNREACHED（[3.5](#35-メソッド外の行の分け方)） | 定数だけの enum。サンプルでは `report/Format.java`・`suggest/TriggerKind.java`（各 7 行）が UNREACHED に残っている（`core/Bucket.java` などはファイル単位の規則 `core-model` で PLATFORM）。抽象メソッドだけのインターフェース（`cli/VerboseLogging.java` など）も同じ | 使われているならファイル単位の基盤の規則にする（クラス単位の規則ではメソッド外の行は残る） |
 | `Object` の型でしか呼ばれない上書き | 受け手の型が `Object` の呼び出しは、ソースの上書き（`toString`・`equals`・`hashCode` など）へ広げない | — | 必要なら起点に足すか、メソッド単位の基盤の規則にする |
 
 確かめ方：
