@@ -14,5 +14,13 @@
     "scope": "security-patch",
     "status": "complete",
     "request": "99ecc95a"
+  },
+  {
+    "uuid": "01a22605-9801-7385-8faf-dd384097c4ad",
+    "slug": "symbol-resolver-fix",
+    "dirName": "261129-symbol-resolver-fix",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "d1115c84"
   }
 ]

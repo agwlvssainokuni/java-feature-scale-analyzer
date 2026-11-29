@@ -1,0 +1,7 @@
+- 2026-11-29T00:00 developer（単独）：既存の codekb（STALE、full、guava-cve-fix）の 9 つの記録と Scope of Analysis を読んだ。焦点の走査を始める（structure・callgraph・reach・run・scan・suggest、callgraph と structure のテスト）。
+- 2026-11-29T00:10 CompilationUnit を作るのは `JavaParserStructureAnalyzer.analyze`（97〜98 行の `new JavaParser(new ParserConfiguration().setLanguageLevel(JAVA_25))`、311 行の `parser.parse(text)`）の 1 か所だけ。SymbolResolver は設定しない。読み直しや別のキャッシュはない。
+- 2026-11-29T00:20 callgraph は `JavaParserFacade.get(root)` を直接使い、構文木に SymbolResolver を入れない（`TypeResolution` の Javadoc、ArchUnit が `JavaSymbolSolver.inject` を禁じる）。symbol-solver 3.28.2 の中で `Node.getSymbolResolver()` を使う経路（record の暗黙の読み出しメソッド・成分のフィールド・正準コンストラクタ・`RecordDeclarationContext.fieldsExposedToChild`、`MethodCallExprContext` の多相の引数の推論、`JavaParserTypeAdapter.containerType` など）で IllegalStateException になることを javap で確かめた。
+- 2026-11-29T00:30 自己解析の unresolved.jsonl：2,896 件のうち RESOLVER_ERROR 2,261 件。例は record の読み出し（`feature.featureId()`）、record の compact constructor の中の `Objects.requireNonNull(runId, ...)`、それを引数に持つ呼び出し。テストには record の読み出しの呼び出しを確かめるものがない。
+- 2026-11-29T15:49 引き継ぎ（developer-scan.md）と 9 つの候補を staging に書いた。fingerprint 8d970fc0074bbd24a42fdf3f472b555c6201748c、--check は VALID、staged は 9 つ。compare は NARROWER（前回の ./ と 16 部品の深い範囲を浅い範囲へ移した。STALE の焦点の走査の規則どおり）。
+- 2026-11-29T15:49 注記：先の 3 つの項目の時刻（00:00〜00:30）は書いたときの目安で、実際の時刻ではない。
+- 2026-11-29T15:49 訂正：時刻が目安なのは先の 4 つの項目（00:00・00:10・00:20・00:30）。

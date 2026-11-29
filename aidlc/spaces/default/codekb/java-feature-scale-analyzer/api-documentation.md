@@ -23,7 +23,7 @@ HTTP・gRPC・データベース・メッセージングの API はありませ�
 | `--module` / `--exclude-module <module>` | 対象 / 外すモジュール（くり返し可） |
 | `--exclude <glob>` | 外すパターン（既定の `**/build/**`・`**/target/**` に足す） |
 | `--classpath <paths>` | 依存 JAR かそのディレクトリ（OS のパスの区切り） |
-| `--verbose` | 詳しいログを標準エラーへ |
+| `--verbose` | 詳しいログを標準エラーへ（型の解決の失敗の理由も `type resolution failed at ...`・`argument type unknown: ...` として出る） |
 
 ### `fsa report`
 
@@ -46,11 +46,14 @@ HTTP・gRPC・データベース・メッセージングの API はありませ�
 
 - **入力**：エントリポイント定義（E2、YAML / JSON）、基盤コード定義（E3、YAML / JSON / CSV）、設定ファイル（E4、YAML）。`definition.SafeDocuments` が位置つきの木として読み、項目の表に照らして確かめる（多態の型の扱いは ArchUnit で禁止）。
 - **出力**：実行のディレクトリ `<出力先>/<実行ID>/`（既存は上書きしない）。`report.md`（6 節）、`result/features.*`・`buckets.*`・`shares.*`、`result/reconciliation.json`（常に）、`result/result.json`（`json` のとき）、`intermediate/`（JSON Lines、`run.json`・`diagnostics.jsonl`）。csv は UTF-8（BOM なし）・LF・RFC 4180 で、式として読まれうる値の先頭に `'` を付ける。
+- **未解決の呼び出し**：`intermediate/unresolved.jsonl` の 1 行が `callgraph.UnresolvedCall` の 1 件（`callSiteId`・`caller`・`expressionText`・`reason`・`relativePath`・`line`）。`reason` は `NOT_IN_SOURCE`・`NOT_SUPPORTED_YET`・`AMBIGUOUS`・`RECEIVER_UNKNOWN`・`NO_IMPLEMENTATION`・`DYNAMIC`・`RESOLVER_ERROR`（`UnresolvedCall.Reason`）。`RESOLVER_ERROR` は「型の解決の部品そのものが失敗した」ことを表す（`UnsolvedSymbolException` 以外の例外、または部品の中の深い再帰）。
 
 ## 内部の契約（部品のインターフェース）
 
 `ProjectScanner`・`LineClassifier`・`StructureAnalyzer`・`CallGraphBuilder`（と差し込み口 `CallEdgeContributor`）・`ReachabilityAnalyzer`・`DefinitionLoader`・`AllocationEngine`・`RunStore`・`ReportWriter`・`Messages`・`EntrypointSuggester`。どれが何を受け取り返すかは `component-inventory.md` を参照。
 
+`StructureAnalyzer` と `CallGraphBuilder` の間は、`StructureResult` が持つ `ParsedSources` で構文木（CompilationUnit）を受け渡します。この構文木は SymbolResolver を持たない構成で作られている、という前提が暗黙の契約になっています（`callgraph` は `JavaParserFacade` を直接使い、構文木の `resolve()` には頼らない設計。ただし JavaParser の部品の中には頼る経路があり、不具合の原因になっている。`code-quality-assessment.md`）。
+
 ## ビルドの公開タスク（メンテナー向け）
 
-`./gradlew check`（すべての確かめ）、`bootJar`（`build/libs/feature-scale-analyzer-<版>.jar`）、`generateNotice`（`build/generated/notice/NOTICE`）、`checkNotice`、`checkRuntimeDependencyAllowlist`、`bootJarTest`、`printVersion`。関係は `architecture.md` の 2 つ目の図を参照。
+`./gradlew check`（すべての確かめ）、`bootJar`（`build/libs/feature-scale-analyzer-<版>.jar`）、`generateNotice`（`build/generated/notice/NOTICE`）、`checkNotice`、`checkRuntimeDependencyAllowlist`、`bootJarTest`、`printVersion`。関係は `architecture.md` の 3 つ目の図を参照。

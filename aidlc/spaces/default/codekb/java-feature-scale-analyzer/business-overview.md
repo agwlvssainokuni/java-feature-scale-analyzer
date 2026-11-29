@@ -29,6 +29,11 @@ Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.0）は、Java のプ�
 - 解析対象のコードを読み込んだり動かしたりしない（依存 JAR はクラスファイルのバイト列として読むだけ）。
 - Apache License 2.0 で公開し、同梱するライブラリは Apache-2.0 と互換のライセンス（Apache-2.0・EPL-2.0・MIT）に限る。同梱物の一覧・ライセンス・告知は、許可した一覧と NOTICE で管理する（`dependencies.md` 参照）。
 
+## 結果の信頼性に関わる既知の不具合（intent symbol-resolver-fix）
+
+このツール自身のリポジトリを解析すると、未解決の呼び出しが 2,896 件（うち `RESOLVER_ERROR` 2,261 件）になり、全体の行の約 62% が「未到達」の枠に入ります。record の読み出し（`file.relativePath()` など）や JDK の呼び出し（`Objects.requireNonNull(...)` など）の型の解決が系統的に失敗し、機能からの到達が途中で切れるためです。機能ごとの規模が小さく、未到達の枠が大きく出るので、record を多く使うプロジェクトでは結果をそのまま信頼できません。原因と直し方の候補は `code-quality-assessment.md` に一度だけまとめています。
+
 ## この記録を作った作業との関係
 
-この記録は intent `guava-cve-fix`（scope `security-patch`）の Reverse Engineering で作りました。同梱している guava 33.6.0-jre の脆弱性（GHSA-xxph-c9ww-hj94）への対策で、依存の解決と同梱物の管理の仕組みが中心になります。その経路は `dependencies.md` に一度だけまとめています。
+- 最初の全体の記録は intent `guava-cve-fix`（scope `security-patch`）の Reverse Engineering で作りました。同梱している guava の脆弱性（GHSA-xxph-c9ww-hj94）への対策で、依存の解決と同梱物の管理の仕組みが中心でした（`dependencies.md`）。その対策は済んでいます（guava 33.7.2-jre）。
+- この版は intent `symbol-resolver-fix`（scope `bugfix`）の焦点の走査で、構造の解析（`cherry.fsa.structure`）と呼び出しの解決（`cherry.fsa.callgraph`）を読み直して足しました。そのほかの部分は前回の記録を引き継いでいます（`reverse-engineering-timestamp.md` の範囲を参照）。

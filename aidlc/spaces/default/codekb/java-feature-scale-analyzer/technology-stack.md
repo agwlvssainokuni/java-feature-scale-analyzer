@@ -6,7 +6,7 @@
 |---|---|---|
 | Java | 25（toolchain・`options.release = 25`） | `build.gradle.kts` |
 | Kotlin（buildSrc、`kotlin-dsl`） | Gradle に同梱のもの | `buildSrc/build.gradle.kts` |
-| Gradle | 9.9.0（Wrapper、Kotlin DSL） | `gradle/wrapper/gradle-wrapper.properties` |
+| Gradle | 9.9.2（Wrapper、Kotlin DSL。intent guava-cve-fix で 9.9.0 から上げ、配布物の SHA-256 を固定） | `gradle/wrapper/gradle-wrapper.properties` |
 | CI の JDK | Temurin 25 | `.github/workflows/*.yml` |
 
 ## 配布物に含まれるもの（実行時）
@@ -18,16 +18,22 @@
 | Spring Boot（`spring-boot-starter`、BOM `spring-boot-dependencies`） | 4.2.0 | 起動と DI（Web なし） |
 | picocli ／ picocli-spring-boot-starter | 4.7.7 | CLI |
 | JavaParser core | 3.28.2 | 構文解析（Java 25） |
-| JavaParser symbol-solver-core | 3.28.2 | 型の解決（推移的に guava 33.6.0-jre・javassist 3.31.0-GA・checker-qual 3.55.1） |
+| JavaParser symbol-solver-core | 3.28.2 | 型の解決（推移的に guava・javassist 3.31.0-GA・checker-qual 3.55.1。guava は constraints で 33.7.2-jre） |
 | Jackson 3 databind ／ dataformat-yaml ／ dataformat-csv（`tools.jackson`） | 3.1.8（BOM） | 定義ファイル・中間データ・出力 |
 | Logback ／ SLF4J（starter-logging 経由） | 1.6.6 ／ 2.0.20（BOM） | 標準エラーだけのログ（既定は出さない） |
 | Spring Boot loader | 4.2.0 | 実行可能 JAR の起動の部品（JAR の根） |
+
+### JavaParser symbol-solver の使い方と限界（intent symbol-resolver-fix）
+
+- 使い方：`JavaParserFacade.get(CombinedTypeSolver)` を直接呼び、構文木（CompilationUnit）には `JavaSymbolSolver` を入れない（`ParserConfiguration.setSymbolResolver` も `JavaSymbolSolver.inject` も使わない）。
+- 限界：3.28.2 の部品の一部は TypeSolver を受け取らず、構文木の `Node.resolve()`・`Type.resolve()`・`Expression.calculateResolvedType()` を呼びます。これらは CompilationUnit の `SYMBOL_RESOLVER_KEY` を探し、なければ `IllegalStateException: Symbol resolution not configured ...` を投げます。クラスファイルで確かめた経路：record の暗黙の読み出し（`JavaParserRecordDeclaration$ImplicitGetterMethod` の `getReturnType`・`declaringType`）、成分のフィールド（`JavaParserRecordDeclaration$2.getType`）、正準コンストラクタ（`CanonicalRecordConstructor`）、`RecordDeclarationContext`・`ClassOrInterfaceDeclarationContext` の `fieldsExposedToChild`、`MethodCallExprContext` の多相の引数の推論、`TypeExtractor` のラムダ・メソッド参照、`LambdaExprContext.solveSymbolAsValue`、`JavaParserTypeAdapter` の `containerType`・`getDeclaredAnnotations`。つまり record の解決は、構文木に SymbolResolver があることを前提にしています。
 
 ## ビルドの時だけ使うもの（配布物に含まれない）
 
 | 道具 | 版 | 用途 |
 |---|---|---|
 | Spring Boot Gradle プラグイン | 4.2.0 | `bootJar` |
+| commons-lang3（ビルドスクリプトのクラスパス） | 3.21.0（`buildscript` の constraints。Spring Boot の Gradle プラグインが commons-compress 経由で持ち込む。GHSA-j288-q9x7-2f5v の対策） | — |
 | Spotless | 8.12.0 | 整形の確かめとライセンスヘッダー |
 | palantir-java-format | 2.103.0 | Java の整形 |
 | Error Prone（`error_prone_core`） ／ プラグイン `net.ltgt.errorprone` | 2.53.0 ／ 5.2.0 | コンパイル時の静的解析（違反で失敗） |
@@ -47,4 +53,5 @@
 
 - 版は `gradle/libs.versions.toml` にまとめる。Spring Boot の BOM が管理するもの（Jackson・Logback・SLF4J・JUnit・AssertJ など）は版を書かない。
 - `buildSrc` も同じ Version Catalog を読む（`buildSrc/settings.gradle.kts`）。
-- **guava は Version Catalog にも BOM にもない**。版は JavaParser の親 pom（javaparser-parent 3.28.2）の dependencyManagement が 33.6.0-jre に決める。
+- guava は intent guava-cve-fix から Version Catalog（`guava = "33.7.2-jre"`）にあり、`build.gradle.kts` の `dependencies { constraints { implementation(libs.guava) } }` で推移的な版を上げる（JavaParser の宣言は変えない）。それより前は javaparser-parent 3.28.2 の dependencyManagement が 33.6.0-jre に決めていた。
+- commons-lang3 も Version Catalog にあり（`commons-lang3 = "3.21.0"`）、`buildscript { dependencies { constraints { classpath(...) } } }` でビルドの時だけ使う。
