@@ -3095,3 +3095,21 @@
 **Agent**: aidlc-pipeline-deploy-agent
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T09:33:52Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-execution/deployment-execution-questions.md
+**Context**: operation > deployment-execution > deployment-execution-questions.md
+
+---
+
+## Error Logged
+**Timestamp**: 2026-11-29T09:33:56Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-log
+**Command**: aidlc-log engine log answer --stage deployment-execution --questions-file aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-execution/deployment-execution-questions.md --details Q1: A（Deployment Pipeline の Q1 の答えに含まれる） --message 225559ff
+**Error**: Cannot record this answer: message 225559ff arrived before the last approval or decision (2026-11-29T09:33:39Z), so it is spent. Only a message the person sent after it can answer this question.
+
+---
