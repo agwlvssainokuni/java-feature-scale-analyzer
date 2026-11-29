@@ -143,9 +143,12 @@
 
 
 
+
+
+
 - **Active Unit**: u5-allocation-output
 
-- **Unit Stage**: functional-design
+- **Unit Stage**: nfr-requirements
 
 - **Unit State**: in-progress
 
@@ -209,7 +212,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-29T02:11:49Z
+- **Last Updated**: 2026-11-29T02:20:57Z
 
 - **Construction Autonomy Mode**: autonomous
 

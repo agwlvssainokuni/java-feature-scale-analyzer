@@ -1,0 +1,9 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u5-allocation-output",
+  "upstream_ids": ["NFR1","NFR3"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "security-requirements.md 1（NFR1.4・NFR1.5・NFR1.6）、tech-stack-decisions.md の分数と流して書く" },
+    { "id": "NFR3", "status": "OK", "target": "security-requirements.md 2（NFR3.2・NFR3.3）" }
+  ]
+}
