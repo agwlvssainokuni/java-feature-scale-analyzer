@@ -91,7 +91,7 @@
 - [x] **Step 5：ひな形の YAML**（BR3.1・BR3.3、NFR11.1、`security-design.md` 1）
   - `TemplateWriter`（`ObjectNode` の木、`MINIMIZE_QUOTES` 無効の明示・`WRITE_DOC_START_MARKER` 無効・`SPLIT_LINES` 無効、`\r\n`・`\r` を `\n` に、先頭のコメントに版（英数字・.・- だけ）、候補なしの空のひな形）
   - テスト：出力を u4 の `DefinitionLoader.loadEntrypoints` で読み戻して同じ値、YAML の記号・改行・制御文字・`yes`・`null`・150 文字を超える値、`---`・`\r`・折り返しがない、同じ入力で同じバイト列、空のひな形
-- [ ] **Step 6：上書きしない書き出し**（BR3.2、NFR11.2〜NFR11.4、`security-design.md` 2）
+- [x] **Step 6：上書きしない書き出し**（BR3.2、NFR11.2〜NFR11.4、`security-design.md` 2）
   - `TemplateFileWriter`（`toAbsolutePath().normalize()`、NOFOLLOW_LINKS の確かめ、`.fsa-suggest-<乱数>.tmp` を `createFile`、`createLink`、`FileAlreadyExistsException` 以外の失敗は `CREATE_NEW` + NOFOLLOW_LINKS の直接書き、finally で一時ファイルを消す、書き込みの IOException は入力の誤り）と、差し替えの口 `FileOps`（package-private、本番は `Files`）。どちらの経路で書いたかを結果に持つ
   - テスト：既存のファイル、既存のファイルを指す記号リンク、宛先のない記号リンク、親のない相対パス、長いファイル名、正常に書いたときハードリンクの経路を通る、`createLink` の失敗の差し込みで直接書きに回り上書きしない、書き込みの失敗の差し込みで一時ファイルも出力先も残らない、POSIX で権限が `createFile` と同じ（記号リンクは作れない Windows だけ飛ばす。権限は Windows で飛ばす）
 - [ ] **Step 7：DefaultEntrypointSuggester**（WF2、C6）
