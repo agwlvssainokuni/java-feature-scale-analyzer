@@ -73,6 +73,8 @@ class ArchitectureRulesTest {
         map.put("run", Set.of("core"));
         map.put("messages", Set.of());
         map.put("report", Set.of("core", "allocation", "messages"));
+        // u6：EntrypointSuggester は StructureResult（とそれが参照する SourceFile）と CoreModel だけを使う（ADR-006、NFR8）
+        map.put("suggest", Set.of("core", "structure", "scan"));
         return map;
     }
 
