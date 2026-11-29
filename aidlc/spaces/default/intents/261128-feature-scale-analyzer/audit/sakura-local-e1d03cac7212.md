@@ -22433,3 +22433,517 @@
 **Options**: ["Approve Plan","Request Changes","I'll edit the files"]
 
 ---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-29T01:46:54Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T01:46:56Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Agent
+**Details**: dispatch of aidlc-developer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:47:04Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: aa2a5585df0074960
+**Message**: 続けて
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:50:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:52:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:53:45Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:56:06Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:57:24Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:59:38Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:00:33Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:03:26Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:06:22Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:06:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T02:07:42Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T02:07:42Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: a8d10f6f247ac9965
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:08:05Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/traceability.json
+**Context**: construction > u6-entrypoint-suggester > code-generation > traceability.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:08:08Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/source-manifest.json
+**Context**: construction > u6-entrypoint-suggester > code-generation > source-manifest.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:08:22Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-summary.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-summary.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:08:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: 795de3d2
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:08:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: 795de3d2
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:08:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: 14aea1ac
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:08:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: 14aea1ac
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/unit-test-instructions.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:08:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0065715f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:08:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0065715f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-summary.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:08:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: 148215c3
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:08:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: 148215c3
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/traceability.json
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:08:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5a4b0c4b
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:08:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5a4b0c4b
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/traceability.json
+**Duration ms**: 86
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T02:08:29Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u3-call-graph
+**Checkpoint**: review-receipt
+**Changed**: src/main/java/cherry/fsa/app/FsaConfiguration.java, src/main/java/cherry/fsa/cli/AnalyzeCommand.java, src/test/java/cherry/fsa/ArchitectureRulesTest.java, src/test/java/cherry/fsa/app/SuggestEndToEndTest.java, src/test/java/cherry/fsa/cli/AnalyzeCommandTest.java, src/test/java/cherry/fsa/cli/SuggestEntrypointsCommandTest.java, src/test/java/cherry/fsa/suggest/CandidateFinderTest.java, src/test/java/cherry/fsa/suggest/DefaultEntrypointSuggesterTest.java, src/test/java/cherry/fsa/suggest/FeatureIdNamerTest.java, src/test/java/cherry/fsa/suggest/MappingDescriberTest.java (and 3 more)
+**Recorded**: sha256:341c69fc3ccdd7ef27e7ddf8f391d372df265f32b5be647114a7e87c740373c7
+**Current**: sha256:b710efb39380e4bf69c2fbe894fa92a4a99a525a0b8d6e5c3e25192a8578c243
+**Details**: src/main/java/cherry/fsa/app/FsaConfiguration.java, src/main/java/cherry/fsa/cli/AnalyzeCommand.java, src/test/java/cherry/fsa/ArchitectureRulesTest.java, src/test/java/cherry/fsa/app/SuggestEndToEndTest.java, src/test/java/cherry/fsa/cli/AnalyzeCommandTest.java, src/test/java/cherry/fsa/cli/SuggestEntrypointsCommandTest.java, src/test/java/cherry/fsa/suggest/CandidateFinderTest.java, src/test/java/cherry/fsa/suggest/DefaultEntrypointSuggesterTest.java, src/test/java/cherry/fsa/suggest/FeatureIdNamerTest.java, src/test/java/cherry/fsa/suggest/MappingDescriberTest.java (and 3 more) changed after the call graph Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T02:08:29Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u4-inputs
+**Checkpoint**: review-receipt
+**Changed**: src/main/java/cherry/fsa/messages/JapaneseMessages.java, src/main/java/cherry/fsa/messages/MessageKey.java
+**Recorded**: sha256:79d8f35deb45093beeac27b3929e2740cabab9af61c9a877367756340dffd976
+**Current**: sha256:008b14679a19134770a1ca2a671d1d07f6cb713dd55e69ea6b24e1fe6d34c59a
+**Details**: src/main/java/cherry/fsa/messages/JapaneseMessages.java, src/main/java/cherry/fsa/messages/MessageKey.java changed after the inputs Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T02:08:29Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-walking-skeleton
+**Checkpoint**: review-receipt
+**Changed**: src/main/java/cherry/fsa/cli/FsaCommand.java, src/main/java/cherry/fsa/cli/SuggestEntrypointsCommand.java, src/main/java/cherry/fsa/definition/YamlDefinitionLoader.java, src/main/java/cherry/fsa/suggest/AnnotationCatalog.java, src/main/java/cherry/fsa/suggest/CandidateFinder.java, src/main/java/cherry/fsa/suggest/DefaultEntrypointSuggester.java, src/main/java/cherry/fsa/suggest/EntrypointCandidate.java, src/main/java/cherry/fsa/suggest/EntrypointSuggester.java, src/main/java/cherry/fsa/suggest/FeatureIdNamer.java, src/main/java/cherry/fsa/suggest/FileOps.java (and 4 more)
+**Recorded**: sha256:49ebb18935b6b9f2c8f51594a0fa78d94b0bed787d7f8f30bf50137f344b29bc
+**Current**: sha256:8ec7d18624c9732be94ca7e0b85db745f4d6fed23bacf46b68c2b3d261730df9
+**Details**: src/main/java/cherry/fsa/cli/FsaCommand.java, src/main/java/cherry/fsa/cli/SuggestEntrypointsCommand.java, src/main/java/cherry/fsa/definition/YamlDefinitionLoader.java, src/main/java/cherry/fsa/suggest/AnnotationCatalog.java, src/main/java/cherry/fsa/suggest/CandidateFinder.java, src/main/java/cherry/fsa/suggest/DefaultEntrypointSuggester.java, src/main/java/cherry/fsa/suggest/EntrypointCandidate.java, src/main/java/cherry/fsa/suggest/EntrypointSuggester.java, src/main/java/cherry/fsa/suggest/FeatureIdNamer.java, src/main/java/cherry/fsa/suggest/FileOps.java (and 4 more) changed after the walking skeleton Unit was reviewed; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-29T02:08:29Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u6-entrypoint-suggester
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:a4f4da75c91acd30bed0f2d199b4a93afc7a2ff3c65b87bfe1163a7b1115726e
+**Request Id**: review:74767409715c46acc1e01af3b4e05986
+**Source Fingerprint**: 0f9daaf88f603c1b65847a798d189701da6e18fd6b960541af3aafd6f5dfb2a6
+**Unit Source Fingerprint**: sha256:406efdd2e518af9804fbcace9f5d4085d70c11b01a114b0962bfe7f2f4bca57f
+**Review File**: .aidlc-engine/reviews/code-generation/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.74767409715c46acc1e01af3b4e05986.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:08:35Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-29T02:08:48Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T02:09:00Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: af2e91dfebd20bc71
+**Message**: 続けて
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:09:22Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviews/code-generation/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.74767409715c46acc1e01af3b4e05986.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u6-entrypoint-suggester > 5b2acae71d6d086d > 1.74767409715c46acc1e01af3b4e05986.review.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T02:09:29Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T02:09:29Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a6f984ac6db5974f4
+**Review File Digest**: .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.0dfd7cc98700c0f966b16799b74435dc.review.md=4dcbd74de5f35181b1d732aeee5a59bde44fe3aab74aa95dfaa4ad3079d91235; .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.2b5ea10ea5e5f9dcc5f7c70783479dd7.review.md=absent; .aidlc-engine/reviews/code-generation/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.74767409715c46acc1e01af3b4e05986.review.md=4ad6a294c7f347004656fa87415e47c14fc472a7661bf83e335be55bcfd92ebf
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-29T02:09:41Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u6-entrypoint-suggester
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:a4f4da75c91acd30bed0f2d199b4a93afc7a2ff3c65b87bfe1163a7b1115726e
+**Artifact Fingerprint**: sha256:a4f4da75c91acd30bed0f2d199b4a93afc7a2ff3c65b87bfe1163a7b1115726e
+**Request Id**: review:74767409715c46acc1e01af3b4e05986
+**Request Source Fingerprint**: 0f9daaf88f603c1b65847a798d189701da6e18fd6b960541af3aafd6f5dfb2a6
+**Source Fingerprint**: 0f9daaf88f603c1b65847a798d189701da6e18fd6b960541af3aafd6f5dfb2a6
+**Source Listing**: sha256:9a9bc94c267fa4f4ae5ecf7daabca38255fb1e607e94eb44aa71678c7f9b7923
+**Unit Source Fingerprint**: sha256:406efdd2e518af9804fbcace9f5d4085d70c11b01a114b0962bfe7f2f4bca57f
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json
+**Review Record Digest**: sha256:45e36d42a1f9462460d8e3902a5f5bc879d25f2841ed1bd67fd350d122c999c1
+**Testing Contract**: sha256:31f11c5ff56e76ec1237c0a8804477dd85c2fdd2a4890a5fa8afd9a376b887d9
+
+---
+
+## Unit Started
+**Timestamp**: 2026-11-29T02:09:46Z
+**Event**: UNIT_STARTED
+**Stage**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-11-29T02:09:49Z
+**Event**: UNIT_COMPLETED
+**Stage**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T02:10:09Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: functional-design
+**Unit**: u6-entrypoint-suggester
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/rules.md
+**Recorded**: sha256:302cffab80da4ee5eebbf22ee220bf12573f4879c73cbf572e519042139cc77d
+**Current**: sha256:4520ff268b247173c8a243452d3e7e98426babc7c884ce658aa1e38f75988715
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/rules.md changed after the entrypoint suggester Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T02:10:09Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: nfr-requirements
+**Unit**: u6-entrypoint-suggester
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/tech-stack-decisions.md, aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/security-requirements.md
+**Recorded**: sha256:fa5c034cf7051f3152b31e3062ee51174a0f075e7888d2fcc90456fa7e84f936
+**Current**: sha256:e1c4864c155c2939f4d29d4e85371ffbb8315265c93c9193edaa59aa7d3e5f21
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/tech-stack-decisions.md, aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/security-requirements.md changed after the entrypoint suggester Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T02:10:09Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: nfr-design
+**Unit**: u6-entrypoint-suggester
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-design/security-design.md
+**Recorded**: sha256:abfedd8755139dd4eb1df31b96b7058c85994a305f3f9c419c0da84d8d9a0934
+**Current**: sha256:cb8caf06b3f9a8d8a5ca484d3d304e93e0556b3af9689a91a3fa6dade53325a9
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-design/security-design.md changed after the entrypoint suggester Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T02:10:09Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: infrastructure-design
+**Unit**: u6-entrypoint-suggester
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/infrastructure-design/cicd-pipeline.md
+**Recorded**: sha256:d453d165b02395c4518a9c2c489c6e1cfc1c0356e856288b0867fe4b5e9add1d
+**Current**: sha256:733bb66c747685115c1892f6117c802c3bc30ef127ca474d7ab25f47714dd53b
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/infrastructure-design/cicd-pipeline.md changed after the entrypoint suggester Unit was reviewed; carrying on.
+
+---
+
+## Checkpoint Verification Recorded
+**Timestamp**: 2026-11-29T02:10:11Z
+**Event**: CHECKPOINT_VERIFICATION_RECORDED
+**Unit**: u6-entrypoint-suggester
+**Kind**: unit
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Verification Id**: cf08fc7d-a642-4375-87f1-814442137423
+**Fingerprint**: sha256:6f1978842284cd796bc70920a27d4dafb6e6b30041e5ca1e3415077c4ef044b3
+**Command SHA-256**: 931e400135ba68e05c0ce5df68c06fc1967b4bb6152c2dc92ff37a79a790076f
+**Exit Code**: 0
+**Verified**: true
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-11-29T02:10:22Z
+**Event**: GATE_APPROVED
+**Unit**: u6-entrypoint-suggester
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Scope**: unit-end
+**Checkpoint**: construction-unit
+**Fingerprint**: sha256:6f1978842284cd796bc70920a27d4dafb6e6b30041e5ca1e3415077c4ef044b3
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1","nfr-design":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1","code-generation":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1"}
+**Verification Command SHA-256**: 931e400135ba68e05c0ce5df68c06fc1967b4bb6152c2dc92ff37a79a790076f
+**Verification Id**: cf08fc7d-a642-4375-87f1-814442137423
+**Approved Evidence**: {"functional-design":["sha256:302cffab80da4ee5eebbf22ee220bf12573f4879c73cbf572e519042139cc77d",null],"nfr-requirements":["sha256:fa5c034cf7051f3152b31e3062ee51174a0f075e7888d2fcc90456fa7e84f936",null],"nfr-design":["sha256:abfedd8755139dd4eb1df31b96b7058c85994a305f3f9c419c0da84d8d9a0934",null],"infrastructure-design":["sha256:d453d165b02395c4518a9c2c489c6e1cfc1c0356e856288b0867fe4b5e9add1d",null],"code-generation":["sha256:a4f4da75c91acd30bed0f2d199b4a93afc7a2ff3c65b87bfe1163a7b1115726e","sha256:406efdd2e518af9804fbcace9f5d4085d70c11b01a114b0962bfe7f2f4bca57f",{"\u0000src/main/java/cherry/fsa/app/FsaConfiguration.java":"100644 7edd742c0f152be2a309c976ad2598c0f4ab5bbc9b1db858001ceed2cef7f4e6","\u0000src/main/java/cherry/fsa/cli/AnalyzeCommand.java":"100644 2f2c8b3a72773b016bfeee1d1b0749ceb02bf5af75390296e1f334ff23a6a52b","\u0000src/main/java/cherry/fsa/cli/FsaCommand.java":"100644 2e7a4993be52408c1adf53b2ad0345f3fe650214d51123282080f0f42baae228","\u0000src/main/java/cherry/fsa/cli/SuggestEntrypointsCommand.java":"100644 f6a4fbde1e8ae9212cc8d40a6d7f96a675e6a1bb7ec61e4c8883182789c7bb98","\u0000src/main/java/cherry/fsa/messages/JapaneseMessages.java":"100644 6233f295ca2867b5b05f3f6222c3404529ad9ed375031416454cba03364b27bc","\u0000src/main/java/cherry/fsa/messages/MessageKey.java":"100644 162222f5b3b27a4cec373edf135f3578febaaffbb1bd5f8bf43e9b11ca941990","\u0000src/main/java/cherry/fsa/suggest/AnnotationCatalog.java":"100644 fea3e119321b9ed82bec3d3b74e669a0993bc9680a5ce4c41b5b267771403413","\u0000src/main/java/cherry/fsa/suggest/CandidateFinder.java":"100644 e226c846cd37146678e964fe9246132367da3e9ca8561849d6c2c51069b69f89","\u0000src/main/java/cherry/fsa/suggest/DefaultEntrypointSuggester.java":"100644 9b0f5a355e39d59bdc52860e58bfb099dec6550e81952fe29e297709277d0c00","\u0000src/main/java/cherry/fsa/suggest/EntrypointCandidate.java":"100644 e723ca78488a064837aaf0434b4ed551a4a29e895d87b7be403252e2c33f6326","\u0000src/main/java/cherry/fsa/suggest/EntrypointSuggester.java":"100644 ae00c3aa083828b6a5458b0ebda6779d16fdf4a1e4a5c07fa6c576b27a173eb2","\u0000src/main/java/cherry/fsa/suggest/FeatureIdNamer.java":"100644 857e8fbad251209d64c78ba3182ff60d47de4265f1b108a946f9882cdf0ef1cd","\u0000src/main/java/cherry/fsa/suggest/FileOps.java":"100644 7986e3c37a2450b05d51121ee30866e886de5c3287d256e4df56e33aaac44cb0","\u0000src/main/java/cherry/fsa/suggest/MappingDescriber.java":"100644 b4df5737d782776a4ce5366136e9d2fc10098a4b74bc6833f8d5cc3e7fe182d8","\u0000src/main/java/cherry/fsa/suggest/TemplateFileWriter.java":"100644 4ed6a7eabd2946d12ba14ee2429fc883585b3bfda8195b53776390f227302f30","\u0000src/main/java/cherry/fsa/suggest/TemplateWriter.java":"100644 d7fa5bffe64ca2e22e54ada0b79907fb1546520da13ebcfcc90c69338238417a","\u0000src/main/java/cherry/fsa/suggest/TriggerKind.java":"100644 15e579400b32c3b4501231ae3f1c5779bc4a7a02b73c77d375f4644dd4047e12","\u0000src/test/java/cherry/fsa/ArchitectureRulesTest.java":"100644 3c47b5a78df9f5b9d406e5f005bbddc19d48359f1768247a7623660c24d2da8c","\u0000src/test/java/cherry/fsa/app/SuggestEndToEndTest.java":"100644 7fb642ebaaf580588188bebb7db22c9bf57b771d895703353921d642d60a9903","\u0000src/test/java/cherry/fsa/cli/AnalyzeCommandTest.java":"100644 566342fb734d77d55e859d66218de487b86ae4a8d866058109166bef9b9d246c","\u0000src/test/java/cherry/fsa/cli/SuggestEntrypointsCommandTest.java":"100644 02d1e2dfb6fec3a98cf233211f295d5f519cb8f34e2b666f048f0a10c62ed09c","\u0000src/test/java/cherry/fsa/suggest/CandidateFinderTest.java":"100644 b6d83999bd2c1f5ec46a4e93a2c43d852d62c16a5eb9f80e5d94a583ca58100d","\u0000src/test/java/cherry/fsa/suggest/DefaultEntrypointSuggesterTest.java":"100644 c881c8afd958574f796ae97737e48b11dae5db2b059aaa305b7e5ad052a775db","\u0000src/test/java/cherry/fsa/suggest/FeatureIdNamerTest.java":"100644 15cbb480263813df7268b7d6b7852a0b1b1ae425050e4dc96045fecd8f950cc6","\u0000src/test/java/cherry/fsa/suggest/MappingDescriberTest.java":"100644 4be3ea5e83a41f6e8de10108173e69e577b1d1bb0463fa8f16b52f6527826b39","\u0000src/test/java/cherry/fsa/suggest/Sources.java":"100644 e0c81917f3050b1a292e87d9f73ad8cfce4b379c09ec8e8e081ba1f10093d97b","\u0000src/test/java/cherry/fsa/suggest/TemplateFileWriterTest.java":"100644 73d18908f514dc38c51abcacb47216a909f682dd4c565b7dd4355f3708f2fc0f","\u0000src/test/java/cherry/fsa/suggest/TemplateWriterTest.java":"100644 b692a9252b3bd89d9a549b2c838c3410bf3dcbfc33ce050c09c6a8c996d27b7c","\u0000src/test/resources/fixtures/suggest/suggest-basic/src/main/java/com/example/shop/OrderController.java":"100644 7776f84d451ac940501613001cdf4aea04bb0f655d06bd5ec199812f1c5a0bf2","\u0000src/test/resources/fixtures/suggest/suggest-basic/src/main/java/com/example/shop/OrderEvents.java":"100644 3623c19959571875fe8e8a6753ae91f0b0553d5690bb1f8f8217907da505c24d","\u0000src/test/resources/fixtures/suggest/suggest-basic/src/main/java/com/example/shop/OrderForm.java":"100644 4bb431c549d0d38d89beba97dfae0fffdb66ca49fd24e89783d96e3e3be886ab","\u0000src/test/resources/fixtures/suggest/suggest-basic/src/main/java/com/example/shop/OrderService.java":"100644 938d0f97b693621e197fd4956c95d8e5325a21a9afec34b730743cdbf0dc25ec","\u0000src/test/resources/fixtures/suggest/suggest-basic/src/main/java/com/example/shop/Runners.java":"100644 ee8820ec9ecbd590140c9062941c86c877db9561f9d1da0208a90460e2a10215","\u0000src/test/resources/fixtures/suggest/suggest-composed/src/main/java/com/example/composed/AfterCommit.java":"100644 e4b205ebe54eef7e238763dfa2db86fcd0687b1379f976999e7d9f1dabec48fa","\u0000src/test/resources/fixtures/suggest/suggest-composed/src/main/java/com/example/composed/CommandController.java":"100644 e6cd1bec59a03e9cb4c9ce7b6ed2e805f00a53f7cb19f2683ea375540dda2894","\u0000src/test/resources/fixtures/suggest/suggest-composed/src/main/java/com/example/composed/CommandMapping.java":"100644 585be122092e20c4e74ae31ef0bee4f15199a931160aa82cd47b14a6c914ed07","\u0000src/test/resources/fixtures/suggest/suggest-composed/src/main/java/com/example/composed/UseCaseMapping.java":"100644 f6cfac2b5c63894eb477ef7c1f7bfbc8251c302004f5ebd9158f811a9af3a3ef","\u0000src/test/resources/fixtures/suggest/suggest-edge/src/main/java/com/example/a/OrderController.java":"100644 c2cc2bc2bd11330bfc9cf7ada5594ad593ed416dadd1b5f3becb9976b2f907cb","\u0000src/test/resources/fixtures/suggest/suggest-edge/src/main/java/com/example/b/OrderController.java":"100644 9a40da78c48811c32424fc4dc87a00b11f6394a5461bd765ce259d76f40f6539","\u0000src/test/resources/fixtures/suggest/suggest-edge/src/main/java/com/example/edge/Broken.java":"100644 fc9c336c8bc377884b240c020844722b7656e49e8a5e6cfbbf7ba9366bc68e00","\u0000src/test/resources/fixtures/suggest/suggest-edge/src/main/java/com/example/edge/HTTPClientController.java":"100644 64d8b06eaaaeb8113da53fb6cdca105df85629cf9f8dcfb85e1e3a5f8fd65289","\u0000src/test/resources/fixtures/suggest/suggest-edge/src/main/java/com/example/edge/NotCandidates.java":"100644 6a69da55b66e6a37c39024598f69d627443b8978fb4cf4a960ae0c31ddf2803d","\u0000src/test/resources/fixtures/suggest/suggest-edge/src/main/java/com/example/edge/ThisControllerHasAVeryLongNameThatGoesOnAndOnBeyondTheLimit.java":"100644 4a608505d09690ab9b58a0352196e70cf8cb94d243e7509bcae5dbc408aecbc0","\u0000src/test/resources/fixtures/suggest/suggest-none/src/main/java/com/example/none/PlainService.java":"100644 ad622173eeca04e6b18be7857cdb053c6b9c9f9b659c7ef70506b5db043efb3b"}]}
+**Autonomous**: true
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/functional-spec.md","id":"R-01","fingerprint":"sha256:6086308dda0220fb268ec366dd8875c59757a5b83ad40209b1bf7cce09eb3559","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:5806aad4b7012a60bc364f653085e5e90a5bbb38975b7d78dfc736d5df26c56f"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/functional-spec.md","id":"R-02","fingerprint":"sha256:3989df18e6f2c38ba8317a4f9404c08bdc4132b18a5769b6706d7a4d592f0236","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:5806aad4b7012a60bc364f653085e5e90a5bbb38975b7d78dfc736d5df26c56f"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/functional-spec.md","id":"R-03","fingerprint":"sha256:ea50193dc9d99606a35bde654d05f67173044ea21aa92efc81f18703b9792e40","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:5806aad4b7012a60bc364f653085e5e90a5bbb38975b7d78dfc736d5df26c56f"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/functional-spec.md","id":"R-04","fingerprint":"sha256:56757c1436b83d6f0e8fc40a12da63a49649e0f3c1e959a3dd52ca6243aaf034","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:5806aad4b7012a60bc364f653085e5e90a5bbb38975b7d78dfc736d5df26c56f"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/infrastructure-design/cicd-pipeline.md","id":"R-01","fingerprint":"sha256:072691467fbfa538c7ec1df0e562d830c5b17684262d99c48297aaf0737a84dd","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/infrastructure-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:ba92872c0f1e70b6d4c9ddbc6408db963b363c9a56a427cc220718283e6b48fe"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/infrastructure-design/cicd-pipeline.md","id":"R-02","fingerprint":"sha256:9524dad92fe53c5257eb5def3e2bf9aabdab3556a427d6983ae97a701a6a3188","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/infrastructure-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:ba92872c0f1e70b6d4c9ddbc6408db963b363c9a56a427cc220718283e6b48fe"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-design/security-design.md","id":"R-01","fingerprint":"sha256:498780a3158b8bf037bfd0c2c9f1111a2e58f87b7971858f9bc354cd809aff01","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:8409a45b8c8bbab90ee3e21b1f93bae1327735ac47937419a91552c354bde0da"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-design/security-design.md","id":"R-02","fingerprint":"sha256:dc473da6f8fe316f4be9416a134103471ebb803f59ef21d2e0ef5b39682ab946","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:8409a45b8c8bbab90ee3e21b1f93bae1327735ac47937419a91552c354bde0da"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-design/security-design.md","id":"R-03","fingerprint":"sha256:5ca9259dd95231a0e8e4dc36a2b211e236d2ed216d038c22472149cc5dbcfa7f","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:8409a45b8c8bbab90ee3e21b1f93bae1327735ac47937419a91552c354bde0da"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-design/security-design.md","id":"R-04","fingerprint":"sha256:281fc1ef4a6f23be18fef638011b9c0a62c6042f4113f9341266a3179a626b38","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:8409a45b8c8bbab90ee3e21b1f93bae1327735ac47937419a91552c354bde0da"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-design/security-design.md","id":"R-05","fingerprint":"sha256:36436e3ebd26240a13a7260aa72bc35d8323fd6d5f8798137e2bad07b4332b44","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:8409a45b8c8bbab90ee3e21b1f93bae1327735ac47937419a91552c354bde0da"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-design/security-design.md","id":"R-06","fingerprint":"sha256:21e5e4cecd14a2a09bbb6e88f2d2b096c9cd2c4dc9cac70ac03a90552c43bc1a","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:8409a45b8c8bbab90ee3e21b1f93bae1327735ac47937419a91552c354bde0da"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/security-requirements.md","id":"R-01","fingerprint":"sha256:cf081c773040f6da132ed2ecbbd2b12844b43623919e27abd14ace7e9a65982c","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:2cf136d2b76a956c835fc1858708cde114517340669adbe2f21f6cd931f72ab9"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/security-requirements.md","id":"R-02","fingerprint":"sha256:333d11fb8230295f71c1067ea3e947428718e6deb89bf9620a7f5817c54a1396","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:2cf136d2b76a956c835fc1858708cde114517340669adbe2f21f6cd931f72ab9"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/security-requirements.md","id":"R-03","fingerprint":"sha256:ce8b044c6684947820d28537f9977b71f505e7eee3321b394ce1104b17c3a2c7","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:2cf136d2b76a956c835fc1858708cde114517340669adbe2f21f6cd931f72ab9"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/security-requirements.md","id":"R-04","fingerprint":"sha256:769ee65b5a55b80dad3143b7fbf67640e138ca1f9fb0b35054ca3efab8f1a6dd","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:2cf136d2b76a956c835fc1858708cde114517340669adbe2f21f6cd931f72ab9"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/nfr-requirements/security-requirements.md","id":"R-05","fingerprint":"sha256:e9a4fa59eb49cfad3595b94b7dbd3913a6b779956ed3f93ab5ca1ed9cc560b0b","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u6-entrypoint-suggester/5b2acae71d6d086d/1.json","digest":"sha256:2cf136d2b76a956c835fc1858708cde114517340669adbe2f21f6cd931f72ab9"}}]}
+
+---
