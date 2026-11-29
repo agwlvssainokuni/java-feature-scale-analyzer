@@ -27885,3 +27885,157 @@
 **Context**: verification > phase-check-construction.md
 
 ---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T05:06:17Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-walking-skeleton
+**Checkpoint**: review-receipt
+**Changed**: (paths unavailable)
+**Recorded**: sha256:569e20d0d9085a11ea574bb55dcc950e9d131e5a86a42b45793424af7c3fd9c5
+**Current**: sha256:fd1b6032459008414208c30210754f563816e43be948a5e566f3ea6bf4ca1163
+**Details**: The walking skeleton Unit's Code Generation documents changed after they were reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T05:06:17Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-walking-skeleton
+**Checkpoint**: review-receipt
+**Changed**: src/main/java/cherry/fsa/definition/YamlDefinitionLoader.java
+**Recorded**: sha256:49ebb18935b6b9f2c8f51594a0fa78d94b0bed787d7f8f30bf50137f344b29bc
+**Current**: sha256:063823ed036bf766ec85dae96722ea6f869c93f3b6e89a3a07868308dcf3a6ee
+**Details**: src/main/java/cherry/fsa/definition/YamlDefinitionLoader.java changed after the walking skeleton Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T05:06:17Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u7-packaging
+**Checkpoint**: review-receipt
+**Changed**: .github/workflows/ci.yml
+**Recorded**: sha256:fe3c023f2023029ce1f64d9fd1b96018167887462b44f85b44dcb93c47c1dfa3
+**Current**: sha256:0245d503190a22f301ecd6f666755cdca97150bf82fb9b71c263b18860bd92fc
+**Details**: .github/workflows/ci.yml changed after the packaging Unit was reviewed; carrying on.
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-29T05:06:25Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: ci-pipeline
+**Next Stage**: none
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/ci-pipeline/ci-config.md=not-run; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/ci-pipeline/quality-gates.md=not-run; required-sections@aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/ci-pipeline/ci-pipeline-questions.md=not-run; upstream-coverage@aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/ci-pipeline/ci-config.md=not-run
+**Open Decisions**: 0
+**Question Id**: 373358fc
+**Question Type**: gate
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:186abae34ddc3dd4132713ba28594a65dd29f87cd00b0e59cf28ef91f214cb82
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T05:07:16Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve","今 push して CI を確かめる"]
+**Message Id**: 9d693e1a
+**Open Questions**: 373358fc
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/ci-pipeline/ci-pipeline-questions.md","entries":{"決まっている答え（記録）":"892e65bb274bbbaf","質問":"bdfd37c4d2de9085"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T05:07:16Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: CI Pipeline を承認しますか？承認すると Construction もワークフロー全体も終わります。
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T05:07:16Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: 今の main を push して、足した依存グラフのジョブを含む CI を確かめますか？
+**Reply**: 今 push して CI を確かめる
+**Options**: ["今 push して CI を確かめる","あとで自分で push する"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-11-29T05:07:43Z
+**Event**: GATE_APPROVED
+**Stage**: ci-pipeline
+**User Input**: Approve
+**Brief Digest**: none
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-29T05:07:43Z
+**Event**: STAGE_COMPLETED
+**Stage**: ci-pipeline
+**Validation Basis**: {"graphContract":"sha256:cf50c8b2fb3ea7495a9efd09328d978da763aab327fc8fe6b39fae75cdadfcd5","inputs":[{"artifact":"build-and-test-summary","contentHash":"sha256:e11df77d7bb1e2e27fb46b1427f84b26a651fd78bcce73f143a61999708d4a2c","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:a775b477820f5b3fec56b6c48bc519aba17319561b8ae3275cac4e0788f0725d"},{"artifact":"build-test-results","contentHash":"sha256:a46d6d997500f6eba505144337e7fba6132566524d88f924c564dcd3d777bf01","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:b79d499bfd9e407abc5773fb60f492e75562ade1391afc62741acef377f148e6"},{"artifact":"code-summary","contentHash":"sha256:ab778d76833167284ce390eaf8dcc065f5cc462cb30ed97d5e22346954202ffa","instanceCount":7,"presentCount":7,"producer":"code-generation","required":true,"structureHash":"sha256:fe3187b91cb0df3c677848312aaf11ad6615e570f8fad010edaf3f21c967e6e2"}],"outputs":[{"artifact":"ci-config","contentHash":"sha256:6c0d5473dde496149cde0d44af91849dcc71caf012384c4e0544eb1ad65bf5ad","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:ef6f91ff44ea08ced0cb370a1ab68194e903a87295b26121aa5c7548582d39aa"},{"artifact":"ci-pipeline-questions","contentHash":"sha256:d5f5fecaa9acff1768e4872d6a2bc7ff9beb3d5307560ea91e64c1d9bccff18f","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:8200751f62491a68dbf3b878f79e6e03685e609d8b812169d41a7188b095c2f7"},{"artifact":"quality-gates","contentHash":"sha256:a2cd9f9a6d0c5b01fe0c6e9d39a434115a602401e83b10098422948cf20d87f0","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:86f2a3ecf357395db74455e1a95264f241f4e38071b48886e136cfcc534ef3c6"}],"projectType":"greenfield","schema":3}
+**Details**: Stage CI Pipeline approved by gate
+**Tokens In**: 36
+**Tokens Out**: 15608
+**Cache Read**: 4231569
+**Cache Write**: 28610
+**Cost USD**: 1.39
+**By Model**: opus-5-5=1.39
+**By Agent**: main=1.39
+**Tokens By Model**: opus-5-5=36/15.6k/4.2M/28.6k
+**Tokens By Agent**: main=36/15.6k/4.2M/28.6k
+
+---
+
+## Phase Completion
+**Timestamp**: 2026-11-29T05:07:43Z
+**Event**: PHASE_COMPLETED
+**From phase**: construction
+**To phase**: (end)
+**Stages completed**: 20
+
+---
+
+## Phase Verification
+**Timestamp**: 2026-11-29T05:07:43Z
+**Event**: PHASE_VERIFIED
+**Phase boundary**: construction → end
+
+---
+
+## Workflow Completion
+**Timestamp**: 2026-11-29T05:07:43Z
+**Event**: WORKFLOW_COMPLETED
+**Scope**: mvp
+**Details**: Scope: mvp, 20 stages completed
+**Tokens In**: 5352
+**Tokens Out**: 3458687
+**Cache Read**: 892350697
+**Cache Write**: 12349114
+**Cost USD**: 301.03
+**By Model**: opus-5-5=282.17; sonnet-5-5=18.86; <synthetic>=null
+**By Agent**: main=155.38; aidlc-product-lead-agent=0.85; aidlc-pipeline-deploy-agent=1.68; aidlc-architecture-reviewer-agent=18.01; aidlc-developer-agent=117.06; aidlc-quality-agent=8.05
+**Tokens By Model**: opus-5-5=4.5k/3M/857.2M/8.1M; sonnet-5-5=898/467.4k/35.1M/4.3M
+**Tokens By Agent**: main=2.1k/1.2M/516.1M/3.5M; aidlc-product-lead-agent=24/14.6k/512.1k/262.8k; aidlc-pipeline-deploy-agent=32/24.8k/1.2M/190.2k; aidlc-architecture-reviewer-agent=874/452.8k/34.6M/4M; aidlc-developer-agent=2.1k/1.7M/317.9M/4.1M; aidlc-quality-agent=214/102k/22M/321.7k
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-11-29T05:07:43Z
+**Event**: MEMORY_EMPTY
+**Stage**: ci-pipeline
+
+---
