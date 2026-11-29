@@ -1,0 +1,26 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1","FR1.2","FR1.3","FR1.4","FR2.1","FR2.2","FR2.3","FR3.1","FR3.2","FR4","FR5.1","FR5.2","FR5.3","FR5.4","FR5.5","NFR1","NFR2","NFR3","NFR4","NFR5"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "src/main/java/cherry/fsa/callgraph/TypeResolution.java" },
+    { "id": "FR1.2", "status": "OK", "target": "src/main/java/cherry/fsa/callgraph/TypeResolution.java" },
+    { "id": "FR1.3", "status": "OK", "target": "src/test/java/cherry/fsa/ArchitectureRulesTest.java" },
+    { "id": "FR1.4", "status": "OK", "target": "src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java" },
+    { "id": "FR2.1", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordAndLambdaResolutionTest.java" },
+    { "id": "FR2.2", "status": "OK", "target": "aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-summary.md" },
+    { "id": "FR2.3", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/RecordAndLambdaResolutionTest.java" },
+    { "id": "FR3.1", "status": "OK", "target": "src/test/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilderTest.java" },
+    { "id": "FR3.2", "status": "OK", "target": "aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-summary.md" },
+    { "id": "FR4", "status": "OK", "target": "build.gradle.kts" },
+    { "id": "FR5.1", "status": "OK", "target": "samples/self-analysis/fsa.yaml" },
+    { "id": "FR5.2", "status": "OK", "target": "samples/self-analysis/README.md" },
+    { "id": "FR5.3", "status": "OK", "target": "README.md" },
+    { "id": "FR5.4", "status": "OK", "target": "samples/self-analysis/fsa.yaml" },
+    { "id": "FR5.5", "status": "OK", "target": "samples/self-analysis/README.md" },
+    { "id": "NFR1", "status": "OK", "target": "aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-summary.md" },
+    { "id": "NFR2", "status": "OK", "target": "aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-summary.md" },
+    { "id": "NFR3", "status": "OK", "target": "src/test/java/cherry/fsa/ArchitectureRulesTest.java" },
+    { "id": "NFR4", "status": "N/A", "target": "公開 OSS での性能の測り直しは Build and Test で行う" },
+    { "id": "NFR5", "status": "OK", "target": "aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-summary.md" }
+  ]
+}
