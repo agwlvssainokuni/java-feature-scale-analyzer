@@ -3,7 +3,9 @@
   "unit": "u7-packaging",
   "version": 1,
   "writes": [
-    { "path": "buildSrc/" },
+    { "path": "buildSrc/build.gradle.kts" },
+    { "path": "buildSrc/settings.gradle.kts" },
+    { "path": "buildSrc/src/" },
     { "path": "gradle/licenses/" },
     { "path": "gradle/runtime-dependency-allowlist.csv" },
     { "path": "gradle.lockfile" },
