@@ -87,7 +87,7 @@
 - [x] **Step 3：依存 JAR の事前の確かめ（callgraph と cli）**（NFR9.6・NFR9.7、`security-design.md` 2）
   - `JarInspector`（`JarFile` で項目の数、`getInputStream` で実際に展開したバイト数を数える。64 MB・100,000・1 GB）。u4 の `ClasspathExpander` に本数 1,000・合計 4 GB の上限を足す（超えれば入力の誤り）
   - テスト：壊れた zip、重なり型の zip、中央ディレクトリを偽装した zip、上限を超える JAR、権限のない JAR、本数と合計の上限
-- [ ] **Step 4：型の階層と上書きの判定（callgraph）**（BR4.1〜BR4.3、FR3.4、`ResolutionCache`）
+- [x] **Step 4：型の階層と上書きの判定（callgraph）**（BR4.1〜BR4.3、FR3.4、`ResolutionCache`）
   - `TypeHierarchy`（子の型を推移的に、型引数の当てはめ、raw のときの扱い、受け継いだ実装、default メソッド、広げないもの）、`ResolutionCache`（メソッドの宣言 → 実装の一覧、型 → 子の型）
   - テスト：`PaymentService` の実装2つ、具象クラスの上書き、`Handler<T>#handle(T)` を `handle(Order)` で実装、親から受け継いだ実装でインターフェースを満たす、final・static・private・super.m()、実装がないときの NO_IMPLEMENTATION、ラムダと無名クラスだけが実装のとき未解決にしない
 - [ ] **Step 5：呼び出しの式の収集と呼び出し元（callgraph）**（BR2・BR3、FR3.2・FR3.3、NFR9.8）
