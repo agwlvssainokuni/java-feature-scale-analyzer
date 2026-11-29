@@ -98,6 +98,47 @@ class ClasspathExpanderTest {
     }
 
     @Test
+    void moreJarsThanTheLimitIsInputError() throws IOException {
+        for (int i = 0; i <= ClasspathExpander.MAX_JARS; i++) {
+            file(String.format(Locale.ROOT, "many/j%04d.jar", i));
+        }
+
+        ClasspathExpander.Result result = ClasspathExpander.expand(List.of(entry(temp.resolve("many"))));
+
+        assertThat(result.jars()).hasSize(ClasspathExpander.MAX_JARS + 1);
+        assertThat(result.problems()).singleElement().satisfies(p -> {
+            assertThat(p.item()).isEqualTo("--classpath");
+            assertThat(p.reason()).contains("1001 本").contains("1000 本");
+        });
+    }
+
+    @Test
+    void jarsUpToTheLimitAreAccepted() throws IOException {
+        Path a = file("a.jar");
+        Path b = file("b.jar");
+
+        // 中身は 1 バイトずつ（合計 2 バイト）。上限ちょうどは通り、超えれば入力の誤り
+        assertThat(ClasspathExpander.expand(List.of(entry(a), entry(b)), 2, 2).problems())
+                .isEmpty();
+        assertThat(ClasspathExpander.expand(List.of(entry(a), entry(b)), 1, 100).problems())
+                .singleElement()
+                .satisfies(p -> assertThat(p.reason()).contains("2 本"));
+    }
+
+    @Test
+    void totalSizeOverTheLimitIsInputError() throws IOException {
+        Path a = file("a.jar");
+        Path b = file("b.jar");
+
+        ClasspathExpander.Result result = ClasspathExpander.expand(List.of(entry(a), entry(b)), 10, 1);
+
+        assertThat(result.problems())
+                .singleElement()
+                .satisfies(p -> assertThat(p.reason()).contains("合計が 2 バイト").contains("上限の 1 バイト"));
+        assertThat(ClasspathExpander.MAX_TOTAL_BYTES).isEqualTo(4L * 1024 * 1024 * 1024);
+    }
+
+    @Test
     void emptyDirectoryIsAWarning() throws IOException {
         file("empty/readme.txt");
 

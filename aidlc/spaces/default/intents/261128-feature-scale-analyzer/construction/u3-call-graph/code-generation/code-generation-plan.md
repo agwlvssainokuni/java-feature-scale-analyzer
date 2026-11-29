@@ -84,7 +84,7 @@
 - [x] **Step 2：型の解決の部品の組み立て（callgraph）**（BR1.1・BR1.3、NFR5.3〜NFR5.5、`security-design.md` 1）
   - `TypeResolution`（`CombinedTypeSolver` をソース → JDK → JAR の順に）、`SourceTypeSolver`（u2 の構文木から型を引く。同じ FQCN は呼び出し元のモジュールを選ぶ）、`JdkModulePredicate`（名前を末尾から削ってパッケージを探し、`java.`・`jdk.` のモジュールだけ通す）、`SafeJarTypeSolver`（例外を「見つからない」に）、`ClassPool.cacheOpenedJarFile = false`、`JavaParserFacade.get(...)` で解決し、終わったら `clearInstances()`
   - テスト：ソース・JDK・JAR の型、入れ子の JDK の型（`java.util.Map.Entry`）、ツール自身のクラスパスの型が混ざらない、同じ FQCN の2モジュール、壊れたクラスの JAR の後ろの正常な JAR、Class-Path を辿らない、static の初期化でファイルを作る JAR を解析してもファイルができない
-- [ ] **Step 3：依存 JAR の事前の確かめ（callgraph と cli）**（NFR9.6・NFR9.7、`security-design.md` 2）
+- [x] **Step 3：依存 JAR の事前の確かめ（callgraph と cli）**（NFR9.6・NFR9.7、`security-design.md` 2）
   - `JarInspector`（`JarFile` で項目の数、`getInputStream` で実際に展開したバイト数を数える。64 MB・100,000・1 GB）。u4 の `ClasspathExpander` に本数 1,000・合計 4 GB の上限を足す（超えれば入力の誤り）
   - テスト：壊れた zip、重なり型の zip、中央ディレクトリを偽装した zip、上限を超える JAR、権限のない JAR、本数と合計の上限
 - [ ] **Step 4：型の階層と上書きの判定（callgraph）**（BR4.1〜BR4.3、FR3.4、`ResolutionCache`）

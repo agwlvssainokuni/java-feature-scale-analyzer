@@ -29,14 +29,18 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 依存 JAR の場所を展開する（BR5.5、NFR4.3、security-design.md 5）。JAR の中身を読むのは u3。
  *
  * <p>JAR のファイルはそのまま、ディレクトリは直下の名前が {@code .jar} で終わるファイル（大文字と小文字を区別しない）を名前の辞書順に並べる。下のディレクトリはたどらない。直下の記号リンクは、実際のパスが指したディレクトリの外なら読まずに警告にする。同じ
- * JAR は最初の1つだけにする。
+ * JAR は最初の1つだけにする。展開した JAR が {@value #MAX_JARS} 本を超えるか、ファイルとしての大きさの合計が 4 GB を超えれば、入力の誤りにする（u3、NFR9.7）。
  */
 final class ClasspathExpander {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ClasspathExpander.class);
 
     /**
      * 展開の結果。
@@ -63,6 +67,12 @@ final class ClasspathExpander {
      */
     record Entry(Path path, Path file, Integer line, String item) {}
 
+    /** 依存 JAR の本数の上限（u3、NFR9.7、security-design.md 2）。 */
+    static final int MAX_JARS = 1_000;
+
+    /** 依存 JAR のファイルとしての大きさの合計の上限（4 GB。u3、NFR9.7）。 */
+    static final long MAX_TOTAL_BYTES = 4L * 1024 * 1024 * 1024;
+
     private ClasspathExpander() {}
 
     /**
@@ -72,6 +82,54 @@ final class ClasspathExpander {
      * @return 展開の結果
      */
     static Result expand(List<Entry> entries) {
+        return expand(entries, MAX_JARS, MAX_TOTAL_BYTES);
+    }
+
+    /**
+     * 並びを展開し、本数と合計の大きさの上限を確かめる（超えれば入力の誤り。テストで小さな上限を使う）。
+     *
+     * @param entries 並び（書かれた順）
+     * @param maxJars 本数の上限
+     * @param maxTotalBytes ファイルとしての大きさの合計の上限
+     * @return 展開の結果
+     */
+    static Result expand(List<Entry> entries, int maxJars, long maxTotalBytes) {
+        Result result = expandEntries(entries);
+        if (result.jars().isEmpty()) {
+            return result;
+        }
+        List<InputProblem> problems = new ArrayList<>(result.problems());
+        Entry first = entries.getFirst();
+        if (result.jars().size() > maxJars) {
+            problems.add(new InputProblem(
+                    first.file(),
+                    first.line(),
+                    first.item(),
+                    "依存 JAR が " + result.jars().size() + " 本あり、上限の " + maxJars + " 本を超えています。",
+                    "型の解決に要る JAR だけを指定してください。"));
+        } else {
+            long total = 0;
+            for (Path jar : result.jars()) {
+                try {
+                    total += Files.size(jar);
+                } catch (IOException e) {
+                    // 大きさを読めない JAR は、型の解決の前の確かめ（u3 の JarInspector）で警告にして使わない
+                    LOG.debug("cannot read the size of {}: {}", jar, e.toString());
+                }
+            }
+            if (total > maxTotalBytes) {
+                problems.add(new InputProblem(
+                        first.file(),
+                        first.line(),
+                        first.item(),
+                        "依存 JAR の大きさの合計が " + total + " バイトで、上限の " + maxTotalBytes + " バイトを超えています。",
+                        "型の解決に要る JAR だけを指定してください。"));
+            }
+        }
+        return new Result(result.jars(), problems, result.diagnostics());
+    }
+
+    private static Result expandEntries(List<Entry> entries) {
         List<Path> jars = new ArrayList<>();
         List<InputProblem> problems = new ArrayList<>();
         List<Diagnostic> diagnostics = new ArrayList<>();
