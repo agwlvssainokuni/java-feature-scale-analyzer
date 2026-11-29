@@ -3113,3 +3113,62 @@
 **Error**: Cannot record this answer: message 225559ff arrived before the last approval or decision (2026-11-29T09:33:39Z), so it is spent. Only a message the person sent after it can answer this question.
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-11-29T09:34:48Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["C. いまは付けない"]
+**Message Id**: 15394bf0
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-execution/deployment-execution-questions.md","entries":{"配布の前の確かめ（記録）":"b71651172ab819e3","質問":"fa403e22b160ede5"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T09:34:48Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. どのコミットに v0.1.2 のタグを付けて、いま配布の流れを動かしますか？（最新の main（d787f4b）は push 済みで、CI が動いています）
+**Reply**: C. いまは付けない
+**Options**: ["A. 最新の main（d787f4b）","B. CI 済みの 90a04ac に付ける","C. いまは付けない"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T09:35:08Z
+**Event**: QUESTION_ANSWERED
+**Stage**: deployment-execution
+**Details**: Q1: C
+**Message Id**: 15394bf0
+**Person Reply**: C. いまは付けない
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T09:37:28Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-execution/deployment-log.md
+**Context**: operation > deployment-execution > deployment-log.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T09:37:33Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-execution/smoke-test-results.md
+**Context**: operation > deployment-execution > smoke-test-results.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T09:37:37Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-execution/health-check-report.md
+**Context**: operation > deployment-execution > health-check-report.md
+
+---

@@ -18,4 +18,4 @@ X. Other (please specify)
 
 AI の推奨：**A**。理由：前の作業と同じで、配布物と記録の版がそろう。
 
-[Answer]: A（Deployment Pipeline の Q1 でご本人が選んだ A「AI が `main` の最新を push して CI を確かめ、そのコミットにタグ `v0.1.2` を作って push する」が、この質問の答えを含む。message 225559ff）
+[Answer]: C
