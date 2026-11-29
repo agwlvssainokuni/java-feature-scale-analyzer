@@ -566,3 +566,81 @@
 **Stage**: reverse-engineering
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T10:24:20Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T10:25:02Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. record と同じく自前の解決に","B. 互換の形と未使用だけ消す","A. 消して取り決めの変更を記録"]
+**Message Id**: f4be846f
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T10:25:02Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. 入れ子の enum の this(...) はどう直しますか？
+**Reply**: A. record と同じく自前の解決に
+**Options**: ["A. record と同じく自前の解決に","B. 型が違えば捨てる"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T10:25:02Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q2. 互換のコードの片づけは、どこまで行いますか？
+**Reply**: B. 互換の形と未使用だけ消す
+**Options**: ["B. 互換の形と未使用だけ消す","A. 補助もテストへ移す","C. 未使用の 3 つだけ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T10:25:02Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q3. RunStore#writeIntermediate の 7 引数の形は、公開の取り決め（C5）に載っている形です。どうしますか？
+**Reply**: A. 消して取り決めの変更を記録
+**Options**: ["A. 消して取り決めの変更を記録","B. 残す"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T10:25:45Z
+**Event**: QUESTION_ANSWERED
+**Stage**: requirements-analysis
+**Details**: Q1: A, Q2: B, Q3: A
+**Message Id**: f4be846f
+**Person Reply**: A. record と同じく自前の解決に\nB. 互換の形と未使用だけ消す\nA. 消して取り決めの変更を記録
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T10:25:46Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/inception/requirements-analysis/requirements.md
+**Context**: inception > requirements-analysis > requirements.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T10:25:47Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/inception/requirements-analysis/traceability.json
+**Context**: inception > requirements-analysis > traceability.json
+
+---
