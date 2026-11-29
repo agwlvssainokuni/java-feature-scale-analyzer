@@ -2,7 +2,7 @@
 
 ## 目的
 
-Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.1）は、Java のプロジェクトのソースコードを読み、**機能ごとのコードの規模**（code・comment・blank の行数）を計測するコマンドラインのツールです。機能の起点（エントリポイント）から呼び出しをたどり、各メソッドの行を機能へ按分して、次の整合が成り立つことを確かめて出力します。
+Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.2）は、Java のプロジェクトのソースコードを読み、**機能ごとのコードの規模**（code・comment・blank の行数）を計測するコマンドラインのツールです。機能の起点（エントリポイント）から呼び出しをたどり、各メソッドの行を機能へ按分して、次の整合が成り立つことを確かめて出力します。
 
 > 各機能の合計 ＋ 基盤・共通枠 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量
 
@@ -29,14 +29,21 @@ Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.1）は、Java のプ�
 - 解析対象のコードを読み込んだり動かしたりしない（依存 JAR はクラスファイルのバイト列として読むだけ）。
 - Apache License 2.0 で公開し、同梱するライブラリは Apache-2.0 と互換のライセンス（Apache-2.0・EPL-2.0・MIT）に限る。同梱物の一覧・ライセンス・告知は、許可した一覧と NOTICE で管理する（`dependencies.md` 参照）。
 
-## 結果の信頼性に関わる既知の不具合（intent record-ctor-edges）
+## 結果の信頼性に関わる既知の不具合と限界（intent enum-ctor-cleanup）
 
-このツール自身のリポジトリを解析すると、compact constructor（`record R(...) { R { ... } }` の形）を持つ record を `new R(...)` で作る呼び出しが、呼び出しとしても未解決としても記録されずに消えます。本体の record のコンストラクタ 77 のうち 68 に呼び出し元がなく、約 930 の code の行が「未到達」の枠に入ります。未解決の件数には表れないため、利用者からは気づきにくい取りこぼしです。record を多く使い、compact constructor で値を確かめるプロジェクトほど、機能ごとの規模が小さく、未到達の枠が大きく出ます。原因と直し方の候補は `code-quality-assessment.md` に一度だけまとめています。
+- **入れ子の enum のコンストラクタの `this(...)`**：クラスの中に入れ子になった enum で、コンストラクタが `this(...)` で別のコンストラクタに委ねると、外側のクラスに引数の合うコンストラクタがある場合に、委ねる先が外側のクラスのコンストラクタと記録されます。その結果、外側のクラスのコンストラクタが機能に入り、enum の委ねる先のコンストラクタは「未到達」になります。未解決の件数には表れません。最上位の enum、record・interface・enum の中の enum、enum 定数の作成は正しく扱われます。
+- **ローカルの enum**：メソッドの中で enum を宣言したファイルは、構文を解析できず、ファイル全体が「解析不可」の枠に入ります（使っている JavaParser 3.28.2 の限界）。利用者向けの説明（README の「既知の限界」）にはまだ書かれていません。
 
-前の不具合（構文木に型の解決の部品がなく、record の読み出しや JDK の呼び出しの解決が系統的に失敗して全体の約 62% が未到達になっていたもの。intent symbol-resolver-fix）は 0.1.1 で直りました（同じファイルの「修正済み」の節）。
+原因と直し方の候補は `code-quality-assessment.md` に一度だけまとめています。
+
+前の 2 つの不具合は直りました（同じファイルの「修正済み」の節）：compact constructor を持つ record の `new` が呼び出しとして記録されず約 930 の code の行が「未到達」に入っていたもの（0.1.2、intent record-ctor-edges）と、型の解決の部品がなく record などの解決が系統的に失敗していたもの（0.1.1、intent symbol-resolver-fix）。
+
+## ツール自身のコードの後片付けの候補（intent enum-ctor-cleanup）
+
+ツール自身を計測すると（`samples/self-analysis/`）、「未到達」に、本体からは呼ばれずテストだけが使う古い形のコンストラクタや作り方の補助、どこからも使われない小さなメソッドが残っています。利用者から見た振る舞いには関係しませんが、自己計測の「未到達」を大きく見せます。一覧と、消してよいかの判断は `code-quality-assessment.md` の「技術的な負債」にあります。
 
 ## この記録を作った作業との関係
 
 - 最初の全体の記録は intent `guava-cve-fix`（scope `security-patch`）の Reverse Engineering で作りました。同梱している guava の脆弱性（GHSA-xxph-c9ww-hj94）への対策で、依存の解決と同梱物の管理の仕組みが中心でした（`dependencies.md`）。その対策は済んでいます（guava 33.7.2-jre）。
-- 前の版は intent `symbol-resolver-fix`（scope `bugfix`）の焦点の走査で、構造の解析（`cherry.fsa.structure`）と呼び出しの解決（`cherry.fsa.callgraph`）を読み直して足しました。その不具合は 0.1.1 で直っています。
-- この版は intent `record-ctor-edges`（scope `bugfix`）の焦点の走査で、同じ 2 つの部品を 0.1.1 の時点で読み直し、compact constructor の呼び出しが消える不具合を足しました。そのほかの部分は前回までの記録を引き継いでいます（`reverse-engineering-timestamp.md` の範囲を参照）。
+- intent `symbol-resolver-fix`（scope `bugfix`）と intent `record-ctor-edges`（scope `bugfix`）の焦点の走査で、構造の解析（`cherry.fsa.structure`）と呼び出しの解決（`cherry.fsa.callgraph`）を読み直して足しました。どちらの不具合も直っています（0.1.1・0.1.2）。
+- この版は intent `enum-ctor-cleanup`（scope `bugfix`）の焦点の走査で、0.1.2 の時点の呼び出しの解決の `this(...)` の扱いと、使われない互換のコードを読み、enum の不具合・ローカルの enum の限界・後片付けの候補を足しました。そのほかの部分は前回までの記録を引き継いでいます（`reverse-engineering-timestamp.md` の範囲を参照）。
