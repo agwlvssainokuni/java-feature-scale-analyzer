@@ -12,3 +12,5 @@
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-11-29T03:40:00Z — レビューの Minor：report の読み込みで、files.jsonl の inMethod とそのファイルのメソッドの inMethod の和の食い違いを確かめておらず、壊れた中間データが入力の誤り（1）でなく整合 NG（2）になる。files.jsonl の1行の誤りから同じファイルの2つめの誤りが連鎖して出る。Build and Test か u7 で直す。
+- 2026-11-29T03:40:00Z — レビューの Minor：「テストを先に書いて失敗を確かめた」のうち 26 件中 23 件の失敗は、コミットしていない途中の状態での実行（dcd0463 はコンパイルの誤り 46 件）。次からは、型だけを足した状態もコミットして失敗を再現できるようにする。
