@@ -1,3 +1,4 @@
+import java.util.jar.JarFile
 import java.util.zip.ZipFile
 import net.ltgt.gradle.errorprone.errorprone
 
@@ -53,7 +54,10 @@ jacoco {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    // 実行可能 JAR の中身のテスト（タグ bootJar）は bootJarTest で動かし、ふだんの test からは外す（security-design 1）
+    useJUnitPlatform {
+        excludeTags("bootJar")
+    }
     // 標準出力・標準エラーの日本語を、どの OS でも同じに読めるようにする（Windows の CI のため）
     systemProperty("stdout.encoding", "UTF-8")
     systemProperty("stderr.encoding", "UTF-8")
@@ -311,6 +315,68 @@ val checkNotice = tasks.register("checkNotice") {
 
 tasks.check {
     dependsOn(checkNotice)
+}
+
+// 実行可能 JAR：feature-scale-analyzer-<版>.jar。ツール自身の LICENSE と NOTICE を META-INF/ に、
+// 依存の告知のファイルとライセンスの本文を META-INF/licenses/ に入れる（NFR6.1・NFR6.3・NFR6.4・NFR6.6、E1）
+tasks.bootJar {
+    archiveFileName = "feature-scale-analyzer-${project.version}.jar"
+    // Spring Boot の jarmode の道具（spring-boot-jarmode-tools）は入れない。BOOT-INF/lib を許可した一覧と一致させるため（NFR6.7）
+    includeTools = false
+    metaInf {
+        from(layout.projectDirectory.file("LICENSE"))
+        from(generateNotice)
+    }
+    from(collectThirdPartyLicenses)
+}
+
+// 依存を同梱しない素の JAR は作らない（配布物は実行可能 JAR の1つだけ。team.md の Deployment）
+tasks.jar {
+    enabled = false
+}
+
+// 実行可能 JAR の中身のテスト（BootJarContentsTest、タグ bootJar）。bootJar を作ってから、その JAR を読んで確かめる（NFR6.7）。
+// 一覧がずれて generateNotice が失敗しても、ふだんの test は動く
+val bootJarTest = tasks.register<Test>("bootJarTest") {
+    group = "verification"
+    description = "実行可能 JAR の中身（項目の場所・BOOT-INF/lib・LICENSE と NOTICE・--version）を確かめる。"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("bootJar")
+    }
+    dependsOn(tasks.bootJar)
+    shouldRunAfter(tasks.test)
+    val bootJarFile = tasks.bootJar.flatMap { it.archiveFile }
+    inputs.file(bootJarFile)
+    inputs.file(allowlistFile)
+    inputs.file(layout.projectDirectory.file("LICENSE"))
+    inputs.file(layout.projectDirectory.file("NOTICE"))
+    inputs.dir(licenseTextsDir)
+    val projectDirectory = layout.projectDirectory.asFile.absolutePath
+    val toolVersion = project.version.toString()
+    systemProperty("fsa.projectDir", projectDirectory)
+    systemProperty("fsa.version", toolVersion)
+    systemProperty("stdout.encoding", "UTF-8")
+    systemProperty("stderr.encoding", "UTF-8")
+    // Spring Boot のスターター（中身のない jar。マニフェストの Spring-Boot-Jar-Type が dependencies-starter）は、
+    // bootJar が BOOT-INF/lib に入れない。テストが一覧と比べるときに除けるよう、その座標を渡す
+    val runtimeArtifacts = configurations.runtimeClasspath.flatMap { it.incoming.artifacts.resolvedArtifacts }
+    doFirst {
+        val starterModules = runtimeArtifacts.get()
+            .mapNotNull { artifact ->
+                val id = artifact.id.componentIdentifier as? org.gradle.api.artifacts.component.ModuleComponentIdentifier
+                val jarType = JarFile(artifact.file).use { it.manifest?.mainAttributes?.getValue("Spring-Boot-Jar-Type") }
+                if (id != null && jarType == "dependencies-starter") "${id.group}:${id.module}" else null
+            }
+            .sorted()
+        systemProperty("fsa.bootJar", bootJarFile.get().asFile.absolutePath)
+        systemProperty("fsa.starterModules", starterModules.joinToString(","))
+    }
+}
+
+tasks.check {
+    dependsOn(bootJarTest)
 }
 
 springBoot {

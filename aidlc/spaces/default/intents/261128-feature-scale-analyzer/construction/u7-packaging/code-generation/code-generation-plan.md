@@ -87,7 +87,7 @@
   - `bootLoader` の設定（`org.springframework.boot:spring-boot-loader`、Spring Boot と同じ版、ロックの対象）、`generateNotice`・`collectThirdPartyLicenses`・`checkNotice`（check に含める）。`./gradlew dependencies --write-locks` でロックファイルを更新
   - `gradle/runtime-dependency-allowlist.csv` に spring-boot-loader の行を足す（jar の中のライセンスの表記を確かめる。checkedAt 2026-11-29）。依存の確認のタスク（u1）が `BOOT-INF/lib` と比べるときは、この行を除く
   - 生成した NOTICE をリポジトリの `NOTICE` に置く
-- [ ] **Step 4：実行可能 JAR と中身の確かめ**（NFR6.1・NFR6.3・NFR6.4・NFR6.6・NFR6.7・NFR6.11）
+- [x] **Step 4：実行可能 JAR と中身の確かめ**（NFR6.1・NFR6.3・NFR6.4・NFR6.6・NFR6.7・NFR6.11）
   - `bootJar` の設定（名前 `feature-scale-analyzer-<版>.jar`、`META-INF/LICENSE`・`NOTICE`・`licenses/` を入れる）、素の `jar` を無効に
   - `src/test/java/cherry/fsa/packaging/BootJarContentsTest`（タグ `bootJar`）と、`bootJarTest` のタスク（`dependsOn(bootJar)`・`systemProperty("fsa.bootJar", ...)`、check に含める）。ふだんの `test` からタグで外す
   - テスト：JAR の項目が5つの場所だけ、`BOOT-INF/lib` が一覧（loader の行を除く）と一致、loader のクラスが根にある、`META-INF/LICENSE`・`NOTICE`・`licenses/Apache-2.0.txt`・`EPL-2.0.txt`・`MIT.txt`、spring-core の `notice.txt` の写し、`--version` が版を出す（JAR を `java -jar` で動かす）
