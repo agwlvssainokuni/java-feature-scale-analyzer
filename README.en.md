@@ -174,6 +174,8 @@ classpath: []
 Each run of `analyze` and `report` creates a new **run directory** `<output directory>/<run ID>/`
 (for example `fsa-out/20261128T100000Z-1a2b3c4d/`). An existing directory is never overwritten.
 
+For a detailed guide (how sizes are computed and allocated, and what each bucket and unresolved-call reason means), see [`docs/report-guide.en.md`](docs/report-guide.en.md).
+
 | File | Contents |
 |---|---|
 | `report.md` | Summary report (when `--format` includes `md`) |
