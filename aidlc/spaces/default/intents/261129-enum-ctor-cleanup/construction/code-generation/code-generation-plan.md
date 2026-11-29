@@ -81,10 +81,10 @@
   - 変える前に `./gradlew check` が通ることを確かめる
   - 0.1.2 のサンプル（`samples/self-analysis/output/20261129T095921Z-998c33e9/`）の数字（機能別の code、基盤・共通枠、UNREACHED、`reach.jsonl` の到達したメソッドの集合）を code-summary 用に控える
   - `src/test/resources/fixtures/callgraph/` の下に enum のフィクスチャを新しく作る（ライセンスヘッダーを付ける）：クラスの中の enum（外側に同じ引数の形のコンストラクタがある）、クラスの中の enum（外側が既定のコンストラクタだけ）、クラスの中の record の中の enum、本体を持つ enum の定数（`A("a") { ... }`）、引数のあるコンストラクタから `this(...)` で既定の形へ委ねる enum、最上位の enum、それぞれを呼ぶ起点
-- [ ] **Step 2：enum の再発を防ぐテストを書き、直す前のコードで失敗することを確かめる**（FR2.1〜FR2.4）
+- [x] **Step 2：enum の再発を防ぐテストを書き、直す前のコードで失敗することを確かめる**（FR2.1〜FR2.4）
   - `src/test/java/cherry/fsa/callgraph/` に、Step 1 のフィクスチャで次を確かめるテストを書く：誤っていた 3 つの形の `this(...)` がその enum のコンストラクタへの辺になる（外側のクラスへの辺がない）、角の形 2 つ（本体を持つ定数の作成、既定の形へ委ねる `this(...)`）、変わらない形（最上位の enum、enum の定数の作成）
   - 直す前のコードのまま `./gradlew test --tests 'cherry.fsa.callgraph.*'` を実行し、失敗したテストの名前と誤った辺（呼び出し元 → 呼び出し先）を code-summary に書く（コミットしない）
-- [ ] **Step 3：enum の `this(...)` を直す**（FR1.1〜FR1.3、NFR3）
+- [x] **Step 3：enum の `this(...)` を直す**（FR1.1〜FR1.3、NFR3）
   - `SymbolSolverCallGraphBuilder#solve`（657〜671 行付近）で、`this(...)` をいちばん近くで囲む型の宣言が `ClassOrInterfaceDeclaration` でない（record か enum）ときは、型の解決の部品を使わず「解決できない」とし、自前の解決（`FallbackResolver#explicitConstructor`）に任せる。ローカルの型の扱い（`isLocal`）はいまのまま
   - Step 2 のテストと既存のテストが通ることを確かめる。Step 2・3 を 1 つのコミットにする
 - [ ] **Step 4：互換のコンストラクタを消し、テストを書き換える**（FR4.1・FR4.2・FR4.4）

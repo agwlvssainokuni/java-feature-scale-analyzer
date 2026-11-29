@@ -32,6 +32,7 @@ import com.github.javaparser.JavaToken;
 import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.BodyDeclaration;
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.EnumConstantDeclaration;
 import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
@@ -653,9 +654,11 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 // record-ctor-edges FR3.1：JavaParser は this(...) の呼び出し先を、囲むクラス（ClassOrInterfaceDeclaration）の
                 // コンストラクタから探すため、クラスの中に入れ子になった record の this(...) を外側のクラスのコンストラクタに解決してしまう。
                 // record の中では部品を使わず、自前の解決（その record のコンストラクタ）に任せる。
-                // 入れ子でない record では、部品は今までも「解決できない」を返し、自前の解決に進んでいた
+                // 入れ子でない record では、部品は今までも「解決できない」を返し、自前の解決に進んでいた。
+                // enum-ctor-cleanup FR1.1：enum の中でも同じく外側のクラスのコンストラクタに解決してしまうため、いちばん近くで囲む型の宣言が
+                // クラス（ClassOrInterfaceDeclaration）でない（record か enum）ときは、部品を使わず自前の解決（その型のコンストラクタ）に任せる
                 case ExplicitConstructorInvocationStmt invocation
-                when insideRecord(invocation) -> SymbolReference.unsolved();
+                when !insideClass(invocation) -> SymbolReference.unsolved();
                 case ExplicitConstructorInvocationStmt invocation -> facade.solve(invocation);
                 case MethodReferenceExpr reference2 -> facade.solve(reference2);
                 default -> throw new IllegalArgumentException("not a call expression: " + node.getClass());
@@ -663,10 +666,10 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             return reference.isSolved() ? Optional.of(reference.getCorrespondingDeclaration()) : Optional.empty();
         }
 
-        /** 文をいちばん近くで囲む型の宣言が record か。 */
-        private static boolean insideRecord(Node node) {
+        /** 文をいちばん近くで囲む型の宣言がクラス（{@link ClassOrInterfaceDeclaration}）か。record・enum のときは偽。 */
+        private static boolean insideClass(Node node) {
             return enclosingType(node)
-                    .filter(t -> t instanceof RecordDeclaration)
+                    .filter(t -> t instanceof ClassOrInterfaceDeclaration)
                     .isPresent();
         }
 
