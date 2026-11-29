@@ -42,6 +42,7 @@ import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
 import com.github.javaparser.ast.stmt.Statement;
+import com.github.javaparser.ast.stmt.TryStmt;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -59,6 +60,7 @@ import java.util.Optional;
  *   <li>インスタンスのフィールドの初期化と初期化ブロックは、{@code this(...)} で渡さない各コンストラクタ（書かれていなければ合成の既定のコンストラクタ）からの呼び出し（BR3.3）。
  *   <li>static のフィールドの初期化・static の初期化ブロック・enum 定数は {@code X#<clinit>()} からの呼び出し（BR3.4）。
  *   <li>書かれていない {@code super()} は、親のクラスがソースにあれば、そのコンストラクタの宣言の位置からの呼び出し（BR3.5）。
+ *   <li>try-with-resources の資源は、資源ごとに、暗黙の {@code close()} の呼び出し（位置は資源の宣言の節の始まり）。
  * </ul>
  */
 final class CallSiteCollector {
@@ -76,7 +78,11 @@ final class CallSiteCollector {
         /** enum 定数の作成（enum のコンストラクタの呼び出し）。 */
         ENUM_CONSTANT,
         /** 書かれていない {@code super()}（呼び出し先は決まっている）。 */
-        IMPLICIT_SUPER
+        IMPLICIT_SUPER,
+        /**
+         * try-with-resources の資源が暗黙に呼ぶ {@code close()}（資源ごとに1つ。節は資源の式。呼び出し先は資源の静的な型の、引数のない {@code close()}）。
+         */
+        IMPLICIT_CLOSE
     }
 
     /**
@@ -88,7 +94,7 @@ final class CallSiteCollector {
      * @param ownerType 式を持つ名前のある型の FQCN（enum 定数の本体の中は、その本体の型）
      * @param relativePath ファイル
      * @param line 行
-     * @param column 列（メソッドの呼び出しは名前の始まり。ほかは式の始まり）
+     * @param column 列（メソッドの呼び出しは名前の始まり。try-with-resources の資源は資源の宣言の節の始まり（修飾子・注釈を含む）。ほかは式の始まり）
      * @param callee 決まった呼び出し先（書かれていない {@code super()} だけ。ほかは null）
      */
     record Found(
@@ -293,6 +299,14 @@ final class CallSiteCollector {
             return;
         }
         root.walk(TreeTraversal.PREORDER, node -> {
+            if (node instanceof TryStmt tryStmt) {
+                // try の本体の後（例外のときも）に、資源ごとに close() が暗黙に呼ばれる（閉じる順と catch・finally の有無は関係しない）
+                for (Expression resource : tryStmt.getResources()) {
+                    Position at = resource.getBegin().orElse(Position.HOME);
+                    found.add(new Found(Kind.IMPLICIT_CLOSE, resource, callers, type, path, at.line, at.column, null));
+                }
+                return;
+            }
             Kind kind = switch (node) {
                 case MethodCallExpr call -> Kind.METHOD_CALL;
                 case ObjectCreationExpr creation -> Kind.OBJECT_CREATION;

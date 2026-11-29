@@ -46,6 +46,7 @@ import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.expr.SuperExpr;
 import com.github.javaparser.ast.expr.ThisExpr;
 import com.github.javaparser.ast.expr.TypeExpr;
+import com.github.javaparser.ast.expr.VariableDeclarationExpr;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
 import com.github.javaparser.ast.stmt.LocalClassDeclarationStmt;
 import com.github.javaparser.ast.stmt.LocalRecordDeclarationStmt;
@@ -59,6 +60,7 @@ import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedMethodLikeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.logic.FunctionalInterfaceLogic;
+import com.github.javaparser.resolution.logic.MethodResolutionLogic;
 import com.github.javaparser.resolution.model.SymbolReference;
 import com.github.javaparser.resolution.types.ResolvedReferenceType;
 import com.github.javaparser.resolution.types.ResolvedType;
@@ -289,8 +291,74 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             switch (found.kind()) {
                 case IMPLICIT_SUPER -> record(found, List.of(found.callee()));
                 case ENUM_CONSTANT -> enumConstant(found);
+                case IMPLICIT_CLOSE -> implicitClose(found);
                 default -> resolveExpression(found);
             }
+        }
+
+        /**
+         * try-with-resources の資源が暗黙に呼ぶ {@code close()}（implicit-close-abstract FR1）。資源の静的な型（宣言の型。{@code var} なら初期化の式の型、{@code
+         * try (r)} なら式の型。型変数なら範囲の型）の、引数のない {@code close()} を型の解決の部品で決め、書かれた {@code r.close()} と同じ規則で扱う（ソースの宣言なら上書きへ広げ、ソースの外の宣言なら
+         * ソースの子の型の上書きか外部の呼び出し）。型が見つからなければ未解決にする。
+         */
+        private void implicitClose(Found found) {
+            resolution.sourceTypes().beginExpression(moduleOf(found.relativePath()));
+            ResolvedMethodDeclaration close;
+            try {
+                Optional<ResolvedReferenceTypeDeclaration> type = resourceTypeDeclaration(found.node());
+                if (type.isEmpty()) {
+                    unresolved(found, Reason.RECEIVER_UNKNOWN);
+                    return;
+                }
+                SymbolReference<ResolvedMethodDeclaration> reference =
+                        MethodResolutionLogic.solveMethodInType(type.get(), "close", List.of());
+                if (!reference.isSolved()) {
+                    unresolved(found, Reason.NOT_IN_SOURCE);
+                    return;
+                }
+                close = reference.getCorrespondingDeclaration();
+            } catch (StackOverflowError e) {
+                LOG.debug("stack overflow while resolving {}", found.callSiteId());
+                unresolved(found, Reason.RESOLVER_ERROR, e);
+                return;
+            } catch (UnsolvedSymbolException e) {
+                // 資源の型（またはその親の型）が、ソースにも JDK にも依存 JAR にもない
+                LOG.debug("resource type not found at {}: {}", found.callSiteId(), e.toString());
+                unresolved(found, resolution.sourceTypes().ambiguousHit() ? Reason.AMBIGUOUS : Reason.NOT_IN_SOURCE);
+                return;
+            } catch (RuntimeException e) {
+                LOG.debug("resource type resolution failed at {}: {}", found.callSiteId(), e.toString());
+                unresolved(found, Reason.RESOLVER_ERROR, e);
+                return;
+            }
+            try {
+                resolved(found, close);
+            } catch (RuntimeException | StackOverflowError e) {
+                LOG.debug("type resolution failed after solving {}: {}", found.callSiteId(), e.toString());
+                unresolved(found, Reason.RESOLVER_ERROR, e);
+            }
+        }
+
+        /** try-with-resources の資源の静的な型の宣言（型変数は範囲の型。参照の型でなければ空）。 */
+        private Optional<ResolvedReferenceTypeDeclaration> resourceTypeDeclaration(Node resource) {
+            ResolvedType type = resourceType(resource);
+            if (type.isTypeVariable()) {
+                // 型変数は型を消したもの（範囲があればその型、なければ java.lang.Object）
+                type = type.erasure();
+            }
+            return type.isReferenceType() ? type.asReferenceType().getTypeDeclaration() : Optional.empty();
+        }
+
+        /** try-with-resources の資源の静的な型：宣言の形は宣言の型（{@code var} なら初期化の式の型）、{@code try (r)}・{@code try (this.f)} は式の型。 */
+        private ResolvedType resourceType(Node resource) {
+            if (resource instanceof VariableDeclarationExpr declaration) {
+                VariableDeclarator variable = declaration.getVariable(0);
+                if (variable.getType().isVarType()) {
+                    return facade.getType(variable.getInitializer().orElseThrow());
+                }
+                return facade.convertToUsage(variable.getType());
+            }
+            return facade.getType((Expression) resource);
         }
 
         /** enum 定数の作成：引数の数が合う enum のコンストラクタが1つなら、それを呼ぶ（書かれていなければ合成の既定のコンストラクタ）。 */
@@ -812,7 +880,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 case MethodCallExpr call ->
                     call.getScope().filter(s -> s instanceof SuperExpr).isEmpty();
                 case MethodReferenceExpr reference -> !(reference.getScope() instanceof SuperExpr);
-                default -> false;
+                default -> found.kind() == Kind.IMPLICIT_CLOSE;
             };
         }
 
@@ -884,6 +952,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                                 ? facade.convertToUsage(typeExpr.getType())
                                 : facade.getType(scope);
                     }
+                    case Node resource when found.kind() == Kind.IMPLICIT_CLOSE -> type = resourceType(resource);
                     default -> {
                         return new Receiver(null, null);
                     }
@@ -1076,11 +1145,22 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             if (found.node() instanceof MethodReferenceExpr reference) {
                 return !(reference.getScope() instanceof SuperExpr);
             }
-            return false;
+            // try-with-resources の暗黙の close() は、資源を受け手にした仮想の呼び出し
+            return found.kind() == Kind.IMPLICIT_CLOSE;
         }
 
         /** 受け手の宣言の型（ソースの型なら u2 の FQCN）。 */
         private String receiverTypeOf(Found found) {
+            if (found.kind() == Kind.IMPLICIT_CLOSE) {
+                try {
+                    return resourceTypeDeclaration(found.node())
+                            .flatMap(this::sourceTypeOf)
+                            .orElse(null);
+                } catch (RuntimeException e) {
+                    LOG.debug("resource type unknown at {}: {}", found.callSiteId(), e.toString());
+                    return null;
+                }
+            }
             if (!(found.node() instanceof MethodCallExpr call)) {
                 return null;
             }
