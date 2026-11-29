@@ -1,0 +1,134 @@
+# アーキテクチャ
+
+## Architecture Analysis
+
+### System Overview
+
+単一の Gradle プロジェクトから作る、1 プロセスの CLI です。Spring Boot 4.2.0（Web なし）を DI と起動だけに使い、picocli がコマンドを受けます。解析の本体は 12 の部品のパッケージ（`cherry.fsa.*`）に分かれ、各部品はインターフェース（契約）だけを外へ見せます。実装の組み立ては `cherry.fsa.app.FsaConfiguration` の 1 か所だけで行います。
+
+ビルドの側には、配布物の同梱物を管理する仕組み（許可した一覧・lockfile・NOTICE の生成・JAR の中身のテスト）があり、`buildSrc` の純粋な Kotlin の関数がその規則を持ちます。
+
+### Architectural Style
+
+モジュラーモノリス（1 つの JAR、パッケージ単位の部品）で、パイプライン型の処理です。根拠：
+
+- `ArchitectureRulesTest` が部品の依存の向き・循環のなさ・Spring と picocli を `cli`・`app` だけに閉じることを強制する。
+- `core` と `allocation` は JDK 以外に依存しない（純粋な Java）。
+- `AnalyzeCommand` だけが部品をつなぐ順番を持つ。
+
+### Component Relationships
+
+```mermaid
+flowchart LR
+    app[app<br/>FsaApplication / FsaConfiguration] --> cli
+    cli[cli<br/>analyze / report / suggest-entrypoints] --> scan
+    cli --> definition
+    cli --> structure
+    cli --> callgraph
+    cli --> reach
+    cli --> allocation
+    cli --> run
+    cli --> report
+    cli --> suggest
+    cli --> messages
+    linecount --> scan
+    structure --> linecount
+    structure --> scan
+    callgraph --> structure
+    reach --> callgraph
+    reach --> structure
+    reach --> definition
+    run --> reach
+    run --> callgraph
+    run --> definition
+    report --> allocation
+    report --> messages
+    suggest --> structure
+    suggest --> scan
+    core[(core<br/>共通のモデル)]
+```
+
+テキストの代わり：`app` → `cli` → 全部品。`linecount` → `scan`。`structure` → `linecount`・`scan`。`callgraph` → `structure`。`reach` → `callgraph`・`structure`・`definition`。`run` → `scan`・`structure`・`callgraph`・`reach`・`definition`。`report` → `allocation`・`messages`。`suggest` → `structure`・`scan`。`messages` 以外のすべてが `core` に依存する（図では矢印を省略）。
+
+### Data Flow
+
+1. 引数・設定ファイル・既定値 → `SettingsResolver` が実際の設定を決める。
+2. 定義ファイル（エントリポイント・基盤コード）→ `definition` が位置つきの木として安全に読み、確かめる。
+3. `scan` がモジュールと対象ファイルを列挙 → `linecount` と `structure` が行と型・メソッドを計測（①規模計測）。
+4. `callgraph` が呼び出しを解決し、`reach` が機能ごとの到達を求める（②到達解析）。
+5. `run` が中間データ（JSON Lines、`run.json` を最後に）を書く。
+6. `allocation` が分数で按分し、総量の整合を求める（③按分と合算）。
+7. `report` が選んだ形式で書き、`cli.SummaryPrinter` が要約を標準出力へ出す。終了コードは整合が NG なら 2。
+
+`report` コマンドは 5 の中間データを読み直し、6〜7 だけを行います。
+
+### Key Design Decisions
+
+- **ネットワークなし・解析対象を動かさない**：Web の種類を「なし」に固定。ArchUnit でネットワークの API、`URLClassLoader`、`ClassLoaderTypeSolver`、`JavaSymbolSolver.inject`、Guava の `com.google.common.net..` と `com.google.common.io.Resources` の参照を禁じる。
+- **型の解決の順番**：ソース（`SourceTypeSolver`）→ 実行中の JDK のシステムのモジュール（`JdkModulePredicate`）→ 依存 JAR（`SafeJarTypeSolver`、javassist でバイト列を読むだけ）。決まらなければ自前の `FallbackResolver`。
+- **正確な計算**：按分は `core.Fraction`（BigInteger の分数）で行い、丸めは表示だけ。
+- **信頼できない入力**：入力のファイルは `core.InputText`（上限つき）だけから読む（ArchUnit で強制）。構文解析はスタックの大きさを決めた専用のスレッド（`ParserThread`）で行う。
+- **同梱物の管理**：同梱する依存は許可した一覧に限り、lockfile で版を固定し、NOTICE を一覧と解決した依存から生成してリポジトリの NOTICE とバイト列で比べる（`dependencies.md`）。
+
+### Improvement Opportunities
+
+- 推移的に同梱される依存（guava など）の版を、Version Catalog の側で明示して管理できるようにする。
+- 依存のロックを runtimeClasspath 以外（テスト・ビルドの道具）へ広げるかを決める。
+- 大きなクラス（`SymbolSolverCallGraphBuilder` 1079 行）の分割。
+
+## Interaction Diagrams
+
+### analyze の流れ
+
+```mermaid
+sequenceDiagram
+    participant U as 利用者
+    participant A as FsaApplication / FsaRunner
+    participant C as AnalyzeCommand
+    participant D as DefinitionLoader
+    participant S as ProjectScanner
+    participant ST as StructureAnalyzer
+    participant G as CallGraphBuilder
+    participant R as ReachabilityAnalyzer
+    participant RS as RunStore
+    participant AL as AllocationEngine
+    participant W as ReportWriter
+    U->>A: java -jar ... analyze --project-root ... --entrypoints ...
+    A->>C: picocli で実行
+    C->>C: SettingsResolver で設定を決める
+    C->>D: 定義ファイルを読む
+    C->>S: モジュールと対象ファイルを列挙
+    C->>RS: 実行のディレクトリを作る
+    C->>ST: 行と構造を計測
+    C->>G: 呼び出しを解決してグラフを作る
+    C->>R: 機能ごとの到達
+    C->>RS: 中間データを書く
+    C->>AL: 按分と総量の整合
+    C->>W: 選んだ形式で書く
+    C-->>U: 要約と終了コード 0 / 1 / 2 / 3
+```
+
+テキストの代わり：利用者が analyze を実行 → 設定の決定 → 定義ファイルの読み込み → 列挙 → 実行のディレクトリの作成 → 構造の計測 → コールグラフ → 到達 → 中間データの書き出し → 按分 → 出力 → 要約と終了コード。
+
+### 配布物を作るときの同梱物の確かめ（ビルド）
+
+```mermaid
+flowchart TD
+    toml[gradle/libs.versions.toml] --> rc[runtimeClasspath の解決]
+    lock[gradle.lockfile] --> rc
+    rc --> chk1[checkRuntimeDependencyAllowlist]
+    allow[gradle/runtime-dependency-allowlist.csv] --> chk1
+    rc --> gen[generateNotice]
+    bl[bootLoader の解決] --> gen
+    allow --> gen
+    gen --> chk2[checkNotice]
+    notice[NOTICE] --> chk2
+    rc --> col[collectThirdPartyLicenses]
+    gen --> jar[bootJar]
+    col --> jar
+    jar --> bjt[bootJarTest]
+    allow --> bjt
+    notice --> bjt
+```
+
+テキストの代わり：Version Catalog と lockfile から runtimeClasspath を解決 → 許可した一覧と比べる（`checkRuntimeDependencyAllowlist`）→ 一覧と解決した依存から NOTICE を作り（`generateNotice`）リポジトリの NOTICE と比べる（`checkNotice`）→ 告知のファイルを集め（`collectThirdPartyLicenses`）`bootJar` に入れる → `bootJarTest` が JAR の中身を一覧と NOTICE に照らして確かめる。すべて `./gradlew check` に含まれる。

@@ -1,0 +1,56 @@
+# API の説明
+
+HTTP・gRPC・データベース・メッセージングの API はありません（実行時にネットワークへ接続しない）。外部の API は CLI とファイルの形の 2 つです。
+
+## CLI（picocli、`cherry.fsa.cli`）
+
+最上位のコマンド `fsa`（`--help`・`--version`。サブコマンドなしは入力の誤り）。
+
+### `fsa analyze`
+
+| オプション | 意味 |
+|---|---|
+| `--project-root <path>` | 解析するプロジェクトのルート（必須。設定ファイルの `projectRoot` でもよい） |
+| `--entrypoints <path>` | エントリポイント定義（YAML / JSON。必須。設定ファイルでもよい） |
+| `--platform <path>` | 基盤コード定義（YAML / JSON / CSV） |
+| `--config <path>` | 設定ファイル（YAML）。引数が優先 |
+| `--output-dir <path>` | 出力先（既定 `./fsa-out`） |
+| `--format <formats>` | `jsonl`・`json`・`csv`・`md` のカンマ区切り（既定 `jsonl,csv,md`） |
+| `--allocation <mode>` | `EQUAL_REACH` か `CALL_COUNT`（既定 `EQUAL_REACH`） |
+| `--ruleset-version <version>` | ルールのバージョン（既定 1.0） |
+| `--lang <lang>` | `ja` か `en`（既定 `ja`） |
+| `--include-tests` | テストコードも数える |
+| `--module` / `--exclude-module <module>` | 対象 / 外すモジュール（くり返し可） |
+| `--exclude <glob>` | 外すパターン（既定の `**/build/**`・`**/target/**` に足す） |
+| `--classpath <paths>` | 依存 JAR かそのディレクトリ（OS のパスの区切り） |
+| `--verbose` | 詳しいログを標準エラーへ |
+
+### `fsa report`
+
+`--run-dir <path>`（元の実行のディレクトリ）に加え、`--entrypoints`（解析時と同じ中身であること。digest で確かめる）、`--platform`、`--config`、`--output-dir`、`--format`、`--allocation`、`--ruleset-version`、`--lang`、`--verbose`。既定はすべて元の実行の値。
+
+### `fsa suggest-entrypoints`
+
+`--project-root`、`--output <path>`（既定 `./entrypoints.yaml`。既にあれば上書きしない）、`--config`、`--lang`、`--include-tests`、`--module`、`--exclude-module`、`--exclude`。
+
+### 終了コード
+
+| コード | 意味 |
+|---|---|
+| 0 | 正常 |
+| 1 | 入力の誤り（オプション・定義ファイル・設定ファイル・中間データ・出力先の既存など。誤りは最大 20 件を標準エラーへ） |
+| 2 | 総量の整合が取れない（結果は出力する） |
+| 3 | 予期しない内部エラー（起動の失敗を含む） |
+
+## ファイルの契約
+
+- **入力**：エントリポイント定義（E2、YAML / JSON）、基盤コード定義（E3、YAML / JSON / CSV）、設定ファイル（E4、YAML）。`definition.SafeDocuments` が位置つきの木として読み、項目の表に照らして確かめる（多態の型の扱いは ArchUnit で禁止）。
+- **出力**：実行のディレクトリ `<出力先>/<実行ID>/`（既存は上書きしない）。`report.md`（6 節）、`result/features.*`・`buckets.*`・`shares.*`、`result/reconciliation.json`（常に）、`result/result.json`（`json` のとき）、`intermediate/`（JSON Lines、`run.json`・`diagnostics.jsonl`）。csv は UTF-8（BOM なし）・LF・RFC 4180 で、式として読まれうる値の先頭に `'` を付ける。
+
+## 内部の契約（部品のインターフェース）
+
+`ProjectScanner`・`LineClassifier`・`StructureAnalyzer`・`CallGraphBuilder`（と差し込み口 `CallEdgeContributor`）・`ReachabilityAnalyzer`・`DefinitionLoader`・`AllocationEngine`・`RunStore`・`ReportWriter`・`Messages`・`EntrypointSuggester`。どれが何を受け取り返すかは `component-inventory.md` を参照。
+
+## ビルドの公開タスク（メンテナー向け）
+
+`./gradlew check`（すべての確かめ）、`bootJar`（`build/libs/feature-scale-analyzer-<版>.jar`）、`generateNotice`（`build/generated/notice/NOTICE`）、`checkNotice`、`checkRuntimeDependencyAllowlist`、`bootJarTest`、`printVersion`。関係は `architecture.md` の 2 つ目の図を参照。
