@@ -160,10 +160,12 @@ class AnalyzeEndToEndTest {
         // メソッドの comment は validate の1行だけなので、そのメソッド外の comment は2機能に半分ずつ入る。u3 の期待値（ORDER_CANCEL 16.57・14.23・4.39、
         // ORDER_PLACE 23.16・16.86・6.07、UNREACHED 6.27・18.91・2.55）から直した
         assertThat(report)
-                .contains("| ORDER_CANCEL | 16.35 | 25.50 | 4.00 | 4.00 | 10.85 |")
-                .contains("| ORDER_PLACE | 23.49 | 8.50 | 6.00 | 9.00 | 12.99 |");
+                // u5（BR5.1）：暗黙の紐づけ（DI コンストラクタの code 3 を2機能で半分ずつ）と到達したメソッドの数の列を足した
+                .contains("| ORDER_CANCEL | 16.35 | 25.50 | 4.00 | 4.00 | 10.85 | 1.50 | 3 |")
+                .contains("| ORDER_PLACE | 23.49 | 8.50 | 6.00 | 9.00 | 12.99 | 1.50 | 4 |");
         assertThat(report)
-                .contains("| 基盤（PLATFORM） | 0.00 | 0.00 | 0.00 |")
+                // u5（BR8.3）：PLATFORM は「基盤・共通枠」の節の合計の行に出す
+                .contains("## 基盤・共通枠", "| 合計 | 0.00 | 0.00 | 0.00 |")
                 .contains("| 未到達（UNREACHED） | 6.17 | 16.00 | 3.00 |")
                 .contains("| 未帰属（UNATTRIBUTED） | 0.00 | 1.00 | 0.00 |")
                 .contains("| 解析不可（UNPARSED） | 0.00 | 0.00 | 0.00 |");

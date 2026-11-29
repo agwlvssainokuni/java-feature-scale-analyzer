@@ -95,7 +95,7 @@
 - [x] **Step 6：jsonl・json・csv の出力（ReportWriter）**（BR8.1・BR8.2、FR5.2・FR5.4、NFR10.12、`security-design.md` 5）
   - `JsonlReportWriter`・`JsonReportWriter`（result/result.json）・`CsvReportWriter`（jackson-dataformat-csv、`CsvFormulaGuard`）・`CompositeReportWriter`。reconciliation.json は形式によらず最後に書く。features・buckets・shares（E6 の列）、comment・blank の内訳は json・jsonl に
   - テスト：FR5.4 の受け入れ基準（カンマを含むシグネチャ）、引用符・改行、`=` などで始まる値の `'`、4 形式で値が一致、決まった順
-- [ ] **Step 7：Markdown のレポートの6節（ReportWriter）**（BR8.3、FR5.5、Q3）
+- [x] **Step 7：Markdown のレポートの6節（ReportWriter）**（BR8.3、FR5.5、Q3）
   - `MarkdownReportWriter` を6節に広げる（総量の整合、機能別の規模と内訳、基盤・共通枠の規則ごと、3つの枠、要確認（理由ごとに 50 件と「ほかに N 件」、解析不可は全件）、算出方法（設定と出どころ・元の実行 ID・csv の ' の扱い））。`MarkdownText`（`|` と改行を逃がし、DisplayText）
   - テスト：6節の見出し、50 件の上限、表を壊さない値、丸めの注記の文
 - [ ] **Step 8：英語の文言（Messages）**（BR10.1、FR5.5・FR5.6）

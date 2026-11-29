@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 日本語の文言（u1）。英語と、欠けたときの切り替え（MESSAGE_FALLBACK）は u5。
+ * 日本語の文言（u1 で作り、u5 で6節の文言などを足した）。英語は EnglishMessages、言語の選択と欠けたときの切り替えは DefaultMessages。
  *
  * <p>数値の引数は桁区切りを付けずにそのまま埋める。
  */
@@ -60,10 +60,12 @@ final class JapaneseMessages implements Messages {
         texts.put(MessageKey.ERROR_MISSING_OPTION, "必須の引数がありません：{0}");
         texts.put(MessageKey.ERROR_UNKNOWN_ARGUMENT, "知らない引数です：{0}");
         texts.put(MessageKey.ERROR_ARGUMENT, "引数に誤りがあります：{0}");
-        texts.put(MessageKey.ERROR_ARGUMENT_FIX, "  直し方：使い方を fsa analyze --help で確かめてください。");
+        texts.put(
+                MessageKey.ERROR_ARGUMENT_FIX,
+                "  直し方：使い方を fsa <サブコマンド> --help で確かめてください（サブコマンドは analyze・suggest-entrypoints・report）。");
         texts.put(
                 MessageKey.ERROR_SUBCOMMAND_REQUIRED,
-                "サブコマンドがありません。fsa analyze --project-root <対象ルート> --entrypoints <定義> の形で実行してください。");
+                "サブコマンドがありません。使えるサブコマンドは analyze・suggest-entrypoints・report です（例：fsa analyze --project-root <対象ルート> --entrypoints <定義>。使い方は fsa --help）。");
         texts.put(MessageKey.REPORT_TITLE, "# 機能別のコード規模");
         texts.put(MessageKey.REPORT_RUN_ID, "- 実行ID：{0}");
         texts.put(MessageKey.REPORT_RULESET_VERSION, "- ルールのバージョン：{0}");
@@ -79,9 +81,9 @@ final class JapaneseMessages implements Messages {
         texts.put(MessageKey.REPORT_FEATURES_HEADING, "## 機能別の規模");
         texts.put(
                 MessageKey.REPORT_FEATURES_TABLE_HEADER,
-                "| 機能 | code | comment | blank | 直接到達（code） | 按分で受け取った分（code） |\n|---|---:|---:|---:|---:|---:|");
+                "| 機能 | code | comment | blank | 直接到達（code） | 按分で受け取った分（code） | 暗黙の紐づけ（code） | 到達したメソッド |\n|---|---:|---:|---:|---:|---:|---:|---:|");
         texts.put(MessageKey.REPORT_FEATURES_EMPTY, "機能の定義がありません。");
-        texts.put(MessageKey.REPORT_BUCKETS_TABLE_HEADER, "| 機能以外の枠 | code | comment | blank |\n|---|---:|---:|---:|");
+        texts.put(MessageKey.REPORT_BUCKETS_TABLE_HEADER, "| 枠 | code | comment | blank |\n|---|---:|---:|---:|");
         texts.put(MessageKey.REPORT_BUCKET_PLATFORM, "基盤（PLATFORM）");
         texts.put(MessageKey.REPORT_BUCKET_UNREACHED, "未到達（UNREACHED）");
         texts.put(MessageKey.REPORT_BUCKET_UNATTRIBUTED, "未帰属（UNATTRIBUTED）");
@@ -89,7 +91,59 @@ final class JapaneseMessages implements Messages {
         texts.put(
                 MessageKey.REPORT_ROUNDING_NOTE,
                 "注記：表示は小数第2位で四捨五入しています。丸めのため、表示上の合計が全体総量と次のとおり違います（正確な値での整合の判定には影響しません）。");
-        texts.put(MessageKey.REPORT_ROUNDING_NOTE_ITEM, "- {0}：表示上の合計 {1}、全体総量 {2}、表示上の差 {3}");
+        texts.put(MessageKey.REPORT_ROUNDING_NOTE_ITEM, "- {0}：表示上の合計 {1}、全体総量 {2}、差 {3}（丸めのため。正確な値では一致）");
+        texts.put(MessageKey.REPORT_SOURCE_RUN_ID, "- 元の実行ID：{0}");
+        texts.put(
+                MessageKey.REPORT_RECONCILIATION_DESCRIPTION,
+                "各機能の合計 ＋ 基盤・共通枠 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量 が成り立つかを、code・comment・blank のそれぞれで確かめます。");
+        texts.put(MessageKey.REPORT_TARGETS_HEADING, "### 行き先ごとの合計（正確な値）");
+        texts.put(MessageKey.REPORT_TARGETS_TABLE_HEADER, "| 行き先 | code | comment | blank |\n|---|---:|---:|---:|");
+        texts.put(MessageKey.REPORT_TARGET_FEATURE, "機能 {0}");
+        texts.put(
+                MessageKey.REPORT_FEATURES_DESCRIPTION,
+                "内訳は、直接到達（その機能だけが到達したメソッドの行）・按分で受け取った分（複数の機能で分けた行と、メソッド外の行）・暗黙の紐づけ（クラス単位で紐づけたメソッドの行）で、3つの和は機能の規模と等しくなります。表示は小数第2位で四捨五入しています。");
+        texts.put(MessageKey.REPORT_PLATFORM_HEADING, "## 基盤・共通枠");
+        texts.put(
+                MessageKey.REPORT_PLATFORM_DESCRIPTION,
+                "基盤コード定義に当てはまった行で、機能には按分していません。規則ごとの行数です（1つの行は、定義に書いた順で最初に当てはまった規則に数えます。ファイル単位の規則を先に見ます）。");
+        texts.put(MessageKey.REPORT_PLATFORM_TABLE_HEADER, "| 規則 | code | comment | blank |\n|---|---:|---:|---:|");
+        texts.put(MessageKey.REPORT_PLATFORM_TOTAL, "合計");
+        texts.put(MessageKey.REPORT_PLATFORM_EMPTY, "基盤コード定義の規則がありません。");
+        texts.put(MessageKey.REPORT_BUCKETS_HEADING, "## 未到達・未帰属・解析不可の枠");
+        texts.put(
+                MessageKey.REPORT_BUCKETS_DESCRIPTION,
+                "未到達はどの機能も到達しないメソッドとそのファイルのメソッド外の行、未帰属はどのメソッドにも型にも属さない行（ファイル末尾のコメントなど）、解析不可は構文を解析できなかったファイルのすべての行です。");
+        texts.put(MessageKey.REPORT_REVIEW_HEADING, "## 要確認");
+        texts.put(MessageKey.REPORT_REVIEW_UNRESOLVED_HEADING, "### 未解決の呼び出し");
+        texts.put(MessageKey.REPORT_REVIEW_UNRESOLVED_NONE, "未解決の呼び出しはありません。");
+        texts.put(MessageKey.REPORT_REVIEW_UNRESOLVED_COUNTS_HEADER, "| 理由 | 件数 |\n|---|---:|");
+        texts.put(MessageKey.REPORT_REVIEW_UNRESOLVED_REASON_HEADING, "#### {0}（{1} 件）");
+        texts.put(MessageKey.REPORT_REVIEW_UNRESOLVED_TABLE_HEADER, "| ファイル | 行 | 呼び出し元 | 式 |\n|---|---:|---|---|");
+        texts.put(
+                MessageKey.REPORT_REVIEW_UNRESOLVED_MORE, "ほかに {0} 件あります。すべては intermediate/unresolved.jsonl を見てください。");
+        texts.put(MessageKey.REPORT_REVIEW_UNPARSED_HEADING, "### 解析できなかったファイル");
+        texts.put(MessageKey.REPORT_REVIEW_UNPARSED_NONE, "解析できなかったファイルはありません。");
+        texts.put(MessageKey.REPORT_REVIEW_UNPARSED_TABLE_HEADER, "| ファイル | 理由 |\n|---|---|");
+        texts.put(MessageKey.REPORT_METHOD_HEADING, "## 算出方法");
+        texts.put(
+                MessageKey.REPORT_METHOD_MEASUREMENT,
+                "- 計測の規則：行は cloc と同じ決まりで code・comment・blank に分け、メソッドの中・メソッド外・未帰属に分けて数えました。");
+        texts.put(MessageKey.REPORT_METHOD_ALLOCATION_EQUAL_REACH, "- 按分の方式：EQUAL_REACH（メソッドの行を、到達した機能の数で均等に分けました）");
+        texts.put(
+                MessageKey.REPORT_METHOD_ALLOCATION_CALL_COUNT,
+                "- 按分の方式：CALL_COUNT（メソッドの行を、機能ごとの呼び出し回数の比で分けました。起点と暗黙の紐づけは回数に 1 を足します）");
+        texts.put(MessageKey.REPORT_METHOD_RULESET, "- ルールのバージョン：{0}");
+        texts.put(MessageKey.REPORT_METHOD_SOURCE_RUN, "- 元の実行ID：{0}（この結果は、元の実行の中間データから按分と出力だけをやり直したものです）");
+        texts.put(
+                MessageKey.REPORT_METHOD_CSV_GUARDED, "- csv：表計算ソフトで式として動かないよう、=・+・-・@・タブ・CR で始まる文字列の値の先頭に '' を付けました。");
+        texts.put(MessageKey.REPORT_METHOD_CSV_NOT_GUARDED, "- csv：先頭に '' を付けた値はありません。");
+        texts.put(MessageKey.REPORT_METHOD_SETTINGS_HEADING, "### 使った設定");
+        texts.put(MessageKey.REPORT_METHOD_SETTINGS_TABLE_HEADER, "| 設定 | 値 | 出どころ |\n|---|---|---|");
+        texts.put(MessageKey.SUMMARY_NG_DIFF, "NG（差 code {0}、comment {1}、blank {2}）");
+        texts.put(
+                MessageKey.ERROR_UNKNOWN_SUBCOMMAND,
+                "知らないサブコマンドです：{0}。使えるサブコマンドは analyze・suggest-entrypoints・report です（使い方は fsa --help で確かめてください）。");
+        texts.put(MessageKey.ERROR_RUN_DIRECTORY_KEPT, "途中まで書いた実行のディレクトリを残しました：{0}");
         return Collections.unmodifiableMap(texts);
     }
 
