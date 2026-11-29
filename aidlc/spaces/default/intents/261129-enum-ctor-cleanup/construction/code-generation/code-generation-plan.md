@@ -103,7 +103,7 @@
   - 同梱の依存 JAR を `build/self-analysis-cp/` に取り出し直し、前の出力を消してから、0.1.3 の JAR で `samples/self-analysis/fsa.yaml` を計測する。`report.md` と `intermediate/run.json` の絶対パスを `<repo>` に置き換え（スクリプトは `build/` の下）、`samples/` に `/Users/`・`/home/`・`C:\Users`・OS のユーザー名・`/private/`・`/var/folders` が残らないことを確かめる
   - NFR1 の (2)(3) を確かめる：消したコンストラクタとメソッドが `methods.jsonl` からなくなり、UNREACHED の code が 452.46 行より減る。`reach.jsonl` の到達したメソッドの集合（機能とシグネチャの組）が、0.1.2 のサンプルから消したメソッドを除いて同じで、新しく到達したメソッドがない（今回の修正で行が変わったメソッドの行の増減は除く）。機能別の値と基盤・共通枠の code は、0.1.2 より増えない（今回の修正で増えた行の分を除き、その分を code-summary に書く）。満たさなければ止まって原因を調べる
   - `samples/self-analysis/README.md` の数字を直し、0.1.2 との違い（片づけで減った未到達）を書く。コミットする
-- [ ] **Step 8：全体の確認と記録**（NFR2）
+- [x] **Step 8：全体の確認と記録**（NFR2）
   - `./gradlew clean check` を実行し、Spotless・Error Prone・依存の一覧の確認・checkNotice・全テスト・bootJarTest・行カバレッジ 80% 以上が通ることを確かめる
   - code-summary（取り決め C5 の変更を含む）と source-manifest を書いてコミットする
 
