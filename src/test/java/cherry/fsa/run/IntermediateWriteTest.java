@@ -56,6 +56,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -125,7 +126,7 @@ class IntermediateWriteTest {
         store.writeIntermediate(
                 run,
                 new ScanResult(
-                        List.of(new Module(".", Module.BuildSystem.NONE, java.util.Set.of(), false)),
+                        List.of(new Module(".", Module.BuildSystem.NONE, Set.of(), false)),
                         List.of(new SourceFile(relativePath, "web", false, temp.resolve("A.java"))),
                         List.of()),
                 new StructureResult(

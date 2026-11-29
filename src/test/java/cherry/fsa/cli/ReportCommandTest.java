@@ -67,6 +67,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -118,7 +119,7 @@ class ReportCommandTest {
                 Map.of("allocation", EffectiveSettings.ValueSource.DEFAULT),
                 null,
                 null,
-                java.util.Set.of("jsonl", "md"),
+                Set.of("jsonl", "md"),
                 false,
                 List.of(),
                 List.of(),
@@ -129,7 +130,7 @@ class ReportCommandTest {
         runStore.writeIntermediate(
                 source,
                 new ScanResult(
-                        List.of(new Module(".", Module.BuildSystem.NONE, java.util.Set.of(), false)),
+                        List.of(new Module(".", Module.BuildSystem.NONE, Set.of(), false)),
                         List.of(new SourceFile("a/Ctl.java", ".", false, temp.resolve("Ctl.java"))),
                         List.of()),
                 new StructureResult(

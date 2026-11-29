@@ -596,7 +596,7 @@ class AnalyzeCommandTest {
 
         out.getBuffer().setLength(0);
         projectScanner = request -> new ScanResult(
-                List.of(Module.of(".", java.util.Set.of(Module.BuildSystem.MAVEN), false)),
+                List.of(Module.of(".", Set.of(Module.BuildSystem.MAVEN), false)),
                 List.of(new SourceFile("A.java", ".", false, sourcePath)),
                 List.of(Diagnostic.info(DiagnosticKind.SINGLE_MODULE, null, null, "no submodules")));
         assertThat(analyze()).isZero();
