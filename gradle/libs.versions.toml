@@ -19,6 +19,7 @@ spring-boot-test = { module = "org.springframework.boot:spring-boot-test" }
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 picocli-spring-boot-starter = { module = "info.picocli:picocli-spring-boot-starter", version.ref = "picocli" }
 javaparser-core = { module = "com.github.javaparser:javaparser-core", version.ref = "javaparser" }
+javaparser-symbol-solver-core = { module = "com.github.javaparser:javaparser-symbol-solver-core", version.ref = "javaparser" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml" }
 jackson-dataformat-csv = { module = "tools.jackson.dataformat:jackson-dataformat-csv" }

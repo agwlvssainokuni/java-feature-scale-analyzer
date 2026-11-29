@@ -77,7 +77,7 @@
 
 ## Steps
 
-- [ ] **Step 1：依存 javaparser-symbol-solver-core を足す**（NFR5.1、NFR6、tech-stack-decisions.md、cicd-pipeline.md 1）
+- [x] **Step 1：依存 javaparser-symbol-solver-core を足す**（NFR5.1、NFR6、tech-stack-decisions.md、cicd-pipeline.md 1）
   - `gradle/libs.versions.toml`（javaparser と同じ版の参照）と `build.gradle.kts`（実行時の依存）に足す。`./gradlew dependencies --write-locks` でロックファイルを更新する
   - 増えた依存（symbol-solver-core・javassist・guava とその依存・checker-qual など）の jar の中のライセンスの表記を確かめ、`gradle/runtime-dependency-allowlist.csv` に全列を埋めた行を足す。既にある行と版が食い違えば Gradle が選んだ版に直す。Apache-2.0 と互換のないものが入れば、そこで止めて報告する
   - 確かめ：`./gradlew checkRuntimeDependencyAllowlist`

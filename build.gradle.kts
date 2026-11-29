@@ -28,6 +28,8 @@ dependencies {
     implementation(libs.picocli)
     implementation(libs.picocli.spring.boot.starter)
     implementation(libs.javaparser.core)
+    // 呼び出しの型の解決（u3、Functional Design の Q1。LGPL-3.0 と Apache-2.0 の二重で Apache-2.0 の側を選ぶ）
+    implementation(libs.javaparser.symbol.solver.core)
     implementation(libs.jackson.databind)
     implementation(libs.jackson.dataformat.yaml)
     // 基盤コード定義の CSV の読み込み（u4、tech-stack-decisions.md。Apache-2.0）

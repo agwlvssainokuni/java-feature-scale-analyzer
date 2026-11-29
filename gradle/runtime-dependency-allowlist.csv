@@ -3,6 +3,12 @@ ch.qos.logback:logback-classic,1.6.6,EPL-2.0 OR LGPL-2.1-only,EPL-2.0,yes（Sock
 ch.qos.logback:logback-core,1.6.6,EPL-2.0 OR LGPL-2.1-only,EPL-2.0,yes（遠隔の出力先の基盤を持つ。設定で使わない）,変更しない・NOTICE に書く,2026-11-28
 com.fasterxml.jackson.core:jackson-annotations,2.21,Apache-2.0,Apache-2.0,no,,2026-11-28
 com.github.javaparser:javaparser-core,3.28.2,LGPL-3.0 OR Apache-2.0,Apache-2.0,no,NOTICE に Apache-2.0 の側を選んだことを書く,2026-11-28
+com.github.javaparser:javaparser-symbol-solver-core,3.28.2,LGPL-3.0 OR Apache-2.0,Apache-2.0,no（ソース・JDK・指定した JAR だけを読む。ClassLoaderTypeSolver は ArchUnit で禁じる）,NOTICE に Apache-2.0 の側を選んだことを書く,2026-11-29
+com.google.errorprone:error_prone_annotations,2.47.0,Apache-2.0,Apache-2.0,no（アノテーションだけ）,,2026-11-29
+com.google.guava:failureaccess,1.0.3,Apache-2.0,Apache-2.0,no,,2026-11-29
+com.google.guava:guava,33.6.0-jre,Apache-2.0,Apache-2.0,yes（com.google.common.io.Resources が URL を読む。使わない。com.google.common.net と合わせて ArchUnit で禁じる）,,2026-11-29
+com.google.guava:listenablefuture,9999.0-empty-to-avoid-conflict-with-guava,Apache-2.0,Apache-2.0,no（中身のない JAR）,,2026-11-29
+com.google.j2objc:j2objc-annotations,3.1,Apache-2.0,Apache-2.0,no（アノテーションだけ）,,2026-11-29
 commons-logging:commons-logging,1.4.0,Apache-2.0,Apache-2.0,no,,2026-11-28
 info.picocli:picocli,4.7.7,Apache-2.0,Apache-2.0,no,,2026-11-28
 info.picocli:picocli-spring-boot-starter,4.7.7,Apache-2.0,Apache-2.0,no,,2026-11-28
@@ -11,6 +17,8 @@ io.micrometer:micrometer-observation,1.18.0,Apache-2.0,Apache-2.0,no（観測の
 jakarta.annotation:jakarta.annotation-api,3.0.0,EPL-2.0 OR GPL-2.0-with-classpath-exception,EPL-2.0,no,変更しない・NOTICE に書く,2026-11-28
 org.apache.logging.log4j:log4j-api,2.26.1,Apache-2.0,Apache-2.0,no,,2026-11-28
 org.apache.logging.log4j:log4j-to-slf4j,2.26.1,Apache-2.0,Apache-2.0,no,,2026-11-28
+org.checkerframework:checker-qual,3.55.1,MIT,MIT,no（アノテーションだけ）,NOTICE に書く,2026-11-29
+org.javassist:javassist,3.31.0-GA,MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0,Apache-2.0,no（クラスファイルのバイト列を読むだけ。クラスローダーには読み込まない）,NOTICE に Apache-2.0 の側を選んだことを書く,2026-11-29
 org.jspecify:jspecify,1.0.1,Apache-2.0,Apache-2.0,no,,2026-11-28
 org.slf4j:jul-to-slf4j,2.0.20,MIT,MIT,no,NOTICE に書く,2026-11-28
 org.slf4j:slf4j-api,2.0.20,MIT,MIT,no,NOTICE に書く,2026-11-28
