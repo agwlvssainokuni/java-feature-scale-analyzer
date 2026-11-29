@@ -20477,3 +20477,186 @@
 **Context**: construction > u3-call-graph > functional-design > rules.md
 
 ---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:23:30Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: aa059cde3161224a8
+**Message**: 続けて
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:24:36Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: a9417f64a824d1aa8
+**Message**: 受け手の宣言の型が `java.lang.Object` のときは、ソースの上書きへ広げず外部の呼び出しに数えるようにしました。範囲のない型変数もこれに含みます。`./gradlew check` は BUILD SUCCESSFUL です。コミット 258a3ab「レビューの修正: Object の型の受け手は上書きへ広げない」を `main` に作り、push はしていません。audit/ と
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T01:24:47Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:24:48Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: a9417f64a824d1aa8
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:24:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md
+**Context**: construction > u3-call-graph > code-generation > code-summary.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:24:58Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md
+**Context**: construction > u3-call-graph > code-generation > code-summary.md
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T01:25:04Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u4-inputs
+**Checkpoint**: review-receipt
+**Changed**: build.gradle.kts, gradle.lockfile, gradle/libs.versions.toml, gradle/runtime-dependency-allowlist.csv, src/main/java/cherry/fsa/callgraph/SourceOnlyCallGraphBuilder.java, src/main/java/cherry/fsa/cli/AnalyzeCommand.java, src/main/java/cherry/fsa/cli/ClasspathExpander.java, src/main/java/cherry/fsa/cli/InputErrorPrinter.java, src/main/java/cherry/fsa/core/DiagnosticKind.java, src/main/java/cherry/fsa/scan/GradleSettingsReader.java (and 21 more)
+**Recorded**: sha256:79d8f35deb45093beeac27b3929e2740cabab9af61c9a877367756340dffd976
+**Current**: sha256:a94e1dae822017b44dbb025a7eae287d190f8127040c0140c6109d8f1e4b95fa
+**Details**: build.gradle.kts, gradle.lockfile, gradle/libs.versions.toml, gradle/runtime-dependency-allowlist.csv, src/main/java/cherry/fsa/callgraph/SourceOnlyCallGraphBuilder.java, src/main/java/cherry/fsa/cli/AnalyzeCommand.java, src/main/java/cherry/fsa/cli/ClasspathExpander.java, src/main/java/cherry/fsa/cli/InputErrorPrinter.java, src/main/java/cherry/fsa/core/DiagnosticKind.java, src/main/java/cherry/fsa/scan/GradleSettingsReader.java (and 21 more) changed after the inputs Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T01:25:04Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-walking-skeleton
+**Checkpoint**: review-receipt
+**Changed**: src/main/java/cherry/fsa/app/FsaConfiguration.java, src/main/java/cherry/fsa/callgraph/CallEdgeContributor.java, src/main/java/cherry/fsa/callgraph/CallGraph.java, src/main/java/cherry/fsa/callgraph/CallGraphBuilder.java, src/main/java/cherry/fsa/callgraph/CallSiteCollector.java, src/main/java/cherry/fsa/callgraph/FallbackResolver.java, src/main/java/cherry/fsa/callgraph/JarInspector.java, src/main/java/cherry/fsa/callgraph/JdkModulePredicate.java, src/main/java/cherry/fsa/callgraph/ResolutionCache.java, src/main/java/cherry/fsa/callgraph/SafeJarTypeSolver.java (and 11 more)
+**Recorded**: sha256:49ebb18935b6b9f2c8f51594a0fa78d94b0bed787d7f8f30bf50137f344b29bc
+**Current**: sha256:26286f70ac5f409a0a5d3adc427272c2feddd124d62ce09be700dbae7ba641c0
+**Details**: src/main/java/cherry/fsa/app/FsaConfiguration.java, src/main/java/cherry/fsa/callgraph/CallEdgeContributor.java, src/main/java/cherry/fsa/callgraph/CallGraph.java, src/main/java/cherry/fsa/callgraph/CallGraphBuilder.java, src/main/java/cherry/fsa/callgraph/CallSiteCollector.java, src/main/java/cherry/fsa/callgraph/FallbackResolver.java, src/main/java/cherry/fsa/callgraph/JarInspector.java, src/main/java/cherry/fsa/callgraph/JdkModulePredicate.java, src/main/java/cherry/fsa/callgraph/ResolutionCache.java, src/main/java/cherry/fsa/callgraph/SafeJarTypeSolver.java (and 11 more) changed after the walking skeleton Unit was reviewed; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-29T01:25:05Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-call-graph
+**Iteration**: 2
+**Artifact Fingerprint**: sha256:24ee3a57a1b036b1326888f72787290794e458dee99bafa97656b192e4682631
+**Request Id**: review:f717f0a066cd6fd2023863af6588905c
+**Source Fingerprint**: 6d4680b23e4d01b2c15446b79d5aacd65b261d32753d478d5836cd19a07f9fef
+**Unit Source Fingerprint**: sha256:341c69fc3ccdd7ef27e7ddf8f391d372df265f32b5be647114a7e87c740373c7
+**Review File**: .aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/2.f717f0a066cd6fd2023863af6588905c.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-29T01:25:20Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:25:31Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ac211ce1096efe2ae
+**Message**: 続けて
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T01:25:56Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/2.f717f0a066cd6fd2023863af6588905c.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u3-call-graph > 5b2acae71d6d086d > 2.f717f0a066cd6fd2023863af6588905c.review.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T01:26:01Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:26:02Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: aa5d9e4516792910b
+**Review File Digest**: .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.0dfd7cc98700c0f966b16799b74435dc.review.md=4dcbd74de5f35181b1d732aeee5a59bde44fe3aab74aa95dfaa4ad3079d91235; .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.2b5ea10ea5e5f9dcc5f7c70783479dd7.review.md=absent; .aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/2.f717f0a066cd6fd2023863af6588905c.review.md=ea3a7375447880ff5422322a856061124ae9e2b88682fb0522ecc8db1803815a
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-29T01:26:11Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-call-graph
+**Iteration**: 2
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:24ee3a57a1b036b1326888f72787290794e458dee99bafa97656b192e4682631
+**Artifact Fingerprint**: sha256:24ee3a57a1b036b1326888f72787290794e458dee99bafa97656b192e4682631
+**Request Id**: review:f717f0a066cd6fd2023863af6588905c
+**Request Source Fingerprint**: 6d4680b23e4d01b2c15446b79d5aacd65b261d32753d478d5836cd19a07f9fef
+**Source Fingerprint**: 6d4680b23e4d01b2c15446b79d5aacd65b261d32753d478d5836cd19a07f9fef
+**Source Listing**: sha256:4f4691657ae68a5627e5071026bf13603d21980fc75d00905b9854baae9f3eb1
+**Unit Source Fingerprint**: sha256:341c69fc3ccdd7ef27e7ddf8f391d372df265f32b5be647114a7e87c740373c7
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/2.json
+**Review Record Digest**: sha256:7db198f7372b18699e25bfdf4155349feefed6b0a22cec597a372e1b6782c81d
+**Testing Contract**: sha256:31f11c5ff56e76ec1237c0a8804477dd85c2fdd2a4890a5fa8afd9a376b887d9
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T01:26:12Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:26:12Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md
+**Context**: construction > u3-call-graph > code-generation > code-summary.md
+
+---

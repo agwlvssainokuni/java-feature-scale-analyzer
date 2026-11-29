@@ -64,6 +64,10 @@ guava は一覧で networkCapable を yes にした（`com.google.common.io.Reso
 - 規則（rules.md の BR1.1・BR1.2・BR2.1）を上の動きに合わせて改めた。
 - 残る限界：自前の解決は基本の型を広げる変換（int → long）を扱わず AMBIGUOUS にする。`Type::new` は可変長の引数のコンストラクタを選ばない。
 
+## 使い方の説明に書くこと（u7 へ申し送り）
+
+- 受け手の型が `Object`（範囲のない型変数を含む）の呼び出しは、ソースの上書き（`toString`・`equals`・`hashCode` など）へ広げない。そのため、`Object` の型でしか呼ばれない上書きは未到達になる（ご本人の判断。未解決や診断には出ない）。
+
 ## 残っている課題
 
 - enum 定数の本体の型から enum の `<clinit>` への辺は張っていない。`<clinit>` は static の初期化のコードがある型にだけ置く。
