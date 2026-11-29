@@ -30,5 +30,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "2f5d6f40"
+  },
+  {
+    "uuid": "01a226c6-2ca5-70ac-b328-81f3f1491d7b",
+    "slug": "enum-ctor-cleanup",
+    "dirName": "261129-enum-ctor-cleanup",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "5b9fd755"
   }
 ]

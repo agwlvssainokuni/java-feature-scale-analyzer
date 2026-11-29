@@ -1,0 +1,402 @@
+# AI-DLC Audit Log
+
+## Workflow Start
+**Timestamp**: 2026-11-29T10:07:31Z
+**Event**: WORKFLOW_STARTED
+**Scope**: bugfix
+**Request**: /aidlc クラスの中に入れ子になった enum の this(...) が、外側のクラスのコンストラクタに誤って解決される（例：Outer$Color#<init>(String) の this(a, 0) が Outer#<init>(String,int) への辺になる。0.1.2 で入れ子の record に当てた直しが enum には効いていない）。これを直し、再発を防ぐテストを足す。ローカルの enum は JavaParser 3.28.2 が構文を受け付けずファイルごと解析不可になるので、README の既知の限界に書く。あわせて、自己計測で UNREACHED に残る、src/main から呼ばれない互換用のコンストラクタ・メソッド（record の引数の少ない古い形のコンストラクタ 9 個（EffectiveSettings・MethodUnit・AllocationResult・ReportModel など）、RunStore#writeIntermediate の互換の形、FeatureTotals#zero などの使われない補助）を片づける（テストは新しい形に書き換えるか、不要なら消す）。サンプルを計測し直して v0.1.3 として出す。
+**Source Baseline**: sha256:8b56fd261e40e628e4f029c71a2b3132a9a540d213263c631cea783818a13a39
+
+---
+
+## Phase Start
+**Timestamp**: 2026-11-29T10:07:31Z
+**Event**: PHASE_STARTED
+**Phase**: initialization
+**Stage count**: 3
+**Scope**: bugfix
+
+---
+
+## Phase Skip
+**Timestamp**: 2026-11-29T10:07:31Z
+**Event**: PHASE_SKIPPED
+**Phase**: ideation
+**Scope**: bugfix
+**Reason**: scope bugfix excludes ideation
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-29T10:07:31Z
+**Event**: STAGE_STARTED
+**Stage**: workspace-scaffold
+**Agent**: orchestrator
+
+---
+
+## Workspace Scaffolded
+**Timestamp**: 2026-11-29T10:07:31Z
+**Event**: WORKSPACE_SCAFFOLDED
+**Request**: /aidlc クラスの中に入れ子になった enum の this(...) が、外側のクラスのコンストラクタに誤って解決される（例：Outer$Color#<init>(String) の this(a, 0) が Outer#<init>(String,int) への辺になる。0.1.2 で入れ子の record に当てた直しが enum には効いていない）。これを直し、再発を防ぐテストを足す。ローカルの enum は JavaParser 3.28.2 が構文を受け付けずファイルごと解析不可になるので、README の既知の限界に書く。あわせて、自己計測で UNREACHED に残る、src/main から呼ばれない互換用のコンストラクタ・メソッド（record の引数の少ない古い形のコンストラクタ 9 個（EffectiveSettings・MethodUnit・AllocationResult・ReportModel など）、RunStore#writeIntermediate の互換の形、FeatureTotals#zero などの使われない補助）を片づける（テストは新しい形に書き換えるか、不要なら消す）。サンプルを計測し直して v0.1.3 として出す。
+**Details**: 4 in-scope phase dirs + verification/ + space-level knowledge/ ensured (shell shipped by SEED)
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-29T10:07:31Z
+**Event**: STAGE_COMPLETED
+**Stage**: workspace-scaffold
+**Details**: 4 in-scope phase dirs + verification/ + space-level knowledge/ ensured
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-29T10:07:31Z
+**Event**: STAGE_STARTED
+**Stage**: workspace-detection
+**Agent**: orchestrator
+
+---
+
+## Workspace Scanned
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: WORKSPACE_SCANNED
+**Project Type**: Brownfield
+**Languages**: Java
+**Frameworks**: Unknown
+**Build System**: gradle (build.gradle)
+**Details**: Deterministic rule-based scan
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: STAGE_COMPLETED
+**Stage**: workspace-detection
+**Details**: Classified Brownfield; languages=Java; frameworks=Unknown
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: STAGE_STARTED
+**Stage**: state-init
+**Agent**: orchestrator
+
+---
+
+## Workspace Initialised
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: WORKSPACE_INITIALISED
+**Request**: /aidlc クラスの中に入れ子になった enum の this(...) が、外側のクラスのコンストラクタに誤って解決される（例：Outer$Color#<init>(String) の this(a, 0) が Outer#<init>(String,int) への辺になる。0.1.2 で入れ子の record に当てた直しが enum には効いていない）。これを直し、再発を防ぐテストを足す。ローカルの enum は JavaParser 3.28.2 が構文を受け付けずファイルごと解析不可になるので、README の既知の限界に書く。あわせて、自己計測で UNREACHED に残る、src/main から呼ばれない互換用のコンストラクタ・メソッド（record の引数の少ない古い形のコンストラクタ 9 個（EffectiveSettings・MethodUnit・AllocationResult・ReportModel など）、RunStore#writeIntermediate の互換の形、FeatureTotals#zero などの使われない補助）を片づける（テストは新しい形に書き換えるか、不要なら消す）。サンプルを計測し直して v0.1.3 として出す。
+**Project Type**: Brownfield
+**Project Type Source**: workspace scan
+**Scope**: bugfix
+**Languages**: Java
+**Frameworks**: Unknown
+**Build System**: gradle (build.gradle)
+**Details**: 6 stages in scope, routing to reverse-engineering
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: STAGE_COMPLETED
+**Stage**: state-init
+**Details**: State initialized: bugfix scope, 6 stages, routing to reverse-engineering
+
+---
+
+## Phase Completion
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: PHASE_COMPLETED
+**From phase**: initialization
+**To phase**: inception
+**Stages completed**: 3
+
+---
+
+## Phase Verification
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: PHASE_VERIFIED
+**Phase boundary**: initialization → inception
+
+---
+
+## Phase Start
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: PHASE_STARTED
+**Phase**: inception
+**Scope**: bugfix
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-29T10:07:32Z
+**Event**: STAGE_STARTED
+**Stage**: reverse-engineering
+**Agent**: aidlc-developer-agent
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T10:08:03Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Focused scan"]
+**Message Id**: 0af2f5a0
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T10:08:03Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: A code knowledge base exists for java-feature-scale-analyzer but its analyzed paths have changed since it was built (by intent record-ctor-edges). A full rescan replaces it; a focused scan merges into it. How should the scan run?
+**Reply**: Focused scan
+**Options**: ["Focused scan","Full rescan"]
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-29T10:08:13Z
+**Event**: DECISION_RECORDED
+**Stage**: reverse-engineering
+**Decision**: A code knowledge base exists for java-feature-scale-analyzer but its analyzed paths have changed since it was built (by intent record-ctor-edges). A full rescan replaces it; a focused scan merges into it. How should the scan run?
+**Options**: Full rescan,Focused scan
+**Question Id**: 20b1fb1d
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:63daa4afbf2399365c64466a351296b85bfb58db58d8c45c6b46ce8e52bc6995
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T10:08:13Z
+**Event**: QUESTION_ANSWERED
+**Stage**: reverse-engineering
+**Details**: Focused scan
+**Message Id**: 0af2f5a0
+**Person Reply**: Focused scan
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-29T10:08:39Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T10:09:12Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a5c86aeed76133f06
+**Message**: 開発担当が、今回関わるところのコードを読み直しています。読み直しは一部だけにして、範囲を絞っています。\n\n- **enum の誤り：** 入れ子の enum の `this(...)` だけが、なぜ外側のクラスに解決されるのかを突き止めます。0.1.2 で直した record では正しく解決されているので、その違いを見ます。あわせて、record・インターフェース・enum の中に入れ子になった 
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T10:17:46Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/inception/reverse-engineering/developer-scan.md
+**Context**: inception > reverse-engineering > developer-scan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T10:19:13Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/code-quality-assessment.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > code-quality-assessment.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:19:20Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/code-quality-assessment.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > code-quality-assessment.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T10:19:37Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/business-overview.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > business-overview.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:19:54Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/architecture.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > architecture.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:19:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/architecture.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > architecture.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:12Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/architecture.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > architecture.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/component-inventory.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > component-inventory.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/technology-stack.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > technology-stack.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:26Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/technology-stack.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > technology-stack.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:32Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/api-documentation.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > api-documentation.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:39Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/api-documentation.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > api-documentation.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:41Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/api-documentation.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > api-documentation.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/code-structure.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > code-structure.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:54Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/code-structure.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > code-structure.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:20:58Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/code-structure.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > code-structure.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T10:21:01Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/code-structure.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > code-structure.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T10:21:25Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/reverse-engineering-timestamp.md
+**Context**: .aidlc-engine > codekb-stage-java-feature-scale-analyzer > reverse-engineering-timestamp.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T10:22:25Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T10:22:25Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: aadcbe566a9ee6726
+
+---
+
+## Error Logged
+**Timestamp**: 2026-11-29T10:22:37Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-utility
+**Command**: aidlc-utility codekb-publish --repo java-feature-scale-analyzer --staged aidlc/spaces/default/intents/261129-enum-ctor-cleanup/.aidlc-engine/codekb-stage-java-feature-scale-analyzer/ --paths src/main/java/cherry/fsa/structure,src/main/java/cherry/fsa/callgraph,src/main/java/cherry/fsa/run,src/main/java/cherry/fsa/allocation,src/main/java/cherry/fsa/report,src/main/java/cherry/fsa/linecount,src/main/java/cherry/fsa/scan,src/test/java/cherry/fsa/callgraph,src/test/java/cherry/fsa/structure,src/test/java/cherry/fsa/run,src/test/java/cherry/fsa/allocation,src/test/java/cherry/fsa/report,src/test/java/cherry/fsa/linecount,src/test/java/cherry/fsa/scan --expect-store sha256:b7c0f753b9820dc6cad03fdedcbb72c7ff1f12dcdbe079ca065fab275b038bd4 --expect-source git:5c84be6869aabfb2d6d79c70e8eaf91332509b64 --json
+**Error**: codekb-publish: snapshot paths do not cover candidate analyzed path "src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java"; take a fresh codekb-snapshot over the complete candidate scope
+
+---
+
+## Pipeline Link Completed
+**Timestamp**: 2026-11-29T10:22:38Z
+**Event**: PIPELINE_LINK_COMPLETED
+**Stage**: reverse-engineering
+**Link**: aidlc-developer-agent
+**Position**: 1/1
+**Artifact Path**: aidlc/spaces/default/intents/261129-enum-ctor-cleanup/inception/reverse-engineering/developer-scan.md
+**Artifact SHA256**: sha256:3ca11470f1af6a91d16f431bca9372659675ef7e29beed198d387997fa8a313e
+**Artifact Mtime Ms**: 1795947466420.3977
+
+---
