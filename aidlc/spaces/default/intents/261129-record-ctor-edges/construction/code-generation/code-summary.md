@@ -118,4 +118,73 @@ Step 2 で、直す前のコードに対して `./gradlew test --tests 'cherry.f
 - NFR4（mall＋apollo での性能。前回の 1.5 倍以内）と NFR5（同じ入力で同じ結果）は、Build and Test で確かめます。
 - 3 つの OS の CI（push していないため、まだ動いていません）。
 - サンプルの計測は macOS だけで実行しました。
-- 入れ子の enum の `this(...)`（上の懸念）。
+- 入れ子の enum の `this(...)`（上の懸念）。レビューの指摘の直しで足したのは enum の中の record で、enum そのものの `this(...)` はまだ確かめていません。
+
+## レビューの指摘の直し（承認の後のご本人の依頼）
+
+コードレビュー（READY、Minor 2 件）の後、ご本人がこのステージを承認し、2 件とも今すぐ直すよう求めました（message 8ceb0f64）。どちらもテストを足す指摘です。フィクスチャ `src/test/resources/fixtures/callgraph/record-constructors/` に足したので、`RecordConstructorEdgesTest` と `CallGraphEndToEndTest#compactConstructorsOfRecordsBelongToTheFeature` の両方で読まれます。
+
+### 足したもの
+
+| 指摘 | フィクスチャ | テスト（`RecordConstructorEdgesTest`） |
+|---|---|---|
+| R-01 | `Pair.java`：compact constructor `(String,int)` と、`this(...)` で委ねる `(int,String)`・`(String,long)`。`Factory` から 3 つの形を `new` | `constructorsWithTheSameNumberOfParametersAreNotConfused` |
+| R-02（record の中） | `Shell.java`：外側と入れ子（`Shell.Core`）で、コンストラクタの形がすべて同じ | `thisAndNewOfARecordNestedInARecordResolveToTheNestedRecord` |
+| R-02（enum の中） | `Kind.java`：enum に `Kind(String,int)`、入れ子の `Kind.Entry(String name, int n)` | `thisAndNewOfARecordNestedInAnEnumResolveToTheRecord` |
+| R-02（ローカル） | `Locals.java`：クラスに `Locals(String,int)`、メソッド `points()` の中にローカルの `record Point(String name, int n)` | `thisAndNewOfALocalRecordDoNotResolveToTheEnclosingClass` |
+
+- `Mark.java` は、compact constructor からだけ呼ぶ中身のない目印です。どの compact constructor に辺があるかを見分けるために使います。外部の呼び出しの数（`externalCallsAreCountedExactly` で 9 と等号で確かめている）を変えないよう、中身を持たせていません。
+- enum の中の record のテストでは、enum のコンストラクタへの辺が、enum の定数 `A("a", 1)` の初期化からの `Kind#<clinit>() -> Kind#<init>(java.lang.String,int)` の 1 件だけであることを確かめます。これは正しい辺です。
+
+### 結果
+
+- **R-01**：直す前のコードのままで通りました。3 つの `new` は、それぞれ型の合うコンストラクタだけに辺を持ちます。
+- **R-02 の record の中・enum の中**：直す前のコードのままで通りました。`new` と `this(...)` は、その record 自身のコンストラクタに解決されます。
+- **R-02 のローカルの record**：直す前のコードで、次の 2 件が失敗しました（テスト 601 件のうち 2 件）。
+  1. `thisAndNewOfALocalRecordDoNotResolveToTheEnclosingClass`：誤った辺 `Locals#points() -> Locals#<init>(java.lang.String,int)` がありました。
+     - 呼び出し箇所は `Locals.java:44:17`（`Point(String)` の中の `this(name, 0)`）です。
+     - `this(...)` が record の中にあるため、型の解決の部品を使わずに自前の解決へ進みます。自前の解決は、式を持つ名前のある型（`Found#ownerType`。ここでは囲むクラス `Locals`）のコンストラクタから探すため、`Locals(String,int)` に当てていました。
+     - 0.1.1 の JAR でも、同じ箇所に同じ誤った辺が出ます（JavaParser が囲む `ClassOrInterfaceDeclaration` から探すため）。今回の修正で入った誤りではなく、前からあるものです。
+  2. `externalCallsAreCountedExactly`：期待 9 に対して 10 でした。
+     - `Locals.java:47:9` の `new Point("p", 1)` が原因です。JavaParser は宣言の位置のない正準コンストラクタを返します。ローカルの型は構造の解析のソースの型（`sourceTypeNames`）にないため、外部の呼び出しに数えていました。
+     - 書かれたコンストラクタへの `new Point("q")` は、前から「ローカルのクラスのメンバー」として除かれていました。
+
+### 直し方（ご本人の判断：案 A、2026-11-29、message 78626d3a）
+
+ローカルの record を、ローカルのクラスのメンバーと同じに扱います。ローカルの型の中の行と呼び出しは、囲むメソッドのものとしてすでに辿られる（BR3.1）ので、辺を作らず、外部の呼び出しにも未解決にも数えません。どちらの場合も、ローカルのクラスのメンバーと同じ debug のログを残します。
+
+変えたのは `src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java` です。
+
+- `resolveExpression`：`this(...)` を、文をいちばん近くで囲む型の宣言がローカルの record のときは、解決に進まずに除きます。
+- `resolved()`：呼び出し先を宣言する型がソースの中のローカルの型のときは、`externalCalls++` に進まずに除きます。
+- ローカルの型かどうかは `isLocal` で決めます。条件は次の 2 つです。名前のある型ではどちらも当てはまらないので、名前のある型の動きは変わりません。
+  - `sourceTypeNames` にない。
+  - 自分か、自分を囲む節に `LocalRecordDeclarationStmt`・`LocalClassDeclarationStmt` がある。
+
+直した後は、2 件とも通りました。`externalCallsAreCountedExactly` の期待値は 9 のままです。既存のテストの期待値は 1 つも変えていません。
+
+### `./gradlew check`
+
+- BUILD SUCCESSFUL です。
+- `test` は 601 件（失敗 0、スキップ 0）、`bootJarTest` は 10 件（失敗 0）です。
+- JaCoCo のカバレッジ：
+  - 行：92.91%（7,645 / 8,228）
+  - 分岐：82.72%（3,173 / 3,836）
+  - 下限の 80% を上回っています。
+- `spotlessCheck` は通りました。新しいフィクスチャのライセンスヘッダーも含みます。
+
+### サンプルが変わらないことの確かめ
+
+0.1.2 の JAR を作り直し（`./gradlew bootJar`）、2 とおりで計測しました。出力はどちらも `build/` の下です。
+
+- **直す前と同じソース**（`git archive` で取り出した直す前のコミットのソース）**を直した JAR で計測**：サンプル `samples/self-analysis/output/20261129T085630Z-d1988a3c/` と比べました。
+  - `result/` の 8 ファイルと、`intermediate/` の `run.json` 以外の 9 ファイルは、runId を除いて完全に一致しました。
+  - `run.json` と `report.md` の違いは、runId・開始時刻・出力先・パスだけです。
+  - ログの値も同じでした（呼び出しの式 8,729、呼び出し箇所 2,498、未解決 91、外部の呼び出し 4,779）。
+  - 本ツールの `src/main` にはローカルの record がないため、今回の修正は計測の結果を変えません。
+- **直した後の作業ツリーを計測**：計測の対象の `SymbolSolverCallGraphBuilder.java` が、今回の修正で増えた分だけ違いました。
+  - code が 967 行から 1,008 行、comment が 137 行から 148 行、blank が 63 行から 66 行になりました。
+  - これに合わせて、全体の総量、機能 ANALYZE の量、そのファイルの行番号が違います。
+  - ほかのファイルの行数は同じです。総量の整合は OK です。
+
+サンプルは入れ替えていません。サンプルは直す前のソースの計測として、そのまま残しています。
