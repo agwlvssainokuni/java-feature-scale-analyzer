@@ -36,7 +36,7 @@
     "slug": "enum-ctor-cleanup",
     "dirName": "261129-enum-ctor-cleanup",
     "scope": "bugfix",
-    "status": "in-flight",
+    "status": "complete",
     "request": "5b9fd755"
   }
 ]
