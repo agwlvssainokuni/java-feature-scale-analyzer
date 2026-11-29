@@ -60,6 +60,7 @@ import cherry.fsa.structure.MethodUnit;
 import cherry.fsa.structure.ParsedSources;
 import cherry.fsa.structure.StructureAnalyzer;
 import cherry.fsa.structure.StructureResult;
+import cherry.fsa.suggest.EntrypointSuggester;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -199,9 +200,19 @@ class AnalyzeCommandTest {
         CommandLine.IFactory factory = new CommandLine.IFactory() {
             @Override
             public <K> K create(Class<K> type) throws Exception {
-                return type == AnalyzeCommand.class
-                        ? type.cast(command())
-                        : CommandLine.defaultFactory().create(type);
+                if (type == AnalyzeCommand.class) {
+                    return type.cast(command());
+                }
+                if (type == SuggestEntrypointsCommand.class) {
+                    // u6 で足したサブコマンド。picocli が組み立てのときに作るため、引数のない作り方のない部品を渡す（このテストでは動かさない）
+                    return type.cast(new SuggestEntrypointsCommand(
+                            projectScanner,
+                            LineClassifier.create(),
+                            StructureAnalyzer.create(),
+                            EntrypointSuggester.create("test"),
+                            Messages.create()));
+                }
+                return CommandLine.defaultFactory().create(type);
             }
         };
         return FsaCommandLine.execute(factory, Messages.create(), new PrintWriter(out), new PrintWriter(err), args);

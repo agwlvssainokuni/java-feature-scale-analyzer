@@ -96,7 +96,7 @@
   - テスト：既存のファイル、既存のファイルを指す記号リンク、宛先のない記号リンク、親のない相対パス、長いファイル名、正常に書いたときハードリンクの経路を通る、`createLink` の失敗の差し込みで直接書きに回り上書きしない、書き込みの失敗の差し込みで一時ファイルも出力先も残らない、POSIX で権限が `createFile` と同じ（記号リンクは作れない Windows だけ飛ばす。権限は Windows で飛ばす）
 - [x] **Step 7：DefaultEntrypointSuggester**（WF2、C6）
   - 上を組み合わせ、`suggest` は候補をシグネチャの辞書順に、`writeTemplate` は TemplateWriter と TemplateFileWriter で書く
-- [ ] **Step 8：suggest-entrypoints コマンド**（BR4.1、E1、FR7.1、`logical-components.md`）
+- [x] **Step 8：suggest-entrypoints コマンド**（BR4.1、E1、FR7.1、`logical-components.md`）
   - `SuggestEntrypointsCommand`（picocli。`--project-root`・`--output`（既定 `./entrypoints.yaml`）・`--config`・`--include-tests`・`--module`・`--exclude-module`・`--exclude`・`--lang`）。設定は u4 の `SettingsResolver`、流れは ProjectScanner → LineClassifier → StructureAnalyzer → EntrypointSuggester。出力先の確かめを解析の前に行う。表示（種類ごとの数、書いたファイル、解析できなかったファイルの数、候補なし）は Messages のキーで（日本語。英語は u5）。版は `ToolVersion` から取って `EntrypointSuggester.create` に渡す
   - `FsaCommand` のサブコマンドに足し、`FsaConfiguration` で部品を登録する
 - [ ] **Step 9：end-to-end のテスト**（FR6.1 の2つの受け入れ基準、NFR3・NFR4・NFR9）

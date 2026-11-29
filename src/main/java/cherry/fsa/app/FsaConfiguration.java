@@ -18,6 +18,7 @@ package cherry.fsa.app;
 import cherry.fsa.allocation.AllocationEngine;
 import cherry.fsa.callgraph.CallGraphBuilder;
 import cherry.fsa.cli.AnalyzeCommand;
+import cherry.fsa.cli.SuggestEntrypointsCommand;
 import cherry.fsa.cli.ToolVersion;
 import cherry.fsa.cli.VerboseLogging;
 import cherry.fsa.definition.DefinitionLoader;
@@ -28,6 +29,7 @@ import cherry.fsa.report.ReportWriter;
 import cherry.fsa.run.RunStore;
 import cherry.fsa.scan.ProjectScanner;
 import cherry.fsa.structure.StructureAnalyzer;
+import cherry.fsa.suggest.EntrypointSuggester;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.List;
@@ -140,6 +142,25 @@ class FsaConfiguration {
                 reportWriter,
                 messages,
                 verboseLogging);
+    }
+
+    @Bean
+    EntrypointSuggester entrypointSuggester() {
+        // ひな形の先頭のコメントに書く版は cli の ToolVersion から取って渡す（suggest から cli に依存しない。u6 の security-design.md 1）
+        return EntrypointSuggester.create(ToolVersion.current());
+    }
+
+    /** 1回の実行ごとに作り直すコマンド（u6。picocli がオプションの値を書き込むため）。 */
+    @Bean
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    SuggestEntrypointsCommand suggestEntrypointsCommand(
+            ProjectScanner projectScanner,
+            LineClassifier lineClassifier,
+            StructureAnalyzer structureAnalyzer,
+            EntrypointSuggester entrypointSuggester,
+            Messages messages) {
+        return new SuggestEntrypointsCommand(
+                projectScanner, lineClassifier, structureAnalyzer, entrypointSuggester, messages);
     }
 
     @Bean

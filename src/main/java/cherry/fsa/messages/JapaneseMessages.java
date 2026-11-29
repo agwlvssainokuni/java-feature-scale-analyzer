@@ -40,6 +40,13 @@ final class JapaneseMessages implements Messages {
                 MessageKey.SUMMARY_SINGLE_MODULE_NO_BUILD_FILE,
                 "モジュール：ビルド定義（pom.xml・settings.gradle(.kts)）がないため、ルート直下を1つのモジュールとして扱いました。");
         texts.put(MessageKey.SUMMARY_SINGLE_MODULE_NO_SUBMODULES, "モジュール：ビルド定義にサブモジュールがないため、ルート直下を1つのモジュールとして扱いました。");
+        texts.put(MessageKey.SUGGEST_PROGRESS_STRUCTURE, "構造の解析が終わりました（ファイル {0} 件、メソッド {1} 件）");
+        texts.put(
+                MessageKey.SUGGEST_CANDIDATES,
+                "候補：リクエストマッピング {0} 件、イベントリスナー {1} 件、定期実行 {2} 件、CommandLineRunner・ApplicationRunner {3} 件（合計 {4} 件）");
+        texts.put(MessageKey.SUGGEST_NO_CANDIDATES, "候補なし：エントリポイントの候補が見つかりませんでした。空のひな形を出力します。");
+        texts.put(MessageKey.SUGGEST_UNPARSED, "解析できなかったファイルが {0} 件あります（そのファイルの候補は拾えません）。");
+        texts.put(MessageKey.SUGGEST_WROTE, "ひな形を書きました：{0}（機能 ID と説明は仮の値です。直してから analyze に渡してください）");
         texts.put(
                 MessageKey.WARNING_ENTRYPOINT_NOT_FOUND,
                 "警告：機能 {0} の起点 {1} に当てはまるメソッドがありません（ほかの起点の解析は続けます）。入れ子の型は $ で区切って書きます（例：cherry.app.Outer$Inner#run）。");

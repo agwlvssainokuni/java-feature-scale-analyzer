@@ -255,7 +255,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
         // WF1 5：①規模計測
         Map<String, FileLineProfile> profiles = new HashMap<>();
         for (SourceFile file : scan.sourceFiles()) {
-            FileLineProfile profile = classify(file);
+            FileLineProfile profile = classify(lineClassifier, file);
             profiles.put(file.relativePath(), profile);
             diagnostics.addAll(profile.diagnostics());
         }
@@ -425,9 +425,13 @@ public final class AnalyzeCommand implements Callable<Integer> {
     /**
      * ファイルのバイト列を読んで行を分類する。読めなければ、行のない理由つきの分類にして続ける（BR5.2、NFR9.4）。
      *
-     * <p>理由には例外の種類だけを入れ、絶対パスを含めない。
+     * <p>理由には例外の種類だけを入れ、絶対パスを含めない。suggest-entrypoints も同じ読み方で使う（u6。解析の対象のソースは上限を設けずに読む）。
+     *
+     * @param lineClassifier 行の分類
+     * @param file 対象のファイル
+     * @return 行の分類
      */
-    private FileLineProfile classify(SourceFile file) {
+    static FileLineProfile classify(LineClassifier lineClassifier, SourceFile file) {
         byte[] content;
         try {
             content = Files.readAllBytes(file.absolutePath());

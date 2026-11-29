@@ -25,6 +25,12 @@ public enum MessageKey {
     // u4：ルート直下を1つのモジュールとして扱ったこと（FR1.1。要約の次の行）
     SUMMARY_SINGLE_MODULE_NO_BUILD_FILE,
     SUMMARY_SINGLE_MODULE_NO_SUBMODULES,
+    // u6：suggest-entrypoints の進み具合と要約（標準出力。BR4.1・BR3.3）
+    SUGGEST_PROGRESS_STRUCTURE,
+    SUGGEST_CANDIDATES,
+    SUGGEST_NO_CANDIDATES,
+    SUGGEST_UNPARSED,
+    SUGGEST_WROTE,
     // 警告とエラー（標準エラー）
     WARNING_ENTRYPOINT_NOT_FOUND,
     ERROR_INPUT,

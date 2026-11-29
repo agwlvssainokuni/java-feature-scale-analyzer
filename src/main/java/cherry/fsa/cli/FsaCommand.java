@@ -20,13 +20,13 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Spec;
 
-/** 最上位のコマンド {@code fsa}（E1）。u1 のサブコマンドは analyze だけ。 */
+/** 最上位のコマンド {@code fsa}（E1）。サブコマンドは analyze と suggest-entrypoints（u6）。 */
 @Command(
         name = "fsa",
         mixinStandardHelpOptions = true,
         versionProvider = ToolVersion.class,
         description = "機能別のコード規模を計測します。",
-        subcommands = {AnalyzeCommand.class})
+        subcommands = {AnalyzeCommand.class, SuggestEntrypointsCommand.class})
 public final class FsaCommand implements Runnable {
 
     @Spec
