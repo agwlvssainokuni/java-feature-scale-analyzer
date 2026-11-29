@@ -23,7 +23,7 @@ plugins {
 }
 
 group = "cherry.fsa"
-version = "0.1.3"
+version = "0.1.4"
 
 java {
     toolchain {

@@ -2,11 +2,11 @@
 
 [日本語](report-guide.md)
 
-This guide explains how to read the output of Feature Scale Analyzer (fsa) 0.1.3: how the size of each feature is counted and split, and when lines go to each bucket (PLATFORM, UNREACHED, UNATTRIBUTED, UNPARSED) and when a call is unresolved for each reason (NOT_IN_SOURCE and so on).
+This guide explains how to read the output of Feature Scale Analyzer (fsa) 0.1.4: how the size of each feature is counted and split, and when lines go to each bucket (PLATFORM, UNREACHED, UNATTRIBUTED, UNPARSED) and when a call is unresolved for each reason (NOT_IN_SOURCE and so on).
 
-- The rules here follow the behavior of the 0.1.3 sources (`src/main/java/cherry/fsa/`).
-- Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261129T104629Z-c28cc609/`](../samples/self-analysis/output/20261129T104629Z-c28cc609/) (called "the sample" below).
-- The small examples (the [worked example](#37-worked-example) and the [examples per reason](#73-examples-per-reason)) were checked by running the 0.1.3 JAR on them.
+- The rules here follow the behavior of the 0.1.4 sources (`src/main/java/cherry/fsa/`).
+- Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261129T134614Z-7ed5aec3/`](../samples/self-analysis/output/20261129T134614Z-7ed5aec3/) (called "the sample" below).
+- The small examples (the [worked example](#37-worked-example) and the [examples per reason](#73-examples-per-reason)) were checked by running the 0.1.4 JAR on them.
 - The options, the definition files and the list of output files are also described in [Reading the output in the README](../README.en.md#reading-the-output).
 - The full specification of every rule and field is in [`specification.en.md`](specification.en.md).
 
@@ -93,7 +93,7 @@ Lines outside methods are `package`, `import`, type declaration lines, fields, e
 ### 3.2 Reach: which methods a feature reaches
 
 - **Entry points**: the methods written in the entry point definition. A selector without arguments matches every overload with that name. If no method matches, the tool warns with `ENTRYPOINT_NOT_FOUND` and continues (the feature reaches nothing from that entry point).
-- **Call edges**: each resolved call expression (one line of `intermediate/callsites.jsonl`) becomes an edge "caller -> callee". A call to an overridable method is expanded to the overriding methods ([7.2](#72-expansion-to-overrides-and-dispatchtargetcount)). Unresolved calls (`unresolved.jsonl`) are not edges.
+- **Call edges**: each resolved call expression (one line of `intermediate/callsites.jsonl`) becomes an edge "caller -> callee". A call to an overridable method is expanded to the overriding methods. A call to an abstract method also gets an edge to the declaration, and each resource of a try-with-resources statement is treated as an implicit call to `close()` ([7.2](#72-expansion-to-overrides-and-dispatchtargetcount)). Unresolved calls (`unresolved.jsonl`) are not edges.
 - **Who the caller is**:
   - A call inside a lambda expression, an anonymous class or a local class is a call from the enclosing method.
   - A call in an instance field initializer or an instance initializer block is a call from every constructor that does not delegate with `this(...)` (or from the synthetic default constructor if none is written).
@@ -290,19 +290,20 @@ BUCKET,,UNATTRIBUTED,,src/main/java/demo/Calc.java,,,0,1,0,UNATTRIBUTED
 
 ### UNREACHED
 
-Methods that no entry point of any feature leads to. This is not always "unused code": methods called in ways the tool cannot follow land here too. The common causes, including the ones actually present in the sample (UNREACHED is 216.20 code lines, 1.5%), are:
+Methods that no entry point of any feature leads to. This is not always "unused code": methods called in ways the tool cannot follow land here too. The common causes, including the ones actually present in the sample (UNREACHED is 103.87 code lines, 0.7%), are:
 
 | Cause | Why it is not reached | Example in the sample | What to do |
 |---|---|---|---|
-| Declarations of abstract methods in interfaces and abstract classes | Calls are expanded to implementations with a body, so there is no edge to the declaration itself | `AllocationEngine#allocate(...)`, `DocumentNode#line()` | It is only the declaration line (and its Javadoc), so usually leave it. To exclude it, use a method-level platform rule |
-| `close()` called implicitly by try-with-resources | There is no call expression in the sources, so there is no edge | `TypeResolution#close()`, `CsvReportWriter$Csv#close()`, `IntermediateRecordWriter$JsonLines#close()` | Use a method-level platform rule (for example `method: cherry.fsa.report.CsvReportWriter$Csv#close()`) or add it to the entry points of the feature |
+| Methods that nobody calls | There is no call expression in the sources | `DocumentNode#column()` | Delete them if they are not used |
 | Private constructors of classes with only static methods | Written to prevent instantiation; nobody calls them | `DisplayRounding#<init>()`, `ReportRows#<init>()` and others (1 line each) | Leave them, or use a method-level platform rule (`X#<init>()`) |
 | Helpers used only by tests | Test code is not read by default, so there is no caller | `ClasspathSpec#empty()`, `ParsedSources#empty()`, `ScanRequest#of(java.nio.file.Path)` | Delete or leave them. With `--include-tests` the test code is counted too (the grand total grows), and the test code itself is UNREACHED unless test methods are entry points |
 | Limits of lambda type inference | The type solver cannot infer the type of a lambda parameter, so calls inside the lambda are unresolved and their callees get no edge | `PlatformMatcher#packageOf(java.lang.String)`, `simpleName(...)` (`RESOLVER_ERROR`), `IntermediateData$UnparsedFile#<init>(...)` (`NOT_IN_SOURCE`) | Check the caller and the expression in `unresolved.jsonl`. If needed, add the callee to the entry points of the feature |
 | Methods called by a library | The call is inside the library (including the JDK), not in the sources | `DefaultAllocationEngine$RatioKey#compareTo(...)` (called by `TreeMap`); the JavaParser, Jackson and SnakeYAML callbacks in the platform definition of the sample | Use a class-level platform rule, or add them to the entry points of the feature |
 | DI wiring methods and constructors | The framework (such as Spring) calls them, so there is no caller in the sources | The sample avoids this by making the `@Bean` methods of `FsaConfiguration` entry points (see the [sample README](../samples/self-analysis/README.md), in Japanese) | Add the wiring methods to the entry points of the features that use them |
-| Files without methods, or with no reached method | The lines outside methods have no ratio to follow, or the ratio is all UNREACHED ([3.5](#35-splitting-the-lines-outside-methods)) | Enums with only constants. In the sample, `report/Format.java` and `suggest/TriggerKind.java` (7 lines each) remain UNREACHED (`core/Bucket.java` and others are PLATFORM through the file-level rule `core-model`). Interfaces with only abstract methods (such as `cli/VerboseLogging.java`) behave the same way | If they are used, use a file-level platform rule (a class-level rule leaves the lines outside methods) |
+| Files without methods, or with no reached method | The lines outside methods have no ratio to follow, or the ratio is all UNREACHED ([3.5](#35-splitting-the-lines-outside-methods)) | Enums with only constants. In the sample, `report/Format.java` and `suggest/TriggerKind.java` (7 lines each) remain UNREACHED (`core/Bucket.java` and others are PLATFORM through the file-level rule `core-model`) | If they are used, use a file-level platform rule (a class-level rule leaves the lines outside methods) |
 | Overrides called only through `Object` | Calls whose receiver type is `Object` are not expanded to overrides in the sources (`toString`, `equals`, `hashCode` and so on) | — | If needed, add them to entry points or use a method-level platform rule |
+
+Declarations of abstract methods in interfaces, abstract classes and enums, and `close()` called implicitly by try-with-resources, are reached when they are called (from 0.1.4; see [7.2](#72-expansion-to-overrides-and-dispatchtargetcount)). Up to 0.1.3, neither had an edge and both went to UNREACHED.
 
 How to check:
 
@@ -401,25 +402,27 @@ An **external call** is a call whose callee resolved to a method of the JDK or o
 ### 7.2 Expansion to overrides and `dispatchTargetCount`
 
 - A call to an overridable source method becomes edges to every method with a body that actually runs for the declared receiver type and each of its subtypes (duplicates are merged).
+- When the statically resolved callee is a source method without a body (an abstract method of an interface, an abstract class or an enum), **an edge to that declaration is added as well**. If the receiver type only inherits the method from a parent interface, the edge goes to the parent's declaration. Calls to default methods and to declarations of types outside the sources (such as `Runnable#run`) are unchanged.
 - Static, private and final methods, methods of final classes, constructors and `super.m()` are not expanded.
-- When one expression expands to N callees, `callsites.jsonl` has N lines with the same `callSiteId`, one per callee, and each has `dispatchTargetCount` N.
+- When one expression expands to N callees, `callsites.jsonl` has N lines with the same `callSiteId`, one per callee, and each has `dispatchTargetCount` N (counting the abstract declaration; for example, an interface method with two implementations gives 3: the declaration and the two implementations).
 - When no callee with a body is found:
-  - If the type may be implemented by a lambda, a method reference, an anonymous class or a local class (a type that an anonymous or local class extends or implements, and its parents; or, when the sources contain a lambda or a method reference, a source interface with exactly one abstract method), nothing is recorded (the implementation's lines are followed as part of the method that creates it).
-  - Otherwise the call is unresolved with `NO_IMPLEMENTATION`.
+  - If the type may be implemented by a lambda, a method reference, an anonymous class or a local class (a type that an anonymous or local class extends or implements, and its parents; or, when the sources contain a lambda or a method reference, a source interface with exactly one abstract method), the call is not unresolved. Only the edge to the abstract declaration is recorded (the implementation's lines are followed as part of the method that creates it).
+  - Otherwise the call gets the edge to the abstract declaration and is also unresolved with `NO_IMPLEMENTATION`. The same `callSiteId` appears in both `callsites.jsonl` and `unresolved.jsonl` (with `dispatchTargetCount` 1, counting only the declaration).
+- Each resource of a try-with-resources statement is treated as a call to the no-argument `close()` of the static type of the resource (the declared type; for `var`, the type of the initializer; for `try (r)`, the type of the expression; for a type variable, its bound). The call site is at the start of the resource declaration (including `final` and annotations), and each resource is a separate call site. The callee is decided by the same rules as a written `r.close()`: a `close()` of a source type is expanded to overrides, and a `close()` of a JDK or dependency JAR type becomes edges to overrides in source subtypes or an external call. If the type of the resource cannot be found, the call is unresolved (`NOT_IN_SOURCE` and so on).
 
 ### 7.3 Examples per reason
 
-These are the values of `reason` in `unresolved.jsonl`. Examples not marked as from the sample were checked by analyzing a small project with 0.1.3.
+These are the values of `reason` in `unresolved.jsonl`. Examples not marked as from the sample were checked by analyzing a small project with 0.1.4.
 
 | Reason | When | Diagnostic severity |
 |---|---|---|
 | `NOT_IN_SOURCE` | A receiver or argument type is found neither in the sources, nor in the JDK, nor in the dependency JARs | INFO |
 | `AMBIGUOUS` | The candidates cannot be narrowed to one callee | WARNING |
 | `RECEIVER_UNKNOWN` | The type of the receiver expression is unknown | WARNING |
-| `NO_IMPLEMENTATION` | After expansion to overrides, no callee has a body | WARNING |
+| `NO_IMPLEMENTATION` | After expansion to overrides, no callee has a body (the edge to the abstract declaration exists separately) | WARNING |
 | `RESOLVER_ERROR` | The type solver threw an exception or failed, and the tool's own resolution could not decide either | WARNING |
 | `DYNAMIC` | A dynamic call such as reflection | WARNING |
-| `NOT_SUPPORTED_YET` | A form not handled yet. Nothing in 0.1.3 assigns this reason (the value only remains in the format) | — |
+| `NOT_SUPPORTED_YET` | A form not handled yet. Nothing in 0.1.4 assigns this reason (the value only remains in the format) | — |
 
 #### NOT_IN_SOURCE
 
@@ -474,11 +477,12 @@ public interface Node {
 
 public record Leaf(int line, int column) implements Node {}
 
-node.line();   // NO_IMPLEMENTATION: Leaf#line() is not written in the sources
+node.line();   // NO_IMPLEMENTATION: Leaf#line() is not written in the sources; there is an edge to the declaration Node#line()
 ```
 
-- For an interface with exactly one abstract method, when the sources contain a lambda or a method reference, the tool assumes it may be implemented by a lambda and records nothing ([7.2](#72-expansion-to-overrides-and-dispatchtargetcount)).
-- Sample: `root.line()` at `ConfigFileReader.java:137` and `node.line()` at `TreeChecks.java:103` (the sealed interface `DocumentNode` implemented by records).
+- The same call site also gets an edge to the declaration (`Node#line()`, `dispatchTargetCount` 1). The declaration is reached, so its lines go to the feature; only `Leaf#line()`, which is not in the sources, is not reached.
+- For an interface with exactly one abstract method, when the sources contain a lambda or a method reference, the tool assumes it may be implemented by a lambda and does not make the call unresolved (only the edge to the declaration is recorded; see [7.2](#72-expansion-to-overrides-and-dispatchtargetcount)).
+- Sample: `root.line()` at `ConfigFileReader.java:141` and `node.line()` at `TreeChecks.java:103` (the sealed interface `DocumentNode` implemented by records).
 
 #### RESOLVER_ERROR
 
@@ -510,6 +514,7 @@ An expression that fails during type resolution gets another reason instead (in 
 ### 7.4 How unresolved calls affect the numbers
 
 - Unresolved calls are not edges, so they are **not used for reach**. A method called only through such an expression is not reached and goes to UNREACHED (and nothing is followed beyond it).
+- However, a `NO_IMPLEMENTATION` call site also has an edge to the abstract declaration ([7.2](#72-expansion-to-overrides-and-dispatchtargetcount)). The declaration is reached; only the implementation that is not in the sources is not.
 - The lines of the calling method itself are split among features as usual, as long as the caller is reached.
 - When one expression has several callers (for example a field initializer counted once per constructor), there is one unresolved call per caller. The counts in `report.md` are counted the same way as the lines of `unresolved.jsonl`.
 - "Items to review" in `report.md` shows at most 50 examples per reason. All of them are in `intermediate/unresolved.jsonl`.
@@ -613,18 +618,19 @@ Signatures are `<type FQCN>#<name>(<comma-separated FQCNs of the parameter types
 
 As an example, trace what the feature `ANALYZE` of the sample received from `src/main/java/cherry/fsa/allocation/AllocationEngine.java`.
 
-1. **features.csv**: the `code` of `ANALYZE` is the sum over all files (displayed as 6357.53). The details show where it came from.
+1. **features.csv**: the `code` of `ANALYZE` is the sum over all files (displayed as 6518.14). The details show where it came from.
 2. **shares.csv**: find the lines with `featureId` `ANALYZE` and this `relativePath` (the `runId` column is left out):
 
    ```text
    target,featureId,bucket,signature,relativePath,shareKind,matchedRuleId,code,comment,blank,lineScope
-   FEATURE,ANALYZE,,,src/main/java/cherry/fsa/allocation/AllocationEngine.java,ALLOCATED,,3/2,50/11,1/2,OUTSIDE_METHOD
+   FEATURE,ANALYZE,,,src/main/java/cherry/fsa/allocation/AllocationEngine.java,ALLOCATED,,2,10,1,OUTSIDE_METHOD
+   FEATURE,ANALYZE,,cherry.fsa.allocation.AllocationEngine#allocate(cherry.fsa.core.AllocationInput),src/main/java/cherry/fsa/allocation/AllocationEngine.java,ALLOCATED,,1/2,3,1/2,IN_METHOD
    FEATURE,ANALYZE,,cherry.fsa.allocation.AllocationEngine#create(),src/main/java/cherry/fsa/allocation/AllocationEngine.java,ALLOCATED,,3/2,5/2,1/2,IN_METHOD
    ```
 
 3. **methods.jsonl**: `AllocationEngine#create()` spans lines 40 to 42, with `inMethod` code 3, comment 5, blank 1. `AllocationEngine#allocate(...)` (an abstract method declaration) has code 1, comment 6, blank 1.
-4. **reach.jsonl**: two features, `ANALYZE` and `REPORT`, reach `create()` as `DIRECT` (the `shortestPath` is `FsaConfiguration#allocationEngine()` -> `AllocationEngine#create()`). It is split equally between them, so `ANALYZE` gets code 3/2, comment 5/2, blank 1/2 (share kind `ALLOCATED` because there are several features). No feature reaches `allocate(...)`, so it is UNREACHED.
-5. **files.jsonl**: outside methods the file has code 4, comment 20 (the license header and the Javadoc of the type) and blank 2; its method lines add up to code 4, comment 11, blank 2. The share of `ANALYZE` outside methods is code 4 x (3/2) / 4 = 3/2, comment 20 x (5/2) / 11 = 50/11 and blank 2 x (1/2) / 2 = 1/2, which matches shares.csv.
+4. **reach.jsonl**: two features, `ANALYZE` and `REPORT`, reach `create()` as `DIRECT` (the `shortestPath` is `FsaConfiguration#allocationEngine()` -> `AllocationEngine#create()`). It is split equally between them, so `ANALYZE` gets code 3/2, comment 5/2, blank 1/2 (share kind `ALLOCATED` because there are several features). The same two features also reach the abstract declaration `allocate(...)` through the edge to the declaration of the call `allocationEngine.allocate(...)`, so `ANALYZE` gets code 1/2, comment 3, blank 1/2 of it.
+5. **files.jsonl**: outside methods the file has code 4, comment 20 (the license header and the Javadoc of the type) and blank 2; its method lines add up to code 4, comment 11, blank 2. The share of `ANALYZE` outside methods is code 4 x (3/2 + 1/2) / 4 = 2, comment 20 x (5/2 + 3) / 11 = 10 and blank 2 x (1/2 + 1/2) / 2 = 1, which matches shares.csv.
 
 To see where the UNREACHED value comes from, look at the lines of `shares.*` with `bucket` `UNREACHED` (`IN_METHOD` lines are the unreached methods, `OUTSIDE_METHOD` lines the shares of lines outside methods by their ratio).
 
@@ -676,7 +682,7 @@ Settings that do not change the values: `--format` and `--lang` (only the form a
 
 See [Known limitations in the README](../README.en.md#known-limitations) for the full list. These matter most when reading the values:
 
-- The tool follows only the call expressions written in the sources. `close()` of try-with-resources, calls from frameworks and libraries, and methods called through reflection are UNREACHED unless you add them to entry points or platform rules ([4](#4-reading-each-bucket)).
+- The tool follows only the call expressions written in the sources (and the `close()` called implicitly by try-with-resources). Calls from frameworks and libraries, and methods called through reflection are UNREACHED unless you add them to entry points or platform rules ([4](#4-reading-each-bucket)).
 - Calls whose receiver type is `Object` are not expanded to overrides in the sources.
 - No call is linked from the body type of an enum constant to the static initializer of the enum.
 - JDK types are resolved with the JDK 25 API.
@@ -690,8 +696,9 @@ Usually one of these:
 
 1. The call expression is unresolved: look in `intermediate/unresolved.jsonl` for the expression (caller and line) that should call the method. If it is there, there is no edge, so the method is not reached ([7.4](#74-how-unresolved-calls-affect-the-numbers)).
 2. The caller is not reached: find the lines of `callsites.jsonl` whose `callee` is the method, and check that their `caller` appears in `reach.jsonl`.
-3. The call is not in the sources: `close()` of try-with-resources, calls from libraries (such as `compareTo` called by `TreeMap`), calls from DI or tests, and calls through an `Object` receiver ([4](#4-reading-each-bucket)).
-4. It is an abstract method declaration: calls get edges to the implementations with a body, so the declaration itself is never reached.
+3. The call is not in the sources: calls from libraries (such as `compareTo` called by `TreeMap`), calls from DI or tests, and calls through an `Object` receiver ([4](#4-reading-each-bucket)).
+
+From 0.1.4, abstract method declarations and the `close()` of try-with-resources are reached when they are called ([7.2](#72-expansion-to-overrides-and-dispatchtargetcount)).
 
 **Q. Why did the feature values rise when I deleted dead code?**
 

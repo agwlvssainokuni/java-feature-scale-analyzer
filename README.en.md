@@ -32,21 +32,21 @@ holds before writing the results.
 
    ```bash
    # Linux
-   sha256sum -c feature-scale-analyzer-0.1.3.jar.sha256
+   sha256sum -c feature-scale-analyzer-0.1.4.jar.sha256
    # macOS
-   shasum -a 256 -c feature-scale-analyzer-0.1.3.jar.sha256
+   shasum -a 256 -c feature-scale-analyzer-0.1.4.jar.sha256
    ```
 
    ```powershell
    # Windows (PowerShell): check that the hash equals the first field of the .sha256 file
-   Get-FileHash feature-scale-analyzer-0.1.3.jar -Algorithm SHA256
-   Get-Content feature-scale-analyzer-0.1.3.jar.sha256
+   Get-FileHash feature-scale-analyzer-0.1.4.jar -Algorithm SHA256
+   Get-Content feature-scale-analyzer-0.1.4.jar.sha256
    ```
 
 3. Check that it starts.
 
    ```bash
-   java -jar feature-scale-analyzer-0.1.3.jar --version
+   java -jar feature-scale-analyzer-0.1.4.jar --version
    ```
 
 Below, `fsa` stands for `java -jar feature-scale-analyzer-<version>.jar`.
@@ -147,7 +147,7 @@ common-util,FILE,GLOB,**/common/**/*.java
 ,METHOD,SIGNATURE,"cherry.app.order.OrderService#audit(java.lang.String)"
 ```
 
-### Configuration file (YAML)
+### Configuration file (YAML / JSON)
 
 The keys are the option names without `--`, in lowerCamelCase. Paths are relative to the directory of the
 configuration file. Unknown keys are input errors (so that typos are noticed).
@@ -183,9 +183,9 @@ The detailed specification (commands, input formats, analysis and allocation rul
 | `result/features.*` | Size per feature (`jsonl`, `csv`) |
 | `result/buckets.*` | Size per bucket (PLATFORM, UNREACHED, UNATTRIBUTED, UNPARSED) |
 | `result/shares.*` | Allocation details (how much of each method and file went to which feature or bucket) |
-| `result/reconciliation.json` | Result of the total check (OK / NG and the differences) |
+| `result/reconciliation.json` | Result of the total check (OK / NG and the differences) (always written, whatever `--format` says) |
 | `result/result.json` | All of the above in one JSON file (when `--format` includes `json`) |
-| `intermediate/` | Intermediate data (JSON Lines) read again by `report`; `run.json` holds the settings used and where each value came from, `diagnostics.jsonl` the diagnostics |
+| `intermediate/` | Intermediate data (JSON Lines) (always written, whatever `--format` says), read again by `report`; `run.json` holds the settings used and where each value came from, `diagnostics.jsonl` the diagnostics |
 
 `report.md` has six sections: reconciliation, size by feature, platform and common code,
 unreached/unattributed/unparsed, items to review (unresolved calls, files that could not be parsed and so on),
@@ -247,7 +247,7 @@ features. How to run the measurement again and how to read the results are descr
   the output path (an existing file is still never overwritten). Only if the process is killed during that write can
   a partially written file remain.
 - **Language**: `--lang en` switches the report and the terminal output to English, but the `--help` text and the
-  input error messages are in Japanese only.
+  messages for input errors, argument errors and internal errors are in Japanese only.
 - **Differences from cloc**: a lone CR (`\r`) is counted as a line terminator, as the Java language specification
   says. cloc does not treat a lone CR as a line terminator, so line counts differ for files that use only CR or mix
   CR with other line terminators.

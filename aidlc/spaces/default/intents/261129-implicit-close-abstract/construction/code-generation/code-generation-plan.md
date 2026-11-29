@@ -152,7 +152,7 @@
   - developer-scan.md の表の E7〜E17 を 1 行ずつ直す。E18 は直さない。
   - `src/main` のコメントから、作った途中の段階の名前（`u1`〜`u7`）を取り除くか、今の振る舞いの説明に書き換える。`grep -rnE '(^|[^A-Za-z0-9_])u[1-7]([^0-9]|$)' src/main/java` が 0 件になることを確かめる。
   - 設定ファイルの拡張子の誤りの文を確かめているテストがあれば、期待する文を直す。`./gradlew test` が通ったらコミットする。
-- [ ] **Step 7：README・docs・版を直す**（FR5.1〜FR5.4、FR6）
+- [x] **Step 7：README・docs・版を直す**（FR5.1〜FR5.4、FR6）
   - `README.md`・`README.en.md` を E3・E5・E6 のとおり直す。
   - `docs/specification.md`・`.en.md` と `docs/report-guide.md`・`.en.md` を直す。
     - E4（拡張子）を直す。

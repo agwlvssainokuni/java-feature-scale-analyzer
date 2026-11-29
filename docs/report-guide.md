@@ -2,11 +2,11 @@
 
 [English](report-guide.en.md)
 
-Feature Scale Analyzer（fsa）0.1.3 の出力を読むための説明書です。機能ごとの規模をどう数え、どう分けているか、各枠（PLATFORM・UNREACHED・UNATTRIBUTED・UNPARSED）や未解決の呼び出しの理由（NOT_IN_SOURCE など）がどういうときに出るかを説明します。
+Feature Scale Analyzer（fsa）0.1.4 の出力を読むための説明書です。機能ごとの規模をどう数え、どう分けているか、各枠（PLATFORM・UNREACHED・UNATTRIBUTED・UNPARSED）や未解決の呼び出しの理由（NOT_IN_SOURCE など）がどういうときに出るかを説明します。
 
-- ここに書いた規則は、0.1.3 のソース（`src/main/java/cherry/fsa/`）の動きに合わせています。
-- 例の多くは、このツール自身を計測したサンプル [`samples/self-analysis/output/20261129T104629Z-c28cc609/`](../samples/self-analysis/output/20261129T104629Z-c28cc609/) から取っています（以下「サンプル」）。
-- 小さな例（[計算の例](#37-計算の例)・[理由ごとの例](#73-理由ごとの例)）は、0.1.3 の JAR で実際に解析して値を確かめています。
+- ここに書いた規則は、0.1.4 のソース（`src/main/java/cherry/fsa/`）の動きに合わせています。
+- 例の多くは、このツール自身を計測したサンプル [`samples/self-analysis/output/20261129T134614Z-7ed5aec3/`](../samples/self-analysis/output/20261129T134614Z-7ed5aec3/) から取っています（以下「サンプル」）。
+- 小さな例（[計算の例](#37-計算の例)・[理由ごとの例](#73-理由ごとの例)）は、0.1.4 の JAR で実際に解析して値を確かめています。
 - オプション・定義ファイルの書き方・出力ファイルの一覧は [README の「出力の読み方」](../README.md#出力の読み方) にもあります。
 - すべての規則・項目を細かく書いた仕様書は [`specification.md`](specification.md) です。
 
@@ -93,7 +93,7 @@ Feature Scale Analyzer（fsa）0.1.3 の出力を読むための説明書です�
 ### 3.2 到達：どのメソッドに届いたか
 
 - **起点**：エントリポイント定義に書いたメソッドです。引数を省いた指定は、同じ名前のすべてのオーバーロードに当てはまります。当てはまるメソッドがなければ、警告 `ENTRYPOINT_NOT_FOUND` を出して続けます（その機能はその起点から何も届きません）。
-- **呼び出しの辺**：解決できた呼び出しの式（`intermediate/callsites.jsonl` の 1 行）を「呼び出し元 → 呼び出し先」の辺にします。上書きできるメソッドへの呼び出しは、上書きしたメソッドへ広げます（[7.2](#72-上書きへの広げ方と-dispatchtargetcount)）。解決できなかった呼び出し（`unresolved.jsonl`）は辺にしません。
+- **呼び出しの辺**：解決できた呼び出しの式（`intermediate/callsites.jsonl` の 1 行）を「呼び出し元 → 呼び出し先」の辺にします。上書きできるメソッドへの呼び出しは、上書きしたメソッドへ広げます。抽象メソッドへの呼び出しは宣言への辺も作り、try-with-resources の資源は暗黙の `close()` への呼び出しとして扱います（[7.2](#72-上書きへの広げ方と-dispatchtargetcount)）。解決できなかった呼び出し（`unresolved.jsonl`）は辺にしません。
 - **呼び出し元の決め方**：
   - ラムダ式・無名クラス・ローカルクラスの中の呼び出しは、それを囲むメソッドからの呼び出しです。
   - インスタンスのフィールドの初期化と初期化ブロックの中の呼び出しは、`this(...)` で他へ委ねない各コンストラクタ（書かれていなければ合成の既定のコンストラクタ）からの呼び出しです。
@@ -290,19 +290,20 @@ BUCKET,,UNATTRIBUTED,,src/main/java/demo/Calc.java,,,0,1,0,UNATTRIBUTED
 
 ### UNREACHED（未到達）
 
-どの機能の起点からもたどれなかったメソッドです。「使われていないコード」とは限りません。ツールがたどれない呼ばれ方をしているメソッドも入ります。サンプル（UNREACHED は code 216.20 行、1.5%）で実際に入っているものを含め、よくある原因は次のとおりです。
+どの機能の起点からもたどれなかったメソッドです。「使われていないコード」とは限りません。ツールがたどれない呼ばれ方をしているメソッドも入ります。サンプル（UNREACHED は code 103.87 行、0.7%）で実際に入っているものを含め、よくある原因は次のとおりです。
 
 | 原因 | なぜ届かないか | サンプルの例 | どうするか |
 |---|---|---|---|
-| インターフェース・抽象クラスの抽象メソッドの宣言 | 呼び出しは本体のある実装へ広げるので、本体のない宣言そのものへの辺はない | `AllocationEngine#allocate(...)`、`DocumentNode#line()` | 宣言の行（と Javadoc）だけなので、多くはそのままでよい。外したいならメソッド単位の基盤の規則にする |
-| try-with-resources が暗黙に呼ぶ `close()` | 呼び出しの式がソースにないので、辺がない | `TypeResolution#close()`、`CsvReportWriter$Csv#close()`、`IntermediateRecordWriter$JsonLines#close()` | メソッド単位の基盤の規則（例：`method: cherry.fsa.report.CsvReportWriter$Csv#close()`）にするか、機能の起点に足す |
+| どこからも呼ばれないメソッド | 呼び出しの式がソースにない | `DocumentNode#column()` | 使わないなら消す |
 | static のメソッドだけのクラスの `private` コンストラクタ | 作らせないための書き方で、誰も呼ばない | `DisplayRounding#<init>()`、`ReportRows#<init>()` など（各 1 行） | そのままでよい。外したいならメソッド単位の基盤の規則（`X#<init>()`）にする |
 | テストからだけ使うメソッド | 既定ではテストコードを読まないので、呼び出し元がない | `ClasspathSpec#empty()`、`ParsedSources#empty()`、`ScanRequest#of(java.nio.file.Path)` | 消すか、そのままにする。`--include-tests` を付けるとテストコードも数え（全体総量が増える）、テストのメソッドを起点にしない限りテストコード自身も UNREACHED になる |
 | ラムダの型の推論の限界 | ラムダの引数の型を型の解決の部品が推論できず、その中の呼び出しが未解決になり、呼び出し先へ辺がない | `PlatformMatcher#packageOf(java.lang.String)`・`simpleName(...)`（`RESOLVER_ERROR`）、`IntermediateData$UnparsedFile#<init>(...)`（`NOT_IN_SOURCE`） | `unresolved.jsonl` で呼び出し元と式を確かめる。必要なら呼び出し先を機能の起点に足す |
 | ライブラリから呼ばれるメソッド | 呼び出しがライブラリ（JDK を含む）の中にあり、ソースにない | `DefaultAllocationEngine$RatioKey#compareTo(...)`（`TreeMap` が呼ぶ）。サンプルの基盤の定義にある JavaParser・Jackson・SnakeYAML の差し込み口 | クラス単位の基盤の規則にするか、機能の起点に足す |
 | DI の組み立てのメソッド・コンストラクタ | フレームワーク（Spring など）が呼ぶので、ソースの中に呼び出し元がない | サンプルでは `FsaConfiguration` の `@Bean` のメソッドを起点に入れて避けている（[サンプルの README](../samples/self-analysis/README.md)） | 組み立てのメソッドを、使う機能の起点に足す |
-| メソッドのないファイル・どのメソッドにも届かないファイル | メソッド外の行の比率の元がないか、すべて UNREACHED（[3.5](#35-メソッド外の行の分け方)） | 定数だけの enum。サンプルでは `report/Format.java`・`suggest/TriggerKind.java`（各 7 行）が UNREACHED に残っている（`core/Bucket.java` などはファイル単位の規則 `core-model` で PLATFORM）。抽象メソッドだけのインターフェース（`cli/VerboseLogging.java` など）も同じ | 使われているならファイル単位の基盤の規則にする（クラス単位の規則ではメソッド外の行は残る） |
+| メソッドのないファイル・どのメソッドにも届かないファイル | メソッド外の行の比率の元がないか、すべて UNREACHED（[3.5](#35-メソッド外の行の分け方)） | 定数だけの enum。サンプルでは `report/Format.java`・`suggest/TriggerKind.java`（各 7 行）が UNREACHED に残っている（`core/Bucket.java` などはファイル単位の規則 `core-model` で PLATFORM） | 使われているならファイル単位の基盤の規則にする（クラス単位の規則ではメソッド外の行は残る） |
 | `Object` の型でしか呼ばれない上書き | 受け手の型が `Object` の呼び出しは、ソースの上書き（`toString`・`equals`・`hashCode` など）へ広げない | — | 必要なら起点に足すか、メソッド単位の基盤の規則にする |
+
+インターフェース・抽象クラス・enum の抽象メソッドの宣言と、try-with-resources が暗黙に呼ぶ `close()` は、呼び出しがあれば届きます（0.1.4 から。[7.2](#72-上書きへの広げ方と-dispatchtargetcount)）。0.1.3 までは、どちらも辺がなく UNREACHED に入っていました。
 
 確かめ方：
 
@@ -401,25 +402,27 @@ BUCKET,,UNATTRIBUTED,,src/main/java/demo/Calc.java,,,0,1,0,UNATTRIBUTED
 ### 7.2 上書きへの広げ方と `dispatchTargetCount`
 
 - 上書きできるソースのメソッドへの呼び出しは、受け手の宣言の型とその子の型それぞれで実際に動く、本体のあるメソッドのすべてへの辺にします（重なりは 1 つにまとめます）。
+- 静的に決まった呼び出し先が本体のないソースのメソッド（インターフェースの抽象メソッド、抽象クラス・enum の抽象メソッド）なら、**その宣言への辺も作ります**。受け手の型が親のインターフェースのメソッドを受け継いでいるだけなら、親の宣言への辺です。default メソッドと、ソースの外の型（`Runnable#run` など）の宣言への呼び出しは、これまでどおりです。
 - static・private・final のメソッド、final のクラスのメソッド、コンストラクタ、`super.m()` は広げません。
-- 1 つの式が N 個の呼び出し先に広がると、`callsites.jsonl` に同じ `callSiteId` の行が呼び出し先ごとに N 行出て、どの行も `dispatchTargetCount` は N です。
+- 1 つの式が N 個の呼び出し先に広がると、`callsites.jsonl` に同じ `callSiteId` の行が呼び出し先ごとに N 行出て、どの行も `dispatchTargetCount` は N です（抽象メソッドの宣言を含めた数。例：実装が 2 つのインターフェースのメソッドなら、宣言と 2 つの実装で 3）。
 - 本体のある呼び出し先が 1 つもないとき：
-  - 実装がラムダ・メソッド参照・無名クラス・ローカルクラスでありうる型（無名クラス・ローカルクラスが継承・実装した型と、その親の型。または、ソースにラムダかメソッド参照があるときの、抽象メソッドが 1 つだけのソースのインターフェース）なら、何も記録しません（実装の行は、それを作った場所の囲むメソッドとしてたどられます）。
-  - それ以外は `NO_IMPLEMENTATION` の未解決にします。
+  - 実装がラムダ・メソッド参照・無名クラス・ローカルクラスでありうる型（無名クラス・ローカルクラスが継承・実装した型と、その親の型。または、ソースにラムダかメソッド参照があるときの、抽象メソッドが 1 つだけのソースのインターフェース）なら、未解決にしません。抽象メソッドの宣言への辺だけを作ります（実装の行は、それを作った場所の囲むメソッドとしてたどられます）。
+  - それ以外は、抽象メソッドの宣言への辺に加えて、`NO_IMPLEMENTATION` の未解決にもします。同じ `callSiteId` が `callsites.jsonl` と `unresolved.jsonl` の両方に出ます（`dispatchTargetCount` は宣言だけを数えた 1）。
+- try-with-resources は、資源ごとに、資源の静的な型（宣言の型。`var` なら初期化の式の型、`try (r)` なら式の型、型変数なら範囲の型）の引数のない `close()` への呼び出しとして扱います。呼び出し箇所の位置は資源の宣言の始まり（`final` や注釈を含む）で、資源が複数なら資源ごとに別の呼び出し箇所です。呼び出し先の決め方は書かれた `r.close()` と同じで、ソースの型の `close()` なら上書きへ広げ、JDK・依存 JAR の型の `close()` ならソースの子の型の上書きへの辺か外部の呼び出しにします。資源の型が見つからなければ未解決（`NOT_IN_SOURCE` など）です。
 
 ### 7.3 理由ごとの例
 
-`unresolved.jsonl` の `reason` の値です。サンプルと書いたもの以外の例は、0.1.3 で小さなプロジェクトを実際に解析して確かめた結果です。
+`unresolved.jsonl` の `reason` の値です。サンプルと書いたもの以外の例は、0.1.4 で小さなプロジェクトを実際に解析して確かめた結果です。
 
 | 理由 | 出るとき | 診断の重さ |
 |---|---|---|
 | `NOT_IN_SOURCE` | 受け手や引数の型が、ソースにも JDK にも依存 JAR にも見つからない | INFO |
 | `AMBIGUOUS` | 呼び出し先の候補を 1 つに決められない | WARNING |
 | `RECEIVER_UNKNOWN` | 受け手の式の型が分からない | WARNING |
-| `NO_IMPLEMENTATION` | 上書きへ広げた結果、本体のある呼び出し先がない | WARNING |
+| `NO_IMPLEMENTATION` | 上書きへ広げた結果、本体のある呼び出し先がない（抽象メソッドの宣言への辺は別にある） | WARNING |
 | `RESOLVER_ERROR` | 型の解決の部品が例外を投げるか失敗し、自前の解決でも決まらない | WARNING |
 | `DYNAMIC` | リフレクションなどの動的な呼び出し | WARNING |
-| `NOT_SUPPORTED_YET` | まだ扱わない書き方。0.1.3 には、この理由を付ける処理はない（値として残っているだけ） | — |
+| `NOT_SUPPORTED_YET` | まだ扱わない書き方。0.1.4 には、この理由を付ける処理はない（値として残っているだけ） | — |
 
 #### NOT_IN_SOURCE
 
@@ -474,11 +477,12 @@ public interface Node {
 
 public record Leaf(int line, int column) implements Node {}
 
-node.line();   // NO_IMPLEMENTATION：Leaf#line() はソースに書かれていない
+node.line();   // NO_IMPLEMENTATION：Leaf#line() はソースに書かれていない。宣言 Node#line() への辺はある
 ```
 
-- 抽象メソッドが 1 つだけのインターフェースで、ソースにラムダかメソッド参照があると、ラムダで実装されうるとみなして何も記録しません（[7.2](#72-上書きへの広げ方と-dispatchtargetcount)）。
-- サンプル：`ConfigFileReader.java:137` の `root.line()`、`TreeChecks.java:103` の `node.line()`（sealed interface `DocumentNode` を record で実装）。
+- 同じ呼び出し箇所に、宣言（`Node#line()`）への辺もできます（`dispatchTargetCount` は 1）。宣言は届くので、その行は機能に入ります。届かないのは、ソースに書かれていない `Leaf#line()` だけです。
+- 抽象メソッドが 1 つだけのインターフェースで、ソースにラムダかメソッド参照があると、ラムダで実装されうるとみなして未解決にしません（宣言への辺だけを作ります。[7.2](#72-上書きへの広げ方と-dispatchtargetcount)）。
+- サンプル：`ConfigFileReader.java:141` の `root.line()`、`TreeChecks.java:103` の `node.line()`（sealed interface `DocumentNode` を record で実装）。
 
 #### RESOLVER_ERROR
 
@@ -510,6 +514,7 @@ m.invoke(this);                            // DYNAMIC
 ### 7.4 未解決の呼び出しが値に与える影響
 
 - 未解決の呼び出しは辺にしないので、**到達に使いません**。その式でしか呼ばれないメソッドは届かず、UNREACHED に入ります（そこから先もたどられません）。
+- ただし `NO_IMPLEMENTATION` は、同じ呼び出し箇所に抽象メソッドの宣言への辺があります（[7.2](#72-上書きへの広げ方と-dispatchtargetcount)）。宣言は届き、届かないのはソースにない実装だけです。
 - 呼び出し元のメソッド自身の行は、呼び出し元に届いていれば、ふつうに機能へ分けます。
 - 1 つの式に呼び出し元が複数あるとき（フィールドの初期化をコンストラクタの数だけ数えるときなど）は、呼び出し元ごとに 1 件です。`report.md` の件数も `unresolved.jsonl` の行数と同じ数え方です。
 - `report.md` の「要確認」には理由ごとに最大 50 件の見本を出します。すべては `intermediate/unresolved.jsonl` にあります。
@@ -613,18 +618,19 @@ csv は UTF-8（BOM なし）・LF・RFC 4180 の引用です。表計算ソフ�
 
 例として、サンプルの機能 `ANALYZE` が `src/main/java/cherry/fsa/allocation/AllocationEngine.java` から受け取った値をたどります。
 
-1. **features.csv**：`ANALYZE` の `code` は全ファイルの合計（表示 6357.53）です。どのファイル・メソッドから来たかは、明細で見ます。
+1. **features.csv**：`ANALYZE` の `code` は全ファイルの合計（表示 6518.14）です。どのファイル・メソッドから来たかは、明細で見ます。
 2. **shares.csv**：`featureId` が `ANALYZE`、`relativePath` がこのファイルの行を探します（`runId` の列は省いています）。
 
    ```text
    target,featureId,bucket,signature,relativePath,shareKind,matchedRuleId,code,comment,blank,lineScope
-   FEATURE,ANALYZE,,,src/main/java/cherry/fsa/allocation/AllocationEngine.java,ALLOCATED,,3/2,50/11,1/2,OUTSIDE_METHOD
+   FEATURE,ANALYZE,,,src/main/java/cherry/fsa/allocation/AllocationEngine.java,ALLOCATED,,2,10,1,OUTSIDE_METHOD
+   FEATURE,ANALYZE,,cherry.fsa.allocation.AllocationEngine#allocate(cherry.fsa.core.AllocationInput),src/main/java/cherry/fsa/allocation/AllocationEngine.java,ALLOCATED,,1/2,3,1/2,IN_METHOD
    FEATURE,ANALYZE,,cherry.fsa.allocation.AllocationEngine#create(),src/main/java/cherry/fsa/allocation/AllocationEngine.java,ALLOCATED,,3/2,5/2,1/2,IN_METHOD
    ```
 
 3. **methods.jsonl**：`AllocationEngine#create()` は 40〜42 行で、`inMethod` は code 3・comment 5・blank 1 です。`AllocationEngine#allocate(...)`（抽象メソッドの宣言）は code 1・comment 6・blank 1 です。
-4. **reach.jsonl**：`create()` には `ANALYZE` と `REPORT` の 2 つの機能が `DIRECT` で届いています（`shortestPath` は `FsaConfiguration#allocationEngine()` → `AllocationEngine#create()`）。2 つで等しく分けるので、`ANALYZE` は code 3/2・comment 5/2・blank 1/2 です（複数の機能なので内訳の種類は `ALLOCATED`）。`allocate(...)` はどの機能も届かないので UNREACHED です。
-5. **files.jsonl**：このファイルのメソッド外の行は code 4・comment 20（ライセンスヘッダーと型の Javadoc）・blank 2、メソッドの行の合計は code 4・comment 11・blank 2 です。`ANALYZE` のメソッド外の分は、code 4 × (3/2) ÷ 4 ＝ 3/2、comment 20 × (5/2) ÷ 11 ＝ 50/11、blank 2 × (1/2) ÷ 2 ＝ 1/2 で、shares.csv の値と一致します。
+4. **reach.jsonl**：`create()` には `ANALYZE` と `REPORT` の 2 つの機能が `DIRECT` で届いています（`shortestPath` は `FsaConfiguration#allocationEngine()` → `AllocationEngine#create()`）。2 つで等しく分けるので、`ANALYZE` は code 3/2・comment 5/2・blank 1/2 です（複数の機能なので内訳の種類は `ALLOCATED`）。抽象メソッドの宣言 `allocate(...)` にも、`allocationEngine.allocate(...)` の呼び出しの宣言への辺で同じ 2 つの機能が届くので、`ANALYZE` は code 1/2・comment 3・blank 1/2 です。
+5. **files.jsonl**：このファイルのメソッド外の行は code 4・comment 20（ライセンスヘッダーと型の Javadoc）・blank 2、メソッドの行の合計は code 4・comment 11・blank 2 です。`ANALYZE` のメソッド外の分は、code 4 × (3/2 ＋ 1/2) ÷ 4 ＝ 2、comment 20 × (5/2 ＋ 3) ÷ 11 ＝ 10、blank 2 × (1/2 ＋ 1/2) ÷ 2 ＝ 1 で、shares.csv の値と一致します。
 
 逆に、UNREACHED の値がどこから来たかは、`shares.*` で `bucket` が `UNREACHED` の行を見ます（`IN_METHOD` が届かないメソッド、`OUTSIDE_METHOD` がその比率で入ったメソッド外の行）。
 
@@ -676,7 +682,7 @@ csv は UTF-8（BOM なし）・LF・RFC 4180 の引用です。表計算ソフ�
 
 詳しくは [README の既知の限界](../README.md#既知の限界) を見てください。値の読み方に特にかかわるのは次のものです。
 
-- ツールはソースに書かれた呼び出しの式だけをたどります。try-with-resources の `close()`、フレームワークやライブラリからの呼び出し、リフレクションで呼ばれるメソッドは、起点に足すか基盤の規則にしない限り UNREACHED になります（[4](#4-枠ごとの読み方)）。
+- ツールはソースに書かれた呼び出しの式（と、try-with-resources が暗黙に呼ぶ `close()`）だけをたどります。フレームワークやライブラリからの呼び出し、リフレクションで呼ばれるメソッドは、起点に足すか基盤の規則にしない限り UNREACHED になります（[4](#4-枠ごとの読み方)）。
 - 受け手の型が `Object` の呼び出しは、ソースの上書きへ広げません。
 - enum 定数の本体の型から、enum の static の初期化への呼び出しはつなぎません。
 - JDK の型は JDK 25 の API で解決します。
@@ -690,8 +696,9 @@ csv は UTF-8（BOM なし）・LF・RFC 4180 の引用です。表計算ソフ�
 
 1. 呼び出しの式が未解決：`intermediate/unresolved.jsonl` で、そのメソッドを呼ぶはずの式（呼び出し元・行）を探します。あれば辺がないので届きません（[7.4](#74-未解決の呼び出しが値に与える影響)）。
 2. 呼び出し元に届いていない：`callsites.jsonl` で `callee` がそのメソッドの行を探し、その `caller` が `reach.jsonl` に出ているかを見ます。
-3. 呼び出しがソースにない：try-with-resources の `close()`、ライブラリからの呼び出し（`TreeMap` が呼ぶ `compareTo` など）、DI やテストからの呼び出し、`Object` の型を受け手にした呼び出し（[4](#4-枠ごとの読み方)）。
-4. 抽象メソッドの宣言：呼び出しは本体のある実装へ辺を張るので、宣言そのものは届きません。
+3. 呼び出しがソースにない：ライブラリからの呼び出し（`TreeMap` が呼ぶ `compareTo` など）、DI やテストからの呼び出し、`Object` の型を受け手にした呼び出し（[4](#4-枠ごとの読み方)）。
+
+抽象メソッドの宣言と try-with-resources の `close()` は、0.1.4 から呼び出しがあれば届きます（[7.2](#72-上書きへの広げ方と-dispatchtargetcount)）。
 
 **Q. デッドコードを消したら、機能の値が増えたのはなぜ？**
 

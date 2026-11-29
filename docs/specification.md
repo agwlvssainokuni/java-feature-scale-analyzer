@@ -2,7 +2,7 @@
 
 [English](specification.en.md)
 
-この文書は、Feature Scale Analyzer（以下 fsa）0.1.3 の振る舞いを細かく定める仕様書です。入力の形式、コマンドのオプション、計測・到達・按分の規則、出力の項目を、ソースコード（`src/main/java/cherry/fsa/` と `src/main/resources/`）が実際にしていることだけを根拠に書いています。
+この文書は、Feature Scale Analyzer（以下 fsa）0.1.4 の振る舞いを細かく定める仕様書です。入力の形式、コマンドのオプション、計測・到達・按分の規則、出力の項目を、ソースコード（`src/main/java/cherry/fsa/` と `src/main/resources/`）が実際にしていることだけを根拠に書いています。
 
 - 出力の読み方（どの数字をどう見ればよいか）は、利用者向けの [`docs/report-guide.md`](report-guide.md) にあります。この文書はその裏付けとなる正確な参照です。
 - 規則の ID（例：u5 の BR3.1）は、設計の文書（`aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/<unit>/functional-design/rules.md`）の ID です。設計の文書とコードが違うところでは、コードに従って書いています。
@@ -74,7 +74,7 @@ fsa は、Java のプロジェクトのソースを読み、機能ごとのコ�
 
 コマンドの組み立ては picocli 4.7.7（`FsaCommand`・`AnalyzeCommand`・`ReportCommand`・`SuggestEntrypointsCommand`）で、Spring Boot（Web なし、起動のロゴと起動時のログなし、引数を Spring の設定値として読まない）の上で動きます。
 
-- 最上位の `fsa` と各サブコマンドは、picocli の標準の `-h`・`--help`（使い方を表示して終了コード 0）と `-V`・`--version`（`fsa 0.1.3` を表示して終了コード 0）を持ちます。版はビルドで `fsa-version.properties` に埋めた値です。
+- 最上位の `fsa` と各サブコマンドは、picocli の標準の `-h`・`--help`（使い方を表示して終了コード 0）と `-V`・`--version`（`fsa 0.1.4` を表示して終了コード 0）を持ちます。版はビルドで `fsa-version.properties` に埋めた値です。
 - サブコマンドを付けずに `fsa` だけを実行すると、入力の誤り（終了コード 1）です。
 - 知らないサブコマンドは、使えるサブコマンドの一覧を示して終了コード 1 です。
 - `--help` の説明文は日本語だけです。
@@ -357,7 +357,7 @@ classpath: ["../../build/self-analysis-cp"]
 - 値が null（`key: null`）のキーは、書かなかったものとして扱う。空の値（`key:`）は空の文字列で、パスなら誤りになる。
 - パスは設定ファイルのあるディレクトリから解く（2.5）。
 - 値の意味（`allocation` の名前など）は、引数と同じ決まり（2.2）で確かめる。
-- 拡張子は `.yaml`・`.yml` を想定しています。コードは `.json` の設定ファイルも同じ形として読みます（`.csv` と知らない拡張子は誤り）。
+- 拡張子は `.yaml`・`.yml`（YAML）か `.json`（JSON）です（大文字と小文字を区別しない）。`.csv` と知らない拡張子は誤りです。
 
 ### 3.5 依存 JAR（classpath）
 
@@ -627,6 +627,7 @@ record の成分の読み出し（アクセサ）、enum の `values()`・`value
 | メソッド参照 `X::m`・`X::new` | 式の始まり |
 | enum 定数の作成 | 定数の始まり |
 | 書かれていない `super()` | コンストラクタの宣言（合成の既定のコンストラクタなら型の宣言）の始まり |
+| try-with-resources の資源が暗黙に呼ぶ `close()`（資源ごとに 1 つ） | 資源の宣言の始まり（`final` や注釈を含む）。`try (r)`・`try (this.f)` なら式の始まり |
 
 呼び出し元は次のとおりです。
 
@@ -640,6 +641,8 @@ record の成分の読み出し（アクセサ）、enum の `values()`・`value
 | enum 定数の作成とその引数、enum 定数の本体のフィールドの初期化 | enum の `<clinit>()` |
 
 呼び出し元が 1 つも決まらない場所の式は集めません。式は 1 つずつ 1 回だけ解決し、呼び出し元ごとに呼び出し箇所（または未解決の呼び出し）を記録します。
+
+**try-with-resources の暗黙の `close()`**：資源ごとに、資源の静的な型の、引数のない `close()` への呼び出しとして扱います。資源の静的な型は、宣言の形なら宣言の型、`var` なら初期化の式の型、`try (r)`・`try (this.f)` なら式の型で、型変数なら範囲の型（なければ `java.lang.Object`）です。型と `close()` は型の解決の部品で決め、その後は書かれた `r.close()` と同じく扱います：ソースの宣言なら 7.4 の広げ（抽象メソッドなら宣言への辺も）、ソースの外の宣言なら、ソースの子の型の上書きへの辺（7.4 のソースの外のメソッドへの広げ）か外部の呼び出し（7.7）。資源の型が見つからなければ `NOT_IN_SOURCE`（重なりなら `AMBIGUOUS`）、部品が失敗すれば `RESOLVER_ERROR` の未解決にします。catch・finally の有無と、閉じる順は関係しません。
 
 ### 7.2 型の解決
 
@@ -677,8 +680,9 @@ record の成分の読み出し（アクセサ）、enum の `values()`・`value
    - クラスなら親のクラスをたどり、最初に見つかった上書き（本体があればそれ、抽象なら無し）。
    - 見つからなければ、自分と親のクラスが実装するインターフェースの default メソッドのうち、ほかの見つかったものの親でないもの（最も具体的なもの）。
 3. 上書きの判定：同じ名前・同じ引数の数で、各引数の型が、親の型のメソッドの引数の型に、子の型が親の型に渡した型引数を当てはめて消したものと同じ。型引数が分からない（raw の継承・ワイルドカード・子の型の型変数）ときは、型変数の引数はどの型とも一致するとみなす（例：`Handler<Order>` を実装した `handle(Order)` は `Handler<T>#handle(T)` を上書きする）。
-4. 集めたメソッドを重なりなくシグネチャの辞書順に並べ、呼び出し元ごとに、それぞれへの呼び出し箇所を記録する。各レコードの `dispatchTargetCount` は、その式の呼び出し先の数（広げなければ 1）。
-5. 1 つも見つからないとき：始まりの型か呼び出し先の型が、無名クラス・ローカルクラスが継承・実装した型（とその親）、またはソースにラムダかメソッド参照があって抽象のメソッドがちょうど 1 つのソースのインターフェースなら、何も記録しない（作った場所の囲むメソッドからたどられるため）。そうでなければ `NO_IMPLEMENTATION` の未解決にする。
+4. 静的に決まった呼び出し先が本体のないソースのメソッド（インターフェースの抽象メソッド、抽象クラス・enum の抽象メソッド。static・native のメソッドとアノテーション型の要素は除く）なら、2 で集めたメソッドにその宣言を加える。受け手の型が親のインターフェースのメソッドを受け継いでいるだけなら、静的に決まるのは親の宣言なので、親の宣言を加える。`Object` のメソッドを再宣言したインターフェースへの呼び出しも、そのインターフェースの宣言を加える。
+5. 集めたメソッドを重なりなくシグネチャの辞書順に並べ、呼び出し元ごとに、それぞれへの呼び出し箇所を記録する。各レコードの `dispatchTargetCount` は、その式の呼び出し先の数（4 の宣言を含む。広げなければ 1）で、同じ `callSiteId` の行の数と同じ。
+6. 2 で本体のあるメソッドが 1 つも見つからないとき：始まりの型か呼び出し先の型が、無名クラス・ローカルクラスが継承・実装した型（とその親）、またはソースにラムダかメソッド参照があって抽象のメソッドがちょうど 1 つのソースのインターフェースなら、未解決にしない（作った場所の囲むメソッドからたどられるため）。4 の宣言への呼び出し箇所だけが残る。そうでなければ `NO_IMPLEMENTATION` の未解決にする。このとき 4 の宣言への呼び出し箇所もあるので、同じ呼び出し箇所が `callsites.jsonl` と `unresolved.jsonl` の両方に出る（`dispatchTargetCount` は宣言だけを数えた 1）。
 
 **ソースの外のメソッドへの広げ**：呼び出し先が JDK・依存 JAR の static でも private でもないメソッドで、`super` 経由でなければ、ソースの中の上書きへ広げます（`externalDispatchTargets`）。
 
@@ -716,10 +720,10 @@ record の成分の読み出し（アクセサ）、enum の `values()`・`value
 | 理由 | 診断の重さ | 条件 |
 |---|---|---|
 | `NOT_IN_SOURCE` | INFO | 受け手や引数の型がソースにも JDK にも依存 JAR にもない（依存 JAR を指定しないときの外部ライブラリなど）。自前の解決で受け手がソースの型でない、候補がない（暗黙のコンストラクタなど）、`super(...)` の親がない。`X::new` の型が見つからない。ソースの型のコンストラクタに解決されたがソースのシグネチャに結び付けられない。受け手の型は部品で分かるが、引数の型が見つからない |
-| `NOT_SUPPORTED_YET` | — | 0.1.3 では最終の理由として出ない（自前の解決の途中の値で、受け手が分かれば `NOT_IN_SOURCE`、分からなければ `RECEIVER_UNKNOWN` に読み替える） |
+| `NOT_SUPPORTED_YET` | — | 0.1.4 では最終の理由として出ない（自前の解決の途中の値で、受け手が分かれば `NOT_IN_SOURCE`、分からなければ `RECEIVER_UNKNOWN` に読み替える） |
 | `AMBIGUOUS` | WARNING | 同じ FQCN の型をソースの中で 1 つに決められない。自前の解決で引数の型が分からない、または候補を 1 つに決められない。enum 定数で引数の数が合うコンストラクタが 1 つでない。メソッド参照・`X::new` を 1 つに決められない（受け手は分かる） |
 | `RECEIVER_UNKNOWN` | WARNING | 受け手の型が分からない（自前の解決でも部品でも）。メソッド参照の受け手が分からない。`X::new` の受け手が型の式でない・型の宣言がない |
-| `NO_IMPLEMENTATION` | WARNING | 上書きへ広げた結果、本体のある呼び出し先が 1 つもない（7.4 の 5 の例外を除く） |
+| `NO_IMPLEMENTATION` | WARNING | 上書きへ広げた結果、本体のある呼び出し先が 1 つもない（7.4 の 6 の例外を除く）。呼び出し先が抽象メソッドなら、同じ呼び出し箇所に宣言への辺もある（`callsites.jsonl` と `unresolved.jsonl` の両方に出る。`dispatchTargetCount` は 1） |
 | `DYNAMIC` | WARNING | 呼び出し先が `java.lang.reflect.Method#invoke`・`java.lang.reflect.Constructor#newInstance`・`java.lang.Class#newInstance`・`java.lang.Class#forName`・`java.lang.invoke.MethodHandle#invoke`・`#invokeExact`・`#invokeWithArguments` |
 | `RESOLVER_ERROR` | WARNING | 部品の中で `StackOverflowError` が起きた。部品が `UnsolvedSymbolException` 以外の例外を投げ、自前の解決でも決まらない。呼び出し先が決まった後の処理で部品が失敗した。受け手の型は部品で分かるのに、自前の解決では受け手が分からず、引数の型も見つかる。診断の文は `RESOLVER_ERROR(<例外の単純名>): <式>` |
 
@@ -740,7 +744,7 @@ record の成分の読み出し（アクセサ）、enum の `values()`・`value
 - `ResolutionCache` に「型 → 子の型の一覧」と「(始まりの型, メソッド) → 実際に動くメソッドの一覧」を貯めます。ソースの外のメソッドの広げの結果、ソースの外の型の親の一覧、ソースの型の親の一覧も、1 回の実行の間だけ貯めます。
 - 型の名前の解決の結果（失敗を含む）は `CombinedTypeSolver` の表に強い参照で貯めます。ソースに複数ある名前は呼び出し元のモジュールで結果が変わるため貯めません。
 - 表の大きさに上限はありません。実行の終わりに解決の部品の静的な表を手放します。
-- 呼び出しを補う差し込み口（`CallEdgeContributor`）は、0.1.3 の本番の構成では 1 つも登録しません（`CONTRIBUTION_IGNORED` は出ない）。
+- 呼び出しを補う差し込み口（`CallEdgeContributor`）は、0.1.4 の本番の構成では 1 つも登録しません（`CONTRIBUTION_IGNORED` は出ない）。
 
 ## 8. 到達
 
@@ -915,7 +919,7 @@ record の成分の読み出し（アクセサ）、enum の `values()`・`value
 | `schemaVersion` | 文字列 | 中間データの形式の版。`"1.0"` |
 | `runId` | 文字列 | 実行 ID |
 | `rulesetVersion` | 文字列 | この実行のルールのバージョン |
-| `toolVersion` | 文字列 | ツールの版（例：`"0.1.3"`） |
+| `toolVersion` | 文字列 | ツールの版（例：`"0.1.4"`） |
 | `startedAt` | 文字列 | 開始時刻（ISO-8601、UTC、秒。例：`"2026-11-29T10:46:29Z"`） |
 | `sourceRunId` | 文字列か null | `report` のときの元の実行 ID。`analyze` は null |
 | `settings` | 対応表 | 使った設定（下） |
@@ -1223,7 +1227,7 @@ digest の作り方（`EntrypointDigest`）：機能を `featureId` の辞書順
 ### 12.5 ひな形の形
 
 ```yaml
-# fsa 0.1.3 が出力したエントリポイント定義のひな形です。
+# fsa 0.1.4 が出力したエントリポイント定義のひな形です。
 # 機能 ID と説明は仮の値です。直してから使ってください。
 schemaVersion: "1.0"
 features:
@@ -1290,7 +1294,7 @@ features:
 | `EXCLUDED_BY_DEFAULT` | INFO | `.java` を含むディレクトリを既定の除外で外した（モジュールの直下の `build`・`target` を除く。4.2） |
 | `CLASSPATH_EMPTY_DIRECTORY` | WARNING | 依存 JAR の場所に指定したディレクトリに JAR が 1 つもない、または一覧を読めない（3.5） |
 | `CLASSPATH_ENTRY_SKIPPED` | WARNING | 依存 JAR のディレクトリの直下の記号リンクが外を指す、上限を超える・読めない JAR、読めないクラスファイル（3.5・7.2） |
-| `CONTRIBUTION_IGNORED` | INFO | 差し込んだ `CallEdgeContributor` の呼び出し箇所を捨てた。0.1.3 の本番の構成では出ない |
+| `CONTRIBUTION_IGNORED` | INFO | 差し込んだ `CallEdgeContributor` の呼び出し箇所を捨てた。0.1.4 の本番の構成では出ない |
 
 `report` の実行の `diagnostics.jsonl` には、元の実行の計測と到達解析の段階の診断（`EQUAL_SPLIT_FALLBACK`・`MESSAGE_FALLBACK` を除くすべて）と、この実行の按分の段階の診断が入ります。
 
@@ -1331,7 +1335,7 @@ features:
 
 - 0.1.3 で、公開 OSS（macrozheng/mall と apolloconfig/apollo を 1 つの対象ルートにまとめたもの。1,044 ファイル・18,303 メソッド・142,971 行（code 103,064）、456 機能、依存 JAR 36 本）の `analyze` は 10.27〜10.64 秒、ヒープの最大は 913〜1,013 MB でした（Apple M2・16 GB、Temurin 25、`-Xmx4g`。最初の 1 回だけ 1,581 MB で、測り直しでぶれと判断）。記録：`aidlc/spaces/default/intents/261129-enum-ctor-cleanup/construction/build-and-test/`。
 - README には「約 10 万行のプロジェクトを、JVM の既定の最大ヒープ（16 GB の PC で約 4 GB）のまま解析できる」とあります。
-- 自己計測のサンプル（`samples/self-analysis/`）は、150 ファイル・917 メソッドです。
+- 自己計測のサンプル（`samples/self-analysis/`）は、150 ファイル・921 メソッドです。
 
 ## 15. 既知の限界
 
@@ -1343,7 +1347,7 @@ README の「既知の限界」と同じ内容に、コードから分かるこ�
   - 自前の解決は、基本の型を広げる変換（`int` → `long` など）を扱わず、`AMBIGUOUS` にします。`Type::new` は可変長の引数のコンストラクタを選びません。
   - enum 定数の本体の型（`E$C`）から enum の static の初期化（`E#<clinit>()`）への辺はつなぎません。
   - 外部の呼び出しの件数は出力のファイルに書きません（`--verbose` のログだけ）。
-  - 理由 `NOT_SUPPORTED_YET` は定義されていますが、0.1.3 では出ません。
+  - 理由 `NOT_SUPPORTED_YET` は定義されていますが、0.1.4 では出ません。
 - **ローカルの enum**：メソッドの中で宣言した enum は、JavaParser 3.28.2 が構文を受け付けません。そのファイルは解析できず、すべての行が `UNPARSED` に入ります。ローカルのクラスと record は解析できます。
 - **モジュールの検出**：Maven も Gradle も実行せず、ファイルを読むだけです。Gradle は `include(...)`・`include '...'` の文字列の値だけを拾います。`projectDir` の付け替え、変数やループで作る指定、`includeFlat` は拾えず、警告して見つかったものだけで続けます。必要なら `--module` を使います。
 - **エントリポイントの候補**：12.2 の 4 種類だけです。インターフェースのメソッドに付いたリクエストマッピング、`@Bean` のメソッドがラムダで返す Runner、解析できなかったファイルのメソッドは拾いません。ほかの入口（メッセージのリスナーなど）は手で書きます。
@@ -1357,6 +1361,6 @@ README の「既知の限界」と同じ内容に、コードから分かるこ�
 
 ## 16. 版について
 
-この文書は fsa **0.1.3**（`build.gradle.kts` の `version = "0.1.3"`、`--version` は `fsa 0.1.3`）の振る舞いを書いています。主な部品の版は、JavaParser 3.28.2（言語の水準 Java 25）、picocli 4.7.7、Spring Boot 4.2.0 です。
+この文書は fsa **0.1.4**（`build.gradle.kts` の `version = "0.1.4"`、`--version` は `fsa 0.1.4`）の振る舞いを書いています。主な部品の版は、JavaParser 3.28.2（言語の水準 Java 25）、picocli 4.7.7、Spring Boot 4.2.0 です。
 
 README のとおり、1.0.0 までは、コマンドのオプション・定義ファイル・出力の形に互換のない変更が入ることがあります。中間データの形式の版（`schemaVersion`）は `1.0` で、互換のない変更では大きい方の番号を上げます。

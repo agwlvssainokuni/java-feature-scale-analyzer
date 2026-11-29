@@ -25,21 +25,21 @@ Java のプロジェクトのソースコードを読み、**機能ごとのコ�
 
    ```bash
    # Linux
-   sha256sum -c feature-scale-analyzer-0.1.3.jar.sha256
+   sha256sum -c feature-scale-analyzer-0.1.4.jar.sha256
    # macOS
-   shasum -a 256 -c feature-scale-analyzer-0.1.3.jar.sha256
+   shasum -a 256 -c feature-scale-analyzer-0.1.4.jar.sha256
    ```
 
    ```powershell
    # Windows（PowerShell）：表示された値が .sha256 の先頭の値と同じことを確かめる
-   Get-FileHash feature-scale-analyzer-0.1.3.jar -Algorithm SHA256
-   Get-Content feature-scale-analyzer-0.1.3.jar.sha256
+   Get-FileHash feature-scale-analyzer-0.1.4.jar -Algorithm SHA256
+   Get-Content feature-scale-analyzer-0.1.4.jar.sha256
    ```
 
 3. 起動を確かめます。
 
    ```bash
-   java -jar feature-scale-analyzer-0.1.3.jar --version
+   java -jar feature-scale-analyzer-0.1.4.jar --version
    ```
 
 以下では `java -jar feature-scale-analyzer-<版>.jar` を `fsa` と書きます。
@@ -135,7 +135,7 @@ common-util,FILE,GLOB,**/common/**/*.java
 ,METHOD,SIGNATURE,"cherry.app.order.OrderService#audit(java.lang.String)"
 ```
 
-### 設定ファイル（YAML）
+### 設定ファイル（YAML / JSON）
 
 キーはオプションの名前から `--` を除いて lowerCamelCase にしたものです。パスは設定ファイルのある場所からの相対で解釈します。知らないキーは入力の誤りになります（書き間違いに気づけるように）。
 
@@ -169,9 +169,9 @@ classpath: []
 | `result/features.*` | 機能ごとの規模（`jsonl`・`csv`） |
 | `result/buckets.*` | 枠ごとの規模（PLATFORM・UNREACHED・UNATTRIBUTED・UNPARSED） |
 | `result/shares.*` | 按分の明細（メソッド・ファイルごとに、どの機能・枠へどれだけ入ったか） |
-| `result/reconciliation.json` | 総量の整合の結果（OK / NG と差） |
+| `result/reconciliation.json` | 総量の整合の結果（OK / NG と差）（`--format` によらず必ず書く） |
 | `result/result.json` | 上の内容を 1 つにまとめた JSON（`--format` に `json` があるとき） |
-| `intermediate/` | 中間データ（JSON Lines）。`report` が読み直す。`run.json` に使った設定と各値の出どころ、`diagnostics.jsonl` に診断 |
+| `intermediate/` | 中間データ（JSON Lines）（`--format` によらず必ず書く）。`report` が読み直す。`run.json` に使った設定と各値の出どころ、`diagnostics.jsonl` に診断 |
 
 `report.md` は次の 6 つの節からなります：総量の整合、機能別の規模、基盤・共通枠、未到達・未帰属・解析不可の枠、要確認（未解決の呼び出し・解析できなかったファイルなど）、算出方法（使った設定・ルールのバージョン・ツールの版）。
 
@@ -205,7 +205,7 @@ classpath: []
 - **モジュールの検出**：Maven も Gradle も実行せず、ファイルを読むだけで検出します。Gradle は `include(...)` / `include '...'` に書かれた文字列の値だけを拾います。`projectDir` の付け替え、変数やループで作る指定、`includeFlat` は拾えないので、その旨を警告して見つかったものだけで続けます。必要なら `--module` を使ってください。
 - **エントリポイントの候補（suggest-entrypoints）**：拾うのは、Controller のリクエストマッピング付きのメソッド、`@EventListener`・`@TransactionalEventListener`・`@Scheduled`・`@Schedules` のメソッド、`CommandLineRunner`・`ApplicationRunner` を実装したクラスの `run` です（ソースの中の合成アノテーションもたどります）。インターフェースのメソッドに付いたリクエストマッピング、`@Bean` のメソッドがラムダで返す Runner、解析できなかったファイルのメソッドは拾いません。ほかの入口（メッセージのリスナーなど）は定義ファイルに手で書いてください。
 - **ひな形の書き出し**：ハードリンクを作れないファイルシステムでは、出力先へ直接書きます（既にあるファイルは上書きしません）。その書き込みの途中でプロセスが強制終了されたときだけ、途中までのファイルが残ることがあります。
-- **言語**：`--lang en` はレポートとターミナル表示を英語にしますが、`--help` の文と、入力の誤りの文は日本語だけです。
+- **言語**：`--lang en` はレポートとターミナル表示を英語にしますが、`--help` の文と、入力の誤り・引数の誤り・内部エラーの文は日本語だけです。
 - **cloc との違い**：単独の CR（`\r`）を、Java の言語仕様のとおり行の終わりとして数えます。cloc は単独の CR を行の終わりとみなさないため、CR だけで改行したファイルや、CR が混ざったファイルでは行数が違います。
 - **値の表示**：誤りの表示の中の値（パスなど）は 200 文字で切ります。長いパスを含む理由は末尾が欠けることがあります。
 - **YAML の空の値**：`key:` のような空の値は「値がない」ではなく空の文字列として読みます（形の誤りになることがあります）。

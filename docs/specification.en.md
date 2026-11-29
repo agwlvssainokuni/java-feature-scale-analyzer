@@ -2,7 +2,7 @@
 
 [日本語](specification.md)
 
-This document specifies the behaviour of Feature Scale Analyzer (fsa) 0.1.3 in detail: the input formats, the command options, the rules for measurement, reachability and allocation, and every output field. It states only what the source code (`src/main/java/cherry/fsa/` and `src/main/resources/`) actually does.
+This document specifies the behaviour of Feature Scale Analyzer (fsa) 0.1.4 in detail: the input formats, the command options, the rules for measurement, reachability and allocation, and every output field. It states only what the source code (`src/main/java/cherry/fsa/` and `src/main/resources/`) actually does.
 
 - How to read the outputs (which numbers to look at, and how) is in the user-facing guide [`docs/report-guide.en.md`](report-guide.en.md). This document is the precise reference behind it.
 - Rule IDs such as "u5 BR3.1" are the IDs of the design documents (`aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/<unit>/functional-design/rules.md`). Where the design documents and the code differ, this document follows the code.
@@ -74,7 +74,7 @@ Run `java -jar feature-scale-analyzer-<version>.jar <subcommand> [options]` (wri
 
 The commands are built with picocli 4.7.7 (`FsaCommand`, `AnalyzeCommand`, `ReportCommand`, `SuggestEntrypointsCommand`) and run on Spring Boot (no web server, no banner or startup log, command-line arguments are not read as Spring properties).
 
-- The top-level `fsa` and every subcommand have picocli's standard `-h`/`--help` (print usage, exit code 0) and `-V`/`--version` (print `fsa 0.1.3`, exit code 0). The version is the value embedded in `fsa-version.properties` at build time.
+- The top-level `fsa` and every subcommand have picocli's standard `-h`/`--help` (print usage, exit code 0) and `-V`/`--version` (print `fsa 0.1.4`, exit code 0). The version is the value embedded in `fsa-version.properties` at build time.
 - Running `fsa` without a subcommand is an input error (exit code 1).
 - An unknown subcommand is an input error (exit code 1); the message lists the available subcommands.
 - The `--help` text is in Japanese only.
@@ -357,7 +357,7 @@ classpath: ["../../build/self-analysis-cp"]
 - A key whose value is null (`key: null`) is treated as not written. An empty value (`key:`) is an empty string, which is an error for a path.
 - Paths are resolved from the config file's directory (2.5).
 - The meaning of values (such as the `allocation` name) is checked with the same rules as arguments (2.2).
-- The intended extensions are `.yaml` and `.yml`. The code also reads a `.json` config file with the same structure (`.csv` and unknown extensions are errors).
+- The extension is `.yaml` or `.yml` (YAML) or `.json` (JSON), case-insensitive. `.csv` and unknown extensions are errors.
 
 ### 3.5 Classpath (dependency JARs)
 
@@ -627,6 +627,7 @@ For each recorded type of a parsed file, the syntax tree is walked without recur
 | Method reference `X::m`, `X::new` | Start of the expression |
 | Enum constant creation | Start of the constant |
 | Implicit `super()` | Start of the constructor declaration (for a synthetic default constructor, of the type declaration) |
+| `close()` called implicitly by a try-with-resources resource (one per resource) | Start of the resource declaration (including `final` and annotations); for `try (r)` and `try (this.f)`, start of the expression |
 
 Callers:
 
@@ -640,6 +641,8 @@ Callers:
 | Enum constant creation and its arguments, field initialisers in enum constant bodies | The enum's `<clinit>()` |
 
 Expressions in places where no caller can be decided are not collected. Each expression is resolved exactly once, and a call site (or unresolved call) is recorded for each caller.
+
+**Implicit `close()` of try-with-resources**: each resource is treated as a call to the no-argument `close()` of the static type of the resource. The static type is the declared type for a declaration, the type of the initializer for `var`, and the type of the expression for `try (r)` and `try (this.f)`; for a type variable it is the bound (`java.lang.Object` if none). The type and its `close()` are decided by the type-resolution component, and the call is then handled like a written `r.close()`: a source declaration is expanded as in 7.4 (with the edge to the declaration if it is abstract); a declaration outside the source becomes edges to overrides in source subtypes (expansion of methods outside the source in 7.4) or an external call (7.7). If the resource type cannot be found, the call is unresolved with `NOT_IN_SOURCE` (`AMBIGUOUS` for duplicate types); if the component fails, with `RESOLVER_ERROR`. Whether there are catch or finally blocks, and the closing order, do not matter.
 
 ### 7.2 Type resolution
 
@@ -677,8 +680,9 @@ When the callee is a source method and the call can be overridden, it is expande
    - for a class, walk up the superclasses: the first override found (if it has a body; nothing if abstract);
    - otherwise, the default methods of the interfaces implemented by the type and its superclasses that are not ancestors of another found default (the most specific ones).
 3. Override test: same name, same parameter count, and each parameter type equals the parent method's parameter type after substituting the type arguments the subtype passed to the parent and erasing them. When type arguments are unknown (raw inheritance, wildcards, the subtype's own type variables), a type-variable parameter matches any type (e.g. `handle(Order)` in a class implementing `Handler<Order>` overrides `Handler<T>#handle(T)`).
-4. The methods found are de-duplicated and sorted by signature, and a call site to each is recorded for each caller. The `dispatchTargetCount` of each record is the number of callees of that expression (1 if not expanded).
-5. If nothing is found: if the start type or the callee's type is a type that an anonymous or local class extends or implements (or an ancestor of one), or a source interface with exactly one abstract method while the sources contain a lambda or method reference, nothing is recorded (the code is reached through the method where it is created). Otherwise an unresolved call with reason `NO_IMPLEMENTATION` is recorded.
+4. If the statically resolved callee is a source method without a body (an abstract method of an interface, an abstract class or an enum; static and native methods and annotation elements are excluded), its declaration is added to the methods found in step 2. If the receiver type only inherits the method from a parent interface, the statically resolved callee is the parent's declaration, so that is added. A call to an interface that redeclares an `Object` method also adds that interface's declaration.
+5. The methods found are de-duplicated and sorted by signature, and a call site to each is recorded for each caller. The `dispatchTargetCount` of each record is the number of callees of that expression (including the declaration of step 4; 1 if not expanded), which equals the number of lines with the same `callSiteId`.
+6. If step 2 finds no method with a body: if the start type or the callee's type is a type that an anonymous or local class extends or implements (or an ancestor of one), or a source interface with exactly one abstract method while the sources contain a lambda or method reference, the call is not unresolved (the code is reached through the method where it is created); only the call site to the declaration of step 4 remains. Otherwise an unresolved call with reason `NO_IMPLEMENTATION` is recorded. Since the call site to the declaration of step 4 also exists, the same call site then appears in both `callsites.jsonl` and `unresolved.jsonl` (with `dispatchTargetCount` 1, counting only the declaration).
 
 **Expansion of methods outside the source**: when the callee is a JDK/JAR method that is neither static nor private and the call is not through `super`, it is expanded to overrides in the source (`externalDispatchTargets`).
 
@@ -716,10 +720,10 @@ A call whose callee is decided but maps to neither a source method nor a synthet
 | Reason | Diagnostic severity | Conditions |
 |---|---|---|
 | `NOT_IN_SOURCE` | INFO | The receiver or argument type is in neither the source, the JDK nor the JARs (e.g. an external library when no classpath is given). In the fallback resolver: the receiver is not a source type, there is no candidate (e.g. an implicit constructor), or `super(...)` has no parent. The type of `X::new` is not found. A call resolved to a constructor of a source type that cannot be mapped to a source signature. The receiver type is known to type resolution but an argument type is not found |
-| `NOT_SUPPORTED_YET` | — | Never produced as a final reason in 0.1.3 (an intermediate value of the fallback resolver, re-mapped to `NOT_IN_SOURCE` if the receiver is known and to `RECEIVER_UNKNOWN` otherwise) |
+| `NOT_SUPPORTED_YET` | — | Never produced as a final reason in 0.1.4 (an intermediate value of the fallback resolver, re-mapped to `NOT_IN_SOURCE` if the receiver is known and to `RECEIVER_UNKNOWN` otherwise) |
 | `AMBIGUOUS` | WARNING | A source FQCN cannot be decided to one type. In the fallback resolver: an argument type is unknown, or the candidates cannot be narrowed to one. An enum constant without exactly one constructor of matching parameter count. A method reference or `X::new` that cannot be decided to one target (the receiver is known) |
 | `RECEIVER_UNKNOWN` | WARNING | The receiver type is unknown (both to the fallback resolver and to type resolution). The receiver of a method reference is unknown. The receiver of `X::new` is not a type expression or has no type declaration |
-| `NO_IMPLEMENTATION` | WARNING | Dispatch expansion found no callee with a body (except the case of 7.4 step 5) |
+| `NO_IMPLEMENTATION` | WARNING | Dispatch expansion found no callee with a body (except the case of 7.4 step 6). If the callee is an abstract method, the same call site also has an edge to the declaration (it appears in both `callsites.jsonl` and `unresolved.jsonl`, with `dispatchTargetCount` 1) |
 | `DYNAMIC` | WARNING | The callee is `java.lang.reflect.Method#invoke`, `java.lang.reflect.Constructor#newInstance`, `java.lang.Class#newInstance`, `java.lang.Class#forName`, `java.lang.invoke.MethodHandle#invoke`, `#invokeExact` or `#invokeWithArguments` |
 | `RESOLVER_ERROR` | WARNING | A `StackOverflowError` inside type resolution. Type resolution threw an exception other than `UnsolvedSymbolException` and the fallback resolver also failed. Type resolution failed after the callee was decided. The receiver type is known to type resolution, the fallback resolver does not know the receiver, and all argument types are found. The diagnostic text is `RESOLVER_ERROR(<exception simple name>): <expression>` |
 
@@ -740,7 +744,7 @@ One unresolved call is recorded per caller, with one `CALL_UNRESOLVED` diagnosti
 - `ResolutionCache` keeps "type → its subtypes" and "(start type, method) → methods that actually run". The results of expansion to external methods, the ancestors of types outside the source and the ancestors of source types are also cached for the duration of one run.
 - Type-name results (including failures) are kept in the `CombinedTypeSolver` cache with strong references. Names that occur several times in the source are not cached, because the result depends on the caller's module.
 - The caches have no size limit. At the end of the run the static caches of the resolution component are released.
-- No `CallEdgeContributor` (a plug-in point to add calls) is registered in the 0.1.3 production configuration (`CONTRIBUTION_IGNORED` never occurs).
+- No `CallEdgeContributor` (a plug-in point to add calls) is registered in the 0.1.4 production configuration (`CONTRIBUTION_IGNORED` never occurs).
 
 ## 8. Reachability
 
@@ -915,7 +919,7 @@ One indented JSON document (two spaces, LF, UTF-8), with keys in this order.
 | `schemaVersion` | string | Format version of the intermediate data: `"1.0"` |
 | `runId` | string | Run ID |
 | `rulesetVersion` | string | Ruleset version of this run |
-| `toolVersion` | string | Tool version (e.g. `"0.1.3"`) |
+| `toolVersion` | string | Tool version (e.g. `"0.1.4"`) |
 | `startedAt` | string | Start time (ISO-8601, UTC, seconds; e.g. `"2026-11-29T10:46:29Z"`) |
 | `sourceRunId` | string or null | The source run ID for `report`; null for `analyze` |
 | `settings` | object | Settings used (below) |
@@ -1223,7 +1227,7 @@ Descriptions are processed by `DisplayText`.
 ### 12.5 Template form
 
 ```yaml
-# fsa 0.1.3 が出力したエントリポイント定義のひな形です。
+# fsa 0.1.4 が出力したエントリポイント定義のひな形です。
 # 機能 ID と説明は仮の値です。直してから使ってください。
 schemaVersion: "1.0"
 features:
@@ -1233,7 +1237,7 @@ features:
   - method: "cherry.app.order.OrderController#place(cherry.app.order.OrderForm)"
 ```
 
-- The first comment line ("template of an entry point definition written by fsa 0.1.3") includes the version only if the tool version matches `[A-Za-z0-9.-]{1,64}`. The second line says that feature IDs and descriptions are placeholders. With no candidates, a third line `# 候補がありませんでした。機能を手で書いてください。` ("no candidates; write the features by hand") is added and `features` is an empty list (analyze rejects that as "features is empty" until features are added). The comments are always in Japanese, whatever `--lang` says.
+- The first comment line ("template of an entry point definition written by fsa 0.1.4") includes the version only if the tool version matches `[A-Za-z0-9.-]{1,64}`. The second line says that feature IDs and descriptions are placeholders. With no candidates, a third line `# 候補がありませんでした。機能を手で書いてください。` ("no candidates; write the features by hand") is added and `features` is an empty list (analyze rejects that as "features is empty" until features are added). The comments are always in Japanese, whatever `--lang` says.
 - The list indentation in the example above follows Jackson's default YAML style (the example shows the shape).
 - The YAML is written from a Jackson tree: strings are always double-quoted, no `---` is written, and long values are not folded. No tags, anchors or aliases appear. No date or time is written (the same input gives the same bytes). LF, UTF-8.
 - Features are in signature order; each has one entry point, the signature with its parameter list.
@@ -1290,7 +1294,7 @@ Diagnostics are written to `intermediate/diagnostics.jsonl` (`suggest-entrypoint
 | `EXCLUDED_BY_DEFAULT` | INFO | A directory containing `.java` files was excluded by the default excludes (except `build`/`target` directly under a module; 4.2) |
 | `CLASSPATH_EMPTY_DIRECTORY` | WARNING | A classpath directory contained no JAR, or could not be listed (3.5) |
 | `CLASSPATH_ENTRY_SKIPPED` | WARNING | A symbolic link in a classpath directory points outside it, a JAR exceeds a limit or cannot be read, or a class file cannot be read (3.5, 7.2) |
-| `CONTRIBUTION_IGNORED` | INFO | A call site returned by a plugged-in `CallEdgeContributor` was discarded. Never occurs in the 0.1.3 production configuration |
+| `CONTRIBUTION_IGNORED` | INFO | A call site returned by a plugged-in `CallEdgeContributor` was discarded. Never occurs in the 0.1.4 production configuration |
 
 The `diagnostics.jsonl` of a `report` run contains the source run's measurement and reachability diagnostics (everything except `EQUAL_SPLIT_FALLBACK` and `MESSAGE_FALLBACK`) and the allocation diagnostics of this run.
 
@@ -1331,7 +1335,7 @@ In configuration too, Spring Boot starts no web server (`web-application-type: n
 
 - With 0.1.3, `analyze` of a public OSS project (macrozheng/mall and apolloconfig/apollo combined into one project root: 1,044 files, 18,303 methods, 142,971 lines (103,064 code), 456 features, 36 dependency JARs) took 10.27–10.64 s with a maximum heap of 913–1,013 MB (Apple M2, 16 GB, Temurin 25, `-Xmx4g`; only the first run reached 1,581 MB, judged to be noise after re-measuring). Record: `aidlc/spaces/default/intents/261129-enum-ctor-cleanup/construction/build-and-test/`.
 - The README states that a project of about 100,000 lines can be analysed with the JVM's default maximum heap (about 4 GB on a 16 GB PC).
-- The self-analysis sample (`samples/self-analysis/`) has 150 files and 917 methods.
+- The self-analysis sample (`samples/self-analysis/`) has 150 files and 921 methods.
 
 ## 15. Known limitations
 
@@ -1343,7 +1347,7 @@ This is the README's "Known limitations" section, plus points that follow from t
   - The fallback resolver does not handle widening primitive conversions (`int` → `long` and so on) and reports `AMBIGUOUS`. `Type::new` never chooses a varargs constructor.
   - There is no edge from an enum constant body type (`E$C`) to the enum's static initialiser (`E#<clinit>()`).
   - The number of external calls is not written to any output file (only the `--verbose` log).
-  - The reason `NOT_SUPPORTED_YET` is defined but never produced in 0.1.3.
+  - The reason `NOT_SUPPORTED_YET` is defined but never produced in 0.1.4.
 - **Local enums**: enums declared inside a method are not accepted by JavaParser 3.28.2. Such a file cannot be parsed, and all its lines go to `UNPARSED`. Local classes and records can be parsed.
 - **Module detection**: Maven and Gradle are never run; only files are read. For Gradle, only string values in `include(...)`/`include '...'` are taken. Re-assigned `projectDir`, includes built from variables or loops, and `includeFlat` are not picked up; the tool warns and continues with what it found. Use `--module` if needed.
 - **Entry point candidates**: only the four kinds of 12.2. Request mappings on interface methods, Runners returned as lambdas from `@Bean` methods, and methods in unparsed files are not picked up. Write other entry points (message listeners and so on) by hand.
@@ -1357,6 +1361,6 @@ This is the README's "Known limitations" section, plus points that follow from t
 
 ## 16. Version note
 
-This document describes fsa **0.1.3** (`version = "0.1.3"` in `build.gradle.kts`; `--version` prints `fsa 0.1.3`). Main component versions: JavaParser 3.28.2 (language level Java 25), picocli 4.7.7, Spring Boot 4.2.0.
+This document describes fsa **0.1.4** (`version = "0.1.4"` in `build.gradle.kts`; `--version` prints `fsa 0.1.4`). Main component versions: JavaParser 3.28.2 (language level Java 25), picocli 4.7.7, Spring Boot 4.2.0.
 
 As the README says, until 1.0.0 the command options, definition files and output formats may change incompatibly. The format version of the intermediate data (`schemaVersion`) is `1.0`; its major number is raised on incompatible changes.
