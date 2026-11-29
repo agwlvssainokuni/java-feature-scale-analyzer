@@ -92,7 +92,7 @@
 - [x] **Step 5：中間データの読み込み（RunStore）**（BR6.1、NFR10.9〜NFR10.11、`security-design.md` 4）
   - `BoundedLineReader`（1 MB）、`IntermediateRecordReader`（行ごとのパーサー、UTF-8 に固定、重複キーと後ろの字句は誤り、知らない項目は無視）、`readIntermediate`（run.json がなければ断る、schemaVersion、値の確かめを最大 20 件、AllocationInput の組み立て）
   - テスト：cicd-pipeline.md 2 の中間データの読み込みのテストの各行（改行のない 2 MB の行など）、正常な中間データからの AllocationInput が analyze のものと同じ
-- [ ] **Step 6：jsonl・json・csv の出力（ReportWriter）**（BR8.1・BR8.2、FR5.2・FR5.4、NFR10.12、`security-design.md` 5）
+- [x] **Step 6：jsonl・json・csv の出力（ReportWriter）**（BR8.1・BR8.2、FR5.2・FR5.4、NFR10.12、`security-design.md` 5）
   - `JsonlReportWriter`・`JsonReportWriter`（result/result.json）・`CsvReportWriter`（jackson-dataformat-csv、`CsvFormulaGuard`）・`CompositeReportWriter`。reconciliation.json は形式によらず最後に書く。features・buckets・shares（E6 の列）、comment・blank の内訳は json・jsonl に
   - テスト：FR5.4 の受け入れ基準（カンマを含むシグネチャ）、引用符・改行、`=` などで始まる値の `'`、4 形式で値が一致、決まった順
 - [ ] **Step 7：Markdown のレポートの6節（ReportWriter）**（BR8.3、FR5.5、Q3）

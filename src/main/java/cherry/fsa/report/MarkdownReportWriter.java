@@ -21,7 +21,6 @@ import cherry.fsa.core.Bucket;
 import cherry.fsa.core.DiagnosticKind;
 import cherry.fsa.core.Fraction;
 import cherry.fsa.core.FractionalCounts;
-import cherry.fsa.core.FsaInputException;
 import cherry.fsa.core.FsaInternalException;
 import cherry.fsa.messages.Language;
 import cherry.fsa.messages.MessageKey;
@@ -30,6 +29,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -37,14 +37,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * md のレポート（BR9.2・BR9.3）。改行は LF、文字コードは UTF-8。表示は小数第2位で四捨五入し、丸めで表示上の合計が全体総量とずれたら差を注記する。
  */
-final class MarkdownReportWriter implements ReportWriter {
+final class MarkdownReportWriter {
 
     private static final Logger LOG = LoggerFactory.getLogger(MarkdownReportWriter.class);
 
@@ -59,26 +58,26 @@ final class MarkdownReportWriter implements ReportWriter {
         this.messages = Objects.requireNonNull(messages, "messages");
     }
 
-    @Override
-    public List<Path> write(ReportModel model, Set<Format> formats, Language language, Path runDirectory) {
-        for (Format format : formats) {
-            if (format != Format.MD) {
-                throw new FsaInternalException("format " + format + " is not supported until u5");
-            }
-        }
-        if (!formats.contains(Format.MD)) {
-            return List.of();
-        }
+    /**
+     * report.md を書く（実行のディレクトリの直下。上書きしない）。
+     *
+     * @param model レポートの入力
+     * @param language 言語
+     * @param runDirectory 実行のディレクトリ
+     * @return 書いたファイル
+     */
+    Path write(ReportModel model, Language language, Path runDirectory) {
         String content = render(model, language);
         Path file = runDirectory.resolve(REPORT_FILE);
         try {
             Files.writeString(file, content, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
+        } catch (FileAlreadyExistsException e) {
+            throw new FsaInternalException("a file already exists in the run directory: " + file, e);
         } catch (IOException e) {
-            throw new FsaInputException(
-                    file, null, "--output-dir", "レポートを書けません（" + e + "）。", "書き込みのできるディレクトリを --output-dir に指定してください。", e);
+            throw new FsaInternalException("cannot write " + file + ": " + e, e);
         }
         LOG.debug("wrote {}", file);
-        return List.of(file);
+        return file;
     }
 
     /** レポートの内容を作る。 */

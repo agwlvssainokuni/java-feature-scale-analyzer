@@ -21,14 +21,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
-/** 結果の出力（C5、E6）。u1 は md の「総量の整合」「機能別の規模」の2節だけ（BR9.2・BR9.3）。 */
+/** 結果の出力（C5、E6。rules.md の BR8）。選んだ形式のファイルと、形式によらず result/reconciliation.json を書く。 */
 public interface ReportWriter {
 
     /**
      * 実行ディレクトリにレポートを書く。
      *
      * @param model レポートの入力
-     * @param formats 形式（u1 は MD だけ）
+     * @param formats 形式（jsonl・json・csv・md の1つ以上）
      * @param language 言語
      * @param runDirectory 実行ディレクトリ
      * @return 書いたファイル
@@ -36,12 +36,12 @@ public interface ReportWriter {
     List<Path> write(ReportModel model, Set<Format> formats, Language language, Path runDirectory);
 
     /**
-     * Markdown の既定の実装を作る。
+     * 既定の実装（全形式）を作る。
      *
      * @param messages 文言
      * @return 出力の部品
      */
     static ReportWriter create(Messages messages) {
-        return new MarkdownReportWriter(messages);
+        return new CompositeReportWriter(messages);
     }
 }

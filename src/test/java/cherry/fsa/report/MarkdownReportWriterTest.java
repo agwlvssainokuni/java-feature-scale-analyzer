@@ -41,7 +41,6 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -89,10 +88,10 @@ class MarkdownReportWriterTest {
         AllocationInput input = sharedTen(List.of("F1"), List.of("F1"), new LineCounts(10, 0, 0));
         AllocationResult result = AllocationEngine.create().allocate(input);
 
-        List<Path> written = writer.write(model(result), Set.of(Format.MD), Language.JA, temp);
+        Path written = writer.write(model(result), Language.JA, temp);
 
-        assertThat(written).containsExactly(temp.resolve("report.md"));
-        String content = Files.readString(written.getFirst());
+        assertThat(written).isEqualTo(temp.resolve("report.md"));
+        String content = Files.readString(written);
         assertThat(content).contains("## 総量の整合", "## 機能別の規模", "- 実行ID：20261128T100000Z-00000001");
         assertThat(content).contains("未解決の呼び出し 3 件").doesNotContain("\r");
         assertThat(content.indexOf("## 総量の整合")).isLessThan(content.indexOf("## 機能別の規模"));
@@ -139,15 +138,15 @@ class MarkdownReportWriterTest {
     }
 
     @Test
-    void doesNotOverwriteAndRejectsFormatsOfLaterUnits() throws IOException {
+    void doesNotOverwrite() throws IOException {
+        // u5：jsonl・json・csv は CompositeReportWriter が書くようになったので、形式を断る確かめは外した。上書きしないことだけを確かめる
+        // （実行のディレクトリに同じ名前のファイルがあるのはツールの不具合なので、内部の誤り。security-design.md 3）
         AllocationResult result =
                 AllocationEngine.create().allocate(sharedTen(List.of("F1"), List.of("F1"), new LineCounts(10, 0, 0)));
         Files.writeString(temp.resolve("report.md"), "keep");
 
-        assertThatThrownBy(() -> writer.write(model(result), Set.of(Format.MD), Language.JA, temp))
-                .isInstanceOf(cherry.fsa.core.FsaInputException.class);
-        assertThat(temp.resolve("report.md")).hasContent("keep");
-        assertThatThrownBy(() -> writer.write(model(result), Set.of(Format.CSV), Language.JA, temp))
+        assertThatThrownBy(() -> writer.write(model(result), Language.JA, temp))
                 .isInstanceOf(FsaInternalException.class);
+        assertThat(temp.resolve("report.md")).hasContent("keep");
     }
 }

@@ -426,10 +426,14 @@ class AnalyzeEndToEndTest {
         assertThat(withoutRunLines(verboseOut, ids)).isEqualTo(withoutRunLines(plainOut, ids));
         assertThat(output.getErr().substring(0, errLength)).isEmpty();
         assertThat(verboseErr).contains("DEBUG").contains("cherry.fsa");
-        // ログはファイルに書かない（実行ディレクトリには report.md だけ）
+        // ログはファイルに書かない（実行のディレクトリには決まった名前の出力だけ。u5 で result/ の結果と reconciliation.json を書くようになった）
         for (Path run : runs) {
             try (Stream<Path> files = Files.list(run)) {
-                assertThat(files.map(p -> p.getFileName().toString()).toList()).containsExactly("report.md");
+                assertThat(files.map(p -> p.getFileName().toString()).sorted().toList())
+                        .containsExactly("report.md", "result");
+            }
+            try (Stream<Path> files = Files.walk(run)) {
+                assertThat(files.map(p -> p.getFileName().toString())).noneMatch(n -> n.endsWith(".log"));
             }
         }
     }
