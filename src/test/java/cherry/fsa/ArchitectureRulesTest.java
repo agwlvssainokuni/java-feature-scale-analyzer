@@ -71,8 +71,10 @@ class ArchitectureRulesTest {
         map.put("definition", Set.of("core"));
         map.put("reach", Set.of("core", "callgraph", "structure", "definition"));
         // u5：RunStore は契約 C5 の writeIntermediate(Run, ScanResult, StructureResult, CallGraph, ReachResult,
-        // List<FeatureDefinition>, ...)
-        // の引数の型を読むため、scan・structure・callgraph・reach・definition に依存する（logical-components.md の依存の向き）
+        // List<FeatureDefinition>, List<PlatformRuleInput>, List<Diagnostic>)
+        // の引数の型を読むため、scan・structure・callgraph・reach・
+        // definition に依存する（logical-components.md の依存の向き）。enum-ctor-cleanup FR5：C5 の writeIntermediate は 8 引数の形だけになった
+        // （基盤コード定義のない 7 引数の形は src/main からもテストからも呼ばれていなかったため消した）
         map.put("run", Set.of("core", "scan", "structure", "callgraph", "reach", "definition"));
         map.put("messages", Set.of());
         map.put("report", Set.of("core", "allocation", "messages"));

@@ -662,7 +662,7 @@ class AllocationRulesTest {
         // BR4.2：HALF_UP（0.005 は 0.01）。表示上の合計が全体総量と合えば注記しない
         assertThat(DisplayRounding.round(Fraction.of(1, 200))).isEqualByComparingTo("0.01");
         assertThat(DisplayRounding.round(Fraction.of(5, 8))).isEqualByComparingTo("0.63");
-        assertThat(DisplayRounding.display(Fraction.of(10))).isEqualTo("10.00");
+        assertThat(DisplayRounding.round(Fraction.of(10)).toPlainString()).isEqualTo("10.00");
         MethodSignature shared = sig("a.Service", "validate");
         AllocationInput in = input(
                 AllocationMode.EQUAL_REACH,
@@ -790,7 +790,14 @@ class AllocationRulesTest {
 
         AllocationResult result = engine.allocate(in);
 
-        assertThat(result.perFeature().get("UNUSED")).isEqualTo(FeatureTotals.zero("UNUSED"));
+        assertThat(result.perFeature().get("UNUSED"))
+                .isEqualTo(new FeatureTotals(
+                        "UNUSED",
+                        FractionalCounts.ZERO,
+                        FractionalCounts.ZERO,
+                        FractionalCounts.ZERO,
+                        FractionalCounts.ZERO,
+                        0));
         assertThat(result.perFeature().get("UNUSED").featureId()).isEqualTo("UNUSED");
         assertReconciled(result);
     }

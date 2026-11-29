@@ -238,7 +238,7 @@ class AnalyzeEndToEndTest {
         Set<MethodSelector> selectors = new LinkedHashSet<>();
         features.forEach(f -> selectors.addAll(f.entrypoints()));
         StructureResult structure = StructureAnalyzer.create().analyze(scan.sourceFiles(), profiles, selectors);
-        CallGraph graph = CallGraphBuilder.create().build(structure, ClasspathSpec.empty());
+        CallGraph graph = CallGraphBuilder.create(List.of()).build(structure, ClasspathSpec.empty());
         ReachResult reach = ReachabilityAnalyzer.create().analyze(graph, structure, features);
         AllocationResult result = AllocationEngine.create()
                 .allocate(new AllocationInput(

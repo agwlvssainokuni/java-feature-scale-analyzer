@@ -31,15 +31,6 @@ public interface CallGraphBuilder {
     CallGraph build(StructureResult structure, ClasspathSpec classpath);
 
     /**
-     * 差し込み口を登録しない既定の実装を作る（{@code create(List.of())} と同じ）。
-     *
-     * @return コールグラフの部品
-     */
-    static CallGraphBuilder create() {
-        return create(List.of());
-    }
-
-    /**
      * 型の解決の部品（ソース → JDK → 依存 JAR）で呼び出し先を決める実装を作る（C3 への互換のある追加、BR5.1）。
      *
      * @param contributors 呼び出しを補う差し込み口（登録した順に呼ぶ）

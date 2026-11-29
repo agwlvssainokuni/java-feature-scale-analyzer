@@ -132,17 +132,6 @@ public final class ParsedSources {
     }
 
     /**
-     * 節を囲む、いちばん内側の型の FQCN。
-     *
-     * @param node 節
-     * @return FQCN
-     */
-    public Optional<String> enclosingTypeName(Node node) {
-        List<String> names = resolver.enclosingTypeNames(node);
-        return names.isEmpty() ? Optional.empty() : Optional.of(names.getFirst());
-    }
-
-    /**
      * ソースの中の型かどうか。
      *
      * @param fqcn FQCN

@@ -135,7 +135,7 @@ class CallGraphEndToEndTest {
         Set<MethodSelector> selectors = new LinkedHashSet<>();
         features.forEach(f -> selectors.addAll(f.entrypoints()));
         StructureResult structure = StructureAnalyzer.create().analyze(scan.sourceFiles(), profiles, selectors);
-        CallGraph graph = CallGraphBuilder.create().build(structure, new ClasspathSpec(jars));
+        CallGraph graph = CallGraphBuilder.create(List.of()).build(structure, new ClasspathSpec(jars));
         ReachResult reach = ReachabilityAnalyzer.create().analyze(graph, structure, features);
         return new Analysis(structure, graph, reach);
     }

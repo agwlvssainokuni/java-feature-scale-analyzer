@@ -374,7 +374,7 @@ class ReportCommandTest {
                     ok.perFeature(),
                     ok.buckets(),
                     ok.grandTotals(),
-                    Reconciliation.of(FractionalCounts.of(new LineCounts(1, 0, 0))),
+                    Reconciliation.of(FractionalCounts.of(new LineCounts(1, 0, 0)), Map.of(), List.of()),
                     List.of(),
                     List.of(),
                     Map.of());

@@ -365,7 +365,7 @@ class AnalyzeCommandTest {
                     ok.perFeature(),
                     ok.buckets(),
                     ok.grandTotals(),
-                    Reconciliation.of(diff),
+                    Reconciliation.of(diff, Map.of(), List.of()),
                     List.of(),
                     List.of(),
                     Map.of());

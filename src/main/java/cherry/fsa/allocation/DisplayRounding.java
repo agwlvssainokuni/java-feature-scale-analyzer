@@ -49,16 +49,6 @@ final class DisplayRounding {
     }
 
     /**
-     * 表示の文字列にする（指数の表記にしない）。
-     *
-     * @param value 正確な値
-     * @return 例：{@code "3.33"}
-     */
-    static String display(Fraction value) {
-        return round(value).toPlainString();
-    }
-
-    /**
      * 行の種類の値を取り出す。
      *
      * @param counts 行数の組

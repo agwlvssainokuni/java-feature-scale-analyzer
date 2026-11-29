@@ -40,7 +40,7 @@ class SymbolSolverCallGraphBuilderTest {
     }
 
     private static CallGraph build(StructureResult structure, ClasspathSpec classpath) {
-        return CallGraphBuilder.create().build(structure, classpath);
+        return CallGraphBuilder.create(List.of()).build(structure, classpath);
     }
 
     /** {@code 呼び出し元の名前->呼び出し先} の並び。 */

@@ -71,7 +71,7 @@ class ResourceUsageTest {
         OperatingSystemMXBean os = ManagementFactory.getOperatingSystemMXBean();
         long before = os instanceof UnixOperatingSystemMXBean unix ? unix.getOpenFileDescriptorCount() : -1;
 
-        CallGraph graph = CallGraphBuilder.create().build(structure, new ClasspathSpec(jars));
+        CallGraph graph = CallGraphBuilder.create(List.of()).build(structure, new ClasspathSpec(jars));
 
         // 解決が通ること（すべて外部の呼び出し）は、どの OS でも確かめる
         assertThat(graph.externalCallCount()).isEqualTo(JARS);

@@ -135,17 +135,6 @@ final class SyntheticMethods {
     }
 
     /**
-     * 合成のメソッドかどうか。
-     *
-     * @param signature シグネチャ
-     * @return 合成なら true
-     */
-    boolean contains(MethodSignature signature) {
-        return signature.equals(defaultConstructors.get(signature.declaringType()))
-                || signature.equals(initializers.get(signature.declaringType()));
-    }
-
-    /**
      * すべての合成のメソッド（シグネチャの辞書順）。
      *
      * @return 合成のメソッドの並び

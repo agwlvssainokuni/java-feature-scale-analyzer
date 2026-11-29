@@ -59,7 +59,7 @@ class EnumConstructorEdgesTest {
     }
 
     private static CallGraph build(StructureResult structure) {
-        return CallGraphBuilder.create().build(structure, ClasspathSpec.empty());
+        return CallGraphBuilder.create(List.of()).build(structure, ClasspathSpec.empty());
     }
 
     /** {@code 呼び出し元 -> 呼び出し先} の並び（パッケージ名を除いたもの）。 */

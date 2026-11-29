@@ -91,7 +91,7 @@
   - 消す前に、対象ごとに `src/main` から呼ばれていないことを grep で確かめる
   - `EffectiveSettings`（8 引数）・`MethodUnit`（8 引数）・`AllocationResult`（9 引数）・`ReportModel`（6 引数）・`FileLineProfile`（4 引数）・`Module`（2 引数）・`FeatureReach`（4 引数）・`CallGraph`（3 引数）のコンストラクタを消し、それを使うテストを正準の形に書き換える（足りない引数は、消したコンストラクタが渡していた既定の値と同じものを明示する。期待値は変えない）
   - `./gradlew test` が通ることを確かめてコミットする
-- [ ] **Step 5：使われないメソッドを消し、テストを書き換え、取り決め C5 の変更を記録する**（FR4.1・FR4.2・FR4.3・FR4.4・FR5）
+- [x] **Step 5：使われないメソッドを消し、テストを書き換え、取り決め C5 の変更を記録する**（FR4.1・FR4.2・FR4.3・FR4.4・FR5）
   - `RunStore#writeIntermediate` の 7 引数の形、`Reconciliation#of` の 1 引数の形、`FeatureTotals#zero`、`DisplayRounding#display`、`CallGraphBuilder#create()` の引数なしの形、`SyntheticMethods#contains`・`ParsedSources#enclosingTypeName`・`AnnotationCatalog#isSourceAnnotation` を消し、使っていたテストを残る形に書き換える（期待値は変えない）
   - `ClasspathSpec#empty`・`ScanRequest#of`・`ParsedSources#empty`・`ParserThread#isParserThread`・`ResolutionCache` の計器・`PlatformMatcher#packageOf`/`simpleName`・`IntermediateData$UnparsedFile` のコンストラクタは残す
   - `ArchitectureRulesTest` の C5 の注釈（73 行付近）を、`writeIntermediate` が 8 引数の形だけになったことに合わせて直す

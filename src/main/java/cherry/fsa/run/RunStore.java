@@ -79,28 +79,6 @@ public interface RunStore {
             List<Diagnostic> diagnostics);
 
     /**
-     * 契約 C5 の形で中間データを書く（基盤コード定義なし）。
-     *
-     * @param run 実行
-     * @param scan 対象ファイルの列挙
-     * @param structure 構造の解析
-     * @param callGraph コールグラフ
-     * @param reach 到達
-     * @param features エントリポイント定義
-     * @param diagnostics ①②の段階の診断
-     */
-    default void writeIntermediate(
-            Run run,
-            ScanResult scan,
-            StructureResult structure,
-            CallGraph callGraph,
-            ReachResult reach,
-            List<FeatureDefinition> features,
-            List<Diagnostic> diagnostics) {
-        writeIntermediate(run, scan, structure, callGraph, reach, features, List.of(), diagnostics);
-    }
-
-    /**
      * 按分の段階の診断を、その実行の diagnostics.jsonl に足す（{@link #writeIntermediate} の後に呼ぶ）。
      *
      * @param run 実行

@@ -46,20 +46,4 @@ public record FeatureTotals(
             throw new IllegalArgumentException("reachedMethodCount must not be negative: " + reachedMethodCount);
         }
     }
-
-    /**
-     * すべて 0 の機能。
-     *
-     * @param featureId 機能の ID
-     * @return すべて 0 で、到達したメソッドもない機能の合計
-     */
-    public static FeatureTotals zero(String featureId) {
-        return new FeatureTotals(
-                featureId,
-                FractionalCounts.ZERO,
-                FractionalCounts.ZERO,
-                FractionalCounts.ZERO,
-                FractionalCounts.ZERO,
-                0);
-    }
 }

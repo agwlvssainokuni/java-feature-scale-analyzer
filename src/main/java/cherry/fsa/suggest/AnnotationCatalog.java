@@ -180,16 +180,6 @@ final class AnnotationCatalog {
         return Optional.empty();
     }
 
-    /**
-     * ソースの中のアノテーション型かどうか。
-     *
-     * @param fqcn FQCN
-     * @return ソースの {@code @interface} なら true
-     */
-    boolean isSourceAnnotation(String fqcn) {
-        return annotationTypes.containsKey(fqcn);
-    }
-
     @SafeVarargs
     private static Set<String> union(Set<String>... sets) {
         Set<String> all = new LinkedHashSet<>();

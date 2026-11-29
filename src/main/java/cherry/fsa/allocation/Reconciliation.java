@@ -74,16 +74,6 @@ public record Reconciliation(
     }
 
     /**
-     * 差だけから判定を決める（u1 との互換。行き先ごとの合計と注記は空）。
-     *
-     * @param diff 差
-     * @return 整合の結果
-     */
-    public static Reconciliation of(FractionalCounts diff) {
-        return of(diff, Map.of(), List.of());
-    }
-
-    /**
      * 差から判定を決める。
      *
      * @param diff 差

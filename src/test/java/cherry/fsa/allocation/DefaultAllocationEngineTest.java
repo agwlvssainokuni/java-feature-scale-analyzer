@@ -351,7 +351,14 @@ class DefaultAllocationEngineTest {
         assertThat(result.perFeature()).containsKey("UNUSED");
         // u5（entities.md）：FeatureTotals に featureId と reachedMethodCount を足したので、0 の値は機能ごとに作る（u1 の FeatureTotals.ZERO
         // から直した）
-        assertThat(result.perFeature().get("UNUSED")).isEqualTo(FeatureTotals.zero("UNUSED"));
+        assertThat(result.perFeature().get("UNUSED"))
+                .isEqualTo(new FeatureTotals(
+                        "UNUSED",
+                        FractionalCounts.ZERO,
+                        FractionalCounts.ZERO,
+                        FractionalCounts.ZERO,
+                        FractionalCounts.ZERO,
+                        0));
     }
 
     // ---- BR8.7 並び順 ----
