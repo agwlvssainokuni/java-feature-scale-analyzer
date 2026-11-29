@@ -19,12 +19,13 @@
 ## 2. 性能の確かめ（NFR1.1・NFR1.2）
 
 - 約10万行の公開 OSS での性能の確かめ（グラフ作り 6 分・到達 1 分・全体 10 分、`-Xmx4g`）は、時間がかかり、外の OSS を取得するので、`./gradlew check` にも CI にも入れない。Build and Test の段階で、ご本人の PC で1回測り、結果を記録する。
-- `./gradlew check` には、小さな性能の確かめ（数千行の生成したソースで、グラフ作りが一定の時間を超えないこと。上限は手元の実測の 5 倍）だけを入れ、極端な遅さ（解決を繰り返すなど）を早めに見つける。CI の OS ごとの速さの差を見込んで、上限はゆるくする。
+- `./gradlew check` には、時間でなく回数で見る小さな確かめだけを入れる：数千行の生成したソースで、内側の型の解決の部品が同じ型の名前で呼ばれる回数と、上書きの一覧を求める回数が、型とメソッドの宣言の数を超えないこと（NFR1.3）。共有ランナーの速さに左右されない。時間の上限はテストに入れない。
+- 追加するテスト全体の所要時間は、CI の各 OS で 3 分以内を目安にする（`ci.yml` の `timeout-minutes: 20` の中に収める）。テストの JVM のヒープは Gradle の既定（`maxHeapSize` を指定していなければ 512 MB）で足りるように、大きな JAR やソースはテストの中で必要な分だけ作る。足りなければ `build.gradle.kts` の `test` の `maxHeapSize` を 1 GB にする（Code Generation で実測して決め、記録する）。
 
 ## 3. OS ごとの扱い
 
 - 3 OS の行列（u1）で、依存 JAR の並び（Windows の `;`）と、JAR のパスの扱いが同じ結果になることを確かめる。
-- macOS の開いたままのファイルの上限（既定 256）に触れないことは、300 本の小さな JAR を指定したテストで確かめる（`ClassPool.cacheOpenedJarFile = false` の効果。NFR1.2・security-design 1 の 4）。
+- 開いたままのファイルが増えないこと（`ClassPool.cacheOpenedJarFile = false` の効果。NFR1.2・security-design 1 の 4）は、OS の上限に頼らずに確かめる：300 本の小さな JAR で型を解決した後、Linux と macOS では `com.sun.management.UnixOperatingSystemMXBean.getOpenFileDescriptorCount()` の増え方が 300 本分よりずっと少ない（解決の前と比べて 20 以内）ことを確かめる。Windows ではこの数を取れないので、解決が通ることだけを確かめる。
 
 ## 4. 変えないもの
 
