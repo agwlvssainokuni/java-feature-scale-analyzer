@@ -107,7 +107,7 @@
   - テスト：FR4.9 の受け入れ基準2つ、FR5.6 の受け入れ基準、FR7.1・FR7.2 の受け入れ基準
 - [x] **Step 10：end-to-end と再現性のテスト**（FR5.1〜FR5.3、FR4.8、NFR3.2・NFR3.3、cicd-pipeline.md 2）
   - `src/test/resources/fixtures/allocation/allocation-e2e/`（マルチモジュール、基盤コード定義つき）で analyze → report。2回の analyze で2つのディレクトリ、jsonl・csv・md で値が一致、すべてのレコードに runId と rulesetVersion、--lang en で見出しと要約が英語で数値が同じ、整合 NG の細工で全出力と終了コード 2、③で失敗しても report でやり直せる、2回の出力が runId・startedAt を除いて同じバイト列、report を2回で同じ
-- [ ] **Step 11：全体の確認**（NFR7）
+- [x] **Step 11：全体の確認**（NFR7）
   - 前の Unit のテストの期待値がこの Unit の変更（基盤・内訳・表示・出力の形式）で変わるなら、規則にもとづいて直し、理由をテストのコメントに書く
   - `./gradlew check` を手元で実行し、Spotless・Error Prone・依存の確認・全テスト・行カバレッジ 80% 以上が通ることを確かめる
 
