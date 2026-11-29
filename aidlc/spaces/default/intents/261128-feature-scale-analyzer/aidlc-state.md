@@ -161,9 +161,12 @@
 
 
 
+
+
+
 - **Active Unit**: u7-packaging
 
-- **Unit Stage**: nfr-design
+- **Unit Stage**: infrastructure-design
 
 - **Unit State**: in-progress
 
@@ -227,7 +230,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-29T03:46:24Z
+- **Last Updated**: 2026-11-29T03:52:04Z
 
 - **Construction Autonomy Mode**: autonomous
 
