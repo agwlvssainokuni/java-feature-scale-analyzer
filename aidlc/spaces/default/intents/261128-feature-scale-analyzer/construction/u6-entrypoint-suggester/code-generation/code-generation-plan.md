@@ -101,7 +101,7 @@
   - `FsaCommand` のサブコマンドに足し、`FsaConfiguration` で部品を登録する
 - [x] **Step 9：end-to-end のテスト**（FR6.1 の2つの受け入れ基準、NFR3・NFR4・NFR9）
   - `src/test/resources/fixtures/suggest/` の `suggest-basic`・`suggest-composed`・`suggest-edge`・`suggest-none` で `suggest-entrypoints` を動かす。`suggest-basic` のひな形を直さずに `analyze` に渡して終了コード 0。候補なしで「候補なし」・空のひな形・終了コード 0。出力先が既にあれば終了コード 1 で上書きしない。壊れたファイルを含むと、その数を表示して続ける。同じ入力で2回出力して同じバイト列
-- [ ] **Step 10：全体の確認**（NFR7）
+- [x] **Step 10：全体の確認**（NFR7）
   - 前の Unit のテストの期待値がこの Unit の変更で変わるなら、規則にもとづいて直し、理由をテストのコメントに書く
   - `./gradlew check` を手元で実行し、Spotless・Error Prone・依存の確認・全テスト・行カバレッジ 80% 以上が通ることを確かめる
 
