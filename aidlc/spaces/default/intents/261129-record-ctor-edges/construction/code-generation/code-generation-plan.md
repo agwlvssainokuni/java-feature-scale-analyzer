@@ -94,7 +94,7 @@
 - [x] **Step 4：既存のテストの期待値を直す**（FR5）
   - `./gradlew test` を動かし、落ちたテストを1つずつ見る。不具合の症状を期待値にしていたもの（`externalCallCount`、辺の数、到達、end-to-end の結果）だけを正しい値に直し、テストのコメントに理由を書く。それ以外の理由で落ちたら、止まって原因を調べる
   - Step 2〜4 を「再発を防ぐテストと修正」として 1 つのコミットにする
-- [ ] **Step 5：版を 0.1.2 にする**（FR6）
+- [x] **Step 5：版を 0.1.2 にする**（FR6）
   - `build.gradle.kts` の `version` を `0.1.2` にし、`./gradlew -q printVersion` が `0.1.2`、`build/libs/feature-scale-analyzer-0.1.2.jar` ができ、`java -jar … --version` が `fsa 0.1.2` を出すことを確かめる。README・サンプルの README のインストールや計測のし直し方の例の版（0.1.1 を名指ししている箇所）を 0.1.2 にする（リリースの手順の「次の版の例」は前の作業のご本人の判断で変えない）
 - [ ] **Step 6：サンプルを計測し直す**（FR7.1・FR7.2、NFR1）
   - 同梱の依存 JAR を `build/self-analysis-cp/` に取り出し直し、前の出力（`samples/self-analysis/output/` の下）を消してから、0.1.2 の JAR で `samples/self-analysis/fsa.yaml` を計測する。`report.md` と `intermediate/run.json` の絶対パスを `<repo>` に置き換え（スクリプトは `build/` の下）、`samples/` に `/Users/`・`/home/`・`C:\Users`・OS のユーザー名・`/private/`・`/var/folders` が残らないことを確かめる
