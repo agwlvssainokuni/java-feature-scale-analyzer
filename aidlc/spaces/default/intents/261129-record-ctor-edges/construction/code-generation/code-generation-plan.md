@@ -96,7 +96,7 @@
   - Step 2〜4 を「再発を防ぐテストと修正」として 1 つのコミットにする
 - [x] **Step 5：版を 0.1.2 にする**（FR6）
   - `build.gradle.kts` の `version` を `0.1.2` にし、`./gradlew -q printVersion` が `0.1.2`、`build/libs/feature-scale-analyzer-0.1.2.jar` ができ、`java -jar … --version` が `fsa 0.1.2` を出すことを確かめる。README・サンプルの README のインストールや計測のし直し方の例の版（0.1.1 を名指ししている箇所）を 0.1.2 にする（リリースの手順の「次の版の例」は前の作業のご本人の判断で変えない）
-- [ ] **Step 6：サンプルを計測し直す**（FR7.1・FR7.2、NFR1）
+- [x] **Step 6：サンプルを計測し直す**（FR7.1・FR7.2、NFR1）
   - 同梱の依存 JAR を `build/self-analysis-cp/` に取り出し直し、前の出力（`samples/self-analysis/output/` の下）を消してから、0.1.2 の JAR で `samples/self-analysis/fsa.yaml` を計測する。`report.md` と `intermediate/run.json` の絶対パスを `<repo>` に置き換え（スクリプトは `build/` の下）、`samples/` に `/Users/`・`/home/`・`C:\Users`・OS のユーザー名・`/private/`・`/var/folders` が残らないことを確かめる
   - NFR1 の4つの基準（ソースの中で `new` されている compact constructor すべてに辺がある、`NOT_IN_SOURCE(unmapped source constructor` の未解決が 0 件、UNREACHED の code が 1,630.44 行より 500 行以上減る、README にその 0 件を書く）を確かめて code-summary に書く。満たさなければ止まって原因を調べる
   - `samples/self-analysis/README.md` の数字（版・機能別の規模・未到達・未解決の内訳・例外のクラス別の内訳）を直し、0.1.1 と 0.1.2 の違い（record のコンストラクタの辺）を書く
