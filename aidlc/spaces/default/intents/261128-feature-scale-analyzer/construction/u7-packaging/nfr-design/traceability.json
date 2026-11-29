@@ -1,0 +1,18 @@
+{
+  "stage": "nfr-design",
+  "unit": "u7-packaging",
+  "upstream_ids": ["NFR6.1","NFR6.2","NFR6.3","NFR6.4","NFR6.11","NFR6.5","NFR6.6","NFR6.7","NFR6.8","NFR6.9","NFR6.10"],
+  "coverage": [
+    { "id": "NFR6.1", "status": "OK", "target": "security-design.md 1 の bootJar" },
+    { "id": "NFR6.2", "status": "OK", "target": "security-design.md 1 の generateNotice・checkNotice" },
+    { "id": "NFR6.3", "status": "OK", "target": "security-design.md 1 の collectThirdPartyLicenses" },
+    { "id": "NFR6.4", "status": "OK", "target": "security-design.md 1 の generateNotice・collectThirdPartyLicenses" },
+    { "id": "NFR6.5", "status": "OK", "target": "security-design.md 1 の generateNotice" },
+    { "id": "NFR6.6", "status": "OK", "target": "security-design.md 2" },
+    { "id": "NFR6.7", "status": "OK", "target": "security-design.md 1 の verifyBootJarContents" },
+    { "id": "NFR6.8", "status": "OK", "target": "security-design.md 3" },
+    { "id": "NFR6.9", "status": "OK", "target": "security-design.md 3 の権限と draft" },
+    { "id": "NFR6.10", "status": "OK", "target": "security-design.md 3 の verify" },
+    { "id": "NFR6.11", "status": "OK", "target": "security-design.md 1 の generateNotice・verifyBootJarContents" }
+  ]
+}
