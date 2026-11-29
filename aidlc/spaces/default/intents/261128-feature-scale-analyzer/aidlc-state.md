@@ -137,11 +137,8 @@
 
 
 
-- **Active Unit**: u6-entrypoint-suggester
 
-- **Unit Stage**: infrastructure-design
 
-- **Unit State**: in-progress
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -203,7 +200,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-29T01:42:06Z
+- **Last Updated**: 2026-11-29T01:43:38Z
 
 - **Construction Autonomy Mode**: autonomous
 

@@ -22331,3 +22331,105 @@
 **Context**: construction > u6-entrypoint-suggester > infrastructure-design > cicd-pipeline.md
 
 ---
+
+## Unit Completed
+**Timestamp**: 2026-11-29T01:43:38Z
+**Event**: UNIT_COMPLETED
+**Stage**: infrastructure-design
+**Unit**: u6-entrypoint-suggester
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-11-29T01:43:47Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Bash
+**Target**: sed -n '/^## Testing Contract/,/^## この計画での進め方の補足/p' aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-g
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Stage**: code-generation
+**Unit**: u6-entrypoint-suggester
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T01:44:39Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-plan.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T01:44:46Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/unit-test-instructions.md
+**Context**: construction > u6-entrypoint-suggester > code-generation > unit-test-instructions.md
+
+---
+
+## Question Asked
+**Timestamp**: 2026-11-29T01:44:51Z
+**Event**: QUESTION_ASKED
+**Question Id**: 74156d31
+**Question Type**: plan-approval
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:619c8008bea118306bd8067acb87916a4320d49e605714c5d9ea6b22e424042e
+**Stage**: code-generation
+**Unit**: u6-entrypoint-suggester
+**Ask Id**: ac7da80f208c40736b20fba56aaca841
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: 7a08aa9a43cc0413bbbc972f2d14ae4375f4eaca023b25f3c6249c272d2bda65
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T01:46:17Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve Plan"]
+**Message Id**: 2152f19d
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c, 074eaf8d, 74156d31
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-questions.md","entries":{"Plan Approval":"c9e8f4c4ed4a949d"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-11-29T01:46:17Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: unit:u6-entrypoint-suggester
+**Intent**: 01a221a0-bc10-7a0b-8bd0-ebcd31f53e59
+**Directive Epoch**: sha256:c125d90e57043988962959f9d6833b92193d7517182cc11279306966c23b82a6
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+**Approval Fingerprint**: sha256:v3:9371f1c3ee41a84dfdbc2abe740e286b47ef23785d6bd8ee1a98ba0a489ef8f8
+**Questions File**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/code-generation/code-generation-questions.md
+**Questions SHA-256**: 910d44e39e942772f0d3d6d028a9d9e1a82a7ec9e363f32d993c80b332e515b0
+**Prompt SHA-256**: e1f82f034c55f471058cadd5c1b80f3d9411f23ab02ee987c04555ebde628eeb
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Asked By**: engine
+**Person Reply**: Approve Plan
+**Message Id**: 2152f19d
+**Unit**: u6-entrypoint-suggester
+**Git Name**: agwlvssainokuni
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T01:46:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Approve the code plan for u6-entrypoint-suggester?
+**Reply**: Approve Plan
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+
+---
