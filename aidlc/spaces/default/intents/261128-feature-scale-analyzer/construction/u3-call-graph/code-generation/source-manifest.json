@@ -1,0 +1,21 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-call-graph",
+  "version": 1,
+  "writes": [
+    { "path": "build.gradle.kts" },
+    { "path": "gradle.lockfile" },
+    { "path": "gradle/libs.versions.toml" },
+    { "path": "gradle/runtime-dependency-allowlist.csv" },
+    { "path": "src/main/java/cherry/fsa/app/FsaConfiguration.java" },
+    { "path": "src/main/java/cherry/fsa/callgraph/" },
+    { "path": "src/main/java/cherry/fsa/reach/" },
+    { "path": "src/main/java/cherry/fsa/cli/AnalyzeCommand.java" },
+    { "path": "src/main/java/cherry/fsa/cli/ClasspathExpander.java" },
+    { "path": "src/main/java/cherry/fsa/cli/InputErrorPrinter.java" },
+    { "path": "src/main/java/cherry/fsa/core/DiagnosticKind.java" },
+    { "path": "src/main/java/cherry/fsa/scan/GradleSettingsReader.java" },
+    { "path": "src/test/java/cherry/fsa/" },
+    { "path": "src/test/resources/fixtures/callgraph/" }
+  ]
+}
