@@ -20660,3 +20660,122 @@
 **Context**: construction > u3-call-graph > code-generation > code-summary.md
 
 ---
+
+## Unit Started
+**Timestamp**: 2026-11-29T01:26:26Z
+**Event**: UNIT_STARTED
+**Stage**: code-generation
+**Unit**: u3-call-graph
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-11-29T01:26:28Z
+**Event**: UNIT_COMPLETED
+**Stage**: code-generation
+**Unit**: u3-call-graph
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T01:26:41Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: functional-design
+**Unit**: u3-call-graph
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md, aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md
+**Recorded**: sha256:1c91b56696ed38a4443e7c10a710c56fd7fe7571a3d5a77f70bf088bbe0c22d7
+**Current**: sha256:c02b27be6c57b199d297c0d30a9867061ff775868d490876cdf984092b0e83e6
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md, aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md changed after the call graph Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T01:26:41Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: nfr-requirements
+**Unit**: u3-call-graph
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/security-requirements.md, aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/tech-stack-decisions.md
+**Recorded**: sha256:db1597ae4744af968ebc536444cbf7ce397118440df27c47f6fe0d5256a0f40c
+**Current**: sha256:a83c02714f778f26b4d804bc483ee4529bdc127cb327ba258990f0edd0cafd3b
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/security-requirements.md, aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/tech-stack-decisions.md changed after the call graph Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T01:26:41Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: nfr-design
+**Unit**: u3-call-graph
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-design/security-design.md
+**Recorded**: sha256:240b50b6169b8cabdd3b12912549bbd41cdb04c5d4b9457133b33ef24339668d
+**Current**: sha256:aa8ef2200fe23094c8e6dd24824089f2a5e16c793b87ea511164181b844c0de2
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-design/security-design.md changed after the call graph Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T01:26:41Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: infrastructure-design
+**Unit**: u3-call-graph
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/infrastructure-design/cicd-pipeline.md
+**Recorded**: sha256:27ca6563da92f279eeff416d557d387fe0dadb9dbf4eec1cbab2b65a1576351b
+**Current**: sha256:9f57ecb180ea6e0d11eeb38689df05325e90db3d2ccb92016383e88ad98f58ae
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/infrastructure-design/cicd-pipeline.md changed after the call graph Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T01:26:41Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u3-call-graph
+**Checkpoint**: review-receipt
+**Changed**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md
+**Recorded**: sha256:24ee3a57a1b036b1326888f72787290794e458dee99bafa97656b192e4682631
+**Current**: sha256:a6a6303bc33edc90787007b97be6fd72733655662c3ccb6f4eb370c38a42ff9c
+**Details**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md changed after the call graph Unit was reviewed; carrying on.
+
+---
+
+## Checkpoint Verification Recorded
+**Timestamp**: 2026-11-29T01:26:43Z
+**Event**: CHECKPOINT_VERIFICATION_RECORDED
+**Unit**: u3-call-graph
+**Kind**: unit
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Verification Id**: cf24bf23-8887-49f8-bcca-7cda3117fa14
+**Fingerprint**: sha256:1835c04b22ded61e8e8c6c0b81d0f85b120288c92fb23239be69812acbbb57ab
+**Command SHA-256**: 931e400135ba68e05c0ce5df68c06fc1967b4bb6152c2dc92ff37a79a790076f
+**Exit Code**: 0
+**Verified**: true
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-11-29T01:26:54Z
+**Event**: GATE_APPROVED
+**Unit**: u3-call-graph
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Scope**: unit-end
+**Checkpoint**: construction-unit
+**Fingerprint**: sha256:1835c04b22ded61e8e8c6c0b81d0f85b120288c92fb23239be69812acbbb57ab
+**Run floor**: WORKFLOW_STARTED:2026-11-28T10:08:31Z#1
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1","nfr-design":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1","code-generation":"WORKFLOW_STARTED:2026-11-28T10:08:31Z#1"}
+**Verification Command SHA-256**: 931e400135ba68e05c0ce5df68c06fc1967b4bb6152c2dc92ff37a79a790076f
+**Verification Id**: cf24bf23-8887-49f8-bcca-7cda3117fa14
+**Approved Evidence**: {"functional-design":["sha256:1c91b56696ed38a4443e7c10a710c56fd7fe7571a3d5a77f70bf088bbe0c22d7",null],"nfr-requirements":["sha256:db1597ae4744af968ebc536444cbf7ce397118440df27c47f6fe0d5256a0f40c",null],"nfr-design":["sha256:240b50b6169b8cabdd3b12912549bbd41cdb04c5d4b9457133b33ef24339668d",null],"infrastructure-design":["sha256:27ca6563da92f279eeff416d557d387fe0dadb9dbf4eec1cbab2b65a1576351b",null],"code-generation":["sha256:24ee3a57a1b036b1326888f72787290794e458dee99bafa97656b192e4682631","sha256:341c69fc3ccdd7ef27e7ddf8f391d372df265f32b5be647114a7e87c740373c7"]}
+**Autonomous**: true
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md","id":"R-06","fingerprint":"sha256:0b2eafcb466e22d361116a046af1dc138e478b13e433d123ad901955ac54ffd0","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/2.json","digest":"sha256:7db198f7372b18699e25bfdf4155349feefed6b0a22cec597a372e1b6782c81d"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md","id":"R-02","fingerprint":"sha256:ac5aa5926cb37d3bd3d45c836d9c7dd2e4dcb0bf8368acb5202de253e696a3fd","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.json","digest":"sha256:0afa5f4e35bd9208889a80af0fdb954ae980b2a985dca2ec3b288f4da9262a17"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/functional-spec.md","id":"R-08","fingerprint":"sha256:5d5e6de985285511b440c5142cedae364a4ba0abc6a0a1502cf8e9f4f5cb3f8f","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.json","digest":"sha256:0afa5f4e35bd9208889a80af0fdb954ae980b2a985dca2ec3b288f4da9262a17"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/infrastructure-design/cicd-pipeline.md","id":"R-01","fingerprint":"sha256:b4a83245826af6416679bfa8df488a229806bda0253c97553f09d29559e6c47d","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/infrastructure-design/units/u3-call-graph/5b2acae71d6d086d/1.json","digest":"sha256:f8119424ae0a0be79ffabfdc46417a081994cadd202895480060293737da3c64"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/infrastructure-design/cicd-pipeline.md","id":"R-02","fingerprint":"sha256:5fd8485e513c736d68a39033475ba48e10afb5ebfe95f3df3c820d397a1f47f6","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/infrastructure-design/units/u3-call-graph/5b2acae71d6d086d/1.json","digest":"sha256:f8119424ae0a0be79ffabfdc46417a081994cadd202895480060293737da3c64"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/infrastructure-design/cicd-pipeline.md","id":"R-03","fingerprint":"sha256:3db62fa1f437ea3da4191fc347b4e4f78f27f1e857ce3378eb7610cd0dadb948","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/infrastructure-design/units/u3-call-graph/5b2acae71d6d086d/1.json","digest":"sha256:f8119424ae0a0be79ffabfdc46417a081994cadd202895480060293737da3c64"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-design/security-design.md","id":"R-08","fingerprint":"sha256:34b38a8e12635ff151da83029dbb077faa396b44b818525834023aa90f5452a1","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-call-graph/5b2acae71d6d086d/2.json","digest":"sha256:244df62f2534ff905fe9eaffc978d6b8fc756493ceebe63213cac299ed263263"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-design/security-design.md","id":"R-09","fingerprint":"sha256:0e2a343d596c4f687435f250b2adad5bdc6ab1ffcbb55479f54a3ee47592effe","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u3-call-graph/5b2acae71d6d086d/2.json","digest":"sha256:244df62f2534ff905fe9eaffc978d6b8fc756493ceebe63213cac299ed263263"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/security-requirements.md","id":"R-01","fingerprint":"sha256:d0ba57e3608f8f5660b5990a13b7c99c325bce7f14cbec0bb708915e88d46d7c","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u3-call-graph/5b2acae71d6d086d/1.json","digest":"sha256:7b7c39123e5ed1319f827f8b63ab79d425abd3e8b702e4e72e4e2979abe7f3d7"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/security-requirements.md","id":"R-02","fingerprint":"sha256:f6a7ee0bdab58122164cb0f1cbf53e85a5482aeabd2d6a8ea03a2c2e94be3806","status":"Changed after review","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u3-call-graph/5b2acae71d6d086d/1.json","digest":"sha256:7b7c39123e5ed1319f827f8b63ab79d425abd3e8b702e4e72e4e2979abe7f3d7"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/security-requirements.md","id":"R-03","fingerprint":"sha256:8725809cc6e1ab76a5b0a511a65cbd397e0f07d49699ffa7e0f2079253decd02","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u3-call-graph/5b2acae71d6d086d/1.json","digest":"sha256:7b7c39123e5ed1319f827f8b63ab79d425abd3e8b702e4e72e4e2979abe7f3d7"}},{"artifact":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/nfr-requirements/security-requirements.md","id":"R-04","fingerprint":"sha256:1ff25452576b489818e62fd791357ce65663392d32fe24165deb054269f550f5","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u3-call-graph/5b2acae71d6d086d/1.json","digest":"sha256:7b7c39123e5ed1319f827f8b63ab79d425abd3e8b702e4e72e4e2979abe7f3d7"}}]}
+
+---
