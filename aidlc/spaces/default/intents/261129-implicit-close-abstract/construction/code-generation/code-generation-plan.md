@@ -182,7 +182,7 @@
   - `samples/` に `/Users/`・`/home/`・`C:\Users`・OS のユーザー名・`/private/`・`/var/folders` が残っていないことを確かめる。
   - `samples/self-analysis/README.md` の数字と「残る未到達」の説明を直し、0.1.3 との違いを書く。
   - README の表の値が出力の `features.csv`・`buckets.csv` と一致し、`reconciliation.json` が OK であることを確かめてからコミットする。
-- [ ] **Step 9：全体の確認と記録**（NFR2・NFR3）
+- [x] **Step 9：全体の確認と記録**（NFR2・NFR3）
   - `./gradlew clean check` を実行し、次がすべて通ることを確かめる。
     - Spotless、Error Prone
     - 依存の一覧の確かめ、checkNotice
