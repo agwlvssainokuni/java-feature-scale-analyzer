@@ -100,7 +100,7 @@
   - 同梱の依存 JAR を `build/self-analysis-cp/` に取り出し直し、前の出力（`samples/self-analysis/output/` の下）を消してから、0.1.2 の JAR で `samples/self-analysis/fsa.yaml` を計測する。`report.md` と `intermediate/run.json` の絶対パスを `<repo>` に置き換え（スクリプトは `build/` の下）、`samples/` に `/Users/`・`/home/`・`C:\Users`・OS のユーザー名・`/private/`・`/var/folders` が残らないことを確かめる
   - NFR1 の4つの基準（ソースの中で `new` されている compact constructor すべてに辺がある、`NOT_IN_SOURCE(unmapped source constructor` の未解決が 0 件、UNREACHED の code が 1,630.44 行より 500 行以上減る、README にその 0 件を書く）を確かめて code-summary に書く。満たさなければ止まって原因を調べる
   - `samples/self-analysis/README.md` の数字（版・機能別の規模・未到達・未解決の内訳・例外のクラス別の内訳）を直し、0.1.1 と 0.1.2 の違い（record のコンストラクタの辺）を書く
-- [ ] **Step 7：全体の確認と記録**（NFR2）
+- [x] **Step 7：全体の確認と記録**（NFR2）
   - `./gradlew clean check` を実行し、Spotless・Error Prone・依存の一覧の確認・checkNotice・全テスト・bootJarTest・行カバレッジ 80% 以上が通ることを確かめる
   - code-summary と source-manifest を書く
 
