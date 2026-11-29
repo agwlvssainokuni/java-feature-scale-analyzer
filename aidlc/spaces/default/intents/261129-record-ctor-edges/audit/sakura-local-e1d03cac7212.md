@@ -2743,3 +2743,70 @@
 **Agent**: aidlc-pipeline-deploy-agent
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T09:31:59Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Context**: operation > deployment-pipeline > deployment-pipeline-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T09:32:17Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. AI がタグと確かめ、公開は本人"]
+**Message Id**: 225559ff
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T09:32:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. 次の Deployment Execution で、v0.1.2 のタグの push と下書きの確かめを誰が行いますか？
+**Reply**: A. AI がタグと確かめ、公開は本人
+**Options**: ["A. AI がタグと確かめ、公開は本人","B. すべて自分で行う","C. タグを付けない"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T09:32:40Z
+**Event**: QUESTION_ANSWERED
+**Stage**: deployment-pipeline
+**Details**: Q1: A
+**Message Id**: 225559ff
+**Person Reply**: A. AI がタグと確かめ、公開は本人
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T09:32:40Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-pipeline/cd-config.md
+**Context**: operation > deployment-pipeline > cd-config.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T09:32:41Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-pipeline/deployment-strategy.md
+**Context**: operation > deployment-pipeline > deployment-strategy.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T09:32:41Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-record-ctor-edges/operation/deployment-pipeline/rollback-runbook.md
+**Context**: operation > deployment-pipeline > rollback-runbook.md
+
+---
