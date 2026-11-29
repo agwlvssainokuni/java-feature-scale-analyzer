@@ -1,0 +1,97 @@
+# サンプル：Feature Scale Analyzer 自身の計測
+
+Feature Scale Analyzer（fsa）0.1.1 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 925 件）を計測した結果です。
+ツールの出力（`report.md`・`result/`・`intermediate/`）を、手を加えずに（下の「絶対パスの置き換え」を除く）`output/` に入れています。
+
+- 要約のレポート：[`output/20261129T071344Z-85f8e481/report.md`](output/20261129T071344Z-85f8e481/report.md)
+- 機能別・枠別の値：`output/20261129T071344Z-85f8e481/result/`（jsonl・json・csv）
+- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T071344Z-85f8e481/intermediate/`
+
+## 何を計測したか
+
+| ファイル | 中身 |
+|---|---|
+| [`fsa.yaml`](fsa.yaml) | 設定ファイル。対象はリポジトリのルート（`../..`）。テストのソース・`samples/**`・`buildSrc/**` は対象から外し、型の解決に、配布する JAR に同梱した依存 JAR（`build/self-analysis-cp/`）を使う |
+| [`entrypoints.yaml`](entrypoints.yaml) | 機能の定義。3 つのコマンドを 3 つの機能にする |
+| [`platform.yaml`](platform.yaml) | 基盤コードの定義。3 つのコマンドが共通に使う部品を基盤・共通枠（PLATFORM）に入れる |
+
+### 3 つの機能と基盤の決め方
+
+- 機能は、ツールの 3 つのコマンドです。`fsa suggest-entrypoints` のひな形（`FsaRunner#run` だけが拾われた）から、各コマンドの入口のメソッドを機能の起点として書き直しました。
+  - `ANALYZE`：`cherry.fsa.cli.AnalyzeCommand#call()`（プロジェクトを解析し、機能別のコード規模を出力する）
+  - `REPORT`：`cherry.fsa.cli.ReportCommand#call()`（保存済みの中間データから、按分と出力をやり直す）
+  - `SUGGEST_ENTRYPOINTS`：`cherry.fsa.cli.SuggestEntrypointsCommand#call()`（エントリポイントの候補を拾い、ひな形を出力する）
+- 基盤・共通枠は、どのコマンドも使い、特定の機能のものとは言えない次の 3 つのパッケージです。
+  - `app-bootstrap`：`cherry.fsa.app`（起動の部品）
+  - `core-model`：`cherry.fsa.core`（共通の型）
+  - `messages`：`cherry.fsa.messages`（文言）
+- 按分の方式は `EQUAL_REACH`（複数の機能が到達したメソッドの行を、到達した機能の数で均等に分ける）です。
+
+## 計測のし直し方
+
+リポジトリのルートで、次を順に実行します（macOS・Linux の例）。
+
+```bash
+# 1. 実行可能 JAR を作る（build/libs/feature-scale-analyzer-0.1.1.jar）
+./gradlew bootJar
+
+# 2. JAR に同梱した依存 JAR を build/self-analysis-cp/ に取り出す（型の解決に使う）
+rm -rf build/self-analysis-cp
+unzip -q -j -o build/libs/feature-scale-analyzer-0.1.1.jar 'BOOT-INF/lib/*' -d build/self-analysis-cp
+
+# 3. 計測する（出力は samples/self-analysis/output/<実行ID>/）
+java -jar build/libs/feature-scale-analyzer-0.1.1.jar analyze --config samples/self-analysis/fsa.yaml
+```
+
+実行するたびに新しい実行ID のディレクトリができます。サンプルとして入れ直すときは、前の出力を消してから実行し、`output/` に 1 回分だけを置きます。
+
+## 結果の要点
+
+総量の整合（各機能の合計 ＋ 基盤・共通枠 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量）は code・comment・blank のすべてで OK です。
+
+### 型の解決の不具合を直す前（0.1.0）と後（0.1.1）
+
+0.1.0 では、呼び出しグラフを作るときに構文木に型の解決の仕組み（SymbolResolver）が付いておらず、record の読み出し・compact constructor・ラムダや stream を引数にする呼び出し・入れ子の型の中の呼び出しの多くが `Symbol resolution not configured` で失敗して RESOLVER_ERROR になり、呼び出しの辺が欠けて到達が途中で切れていました。0.1.1 で直しました。
+
+| 項目 | 直す前（0.1.0、実行ID 20261129T063122Z-dac2ab4c） | 直した後（0.1.1、実行ID 20261129T071344Z-85f8e481） |
+|---|---:|---:|
+| 全体総量（code） | 14,688 | 14,735 |
+| ANALYZE（code） | 589.60 | 5,996.64 |
+| REPORT（code） | 2,463.00 | 3,186.62 |
+| SUGGEST_ENTRYPOINTS（code） | 1,148.43 | 2,352.68 |
+| 基盤・共通枠（code） | 1,340.00 | 1,340.00 |
+| 未到達 UNREACHED（code） | 9,146.98（62.3%） | 1,859.06（12.6%） |
+| 呼び出し箇所 | — | 2,337 |
+| 未解決の呼び出し | 2,896 | 91 |
+| うち RESOLVER_ERROR | 2,261 | 36 |
+| うち RECEIVER_UNKNOWN | 368 | 16 |
+| うち NOT_IN_SOURCE | 178 | 20 |
+| うち AMBIGUOUS | 86 | 15 |
+| うち NO_IMPLEMENTATION | 3 | 4 |
+
+- 全体総量が 47 行増えたのは、この修正でツールのソースが増えたためです（計測の決まりは変えていません）。
+- ANALYZE は解析の全体（①規模計測・②到達解析・③按分と出力）を通り、REPORT は③だけなので、正しく到達すれば ANALYZE のほうが大きくなります。直す前は逆（ANALYZE 589.60 ＜ REPORT 2,463.00）でしたが、直した後は ANALYZE のほうが大きくなりました。
+- 直した後の `--verbose` のログに `Symbol resolution not configured` は出ません（RESOLVER_ERROR のうち、この例外によるものは 0 件）。
+
+### 直した後も残る未解決の呼び出し（91 件）
+
+すべては `output/20261129T071344Z-85f8e481/intermediate/unresolved.jsonl` にあります。ファイルは `src/main/java/cherry/fsa/` からの相対です。
+
+| 理由 | 件数 | 主な原因 | 見本（ファイル：行　式） |
+|---|---:|---|---|
+| RESOLVER_ERROR | 36 | JavaParser 3.28.2 の型の解決の部品が扱えない形（ラムダの型の制約 `ResolvedLambdaConstraintType`、`switch` の `yield` やラムダの本体の文の中の式の型、型変数を含むメソッド参照など） | `allocation/DefaultAllocationEngine.java:125　methodsByFile.computeIfAbsent(method.relativePath(), k -> new ArrayList<>()).add(method)`、`allocation/PlatformMatcher.java:106　packageOf(m.declaringType())` |
+| NOT_IN_SOURCE | 20 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるものが多い） | `allocation/AllocationShare.java:63　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:378　call.getArguments()` |
+| RECEIVER_UNKNOWN | 16 | 受け手の式の型が分からない（ラムダの引数を受け手にする呼び出しなど） | `allocation/PlatformMatcher.java:103　m.declaringType()` |
+| AMBIGUOUS | 15 | メソッド参照の受け取る関数型が決まらず、呼び出し先を 1 つに決められない（名前だけで推測はしない） | `allocation/AllocationShare.java:63　AllocationShare::signature`、`allocation/DefaultAllocationEngine.java:61　RatioKey::ruleId` |
+| NO_IMPLEMENTATION | 4 | インターフェースのメソッドに、ソースの中の実装がない（sealed interface の record の暗黙の読み出しで実装されるもの） | `cli/ConfigFileReader.java:137　root.line()`、`definition/TreeChecks.java:103　node.line()` |
+
+## 絶対パスの置き換え
+
+公開するリポジトリに手元の PC の情報を入れないため、ツールの出力のうち次の 2 つのファイルにあったリポジトリのルートの絶対パスを、`<repo>` という文字に置き換えています（ツールの出力の形は変えていません）。
+
+| ファイル | 置き換えた値 |
+|---|---|
+| `output/20261129T071344Z-85f8e481/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
+| `output/20261129T071344Z-85f8e481/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
+
+ほかの出力のファイルには絶対パスはなく（パスはすべて対象のルートからの相対）、計測の値は置き換えの影響を受けません。実行ID（`runId`）と開始の日時（`startedAt`）は、実行の記録としてそのまま残しています。

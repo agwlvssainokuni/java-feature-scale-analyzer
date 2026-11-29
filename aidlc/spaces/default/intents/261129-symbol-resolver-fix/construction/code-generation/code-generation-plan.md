@@ -96,7 +96,7 @@
   - それ以外の理由で落ちたテストがあれば、期待値を変えずに止まって原因を調べる
 - [x] **Step 5：版を 0.1.1 にする**（FR4）
   - `build.gradle.kts` の `version` を `0.1.1` にし、`./gradlew -q printVersion` が `0.1.1`、`./gradlew bootJar` で `build/libs/feature-scale-analyzer-0.1.1.jar` ができ、`java -jar … --version` が `fsa 0.1.1` を出すことを確かめる。0.1.0 を名指ししているテストや README の箇所があれば直す（`v0.1.0` のタグと下書きは変えない）
-- [ ] **Step 6：このプロジェクト自身を計測し直し、サンプルを入れる**（FR5.1〜FR5.5、NFR1）
+- [x] **Step 6：このプロジェクト自身を計測し直し、サンプルを入れる**（FR5.1〜FR5.5、NFR1）
   - 同梱の依存 JAR を `build/self-analysis-cp/` に取り出し直し、前の出力（`samples/self-analysis/output/` の下）を消してから `java -jar build/libs/feature-scale-analyzer-0.1.1.jar analyze --config samples/self-analysis/fsa.yaml` を実行する。`--verbose` でもう一度（出力先は `build/` の下）動かし、`Symbol resolution not configured` がログに出ないことを確かめる
   - 出力の `report.md` と `intermediate/run.json` の中のリポジトリのルートの絶対パスを `<repo>` に置き換える（小さなスクリプトは `build/` の下に置き、リポジトリに入れない）。置き換えた後、`samples/self-analysis/` に `/Users/`・`/home/`・`C:\Users\` で始まるパスが残らないことを `grep` で確かめる
   - `samples/self-analysis/README.md`（日本語）を書く：何を計測したか、3 つの機能と基盤の決め方、計測のし直し方、結果の要点（直す前と後の機能別の code・UNREACHED の割合・未解決の理由ごとの件数、残る未解決の理由と見本）、絶対パスを `<repo>` に置き換えたこと（どのファイルのどの値か）

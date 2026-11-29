@@ -1,0 +1,80 @@
+{
+  "runId" : "20261129T071344Z-85f8e481",
+  "status" : "OK",
+  "grandTotals" : {
+    "code" : 14735,
+    "comment" : 6146,
+    "blank" : 1661
+  },
+  "sumOfTargets" : [
+    {
+      "target" : "FEATURE",
+      "featureId" : "ANALYZE",
+      "bucket" : null,
+      "code" : "377160241760083110930015615111909798481/62895307997929901415566126989156650",
+      "comment" : "186996055321390943/104743711472400",
+      "blank" : "74603210663/136936800"
+    },
+    {
+      "target" : "FEATURE",
+      "featureId" : "REPORT",
+      "bucket" : null,
+      "code" : "230835395248190575474332597319/72439020162028584451787400",
+      "comment" : "19110288907687/22799977200",
+      "blank" : "8779960411/27387360"
+    },
+    {
+      "target" : "FEATURE",
+      "featureId" : "SUGGEST_ENTRYPOINTS",
+      "bucket" : null,
+      "code" : "110388026846195404360774480157/46920024339787808935216920",
+      "comment" : "6876081419/10934352",
+      "blank" : "29935123/120120"
+    },
+    {
+      "target" : "BUCKET",
+      "featureId" : null,
+      "bucket" : "PLATFORM",
+      "code" : "1340",
+      "comment" : "1016",
+      "blank" : "207"
+    },
+    {
+      "target" : "BUCKET",
+      "featureId" : null,
+      "bucket" : "UNREACHED",
+      "code" : "253917225245261859274389398295393571068803/136583450848304573914043401369652581140",
+      "comment" : "346527520942845241/184548444022800",
+      "blank" : "23238527131/68468400"
+    },
+    {
+      "target" : "BUCKET",
+      "featureId" : null,
+      "bucket" : "UNATTRIBUTED",
+      "code" : "0",
+      "comment" : "0",
+      "blank" : "0"
+    },
+    {
+      "target" : "BUCKET",
+      "featureId" : null,
+      "bucket" : "UNPARSED",
+      "code" : "0",
+      "comment" : "0",
+      "blank" : "0"
+    }
+  ],
+  "diff" : {
+    "code" : "0",
+    "comment" : "0",
+    "blank" : "0"
+  },
+  "displayRoundingNotes" : [
+    {
+      "lineClass" : "COMMENT",
+      "displayedSum" : 6145.99,
+      "total" : 6146,
+      "diff" : 0.01
+    }
+  ]
+}

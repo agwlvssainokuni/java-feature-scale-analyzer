@@ -1,0 +1,16 @@
+# Feature Scale Analyzer 自身を計測するときのエントリポイント定義（サンプル）
+# suggest-entrypoints のひな形（FsaRunner#run だけが拾われた）から、3 つのコマンドを機能として書き直したもの。
+schemaVersion: "1.0"
+features:
+  - featureId: ANALYZE
+    description: "fsa analyze（プロジェクトを解析し、機能別のコード規模を出力する）"
+    entrypoints:
+      - method: "cherry.fsa.cli.AnalyzeCommand#call()"
+  - featureId: REPORT
+    description: "fsa report（保存済みの中間データから、按分と出力をやり直す）"
+    entrypoints:
+      - method: "cherry.fsa.cli.ReportCommand#call()"
+  - featureId: SUGGEST_ENTRYPOINTS
+    description: "fsa suggest-entrypoints（エントリポイントの候補を拾い、ひな形を出力する）"
+    entrypoints:
+      - method: "cherry.fsa.cli.SuggestEntrypointsCommand#call()"

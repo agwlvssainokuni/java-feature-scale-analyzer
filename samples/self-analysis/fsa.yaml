@@ -1,0 +1,15 @@
+# Feature Scale Analyzer 自身を計測するときの設定ファイル（サンプル）
+# パスはこのファイルのある場所（samples/self-analysis/）からの相対。
+# 先にリポジトリのルートで ./gradlew bootJar を実行し、同梱の依存 JAR を build/self-analysis-cp/ に取り出しておく
+# （手順は README.md）。
+schemaVersion: "1.0"
+projectRoot: ../..
+entrypoints: ./entrypoints.yaml
+platform: ./platform.yaml
+outputDir: ./output
+format: [jsonl, json, csv, md]
+allocation: EQUAL_REACH
+lang: ja
+includeTests: false
+exclude: ["samples/**", "buildSrc/**"]
+classpath: ["../../build/self-analysis-cp"]

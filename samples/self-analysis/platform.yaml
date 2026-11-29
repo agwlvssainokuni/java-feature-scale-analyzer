@@ -1,0 +1,10 @@
+# Feature Scale Analyzer 自身を計測するときの基盤コード定義（サンプル）
+# 3 つのコマンドが共通に使う起動の部品・共通の型・文言を「基盤・共通枠（PLATFORM）」に入れる。
+schemaVersion: "1.0"
+rules:
+  - id: app-bootstrap
+    class: { package: cherry.fsa.app }
+  - id: core-model
+    class: { package: cherry.fsa.core }
+  - id: messages
+    class: { package: cherry.fsa.messages }
