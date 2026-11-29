@@ -3256,3 +3256,314 @@
 **Context**: operation > deployment-execution > health-check-report.md
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: 97b1b0dd
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 97b1b0dd
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: c0863a46
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/smoke-test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: c0863a46
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/smoke-test-results.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 44a524e2
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/health-check-report.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: 44a524e2
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/health-check-report.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: c0ada478
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-execution-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: c0ada478
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-execution-questions.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: bf66613e
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: bf66613e
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md
+**Duration ms**: 73
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: 21b6cb59
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 21b6cb59
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: bae5209f
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/smoke-test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: bae5209f
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/smoke-test-results.md
+**Duration ms**: 84
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 30a5424d
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/health-check-report.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 30a5424d
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/health-check-report.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: a0caaa6d
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-execution-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: a0caaa6d
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-execution-questions.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: be89af6c
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: be89af6c
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md
+**Duration ms**: 76
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-29T07:58:43Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: deployment-execution
+**Next Stage**: none
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md=passed; required-sections@aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/smoke-test-results.md=passed; required-sections@aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/health-check-report.md=passed; required-sections@aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-execution-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-log.md=passed
+**Open Decisions**: 0
+**Question Id**: e2e9909a
+**Question Type**: gate
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:e470312bbcc36d631b20a91ad5fcd33bead3ee41ac4bb2b72855796dffc24938
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T08:03:01Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: d78bc1cb
+**Open Questions**: e2e9909a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-execution-questions.md","entries":{"配布の前の確かめ（記録）":"ec15bff3f20e0e56","質問":"c15f089bbe13dea1"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T08:03:01Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Deployment Execution（v0.1.1 の下書きまでの配布と本文）を承認しますか？承認するとこの作業は終わります。
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-11-29T08:03:08Z
+**Event**: GATE_APPROVED
+**Stage**: deployment-execution
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: d78bc1cb
+**Brief Digest**: none
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-29T08:03:08Z
+**Event**: STAGE_COMPLETED
+**Stage**: deployment-execution
+**Validation Basis**: {"graphContract":"sha256:9324fac9ed5362e892b6f0c448c7cd3701eec134e2e24178d842efc36efe955a","inputs":[{"artifact":"build-test-results","contentHash":"sha256:06042fcdfe94412fc847b86d3534d65ef18b019e4b74f62f4ac3f71a29337c90","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:346482b264dc5a70c2af0b173ec2872d87038a41344f860f221e0bfa6a33e9e6"},{"artifact":"cd-config","contentHash":"sha256:4af261581e98df1ed6ab89c9c48074104f37d23073e0ed5fbbe5d05bde68c189","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:83234e1a2fae921c552874f29f870797a06f7ae55086ba0cd0e0ed20394058f3"},{"artifact":"deployment-strategy","contentHash":"sha256:fac4f8623c05ccbaaf38580c0d20551b022d9cb9e08fc76f6956ca4e1eef1443","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:4191dcdd2bfc94f26fa6ec18f624632ad57f8ff996335557749aa3f53a9c8b19"},{"artifact":"environment-inventory","contentHash":"sha256:93d06e1c32722857f75cb50f191b5c70dde02dee6c4986e9be4f5ebe5c39fddf","instanceCount":1,"presentCount":0,"producer":"environment-provisioning","required":true,"structureHash":"sha256:32b02a5a6384a7a6cc67f98a86499e315c98512b145de290a44fa223aa7b6c62"}],"outputs":[{"artifact":"deployment-execution-questions","contentHash":"sha256:d1497eac5a81eefe32d65cb3f266f709d63c46667a92b9d2b2c2ba75ff22adc7","instanceCount":1,"presentCount":1,"producer":"deployment-execution","required":true,"structureHash":"sha256:02aa9c38063bb102b36e806b88f59b230ca583e23d18896a04ad53a0d46e74da"},{"artifact":"deployment-log","contentHash":"sha256:a71a542156e9c5970c26cbe03bf4ac9cd03318c1db8277729751a7780a90fa6a","instanceCount":1,"presentCount":1,"producer":"deployment-execution","required":true,"structureHash":"sha256:8d755e6d71335a457ca6e356684f0626dcc4bcdb7b97356c15551c46bfb60492"},{"artifact":"health-check-report","contentHash":"sha256:471bd8e274593b2f245dcebaf479b3ae5d9e61db8d19559d602569db80011318","instanceCount":1,"presentCount":1,"producer":"deployment-execution","required":true,"structureHash":"sha256:76b69eec025456a8cb9629cfa60dea0d051b045bc6de57297629467069d9d673"},{"artifact":"smoke-test-results","contentHash":"sha256:6d405f882bae75090597b6666afbc7d3ee81a7adf24adc39c10dd7646759f043","instanceCount":1,"presentCount":1,"producer":"deployment-execution","required":true,"structureHash":"sha256:48eb34232768ae3185cc45f6f021b8b7b9d4c5ea9486d36b535810d8bbe7fd7f"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Deployment Execution approved by gate
+**Tokens In**: 26
+**Tokens Out**: 10997
+**Cache Read**: 8393882
+**Cache Write**: 16067
+**Cost USD**: 2.03
+**By Model**: opus-5-5=2.03
+**By Agent**: main=2.03
+**Tokens By Model**: opus-5-5=26/11k/8.4M/16.1k
+**Tokens By Agent**: main=26/11k/8.4M/16.1k
+
+---
+
+## Phase Completion
+**Timestamp**: 2026-11-29T08:03:09Z
+**Event**: PHASE_COMPLETED
+**From phase**: operation
+**To phase**: (end)
+**Stages completed**: 9
+
+---
+
+## Phase Verification
+**Timestamp**: 2026-11-29T08:03:09Z
+**Event**: PHASE_VERIFIED
+**Phase boundary**: operation → end
+
+---
+
+## Workflow Completion
+**Timestamp**: 2026-11-29T08:03:09Z
+**Event**: WORKFLOW_COMPLETED
+**Scope**: bugfix
+**Details**: Scope: bugfix, 9 stages completed
+**Tokens In**: 686
+**Tokens Out**: 299786
+**Cache Read**: 85106652
+**Cache Write**: 1127148
+**Cost USD**: 28.38
+**By Model**: opus-5-5=27.67; sonnet-5-5=0.72; <synthetic>=null
+**By Agent**: main=11.99; aidlc-developer-agent=13.36; aidlc-product-lead-agent=0.22; aidlc-architecture-reviewer-agent=0.50; aidlc-quality-agent=2.32
+**Tokens By Model**: opus-5-5=642/285.8k/83.5M/960.6k; sonnet-5-5=44/14k/1.6M/166.5k
+**Tokens By Agent**: main=170/80.8k/46M/147.8k; aidlc-developer-agent=386/168.3k/32.9M/683.9k; aidlc-product-lead-agent=8/2.9k/189.2k/68.6k; aidlc-architecture-reviewer-agent=36/11.1k/1.4M/97.9k; aidlc-quality-agent=86/36.7k/4.7M/129k
+
+---
