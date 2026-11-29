@@ -2,22 +2,75 @@
 
 ## Run Record
 
-- Date: 2026-11-29
-- Commit: 466a53896206972b5f213b1857705e3d65d81fa0
-- 走査：焦点の走査、深さ Minimal、intent implicit-close-abstract（scope bugfix）。前回の記録（2026-11-29、コミット 6d98ab8744d7e59a7a5637a1cad7e07c61948d8a、intent enum-ctor-cleanup の焦点の走査）は STALE だったため、その本文を引き継ぎ、深く読んだ範囲はこの回の分だけを記録した。前回の深い範囲（`cherry.fsa.callgraph`・`structure`・`run`・`allocation`・`report`・`linecount`・`scan` のファイル）は、この回に読み直したファイルを除いて浅い範囲へ移した。
-- ビルド・テストは動かしていない。根拠は、ソース、README・`docs/`、既存のサンプルの出力（`samples/self-analysis/output/20261129T104629Z-c28cc609/`）の集計、0.1.3 の JAR を `build/close-abstract-probe/`（`build/` の下の小さなフィクスチャ）に対して動かした確かめ。
-- 深く読んだもの：try-with-resources と上書きへの広げにかかわる `cherry.fsa.callgraph` のファイル、`cherry.fsa.reach` の全体、古い Javadoc のある `cherry.fsa.core` の enum と `AllocationInput`、設定ファイルと誤りの表示の `cherry.fsa.cli` のファイル、`README.md`。`docs/` と `README.en.md` は関係する章と行だけを読んだ（浅い範囲）。
-- 開発者の走査の結果：`aidlc/spaces/default/intents/261129-implicit-close-abstract/inception/reverse-engineering/developer-scan.md`。
+- Date: 2026-11-30
+- Commit: eeabe9b65e35220d86aa58852ff692cdbe271eeb
+- 走査：焦点の走査、深さ Minimal、intent help-text-deps（scope bugfix）。前回の記録（2026-11-29、コミット 466a53896206972b5f213b1857705e3d65d81fa0、intent implicit-close-abstract の焦点の走査）は STALE だったため、その本文を引き継ぎ、深く読んだ範囲はこの回の分だけを記録した。前回の深い範囲（`cherry.fsa.callgraph`・`reach`・`core`・`cli` のファイルと `README.md`）は、この回に読み直したファイルを除いて浅い範囲へ移した。
+- ビルド・テスト・プログラムは動かしていない。根拠はソース・ビルドの定義・Version Catalog・lockfile・許可した一覧・NOTICE・README・設計書 `docs/spec/` を読んだこと。
+- 深く読んだもの：`report` のオプションと既定の決め方（`cli/ReportCommand.java`）、同梱物の管理の仕組み（`build.gradle.kts`、`buildSrc` の設定と `Allowlist`・`NoticeBuilder`）、Version Catalog と許可した一覧、`NOTICE`、`BootJarContentsTest`、`README.md`、設計書の 18 章（日本語・英語）。`gradle.lockfile`・`docs/report-guide{,.en}.md`・`ReportCommandTest` はスナップショットの範囲の外なので、読んだが浅い範囲に記録した。
+- 開発者の走査の結果：`aidlc/spaces/default/intents/261129-help-text-deps/inception/reverse-engineering/developer-scan.md`。
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: implicit-close-abstract
-fingerprint: be02057c04cb753961b987f00a13a3b68ab0da71
+intent: help-text-deps
+fingerprint: ff82b64e49a4173d5f3913675ed1859cc4e70cd4
 analyzed:
   paths:
+    - src/main/java/cherry/fsa/cli/ReportCommand.java
+    - build.gradle.kts
+    - buildSrc/build.gradle.kts
+    - buildSrc/settings.gradle.kts
+    - buildSrc/src/main/kotlin/cherry/fsa/notice/NoticeBuilder.kt
+    - buildSrc/src/main/kotlin/cherry/fsa/notice/Allowlist.kt
+    - gradle/libs.versions.toml
+    - gradle/runtime-dependency-allowlist.csv
+    - NOTICE
+    - README.md
+    - docs/spec/ja/18-tech-stack.md
+    - docs/spec/en/18-tech-stack.md
+    - src/test/java/cherry/fsa/packaging/BootJarContentsTest.java
+  components:
+    - cherry.fsa.cli
+    - buildSrc cherry.fsa.notice
+    - build-config
+    - docs
+    - test-suite
+shallow:
+  paths:
+    - ./
+    - src/main/java/cherry/fsa/cli/
+    - buildSrc/src/main/kotlin/cherry/fsa/notice/
+    - buildSrc/src/test/kotlin/cherry/fsa/notice/
+    - README.en.md
+    - docs/spec/
+    - docs/report-guide.md
+    - docs/report-guide.en.md
+    - gradle.lockfile
+    - src/test/java/cherry/fsa/cli/ReportCommandTest.java
+    - src/main/java/cherry/fsa/callgraph/
+    - src/main/java/cherry/fsa/core/
+    - src/main/java/cherry/fsa/definition/
+    - docs/
+    - src/main/java/cherry/fsa/run/
+    - src/main/java/cherry/fsa/report/
+    - src/main/java/cherry/fsa/suggest/
+    - src/main/java/cherry/fsa/scan/
+    - src/main/java/cherry/fsa/app/
+    - src/main/java/cherry/fsa/allocation/
+    - src/main/java/cherry/fsa/messages/
+    - src/main/java/cherry/fsa/structure/
+    - src/main/java/cherry/fsa/linecount/
+    - src/main/java/cherry/fsa/reach/
+    - src/test/java/cherry/fsa/callgraph/
+    - src/test/java/cherry/fsa/app/CallGraphEndToEndTest.java
+    - src/test/java/cherry/fsa/reach/
+    - src/test/java/cherry/fsa/structure/
+    - src/test/java/cherry/fsa/
+    - src/test/resources/fixtures/
+    - samples/self-analysis/
+    - .idea/
     - src/main/java/cherry/fsa/callgraph/CallSiteCollector.java
     - src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java
     - src/main/java/cherry/fsa/callgraph/TypeHierarchy.java
@@ -26,7 +79,10 @@ analyzed:
     - src/main/java/cherry/fsa/callgraph/CallGraph.java
     - src/main/java/cherry/fsa/callgraph/CallEdgeContributor.java
     - src/main/java/cherry/fsa/callgraph/ClasspathSpec.java
-    - src/main/java/cherry/fsa/reach/
+    - src/main/java/cherry/fsa/callgraph/FallbackResolver.java
+    - src/main/java/cherry/fsa/callgraph/SyntheticMethods.java
+    - src/main/java/cherry/fsa/callgraph/CallGraphBuilder.java
+    - src/main/java/cherry/fsa/callgraph/ResolutionCache.java
     - src/main/java/cherry/fsa/core/AllocationMode.java
     - src/main/java/cherry/fsa/core/Bucket.java
     - src/main/java/cherry/fsa/core/ImplicitRole.java
@@ -41,43 +97,6 @@ analyzed:
     - src/main/java/cherry/fsa/cli/ConfigFileReader.java
     - src/main/java/cherry/fsa/cli/VerboseLogging.java
     - src/main/java/cherry/fsa/cli/FsaCommandLine.java
-    - README.md
-  components:
-    - cherry.fsa.callgraph
-    - cherry.fsa.reach
-    - cherry.fsa.core
-    - cherry.fsa.cli
-shallow:
-  paths:
-    - ./
-    - src/main/java/cherry/fsa/callgraph/
-    - src/main/java/cherry/fsa/core/
-    - src/main/java/cherry/fsa/cli/
-    - src/main/java/cherry/fsa/definition/
-    - README.en.md
-    - docs/
-    - src/main/java/cherry/fsa/run/
-    - src/main/java/cherry/fsa/report/
-    - src/main/java/cherry/fsa/suggest/
-    - src/main/java/cherry/fsa/scan/
-    - src/main/java/cherry/fsa/app/
-    - src/main/java/cherry/fsa/allocation/
-    - src/main/java/cherry/fsa/messages/
-    - src/main/java/cherry/fsa/structure/
-    - src/main/java/cherry/fsa/linecount/
-    - src/test/java/cherry/fsa/callgraph/
-    - src/test/java/cherry/fsa/app/CallGraphEndToEndTest.java
-    - src/test/java/cherry/fsa/reach/
-    - src/test/java/cherry/fsa/structure/
-    - src/test/java/cherry/fsa/
-    - src/test/resources/fixtures/
-    - samples/self-analysis/
-    - build.gradle.kts
-    - .idea/
-    - src/main/java/cherry/fsa/callgraph/FallbackResolver.java
-    - src/main/java/cherry/fsa/callgraph/SyntheticMethods.java
-    - src/main/java/cherry/fsa/callgraph/CallGraphBuilder.java
-    - src/main/java/cherry/fsa/callgraph/ResolutionCache.java
     - src/main/java/cherry/fsa/structure/MethodUnit.java
     - src/main/java/cherry/fsa/structure/ParsedSources.java
     - src/main/java/cherry/fsa/structure/ParserThread.java

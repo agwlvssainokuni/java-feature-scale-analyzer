@@ -2,7 +2,7 @@
 
 ## 目的
 
-Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.3。intent implicit-close-abstract で 0.1.4 にする予定）は、Java のプロジェクトのソースコードを読み、**機能ごとのコードの規模**（code・comment・blank の行数）を計測するコマンドラインのツールです。機能の起点（エントリポイント）から呼び出しをたどり、各メソッドの行を機能へ按分して、次の整合が成り立つことを確かめて出力します。
+Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.4。タグ `v0.1.4` まで公開済み。intent help-text-deps で 0.1.5 にする予定）は、Java のプロジェクトのソースコードを読み、**機能ごとのコードの規模**（code・comment・blank の行数）を計測するコマンドラインのツールです。機能の起点（エントリポイント）から呼び出しをたどり、各メソッドの行を機能へ按分して、次の整合が成り立つことを確かめて出力します。
 
 > 各機能の合計 ＋ 基盤・共通枠 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量
 
@@ -12,7 +12,7 @@ Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.3。intent implicit-clo
 - 3 つのコマンド：
   1. `suggest-entrypoints` — ソースからエントリポイントの候補（Controller のリクエストマッピング、イベントリスナー、`@Scheduled`、Runner など）を拾い、定義ファイルのひな形を書く。
   2. `analyze` — 規模計測 → 到達解析 → 按分と合算 を行い、実行のディレクトリへ結果と中間データを書く。
-  3. `report` — 保存済みの中間データから、按分の方式・基盤コード定義・形式・言語を変えて出力だけをやり直す。
+  3. `report` — 保存済みの中間データから、按分の方式・基盤コード定義・形式・言語を変えて出力だけをやり直す。出力先を指定しなければ、`--run-dir` の親のディレクトリ（ふつうは元の実行と同じ出力先）に新しい実行のディレクトリを作る（`api-documentation.md`）。
 
 ## 主な機能
 
@@ -21,19 +21,30 @@ Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.3。intent implicit-clo
 - 呼び出しの解決（ソース → 実行中の JDK → 指定した依存 JAR）と、到達できる範囲の算出。
 - 按分方式 `EQUAL_REACH`・`CALL_COUNT`、分数による正確な計算と、表示の丸めの注記。
 - 出力：`report.md`（6 節）、`result/*.jsonl|csv|json`、`result/reconciliation.json`、`intermediate/`。
-- 言語：日本語（既定）と英語（`--lang en`）。
+- 言語：日本語（既定）と英語（`--lang en`）。`--help` の文は日本語だけ。
 
 ## 業務上の約束（ツールの性質）
 
 - 解析は手元で完結し、実行時にネットワークへ接続しない。解析対象のコードや結果を外部へ送らない（project.md の Forbidden。ArchUnit で守る。`code-quality-assessment.md` 参照）。
 - 解析対象のコードを読み込んだり動かしたりしない（依存 JAR はクラスファイルのバイト列として読むだけ）。
 - Apache License 2.0 で公開し、同梱するライブラリは Apache-2.0 と互換のライセンス（Apache-2.0・EPL-2.0・MIT）に限る。同梱物の一覧・ライセンス・告知は、許可した一覧と NOTICE で管理する（`dependencies.md` 参照）。
+- 版はセマンティックバージョニング。リリースの後は `version` をリリースした版のまま置き、次の変更を始めるときにその変更を出す版へ直接上げる（`-SNAPSHOT` は使わない。`README.md:220`）。
+
+## 0.1.5 に入れる変更（intent help-text-deps、0.1.4 の時点）
+
+1. `report --help` の `--output-dir` の説明「既定：元の実行と同じ出力先」（`ReportCommand.java:91`）を、実際の既定（`--run-dir` の親）に合わせる。設計書（`docs/spec/{ja,en}/05-cli.md:66`）は既に正しい。
+2. 同梱の guava を 33.7.2-jre から 33.8.0-jre へ（Dependabot の PR #3。推移的に error_prone_annotations が 2.50.0 から 2.52.0）。lockfile・許可した一覧・NOTICE・設計書を同じ変更でそろえる（`dependencies.md`）。
+3. ビルドの時だけの commons-lang3 を 3.21.0 から 3.22.0 へ（Dependabot の PR #4）。Version Catalog と設計書の「BOM と同じ版」の文を直す。
+
+触る場所と気をつけることは `code-quality-assessment.md` の「intent help-text-deps の変更で気をつけること」にまとめています。
 
 ## 結果の信頼性に関わる既知の不具合と限界（intent implicit-close-abstract、0.1.3 の時点）
 
+> この節は 0.1.3 の時点の記録です。`docs/report-guide.md`（0.1.4）は、抽象メソッドの宣言と try-with-resources の `close()` が 0.1.4 から呼び出しがあれば届くと書いています（306 行・702 行）。intent help-text-deps では呼び出しの解決のコードを読み直していないので、下の記述は確かめ直していません。
+
 - **try-with-resources が暗黙に呼ぶ `close()`**：`try (Res r = ...) { ... }` の終わりに言語の決まりで呼ばれる `close()` は、ソースに呼び出しの式がないため、呼び出しとして記録されません。その `close()` と、その中からだけ呼ばれるメソッドは「未到達」に入ります。未解決にも診断にも出ません。自己計測では 3 つの `close()`（code 25 行）が当たります。
 - **インタフェース・抽象クラスの抽象メソッドの宣言**：呼び出しは本体のある実装へだけつなぐため、呼ばれている抽象メソッドの宣言そのものは「未到達」に入ります。さらに、抽象メソッドが 1 つのインタフェースで、ソースのどこかにラムダかメソッド参照があると、実装が見つからない呼び出しを、辺にも未解決にもせずに黙って捨てます（例：`VerboseLogging#enable()` はラムダで実装され、`AnalyzeCommand` から呼ばれているのに、何も記録されない）。自己計測では 30 メソッド・39 行が当たり、`cli/VerboseLogging.java`・`callgraph/CallEdgeContributor.java` はファイルごと「未到達」です。
-- **文書と文の誤記**：設定ファイルは `.json` も読むのに、拡張子の誤りの文と `--config` の説明・README は YAML だけを書いている。README の出力の表に「`reconciliation.json` と `intermediate/` は `--format` によらず必ず書く」がない。`core` の enum などの Javadoc に、作る途中の「u1 では〜」という古い記述が残る。
+- **文書と文の誤記**：設定ファイルは `.json` も読むのに、拡張子の誤りの文と `--config` の説明・README は YAML だけを書いている。README の出力の表に「`reconciliation.json` と `intermediate/` は `--format` によらず必ず書く」がない。`core` の enum などの Javadoc に、作る途中の「u1 では〜」という古い記述が残る。（0.1.4 の時点では、`--config` の説明は「YAML / JSON」、README の見出しも「（YAML / JSON）」、出力の表にも「`--format` によらず必ず書く」があることを intent help-text-deps で見た。）
 - **ローカルの enum**：メソッドの中で enum を宣言したファイルは、構文を解析できず、ファイル全体が「解析不可」の枠に入ります（使っている JavaParser 3.28.2 の限界）。0.1.3 で README の「既知の限界」に書かれました。
 
 原因・直し方の候補・誤記の一覧は `code-quality-assessment.md` に一度だけまとめています。
@@ -48,5 +59,6 @@ Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.3。intent implicit-clo
 
 - 最初の全体の記録は intent `guava-cve-fix`（scope `security-patch`）の Reverse Engineering で作りました。同梱している guava の脆弱性（GHSA-xxph-c9ww-hj94）への対策で、依存の解決と同梱物の管理の仕組みが中心でした（`dependencies.md`）。その対策は済んでいます（guava 33.7.2-jre）。
 - intent `symbol-resolver-fix`（scope `bugfix`）と intent `record-ctor-edges`（scope `bugfix`）の焦点の走査で、構造の解析（`cherry.fsa.structure`）と呼び出しの解決（`cherry.fsa.callgraph`）を読み直して足しました。どちらの不具合も直っています（0.1.1・0.1.2）。
-- この版は intent `enum-ctor-cleanup`（scope `bugfix`）の焦点の走査で、0.1.2 の時点の呼び出しの解決の `this(...)` の扱いと、使われない互換のコードを読み、enum の不具合・ローカルの enum の限界・後片付けの候補を足しました。そのほかの部分は前回までの記録を引き継いでいます（`reverse-engineering-timestamp.md` の範囲を参照）。
-- この版は intent `implicit-close-abstract`（scope `bugfix`）の焦点の走査で、0.1.3 の時点の `callgraph`・`reach`・`core`・`cli`・`definition` と README・`docs/` を読み、暗黙の `close()`・抽象メソッドの宣言の 2 つの不具合と、文書と文の誤記の一覧を足しました。enum の `this(...)` の不具合と互換のコードは 0.1.3 で直ったことを反映しました。
+- intent `enum-ctor-cleanup`（scope `bugfix`）の焦点の走査で、0.1.2 の時点の呼び出しの解決の `this(...)` の扱いと、使われない互換のコードを読み、enum の不具合・ローカルの enum の限界・後片付けの候補を足しました。
+- intent `implicit-close-abstract`（scope `bugfix`）の焦点の走査で、0.1.3 の時点の `callgraph`・`reach`・`core`・`cli`・`definition` と README・`docs/` を読み、暗黙の `close()`・抽象メソッドの宣言の 2 つの不具合と、文書と文の誤記の一覧を足しました。
+- この版は intent `help-text-deps`（scope `bugfix`）の焦点の走査で、0.1.4 の時点の `ReportCommand`・ビルドの定義・`buildSrc`・Version Catalog・許可した一覧・NOTICE・`BootJarContentsTest`・README・設計書 `docs/spec/`（18 章が中心）を読み、0.1.5 の 3 つの変更が触る場所を足しました。古い仕様書 `docs/specification.md` は設計書 `docs/spec/{ja,en}/` に置き換わったことを反映しました。そのほかの部分は前回までの記録を引き継いでいます（`reverse-engineering-timestamp.md` の範囲を参照）。

@@ -46,5 +46,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "afbf1773"
+  },
+  {
+    "uuid": "01a2299f-a926-78af-b67b-ed36da4dc58e",
+    "slug": "help-text-deps",
+    "dirName": "261129-help-text-deps",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "261bdaa9"
   }
 ]

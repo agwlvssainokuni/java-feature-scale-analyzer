@@ -4,23 +4,24 @@
 
 | パス | 分類 | 内容 |
 |---|---|---|
-| `build.gradle.kts`・`settings.gradle.kts` | Configuration | ビルドの定義（プロジェクト名 `feature-scale-analyzer`、`version = "0.1.3"`（26 行）。intent implicit-close-abstract で 0.1.4 にする） |
-| `gradle/libs.versions.toml` | Configuration | Version Catalog（版の置き場） |
-| `gradle.lockfile`・`settings-gradle.lockfile` | Configuration | 依存のロック（runtimeClasspath と bootLoader） |
-| `gradle/runtime-dependency-allowlist.csv` | Configuration | 同梱を許可した依存の一覧 |
+| `build.gradle.kts`・`settings.gradle.kts` | Configuration | ビルドの定義（プロジェクト名 `feature-scale-analyzer`、`version = "0.1.4"`（26 行。タグ `v0.1.4` の版のまま。intent help-text-deps で 0.1.5 にする）、ビルドスクリプトのクラスパスの constraints（7〜15 行）、同梱の依存と guava の constraints（38〜68 行）、同梱物の確かめのタスク） |
+| `gradle/libs.versions.toml` | Configuration | Version Catalog（版の置き場。guava 9 行、commons-lang3 17 行と、それぞれの理由のコメント 8 行・16 行） |
+| `gradle.lockfile`・`settings-gradle.lockfile` | Configuration | 依存のロック（runtimeClasspath と bootLoader。`./gradlew :dependencies --write-locks` で作り直し、手で書かない） |
+| `gradle/runtime-dependency-allowlist.csv` | Configuration | 同梱を許可した依存の一覧（39 行と見出し） |
 | `gradle/licenses/` | Static/Asset | 選んだライセンスの本文（Apache-2.0・EPL-2.0・MIT） |
 | `gradle/license-header.txt` | Configuration | Spotless のライセンスヘッダー |
 | `gradle/wrapper/` | Configuration | Gradle Wrapper（9.9.2。intent guava-cve-fix で 9.9.0 から上げた） |
-| `buildSrc/` | Utility（ビルドの道具） | `cherry.fsa.notice`：NOTICE の組み立ての関数とテスト（Kotlin） |
+| `buildSrc/` | Utility（ビルドの道具） | `cherry.fsa.notice`：許可した一覧の読み込みと NOTICE の組み立ての関数（`Allowlist`・`NoticeBuilder`・`NoticeFiles`・`PomInfo`・`MitCopyright`・`NoticeException`）とテスト（Kotlin、5 ファイル）。`buildSrc/settings.gradle.kts` が本体の Version Catalog を読み、`jar` の後に `check` を続けて動かす（`buildSrc/build.gradle.kts`） |
 | `src/main/java/cherry/fsa/` | 本体 | 14 パッケージ、約 150 ファイル、約 22,500 行 |
 | `src/main/resources/` | Configuration | `application.yml`、`logback-spring.xml`、`fsa-version.properties` |
 | `src/test/java/cherry/fsa/` | Test | 単体・end-to-end・設計の規則・JAR の中身のテスト（約 15,800 行） |
 | `src/test/resources/fixtures/` | Test（フィクスチャ） | 解析の入力にする小さな Java のプロジェクトと定義ファイル（allocation・callgraph・inputs・measurement・suggest・walking-skeleton） |
 | `src/test/resources/cloc/` | Test | cloc 2.12 の期待値と既知の差 |
 | `.github/` | Configuration | CI・リリースのワークフロー、Dependabot |
-| `NOTICE`・`LICENSE`・`README.md`・`README.en.md` | Static/Asset | 告知・ライセンス・説明 |
-| `docs/` | Static/Asset（文書） | `specification.md`・`specification.en.md`（0.1.3 の振る舞いの仕様、各 1,362 行）、`report-guide.md`・`report-guide.en.md`（出力の読み方、各 718 行）。README から案内する |
-| `samples/self-analysis/` | Static/Asset（サンプル） | 自己計測の設定・定義ファイルと、0.1.3 の出力 `output/20261129T104629Z-c28cc609/` |
+| `NOTICE`・`LICENSE`・`README.md`・`README.en.md` | Static/Asset | 告知（`generateNotice` の結果を写したもの。383 行）・ライセンス・説明 |
+| `docs/spec/ja/`・`docs/spec/en/` | Static/Asset（文書） | 設計書（各 21 ファイル：`00-README.md` の目次と 1〜20 章。5 章がコマンドライン、13 章が report、18 章が技術の選択、19 章が開発の約束とテスト、20 章がリリース）。0.1.4 の後に古い仕様書 `docs/specification.md`・`.en.md` を置き換えた（コミット `48060f4`）。README から案内する |
+| `docs/report-guide.md`・`docs/report-guide.en.md` | Static/Asset（文書） | 出力の読み方（0.1.4 の振る舞い） |
+| `samples/self-analysis/` | Static/Asset（サンプル） | 自己計測の設定・定義ファイルと出力 |
 | `.editorconfig`・`.gitattributes`・`.gitignore` | Configuration | UTF-8・LF の固定（NOTICE も LF）、除外 |
 | `.idea/` | Configuration（IDE） | IntelliJ IDEA の共有の設定（コミットする約束） |
 
@@ -31,7 +32,7 @@
 | パッケージ | 行数 | 主な分類 |
 |---|---|---|
 | `app` | 373 | Configuration（起動・Bean の登録） |
-| `cli` | 2,673 | Controller/Handler（コマンド）、Service（設定の解決） |
+| `cli` | 3,290（0.1.4、13 ファイル） | Controller/Handler（コマンド）、Service（設定の解決） |
 | `core` | 1,916 | Model/Entity（record・enum）、例外、Utility |
 | `scan` | 1,255 | Service、Model |
 | `linecount` | 438 | Service（状態機械） |
@@ -44,6 +45,15 @@
 | `report` | 1,535 | Service（書き出し） |
 | `messages` | 638 | Static（文言） |
 | `suggest` | 1,511 | Service、Utility（ファイル操作） |
+
+## cli のファイル（intent help-text-deps で 0.1.4 の時点に `ReportCommand` を読み直した）
+
+| ファイル | 行数 | 分類 | 役割 |
+|---|---|---|---|
+| `cli/ReportCommand.java` | 355 | Controller/Handler | `fsa report`。picocli の `@Option` が 10（75〜107 行。`--output-dir` の説明は 91 行）と `mixinStandardHelpOptions`。`call`（142〜196 行）が設定の決定 → 中間データの読み直し → 定義の digest の比べ → `merge` → 新しい実行 → 按分と書き出し。`merge`（243〜281 行）が元の実行の値で埋め、出力先の既定を `--run-dir` の親にする（261〜263 行） |
+| `cli/AnalyzeCommand.java` | 521 | Controller/Handler | `fsa analyze`（`--output-dir` の説明は 127 行「既定：./fsa-out」） |
+| `cli/SettingsResolver.java` | 454 | Service | 引数 ＞ 設定ファイル ＞ 既定値。既定の出力先 `./fsa-out`（52 行・112〜114 行）と値ごとの出どころ（`ValueSource`） |
+| `cli/SuggestEntrypointsCommand.java`・`ConfigFileReader.java`・`ClasspathExpander.java`・`FsaCommandLine.java`・`SummaryPrinter.java`・`ReportModels.java`・`InputErrorPrinter.java`・`ToolVersion.java`・`FsaCommand.java`・`VerboseLogging.java` | 266・229・237・154・108・163・67・55・40・28 | Controller／Service／Utility | この回は行数だけを見た（前回の intent implicit-close-abstract で `ConfigFileReader`・`VerboseLogging`・`FsaCommandLine` を読んだ） |
 
 ## structure と callgraph のファイル（intent record-ctor-edges で 0.1.1 の時点に読み直したもの。intent enum-ctor-cleanup で `SymbolSolverCallGraphBuilder`・`CallSiteCollector`・`FallbackResolver` を 0.1.2 の時点に読み直した）
 
@@ -63,7 +73,17 @@
 | `reach/BreadthFirstReachabilityAnalyzer.java`・`ImplicitLinker.java`・`ShortestPaths.java` | 220・122・105 | Service | 呼び出し箇所の辺と `<clinit>` の辺だけをたどる幅優先（`Graph#next` 200〜218 行）、暗黙の紐づけ、最短経路 |
 | `callgraph/CallGraph.java`・`CallSite.java`・`UnresolvedCall.java`・`ClasspathSpec.java`・`CallGraphBuilder.java`・`CallEdgeContributor.java` | — | Model／契約 | 公開する型 |
 
-テストは `src/test/java/cherry/fsa/callgraph/`（0.1.3 の時点で 14 ファイル、2,896 行。0.1.3 で `EnumConstructorEdgesTest` が増えた。以下は 0.1.2 の時点の内訳：13 ファイル、2,724 行。`SymbolSolverCallGraphBuilderTest` 727 行、0.1.1 で増えた `RecordAndLambdaResolutionTest` 242 行と失敗する型の解決の部品の偽物 `BrokenTypeSolver`、0.1.2 で増えた `RecordConstructorEdgesTest` 292 行と `UnmappedConstructorTypeSolver`・`CountingTypeSolver`。フィクスチャは `src/test/resources/fixtures/callgraph/records/`・`record-constructors/` など）と `src/test/java/cherry/fsa/structure/`（3 ファイル、1,018 行）。テストの構文木は本番と同じ `StructureAnalyzer.create()` で作る（`callgraph/Sources.java`）。
+上の表の行番号は 0.1.3 の時点のもの。0.1.4 で callgraph は変わっているはず（`docs/report-guide.md` の 0.1.4 の記述）だが、この記録では読み直していない。
+
+テストは `src/test/java/cherry/fsa/callgraph/`（0.1.3 の時点で 14 ファイル、2,896 行。0.1.3 で `EnumConstructorEdgesTest` が増えた。以下は 0.1.2 の時点の内訳：13 ファイル、2,724 行。`SymbolSolverCallGraphBuilderTest` 727 行、0.1.1 で増えた `RecordAndLambdaResolutionTest` 242 行と失敗する型の解決の部品の偽物 `BrokenTypeSolver`、0.1.2 で増えた `RecordConstructorEdgesTest` 292 行と `UnmappedConstructorTypeSolver`・`CountingTypeSolver`。フィクスチャは `src/test/resources/fixtures/callgraph/records/`・`record-constructors/` など）と `src/test/java/cherry/fsa/structure/`（3 ファイル、1,018 行）。テストの構文木は本番と同じ `StructureAnalyzer.create()` で作る（`callgraph/Sources.java`）。0.1.4 で `app/CloseAbstractEndToEndTest` が増えている（ファイルがあることだけを見た）。
+
+## ビルドの道具のファイル（intent help-text-deps で読み直した）
+
+| ファイル | 分類 | 役割 |
+|---|---|---|
+| `buildSrc/src/main/kotlin/cherry/fsa/notice/Allowlist.kt` | Utility | 一覧の読み込み（見出し 7 列、`split(",")`、座標の形と重複の確かめ）、選べるライセンス `ALLOWED_LICENSES`（Apache-2.0・EPL-2.0・MIT）、`BOOT_LOADER_MODULE` |
+| `buildSrc/src/main/kotlin/cherry/fsa/notice/NoticeBuilder.kt` | Utility | `build`：一覧と解決した依存の食い違いを集めて失敗（`checkConsistency`）、依存を座標の辞書順に並べて項目を作る（名前・ライセンス・本文の場所・入手先・写したファイル。EPL-2.0 と MIT は追加の行） |
+| `src/test/java/cherry/fsa/packaging/BootJarContentsTest.java` | Test | 実行可能 JAR の中身。`BOOT-INF/lib` = 一覧（loader とスターターを除く）、guava 33.7.2 以上（`FIRST_PATCHED_GUAVA`、61 行。`isPatchedGuavaJar`、216〜227 行）、`META-INF/NOTICE` = リポジトリの NOTICE、`--version`・`--help` |
 
 ## コードの型
 
@@ -71,7 +91,9 @@
 - **不変のデータ**：結果やモデルは `record` で表す（本体の record の宣言は約 99、そのうち compact constructor を持つものが 68）。compact constructor で成分を確かめる書き方を多く使うことが、0.1.1 までの compact constructor の呼び出しが消える不具合の影響を大きくしていた（0.1.2 で修正。`code-quality-assessment.md`）。
 - **互換のコンストラクタ**：項目を足した record に、前の Unit の形（Javadoc に「u1 の形」「u1 との互換」と書く）のコンストラクタを残す書き方があった（`EffectiveSettings`・`MethodUnit`・`AllocationResult`・`ReportModel`・`FileLineProfile`・`Module`・`FeatureReach`・`CallGraph`）。0.1.3 で消した。
 - **Unit の途中の時点の記述**：`core` の enum などの Javadoc に「u1 では常に 0」「u1 が付けるのは〜だけ」のような、作る途中の時点の振る舞いが今の説明として残る（一覧は `code-quality-assessment.md` の「誤記・古い記述」）。「u3 で追加」「C7 への互換のある追加」のような経緯の記述は、今の振る舞いと食い違わない。
+- **picocli のオプションの説明**：`@Option(description = "...")` に日本語で「意味（既定：値）」の形で書く。説明の文を確かめるテストはなく（`ReportCommandTest#helpListsEveryOptionOfReport` はオプションの名前だけ）、既定の振る舞いはコードとテスト（`merge` のテスト）が持つので、説明と振る舞いがずれうる。
 - **Spring を部品に入れない**：アノテーションと登録は `app.FsaConfiguration` だけ。
 - **例外の分類**：`FsaInputException`（終了コード 1）、`FsaSchemaMismatchException`（1）、`FsaInternalException`（3）。続けられる問題は `Diagnostic` として記録する。
 - **Javadoc**：日本語で、要件・業務規則の ID（`BR*`・`NFR*`・`FR*`）を引く。
 - **ライセンスヘッダー**：すべての `.java`・`.kt`（フィクスチャを含む）の先頭に Apache License 2.0（Copyright 2026 agwlvssainokuni）。
+- **ビルドの定義のコメント**：`build.gradle.kts`・`libs.versions.toml` の版や constraints には、なぜその版か（脆弱性の ID、BOM との関係）を日本語のコメントと `because` で書く。版を上げるときはこの理由の文も直す。

@@ -8,10 +8,11 @@
 
 ### cherry.fsa.cli
 - 責務：`fsa`・`analyze`・`report`・`suggest-entrypoints` のコマンド、処理の順番（`AnalyzeCommand` だけが持つ。グラフ作りは `structure.parsed().onParserThread(...)` の中で呼ぶ）、設定の解決（`SettingsResolver`・`ConfigFileReader`。設定ファイルは YAML と JSON を読む）、依存 JAR の展開（`ClasspathExpander`）、誤りと要約の表示（`FsaCommandLine` が入力の誤り・引数の誤り・内部エラーの言語を日本語に固定する、63 行）、版（`ToolVersion`）、`--verbose` の切り替えの契約（`VerboseLogging`。実装は `app.FsaConfiguration` のラムダ）。
+- `ReportCommand`（intent help-text-deps で 0.1.4 の時点に読み直した）：picocli の `@Option` の説明（`--help` の文）と、与えていない設定を元の実行の値で埋める `merge` を持つ。出力先の既定は `--run-dir` の親（`ReportCommand.java:261-263`）だが、説明は「元の実行と同じ出力先」（91 行）。説明を確かめるテストはない（`api-documentation.md` の表）。
 - 依存：全部品、picocli、SLF4J。
 
 ### cherry.fsa.core
-- 責務：共通のモデル（`Fraction`・`LineCounts`・`MethodSignature`・`MethodSelector`・`AllocationInput`・`AllocationTarget`・`Diagnostic` など。enum の `Bucket`・`ShareKind`・`ReachKind`・`ImplicitRole`・`AllocationMode` の Javadoc に「u1 では〜」の古い記述がある）、例外（`FsaInputException`・`FsaInternalException`・`FsaSchemaMismatchException`）、信頼できない入力の唯一の入口（`InputText`）、`Glob`、`DisplayText`。
+- 責務：共通のモデル（`Fraction`・`LineCounts`・`MethodSignature`・`MethodSelector`・`AllocationInput`・`AllocationTarget`・`Diagnostic` など。enum の `Bucket`・`ShareKind`・`ReachKind`・`ImplicitRole`・`AllocationMode` の Javadoc に「u1 では〜」の古い記述がある（0.1.3 の時点））、例外（`FsaInputException`・`FsaInternalException`・`FsaSchemaMismatchException`）、信頼できない入力の唯一の入口（`InputText`）、`Glob`、`DisplayText`。
 - 依存：JDK だけ。
 
 ### cherry.fsa.scan
@@ -28,12 +29,12 @@
 - 依存：core、scan、linecount、JavaParser core。
 
 ### cherry.fsa.callgraph
-- 責務：呼び出し箇所の収集（`CallSiteCollector`）と呼び出し先の解決（`SymbolSolverCallGraphBuilder`：ソース → JDK → 依存 JAR、決まらなければ `FallbackResolver`）、型の階層と上書きの判定（`TypeHierarchy`）、合成のメソッド（`SyntheticMethods`）、依存 JAR の事前の確かめ（`JarInspector`）。型の解決の部品は `TypeResolution` が 1 回の実行に 1 つ組み立て（`CombinedTypeSolver` に `SourceTypeSolver`・`ReflectionTypeSolver`＋`JdkModulePredicate`・`SafeJarTypeSolver`）、`JavaParserFacade.get(root)` を直接使い、0.1.1 からグラフ作りのあいだだけ構文木に同じ根の `JavaSymbolSolver` を付けて `close()` で外す。解決した宣言は、ソースの節があればそのシグネチャ、なければ合成のコンストラクタか record の compact constructor（0.1.2）へ対応づけ、どちらもないソースの型のコンストラクタは未解決、それ以外は外部の呼び出しとして数える（`resolved`）。`this(...)` は record・enum の中では部品を使わず自前の解決に任せる（0.1.2・0.1.3）。上書きできるソースのメソッドへの呼び出しは、`TypeHierarchy#dispatchTargets` の本体のある実装だけへ辺を作り、抽象の宣言そのものへは作らない。実装がなく、ラムダ・無名クラスで実装されうる型なら何も記録せず、そうでなければ `NO_IMPLEMENTATION`（`sourceCallee`）。try-with-resources の暗黙の `close()` は呼び出しの式として集めない（`CallSiteCollector`）。この 2 つが intent implicit-close-abstract の不具合（`code-quality-assessment.md`）。
+- 責務（0.1.3 の時点の記録）：呼び出し箇所の収集（`CallSiteCollector`）と呼び出し先の解決（`SymbolSolverCallGraphBuilder`：ソース → JDK → 依存 JAR、決まらなければ `FallbackResolver`）、型の階層と上書きの判定（`TypeHierarchy`）、合成のメソッド（`SyntheticMethods`）、依存 JAR の事前の確かめ（`JarInspector`）。型の解決の部品は `TypeResolution` が 1 回の実行に 1 つ組み立て（`CombinedTypeSolver` に `SourceTypeSolver`・`ReflectionTypeSolver`＋`JdkModulePredicate`・`SafeJarTypeSolver`）、`JavaParserFacade.get(root)` を直接使い、0.1.1 からグラフ作りのあいだだけ構文木に同じ根の `JavaSymbolSolver` を付けて `close()` で外す。解決した宣言は、ソースの節があればそのシグネチャ、なければ合成のコンストラクタか record の compact constructor（0.1.2）へ対応づけ、どちらもないソースの型のコンストラクタは未解決、それ以外は外部の呼び出しとして数える（`resolved`）。`this(...)` は record・enum の中では部品を使わず自前の解決に任せる（0.1.2・0.1.3）。上書きできるソースのメソッドへの呼び出しは、`TypeHierarchy#dispatchTargets` の本体のある実装だけへ辺を作り、抽象の宣言そのものへは作らない。実装がなく、ラムダ・無名クラスで実装されうる型なら何も記録せず、そうでなければ `NO_IMPLEMENTATION`（`sourceCallee`）。try-with-resources の暗黙の `close()` は呼び出しの式として集めない（`CallSiteCollector`）。この 2 つが intent implicit-close-abstract の不具合（`code-quality-assessment.md`。0.1.4 で直ったと `docs/report-guide.md` に書かれている。未確認）。
 - 未解決の理由：部品の例外のうち `UnsolvedSymbolException` 以外と深い再帰は `RESOLVER_ERROR`（`reasonOf`・`knownReceiverReason`）。
-- 依存：core、structure、JavaParser symbol-solver-core（推移的に guava・javassist）、javassist（`TypeResolution` が直接 import）。ArchUnit により symbol-solver を使えるのはこのパッケージだけ。
+- 依存：core、structure、JavaParser symbol-solver-core（推移的に guava・javassist）、javassist（`TypeResolution` が直接 import）。ArchUnit により symbol-solver を使えるのはこのパッケージだけ。本体のコードは guava（`com.google.common.*`）を import しないので、guava の版を上げても本体のコードは変わらない。
 
 ### cherry.fsa.reach
-- 責務：幅優先の到達（`BreadthFirstReachabilityAnalyzer`：距離とシグネチャの辞書順の待ち行列、`<clinit>` への辺）、暗黙の紐づけ（`ImplicitLinker`：呼び出し元のない GETTER_SETTER と INJECT_CONSTRUCTOR）、最短の経路（`ShortestPaths`）。グラフにない辺（未解決の呼び出し、抽象の宣言、暗黙の `close()`）の先は到達しない。型の階層は知らず、辺だけをたどる（不具合①②は `callgraph` の側で直す）。
+- 責務：幅優先の到達（`BreadthFirstReachabilityAnalyzer`：距離とシグネチャの辞書順の待ち行列、`<clinit>` への辺）、暗黙の紐づけ（`ImplicitLinker`：呼び出し元のない GETTER_SETTER と INJECT_CONSTRUCTOR）、最短の経路（`ShortestPaths`）。グラフにない辺（未解決の呼び出し、0.1.3 の時点の抽象の宣言・暗黙の `close()`）の先は到達しない。型の階層は知らず、辺だけをたどる。
 - 依存：core、callgraph、structure、definition。
 
 ### cherry.fsa.definition
@@ -45,7 +46,7 @@
 - 依存：core だけ（純粋な Java）。
 
 ### cherry.fsa.run
-- 責務：実行のディレクトリの作成、中間データ（JSON Lines）の書き出しと、上限つきの読み直し、エントリポイント定義の digest。未解決の呼び出しは `FileSystemRunStore` が並べ替えて `unresolved.jsonl` に書く。
+- 責務：実行のディレクトリの作成、中間データ（JSON Lines）の書き出しと、上限つきの読み直し、エントリポイント定義の digest。未解決の呼び出しは `FileSystemRunStore` が並べ替えて `unresolved.jsonl` に書く。出力先を作れないときの誤りは `--output-dir` を名指しする（`RunDirectories.java:75`・`:94`）。
 - 依存：core、scan、structure、callgraph、reach、definition、Jackson core。
 
 ### cherry.fsa.report
@@ -61,15 +62,15 @@
 - 依存：core、structure、scan、JavaParser core。
 
 ### docs
-- 責務：利用者向けの仕様書（`docs/specification.md`・`.en.md`）と出力の読み方（`docs/report-guide.md`・`.en.md`）。0.1.3 のソースの振る舞いを書き、README から案内する。
-- 依存：`src/main/java/cherry/fsa/` の振る舞い（振る舞いを変えるときは同じ変更で直す）。
+- 責務：利用者と開発者向けの設計書（`docs/spec/ja/`・`docs/spec/en/`、各 21 ファイル。0.1.4 の後に古い `docs/specification.md`・`.en.md` を置き換えた）と出力の読み方（`docs/report-guide.md`・`.en.md`、0.1.4）。README から案内する。設計書の 18 章（技術の選択）は同梱物と道具の版（guava・error_prone_annotations・commons-lang3 など）と脆弱性への方針を、19 章は `BootJarContentsTest` のテストの一覧と commons-lang3 の版を、20 章はリリースの確かめを書く。
+- 依存：`src/main/java/cherry/fsa/` の振る舞いと、ビルドの定義（Version Catalog・lockfile・許可した一覧）の版。振る舞いや版を変えるときは、日本語版と英語版を同じ変更で直す。
 
 ### buildSrc cherry.fsa.notice
-- 責務：許可した一覧の読み込み（`Allowlist`、選べるライセンスは Apache-2.0・EPL-2.0・MIT）、NOTICE の組み立て（`NoticeBuilder`）、告知のファイルの選び方と写す先（`NoticeFiles`）、pom の安全な読み込み（`PomInfo`、DTD なし）、MIT の著作権の表示の決め方（`MitCopyright`）。配布物には含まれない。
-- 依存：Kotlin の標準ライブラリと JDK（テストは JUnit・AssertJ）。
+- 責務：許可した一覧の読み込み（`Allowlist`：見出し 7 列、`split(",")` なのでセルにカンマを書けない、座標の形と重複の確かめ、選べるライセンスは Apache-2.0・EPL-2.0・MIT）、NOTICE の組み立て（`NoticeBuilder`：一覧と解決した依存の食い違いをまとめて失敗、依存を座標の辞書順に、名前は pom の `<name>`、入手先は pom の `<url>`→`<scm><url>`→Maven Central の座標、jar の告知のファイルの一覧）、告知のファイルの選び方と写す先（`NoticeFiles`）、pom の安全な読み込み（`PomInfo`、DTD なし）、MIT の著作権の表示の決め方（`MitCopyright`）。配布物には含まれない。
+- 依存：Kotlin の標準ライブラリと JDK（テストは JUnit・AssertJ）。`buildSrc/settings.gradle.kts` が本体と同じ Version Catalog を読む。
 
 ### build-config
-- 責務：`build.gradle.kts` の確かめと生成のタスク（`checkRuntimeDependencyAllowlist`・`generateNotice`・`collectThirdPartyLicenses`・`checkNotice`・`bootJar`・`bootJarTest`・`printVersion`）、Version Catalog、lockfile、許可した一覧、依存の版の constraints（guava・ビルドスクリプトのクラスパスの commons-lang3）。
+- 責務：`build.gradle.kts` の確かめと生成のタスク（`checkRuntimeDependencyAllowlist`・`generateNotice`・`collectThirdPartyLicenses`・`checkNotice`・`bootJar`・`bootJarTest`・`printVersion`）、Version Catalog（`gradle/libs.versions.toml`）、lockfile（`gradle.lockfile`、runtimeClasspath と bootLoader）、許可した一覧、依存の版の constraints（同梱の guava は `dependencies { constraints }`、ビルドスクリプトのクラスパスの commons-lang3 は `buildscript { dependencies { constraints } }`。どちらも理由を `because` に書く）、ツールの版（`version`、26 行）。
 - 依存：buildSrc cherry.fsa.notice、Gradle のプラグイン（Spring Boot・Spotless・Error Prone）。
 
 ### ci-workflows
@@ -77,5 +78,5 @@
 - 依存：GitHub Actions（コミットの識別子で固定）。
 
 ### test-suite
-- 責務：単体テスト、end-to-end テスト（`app/*EndToEndTest`、フィクスチャに対して CLI を実行）、設計の規則（`ArchitectureRulesTest`）、JAR の中身（`packaging/BootJarContentsTest`、タグ `bootJar`。guava 33.7.2 以上の同梱も名指しで確かめる）、cloc との比較（`cloc/ClocComparisonTest`）、buildSrc のテスト。
+- 責務：単体テスト、end-to-end テスト（`app/*EndToEndTest`、フィクスチャに対して CLI を実行）、設計の規則（`ArchitectureRulesTest`）、JAR の中身（`packaging/BootJarContentsTest`、タグ `bootJar`。`BOOT-INF/lib` と一覧の一致、`META-INF/NOTICE` とリポジトリの NOTICE の一致、guava 33.7.2 以上の同梱を名指しで確かめる。判定の関数は `guava-33.8.0-jre.jar` を既に真としている）、cloc との比較（`cloc/ClocComparisonTest`）、buildSrc のテスト。
 - 依存：JUnit Jupiter、AssertJ、ArchUnit、spring-boot-test、`src/test/resources/`。

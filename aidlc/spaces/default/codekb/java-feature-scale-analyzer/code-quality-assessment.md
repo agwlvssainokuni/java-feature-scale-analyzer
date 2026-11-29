@@ -2,13 +2,15 @@
 
 ## テスト
 
-- 本体：`src/test/java/cherry/fsa/` に約 70 のテストのクラス（約 15,800 行）。buildSrc：`buildSrc/src/test/kotlin/cherry/fsa/notice/` に 5 クラス。`@Test` は合わせて約 556（intent guava-cve-fix の時点。その intent で `BootJarContentsTest` に guava の版の確かめを足した。その後の intent symbol-resolver-fix・record-ctor-edges で callgraph のテストが増えている。全体の数は数え直していない）。
-- 種類：パッケージごとの単体テスト、フィクスチャに対して CLI を実行する end-to-end テスト（`app/AnalyzeEndToEndTest`・`AllocationEndToEndTest`・`CallGraphEndToEndTest`・`InputsEndToEndTest`・`SuggestEndToEndTest`）、性能（`AllocationPerformanceTest`）、資源の使い方（`callgraph/ResourceUsageTest`）、Java 25 の構文の確かめ（`structure/JavaParserJava25ProbeTest`）、cloc との比較（`cloc/ClocComparisonTest`。CI の Linux では `FSA_REQUIRE_CLOC=true`）、JAR の中身（`packaging/BootJarContentsTest`、`bootJarTest` だけで動く）。
+- 本体：`src/test/java/cherry/fsa/` に約 70 のテストのクラス（約 15,800 行）。buildSrc：`buildSrc/src/test/kotlin/cherry/fsa/notice/` に 5 クラス。`@Test` は合わせて約 556（intent guava-cve-fix の時点。その intent で `BootJarContentsTest` に guava の版の確かめを足した。その後の intent symbol-resolver-fix・record-ctor-edges で callgraph のテストが増え、0.1.4 で `app/CloseAbstractEndToEndTest` が増えている。全体の数は数え直していない）。
+- 種類：パッケージごとの単体テスト、フィクスチャに対して CLI を実行する end-to-end テスト（`app/AnalyzeEndToEndTest`・`AllocationEndToEndTest`・`CallGraphEndToEndTest`・`InputsEndToEndTest`・`SuggestEndToEndTest`・`CloseAbstractEndToEndTest`）、性能（`AllocationPerformanceTest`）、資源の使い方（`callgraph/ResourceUsageTest`）、Java 25 の構文の確かめ（`structure/JavaParserJava25ProbeTest`）、cloc との比較（`cloc/ClocComparisonTest`。CI の Linux では `FSA_REQUIRE_CLOC=true`）、JAR の中身（`packaging/BootJarContentsTest`、`bootJarTest` だけで動く）。
 - callgraph のテストは 13 ファイル、2,724 行（intent symbol-resolver-fix で `RecordAndLambdaResolutionTest`・`BrokenTypeSolver`、intent record-ctor-edges（0.1.2）で `RecordConstructorEdgesTest`（292 行）・`UnmappedConstructorTypeSolver`・`CountingTypeSolver` とフィクスチャ `fixtures/callgraph/record-constructors` が増えた）。structure のテストは 3 ファイル、1,018 行。テストの構文木は本番と同じ `StructureAnalyzer.create()` で作る（`callgraph/Sources.java`）。
 - record のコンストラクタへの呼び出しは、0.1.2 から `RecordConstructorEdgesTest` が確かめる（compact constructor を持つ record の `new`、委ねる書かれた形との両方、成分の型の名前、合成の正準コンストラクタ、クラス・record・enum の中の入れ子の record とローカルの record の `this(...)` と `new`、`externalCallCount` を等号で、結び付けられないソースのコンストラクタは未解決になること）。
 - enum のコンストラクタの `this(...)` は、0.1.3 から `EnumConstructorEdgesTest` が確かめる（0.1.2 まではテストがなく、その不具合が見逃されていた）。
-- 上書きへの広げは `SymbolSolverCallGraphBuilderTest#interfaceCallsExpandToImplementationsOrNoImplementation`（421〜447 行）・`#typeNamesAndOverrideListsAreResolvedOnlyOnce`（648〜675 行）・`CallGraphEndToEndTest#interfaceAndParentCallsReachAllImplementations`（239〜268 行）が、**抽象の宣言への辺がないこと（今の不具合②の振る舞い）を前提に**、呼び出し箇所の数と `dispatchTargetCount` を等号で確かめている。②を直すと書き換えが要る。
-- try-with-resources の暗黙の `close()` を確かめるテストはない。テストのフィクスチャ（`src/test/resources/fixtures/`）とテストが作るソースに、ソースの `AutoCloseable` を資源にする try-with-resources は 1 つもない。`fixtures/walking-skeleton`・`allocation`・`inputs` にはインタフェース・抽象メソッドもないので、①②を直しても按分の end-to-end の期待値は変わらない見込み。
+- 上書きへの広げは `SymbolSolverCallGraphBuilderTest#interfaceCallsExpandToImplementationsOrNoImplementation`（421〜447 行）・`#typeNamesAndOverrideListsAreResolvedOnlyOnce`（648〜675 行）・`CallGraphEndToEndTest#interfaceAndParentCallsReachAllImplementations`（239〜268 行）が、**抽象の宣言への辺がないこと（0.1.3 の不具合②の振る舞い）を前提に**、呼び出し箇所の数と `dispatchTargetCount` を等号で確かめていた（0.1.3 の時点。0.1.4 での書き換えは確かめていない）。
+- try-with-resources の暗黙の `close()` を確かめるテストは 0.1.3 にはなかった。`fixtures/walking-skeleton`・`allocation`・`inputs` にはインタフェース・抽象メソッドもない。
+- `report` のコマンド（intent help-text-deps で確かめた）：`ReportCommandTest#helpListsEveryOptionOfReport`（463〜479 行）は `report --help` にオプションの名前が出ることだけを確かめ、説明の文は確かめない。出力先の既定は `#mergeKeepsTheScopeOfTheSourceRunAndDefaultsTheOutputToItsParent`（482 行〜。`merged.outputDir()` が `--run-dir` の親で、出どころが `SOURCE_RUN`）が確かめる。
+- JAR の中身（intent help-text-deps で確かめた）：`BootJarContentsTest` は `BOOT-INF/lib` と一覧の一致、`META-INF/NOTICE` とリポジトリの NOTICE のバイト列の一致、guava が 1 つで 33.7.2 以上（`FIRST_PATCHED_GUAVA`）、判定の関数そのもの（`guava-33.8.0-jre.jar` は真）、`--version`・`--help` の起動を確かめる。guava の版を上げてもテストのコードは変わらない。
 - カバレッジ：JaCoCo 0.8.16、行カバレッジ 80% を下回ると `./gradlew check` が失敗。
 - 文字コード：テストの JVM に `stdout.encoding`・`stderr.encoding`・`file.encoding` を UTF-8 で渡す（Windows の CI のため）。
 
@@ -23,28 +25,55 @@
 - `.github/workflows/ci.yml`：push と pull request（main）で、ubuntu-24.04・macos-15・windows-2025 の `./gradlew check`、`bootJar`、`java -jar ... --version`・`--help`。テストの結果と JaCoCo の報告を保存。main への push では `dependency-submission`（依存の一覧を依存グラフへ送る。書き込みの権限はこのジョブだけ）。
 - `.github/workflows/release.yml`：タグ `v*.*.*` で、タグが main の上にあることと版の一致 → 3 OS の check → JAR と SHA-256 → Releases の下書き（公開は手動）。`download-artifact` は v8.0.2、`upload-artifact` は v7.0.2（intent guava-cve-fix）。
 - Actions はコミットの識別子で固定し、`persist-credentials: false`、既定の権限は読み取りだけ。
-- Dependabot：gradle と github-actions を週 1 回。
+- Dependabot：gradle と github-actions を週 1 回。0.1.4 の後に PR #3（guava）と PR #4（commons-lang3）が開いている（intent help-text-deps の説明による）。
+- リリース：タグ `v0.1.0`〜`v0.1.4`。`build.gradle.kts:26` は `0.1.4` のまま。README の手順 6（`README.md:220`）は、次の変更を始めるときにその版（例 `0.1.5`）へ直接上げ、`-SNAPSHOT` は使わないと定める。
 
 ## 文書
 
-- `README.md`（日本語）・`README.en.md`：使い方、定義ファイル、出力、終了コード、既知の限界、リリースの手順、ライセンス。ローカルの enum の限界は 0.1.3 で「既知の限界」に書かれた。設定ファイルの形式・出力の表の条件・言語の限界の文に食い違いがある（下の「誤記・古い記述」E3・E5・E6）。
-- `docs/specification.md`・`docs/report-guide.md`（と英語版）：0.1.3 で足した仕様書と出力の読み方。ソースの振る舞いだけを根拠に書かれ、不具合①②の今の振る舞いもそのまま書いている（E19）。
-- 本体のクラスは日本語の Javadoc で、要件の ID を引く。ただし `core` の enum などに Unit の途中の時点の古い記述が残る（E7〜E17）。
-- `samples/self-analysis/`：このリポジトリ自身を解析するサンプル（intent symbol-resolver-fix で追加。最新の出力は 0.1.3 で計測し直した `output/20261129T104629Z-c28cc609/`）。
+- `README.md`（日本語）・`README.en.md`：使い方、定義ファイル、出力、終了コード、既知の限界、リリースの手順、ライセンス。0.1.4 の時点で、設定ファイルの見出しは「（YAML / JSON）」（138 行）、出力の表の `reconciliation.json`・`intermediate/` に「`--format` によらず必ず書く」（172 行・174 行）、言語の限界の文に入力の誤り・引数の誤り・内部エラーの文が入っている（208 行）。0.1.3 の時点の誤記 E3・E5・E6 は README では直っている（README.en は同じ行を確かめていない）。インストールの例は 0.1.4 の JAR の名前（28〜42 行、README.en は 35〜49 行）。report のオプションの表はない。
+- 設計書 `docs/spec/ja/`・`docs/spec/en/`（各 21 ファイル）：0.1.4 の後に古い `docs/specification.md`・`.en.md` を置き換えた（コミット `48060f4`）。下の誤記の一覧の E4・E19 は古い仕様書の行を引いているので、設計書の行には合わない。
+- `docs/report-guide.md`・`docs/report-guide.en.md`：0.1.4 の振る舞いを書く。
+- 本体のクラスは日本語の Javadoc で、要件の ID を引く。ただし `core` の enum などに Unit の途中の時点の古い記述が残る（E7〜E17、0.1.3 の時点）。
+- `samples/self-analysis/`：このリポジトリ自身を解析するサンプル（intent symbol-resolver-fix で追加）。
 
 ## 評価（3 段階）
 
 | 観点 | 評価 | 根拠 |
 |---|---|---|
 | 命名の明快さ | good | 部品・役割が名前に表れる（`SafeJarTypeSolver`・`BoundedLineReader` など） |
-| 関数の大きさ | fair | ほとんどは小さいが、`SymbolSolverCallGraphBuilder`（1,225 行）・`TypeHierarchy`（638 行）が大きい |
-| 誤りの扱い | fair | 入力の誤り・整合の NG・内部エラーを終了コードで分け、続けられる問題は診断に残す。0.1.2 で、ソースの型のコンストラクタに結び付けられない解決を黙って外部の呼び出しにせず、診断つきの未解決にした（`SymbolSolverCallGraphBuilder.java:775-777`）。ただし、ラムダで実装されうる型への実装のない呼び出しは、辺にも未解決にもせずに黙って捨てる（1059〜1063 行。下の不具合②） |
-| テストの存在 | fair | 全部品に単体テスト、end-to-end、設計の規則、JAR の中身。enum のコンストラクタの `this(...)` は 0.1.3 で足した。try-with-resources の `close()` のテストはなく、上書きへの広げのテストは抽象の宣言に辺がないことを前提にしている |
+| 関数の大きさ | fair | ほとんどは小さいが、`SymbolSolverCallGraphBuilder`（1,225 行）・`TypeHierarchy`（638 行）が大きい（0.1.3） |
+| 誤りの扱い | fair | 入力の誤り・整合の NG・内部エラーを終了コードで分け、続けられる問題は診断に残す。0.1.2 で、ソースの型のコンストラクタに結び付けられない解決を黙って外部の呼び出しにせず、診断つきの未解決にした（`SymbolSolverCallGraphBuilder.java:775-777`）。0.1.3 の時点では、ラムダで実装されうる型への実装のない呼び出しを、辺にも未解決にもせずに黙って捨てていた（1059〜1063 行。下の不具合②） |
+| テストの存在 | fair | 全部品に単体テスト、end-to-end、設計の規則、JAR の中身。picocli の `--help` の説明の文を確かめるテストはない（オプションの名前だけ） |
 | 重複 | good | jsonl・json・csv が同じ行（`ReportRows`）から書く |
-| 使われないコード | good | TODO / FIXME / HACK は 0 件。本体から呼ばれない互換のコンストラクタなど 16 件は 0.1.3 で消した。`DocumentNode#column()` はどこからも呼ばれていない |
-| 文書の正しさ | fair | 仕様書と読み方の文書はソースの振る舞いに合わせて書かれているが、設定ファイルの形式・出力の表の条件・Javadoc の古い記述に食い違いがある（下の「誤記・古い記述」） |
+| 使われないコード | good | TODO / FIXME / HACK は 0 件（0.1.3）。本体から呼ばれない互換のコンストラクタなど 16 件は 0.1.3 で消した。`DocumentNode#column()` はどこからも呼ばれていない |
+| 文書の正しさ | fair | 設計書・読み方の文書はソースの振る舞いに合わせて書かれているが、`report --help` の `--output-dir` の説明、`docs/report-guide.md:642` の `--output-dir` の既定、Version Catalog と設計書の版の理由の文（BOM と同じ版・最初の直った版）が、0.1.5 の変更でずれる・既にずれている（下の「intent help-text-deps の変更で気をつけること」） |
 
-## 既知の不具合①：try-with-resources が暗黙に呼ぶ `close()` への辺がない（intent implicit-close-abstract）
+## intent help-text-deps の変更で気をつけること（0.1.4 の時点）
+
+### 変更 (1)：`report --help` の `--output-dir` の説明
+
+- 今の文：`ReportCommand.java:91` `"出力先（既定：元の実行と同じ出力先）"`。
+- 実際の既定：`ReportCommand#merge`（261〜263 行）が、`outputDir` を引数・設定ファイルで与えていなければ `--run-dir` の親のディレクトリ（親がなければ `--run-dir` そのもの）にする。元の実行の `run.json` の `outputDir` は読まない。元の実行のディレクトリを別の場所へ動かすと、今の文と食い違う。
+- 合わせる先：設計書 `docs/spec/{ja,en}/05-cli.md:66`（「`--run-dir` の親のディレクトリ（元の実行と同じ出力先）」）。
+- 同じずれ（計画の外）：`docs/report-guide.md:642`（英語版も）は report で変えられるものに `--output-dir` を挙げ、「指定しなければ元の実行の値を使います」とまとめている。`merge` は与えていない `outputDir` の出どころを `SOURCE_RUN` と記録する（252〜257 行）ので、`run.json` の出どころの記録も「元の実行の値」と読める。
+- テスト：説明の文を確かめるテストはない。回帰を確かめるなら `ReportCommandTest#helpListsEveryOptionOfReport` に説明の文を足すのが近い（scope bugfix の「対象の不具合の回帰のテスト」の候補）。
+
+### 変更 (2)：guava 33.8.0-jre（同梱）
+
+- 直す場所の表は `dependencies.md` の「guava を 33.8.0-jre にするときに直す場所」。要点：Version Catalog・**lockfile（`--write-locks` で作り直す。計画の文には書かれていない）**・許可した一覧・NOTICE（`generateNotice` の結果を写す）・設計書 18 章の 4 か所。
+- `BootJarContentsTest` は変えなくてよい。
+
+### 変更 (3)：commons-lang3 3.22.0（ビルドの時だけ）
+
+- `gradle/libs.versions.toml:16-17` の版と「Spring Boot の BOM の版にそろえる」の文、設計書 `18-tech-stack.md:113`・`:198` に加え、**`docs/spec/{ja,en}/19-development.md:53` にも 3.21.0 がある**（計画の文には書かれていない）。lockfile・一覧・NOTICE は変わらない。
+
+### 版の 0.1.5
+
+- `build.gradle.kts:26` の `version`、README・README.en のインストールの例（JAR の名前）、`docs/report-guide{,.en}.md` の冒頭の版（5・7・9 行など）が 0.1.4 を書く。0.1.5 にするときにどこまで直すか（過去の計測の記録の「0.1.4 で…」は残す）は計画で決める。計画の 3 つの変更には書かれていない。
+
+## 既知の不具合①：try-with-resources が暗黙に呼ぶ `close()` への辺がない（intent implicit-close-abstract、0.1.3 の時点）
+
+> この節と次の節は 0.1.3 の時点の記録です。`docs/report-guide.md`（0.1.4）は 306 行・702 行で、どちらも 0.1.4 から呼び出しがあれば届くと書いています。intent help-text-deps ではコードを読み直していません。
 
 ### 症状
 
@@ -63,7 +92,7 @@
 
 決めること：型が見つからない資源（依存 JAR を渡さないときのライブラリの型）を `NOT_IN_SOURCE` の未解決にするか、何も記録しないか。JDK の型の資源は外部の呼び出しの数（`--verbose` のログだけ）を増やす。
 
-## 既知の不具合②：抽象メソッドの宣言が、呼ばれていても到達にならない（intent implicit-close-abstract）
+## 既知の不具合②：抽象メソッドの宣言が、呼ばれていても到達にならない（intent implicit-close-abstract、0.1.3 の時点）
 
 ### 症状
 
@@ -89,10 +118,12 @@
 ### 直すときに気をつけること
 
 - 書き換えの要るテスト：上の「テスト」の 3 つ（呼び出し箇所の数 150 → 200、`containsExactly("p.Bank#pay() 2", "p.Card#pay() 2")` と `(2, 2)` に宣言が加わる）。`TypeHierarchyTest` は直しを `Builder` に置けば変わらない。
-- 書き換えの要る文書：下の誤記の一覧の E19（仕様 7.1・7.4・7.8・15 章、読み方の 4・7・8 章）と、サンプルの README の「残る未到達」の説明。
+- 書き換えの要る文書：下の誤記の一覧の E19 と、サンプルの README の「残る未到達」の説明。
 - 自己計測の見込み：①で 3 メソッド（code 25）、②で 29 メソッド（code 38。`DocumentNode#column()` はどこからも呼ばれないので残る）が到達になり、抽象メソッドだけのインタフェースのファイルのメソッド外の行も機能へ移る。UNREACHED の code は 216.20 から、おおよそ 110〜125 行になる見込み（直した JAR で計測し直して決める）。呼び出し箇所は 2,490 から増え、未解決の 91 件は (a) なら変わらない。
 
-## 誤記・古い記述（intent implicit-close-abstract で洗い出した）
+## 誤記・古い記述（intent implicit-close-abstract で洗い出した。0.1.3 の時点）
+
+0.1.4 の時点の状態：E2 は report の `--config` の説明（`ReportCommand.java:88`）が「YAML / JSON」、E3・E5・E6 は README で直っていることを intent help-text-deps で見た。ほかの行は確かめ直していない。E4・E19 は古い仕様書 `docs/specification.md` の行で、その文書は設計書 `docs/spec/` に置き換わった。
 
 | # | file:line | 今の文 | 正しい内容 | 根拠のコード |
 |---|---|---|---|---|
@@ -116,8 +147,10 @@
 | E18 | `callgraph/CallEdgeContributor.java:23-26` | 「初版の本番の構成では1つも登録しない。」 | 誤りではない（0.1.3 も登録しない）。直さない | `app/FsaConfiguration.java:90` |
 | E19 | `docs/report-guide.md:297-298`・`:304`・`:405-408`・`:465-480`・`:625`・`:679`・`:693-694`、`docs/specification.md` 7.1・7.4・7.8・15（英語版も） | 不具合①②の今の振る舞い | 直した後の振る舞い | 上の①② |
 | E20 | 版の 0.1.3（`build.gradle.kts:26`、README のコマンドの例、`samples/self-analysis/README.md` のコマンド、`docs/*` の冒頭と版の章） | 0.1.3 | 0.1.4（過去の計測の記録の「0.1.3 で…」は残す） | — |
+| E21 | `cli/ReportCommand.java:91`（intent help-text-deps） | `--output-dir`「出力先（既定：元の実行と同じ出力先）」 | 既定は `--run-dir` の親のディレクトリ（設計書 `docs/spec/{ja,en}/05-cli.md:66` と同じ） | `ReportCommand.java:261-263` |
+| E22 | `docs/report-guide.md:642`（`.en` も。intent help-text-deps、計画の外） | report で変えられるものに `--output-dir` を挙げ「指定しなければ元の実行の値を使います」 | `--output-dir` の既定は `--run-dir` の親 | 同上 |
 
-番号は developer-scan と同じ。各行の細かい行番号と正しい文の案は `aidlc/spaces/default/intents/261129-implicit-close-abstract/inception/reverse-engineering/developer-scan.md` にある。
+E1〜E20 の各行の細かい行番号と正しい文の案は `aidlc/spaces/default/intents/261129-implicit-close-abstract/inception/reverse-engineering/developer-scan.md` にある。E21・E22 は `aidlc/spaces/default/intents/261129-help-text-deps/inception/reverse-engineering/developer-scan.md`。
 
 ## （修正済み・0.1.3）入れ子の enum の `this(...)` が、外側のクラスのコンストラクタへの辺になる（intent enum-ctor-cleanup）
 
@@ -162,7 +195,7 @@
 ## 既知の限界：ローカルの enum があると、ファイル全体が解析できない（intent enum-ctor-cleanup）
 
 - メソッドの中で `enum Size { ... }` を宣言したファイル（Java 16 から書ける）は、javaparser-core 3.28.2 の文法が受け付けず、`files.jsonl` で `parseStatus: UNPARSED`（`(line 5,col 14) Parse error. Found "{", expected one of "," ";" "=" "@" "["`）になる。そのファイルのすべての行が UNPARSED の枠に入る（`build/enum-probe/src/main/java/p/LocalEnum.java` で確かめた）。javaparser-core 3.28.2 には `LocalClassDeclarationStmt` と `LocalRecordDeclarationStmt` はあるが、enum を宣言の文として受ける形はない。
-- ツールの側では直せない（JavaParser の版を上げるのを待つ）。README・README.en の「既知の限界」にまだ書かれていない。ローカルの interface も同じかは確かめていない。
+- ツールの側では直せない（JavaParser の版を上げるのを待つ）。0.1.3 で README・README.en の「既知の限界」に書かれた（0.1.4 の `README.md:204` にある）。ローカルの interface も同じかは確かめていない。
 
 ## （修正済み・0.1.2）compact constructor を持つ record の `new` が、辺も未解決も残さずに消える（intent record-ctor-edges）
 
@@ -202,9 +235,11 @@
 - `@SuppressWarnings` が本体に 5 件（`unchecked` 3、`serial` 2）。intent record-ctor-edges の時点の数で、数え直していない。
 - `SymbolSolverCallGraphBuilder.Builder#resolved` の最後の `externalCalls++`（791 行）は、0.1.2 からソースの型のコンストラクタを受けない（772〜774 行で未解決にする）。メソッドは今も、ソースに実装のないもの（enum の `values()`・record の読み出しなど）として数える。
 - `this(...)` の扱いは 0.1.3 で「クラスの中だけ部品を使う」（`insideClass`）にまとまった。ローカルの型（辺を作らない）は別の分岐のまま。
-- 「ラムダで実装されうる」の判定（`TypeHierarchy#mayBeImplementedAnonymously`）は、ソースにラムダかメソッド参照が 1 つでもあれば、抽象メソッドが 1 つのすべてのインタフェースに当たる。実際にそのインタフェースへのラムダがあるかは見ていない（不具合②の背景）。
+- 「ラムダで実装されうる」の判定（`TypeHierarchy#mayBeImplementedAnonymously`）は、0.1.3 の時点で、ソースにラムダかメソッド参照が 1 つでもあれば、抽象メソッドが 1 つのすべてのインタフェースに当たった（不具合②の背景）。
 - 範囲の外の取りこぼし（メモだけ。確かめていない）：switch の枝でラムダを返す形（`PlatformMatcher.java:101-117`）のラムダの引数の型が決まらず、中の呼び出しが `RESOLVER_ERROR`・`RECEIVER_UNKNOWN` になる。ラムダの中の `new IntermediateData.UnparsedFile(...)`（修飾した入れ子の型の名前）が `NOT_IN_SOURCE` になる。クラスの中の record の中の enum の定数への呼び出し（`ClassRecordEnum.R.E.A.toString()`）が `RESOLVER_ERROR` になる（`build/enum-probe2/`）。
 - （済み）推移的に同梱される guava の版は、intent guava-cve-fix で Version Catalog と constraints により明示した（`dependencies.md`）。
-- 依存のロックは runtimeClasspath と bootLoader だけで、ビルドの道具・テスト・buildSrc の版は解決のたびに決まる。
-- `gradle/runtime-dependency-allowlist.csv` は `split(",")` で読むため、セルにカンマを書けない。
+- 依存のロックは runtimeClasspath と bootLoader だけで、ビルドの道具・テスト・ビルドスクリプトのクラスパス・buildSrc の版は解決のたびに決まる（commons-lang3 の constraints は「この版以上」を求めるだけ）。
+- `gradle/runtime-dependency-allowlist.csv` は `split(",")` で読むため、セルにカンマを書けない（`build.gradle.kts:145`、`Allowlist.kt` の `parse`）。
 - 「一覧にあるが使っていない依存」は `checkRuntimeDependencyAllowlist` では警告、`NoticeBuilder`（`checkNotice`）では失敗になり、扱いが揃っていない（結果として `check` は失敗する）。
+- Version Catalog と設計書の版の「理由」の文（「Spring Boot の BOM の版にそろえる」「最初の直った版とし、JAR がその版であることを確かめる」）は、Dependabot で新しい版を取り込むたびに実際とずれやすい。理由の文を版から切り離して書くと、次の更新で直す場所が減る。
+- 設計書 18.3 の表は checker-qual の入る理由を「guava」と書くが、この記録の `dependencies.md` は symbol-solver-core としている（どちらも pom で確かめ直していない）。
