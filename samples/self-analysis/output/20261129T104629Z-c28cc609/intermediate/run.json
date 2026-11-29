@@ -1,9 +1,9 @@
 {
   "schemaVersion" : "1.0",
-  "runId" : "20261129T095921Z-998c33e9",
+  "runId" : "20261129T104629Z-c28cc609",
   "rulesetVersion" : "1.0",
-  "toolVersion" : "0.1.2",
-  "startedAt" : "2026-11-29T09:59:21Z",
+  "toolVersion" : "0.1.3",
+  "startedAt" : "2026-11-29T10:46:29Z",
   "sourceRunId" : null,
   "settings" : {
     "command" : "analyze",

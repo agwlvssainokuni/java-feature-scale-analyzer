@@ -1,11 +1,11 @@
 # サンプル：Feature Scale Analyzer 自身の計測
 
-Feature Scale Analyzer（fsa）0.1.2 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 933 件）を計測した結果です（実行ID 20261129T095921Z-998c33e9）。
+Feature Scale Analyzer（fsa）0.1.3 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 917 件）を計測した結果です（実行ID 20261129T104629Z-c28cc609）。
 ツールの出力（`report.md`・`result/`・`intermediate/`）を、手を加えずに（下の「絶対パスの置き換え」を除く）`output/` に入れています。
 
-- 要約のレポート：[`output/20261129T095921Z-998c33e9/report.md`](output/20261129T095921Z-998c33e9/report.md)
-- 機能別・枠別の値：`output/20261129T095921Z-998c33e9/result/`（jsonl・json・csv）
-- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T095921Z-998c33e9/intermediate/`
+- 要約のレポート：[`output/20261129T104629Z-c28cc609/report.md`](output/20261129T104629Z-c28cc609/report.md)
+- 機能別・枠別の値：`output/20261129T104629Z-c28cc609/result/`（jsonl・json・csv）
+- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T104629Z-c28cc609/intermediate/`
 
 ## 何を計測したか
 
@@ -25,7 +25,7 @@ Feature Scale Analyzer（fsa）0.1.2 で、このリポジトリ自身のソー�
   - コマンドは組み立て済みの部品を受け取って使うだけなので、`call()` からたどるだけでは、部品のコンストラクタ（例：`JarInspector#<init>()`、`SymbolSolverCallGraphBuilder#<init>(...)`）に届かず、未到達（UNREACHED）に入るためです。
   - 例：`ANALYZE` には `analyzeCommand`・`callGraphBuilder`・`structureAnalyzer` など 13 の `@Bean` のメソッド、`REPORT` には `reportCommand` など 8、`SUGGEST_ENTRYPOINTS` には `suggestEntrypointsCommand` など 6 を入れました。複数のコマンドが使う部品（`runStore`・`messages` など）は、使うすべての機能に入れています（按分の方式で分けられます）。
   - `FsaConfiguration` 自身は `cherry.fsa.app` にあるので、その行は基盤・共通枠に数えたままです（起点にしても、基盤の規則に当てはまった行は機能へは按分しません）。
-  - 0.1.1 で計測したとき、組み立てのメソッドを起点に入れる前（`call()` だけ）は、未到達が 1,859.05 行（12.6%）でした。入れた後は 1,630.44 行（11.1%）でした（0.1.2 では 946.05 行、6.4%。下の「record のコンストラクタの辺の不具合を直す前（0.1.1）と後（0.1.2）」）。
+  - 0.1.1 で計測したとき、組み立てのメソッドを起点に入れる前（`call()` だけ）は、未到達が 1,859.05 行（12.6%）でした。入れた後は 1,630.44 行（11.1%）でした（0.1.2 では 946.05 行、6.4%。下の「record のコンストラクタの辺の不具合を直す前（0.1.1）と後（0.1.2）」。0.1.3 では 216.20 行、1.5%。下の「互換のコードを片づける前（0.1.2）と後（0.1.3）」）。
 - 基盤・共通枠には、どのコマンドも使い、特定の機能のものとは言えない次の部品を入れています（[`platform.yaml`](platform.yaml)）。
   - **パッケージ（ファイル単位）**：`app-bootstrap`（`cherry.fsa.app`、起動の部品）・`core-model`（`cherry.fsa.core`、共通の型）・`messages`（`cherry.fsa.messages`、文言）。クラス単位の規則はメソッドの行にだけ当てはまり、enum の定数などのメソッドの外の行が未到達に残るため、ファイル単位の規則にしています。
   - **ライブラリから呼ばれる差し込み口（クラス単位）**：JavaParser の型の解決の部品の実装（`callgraph.SafeJarTypeSolver`・`callgraph.SourceTypeSolver`）、型の解決のキャッシュ（`callgraph.TypeResolution$TypeNameCache`）、Jackson・SnakeYAML から呼ばれる `definition.SafeDocuments` の中のクラス（`CheckingYamlFactory`・`CheckingYamlParser`・`TreeReader`）。ライブラリが呼ぶメソッドは、ソースの中の誰からも呼ばれていないように見えるため、起点からはたどれません。
@@ -82,6 +82,48 @@ java -jar build\libs\feature-scale-analyzer-0.1.3.jar analyze --config samples\s
 
 総量の整合（各機能の合計 ＋ 基盤・共通枠 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量）は code・comment・blank のすべてで OK です。
 
+| 項目（0.1.3、実行ID 20261129T104629Z-c28cc609） | code |
+|---|---:|
+| 全体総量 | 14,678 |
+| ANALYZE | 6,357.53 |
+| REPORT | 3,381.71 |
+| SUGGEST_ENTRYPOINTS | 2,546.66 |
+| 基盤・共通枠 | 2,175.91 |
+| 未到達 UNREACHED | 216.20（1.5%） |
+| 未帰属 UNATTRIBUTED・解析不可 UNPARSED | 0 |
+
+ファイル 150、メソッド 917、呼び出し箇所 2,490、未解決の呼び出し 91 です。
+
+### 互換のコードを片づける前（0.1.2）と後（0.1.3）
+
+0.1.3 では、`src/main` から呼ばれず、テストからだけ使われていた互換用のコンストラクタ・メソッド 16 件を消しました（テストは残る形で作るよう書き換えました）。
+
+- コンストラクタ 8 件：`EffectiveSettings`（8 引数）・`MethodUnit`（8 引数）・`AllocationResult`（9 引数）・`ReportModel`（6 引数）・`FileLineProfile`（4 引数）・`scan.Module`（2 引数）・`FeatureReach`（4 引数）・`CallGraph`（3 引数）
+- メソッド 8 件：`RunStore#writeIntermediate` の 7 引数の形、`Reconciliation#of` の 1 引数の形、`FeatureTotals#zero`、`DisplayRounding#display`、`CallGraphBuilder#create()` の引数なしの形、`SyntheticMethods#contains`、`ParsedSources#enclosingTypeName`、`AnnotationCatalog#isSourceAnnotation`
+
+あわせて、クラスの中（クラスの中の record の中を含む）に入れ子になった enum の `this(...)` が、外側のクラスのコンストラクタへの辺になっていた不具合を直しました。このリポジトリのソースには、`this(...)` で委ねるコンストラクタを持つ入れ子の enum はないので、この修正では計測の値は変わりません（修正で `SymbolSolverCallGraphBuilder` の import が 1 行増え、メソッド `insideRecord(Node)` が `insideClass(Node)` に名前が変わっただけです）。
+
+| 項目 | 片づける前（0.1.2、実行ID 20261129T095921Z-998c33e9） | 片づけた後（0.1.3、実行ID 20261129T104629Z-c28cc609） |
+|---|---:|---:|
+| 全体総量（code） | 14,821 | 14,678 |
+| ANALYZE（code） | 6,311.09 | 6,357.53 |
+| REPORT（code） | 3,356.58 | 3,381.71 |
+| SUGGEST_ENTRYPOINTS（code） | 2,524.96 | 2,546.66 |
+| 基盤・共通枠（code） | 2,175.91 | 2,175.91 |
+| 未到達 UNREACHED（code） | 452.46（3.1%） | 216.20（1.5%） |
+| メソッド | 933 | 917 |
+| 到達（機能とメソッドの組） | 1,348 | 1,348 |
+| 呼び出し箇所 | 2,505 | 2,490 |
+| 未解決の呼び出し | 91 | 91 |
+
+- 消した 16 件は、`intermediate/methods.jsonl` からなくなりました。0.1.2 でも、どの機能からも到達していませんでした（未到達でした）。
+- 到達したメソッドの集合（機能とシグネチャの組）は、名前の変わった `insideRecord(Node)` → `insideClass(Node)` を除いて 0.1.2 と同じです。新しく到達したメソッドはなく、メソッドの中の行の機能への按分も 0.1.2 と同じです（差 0）。
+- 未解決の呼び出し 91 件の理由ごとの件数も 0.1.2 と同じです。
+- 全体総量が 143 行減ったのは、消したコードの分です。
+- **機能の値が合わせて 93.26 行増えたのは、メソッドの外の行の分け方によるもの**です。メソッドの外の行（import・型の宣言の行・フィールド・閉じ括弧など）は、そのファイルのメソッドの中の行の行き先の比率で分けます（按分の規則 BR3.1）。片づけで未到達のメソッドを消したファイルでは比率が機能の側へ寄り、それまで未到達に入っていたメソッドの外の行の一部が機能へ移りました。増えたのは、片づけた 16 ファイル（多いもの：`run/EffectiveSettings.java` +27.68、`structure/MethodUnit.java` +16.18、`allocation/AllocationResult.java` +12.50、`report/ReportModel.java` +9.57、`allocation/FeatureTotals.java` +5.21）と、修正で import が 1 行増えた `callgraph/SymbolSolverCallGraphBuilder.java`（+1）だけです。
+- この作業の要件では「機能別の値は 0.1.2 より増えない（修正で増えた行の分を除く）」としていましたが、上のメソッドの外の行の移り変わりを見込んでいませんでした。この基準は「メソッドの中の按分と到達の集合は変わらない。メソッドの外の行は、BR3.1 の比率の変化の分だけ機能へ移る」と読み替えることを、ご本人が判断しました（2026-11-29）。
+- 残る未到達（216.20 行）の主なものは、ユーティリティクラスの `private` コンストラクタ（作らせないための書き方）、抽象メソッドの宣言、try-with-resources が暗黙に呼ぶ `close()`、未解決の呼び出しの先のメソッド（`PlatformMatcher#packageOf`・`simpleName` など）と、それらのファイルのメソッドの外の行です。
+
 ### 基盤の定義を広げる前と後（0.1.2）
 
 未到達に残っていた行のうち、実際には使われている、または使われないのが設計どおりの部品（基盤のパッケージのメソッドの外の行、ライブラリから呼ばれる差し込み口、起動とエラー表示の経路）を、基盤・共通枠に入れるよう定義を広げました（上の「3 つの機能と基盤の決め方」）。ツールは同じ 0.1.2 で、変えたのは `platform.yaml` だけです。
@@ -95,7 +137,7 @@ java -jar build\libs\feature-scale-analyzer-0.1.3.jar analyze --config samples\s
 | 未到達 UNREACHED（code） | 946.05（6.4%） | 452.46（3.1%） |
 
 - 機能の値が少し減ったのは、`FsaCommandLine`・`ToolVersion` などのうち機能から到達していた行も、基盤の規則に当てはまって基盤に数えるようになったためです（基盤の規則に当てはまった行は、到達していても機能へは按分しません）。
-- 残る未到達（452.46 行）の主なものは、`src/main` から呼ばれない互換用のコンストラクタ・メソッド（record の引数の少ない古い形、`RunStore#writeIntermediate` の互換の形など。テストからだけ使われる）、ユーティリティクラスの `private` コンストラクタ（作らせないための書き方）、try-with-resources が暗黙に呼ぶ `close()`、未解決の呼び出しの先のメソッドと、それらのファイルのメソッドの外の行です。
+- 残る未到達（452.46 行）の主なものは、`src/main` から呼ばれない互換用のコンストラクタ・メソッド（record の引数の少ない古い形、`RunStore#writeIntermediate` の互換の形など。テストからだけ使われる。0.1.3 で消した）、ユーティリティクラスの `private` コンストラクタ（作らせないための書き方）、try-with-resources が暗黙に呼ぶ `close()`、未解決の呼び出しの先のメソッドと、それらのファイルのメソッドの外の行です。
 
 ### record のコンストラクタの辺の不具合を直す前（0.1.1）と後（0.1.2）
 
@@ -156,14 +198,14 @@ compact constructor を持つ record 68 個は、すべてソースの中で `ne
 - ANALYZE は解析の全体（①規模計測・②到達解析・③按分と出力）を通り、REPORT は③だけなので、正しく到達すれば ANALYZE のほうが大きくなります。直す前は逆（ANALYZE 589.60 ＜ REPORT 2,463.00）でしたが、直した後は ANALYZE のほうが大きくなりました。
 - 直した後の `--verbose` のログに `Symbol resolution not configured` は出ません（RESOLVER_ERROR のうち、この例外によるものは 0 件）。
 
-### 0.1.2 で残る未解決の呼び出し（91 件）
+### 0.1.3 で残る未解決の呼び出し（91 件）
 
-すべては `output/20261129T095921Z-998c33e9/intermediate/unresolved.jsonl` にあります。件数と内訳は 0.1.1 と同じです。ファイルは `src/main/java/cherry/fsa/` からの相対です。
+すべては `output/20261129T104629Z-c28cc609/intermediate/unresolved.jsonl` にあります。件数と理由ごとの内訳は 0.1.1・0.1.2 と同じです。ファイルは `src/main/java/cherry/fsa/` からの相対です。
 
 | 理由 | 件数 | 主な原因 | 見本（ファイル：行　式） |
 |---|---:|---|---|
 | RESOLVER_ERROR | 36 | JavaParser 3.28.2 の型の解決の部品が扱えない形（ラムダの型の制約 `ResolvedLambdaConstraintType`、`switch` の `yield` やラムダの本体の文の中の式の型、型変数を含むメソッド参照など） | `allocation/DefaultAllocationEngine.java:125　methodsByFile.computeIfAbsent(method.relativePath(), k -> new ArrayList<>()).add(method)`、`allocation/PlatformMatcher.java:106　packageOf(m.declaringType())` |
-| NOT_IN_SOURCE | 20 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるもの、ラムダの引数の読み出しを引数にする `new` など）。結び付けられないソースのコンストラクタ（`NOT_IN_SOURCE(unmapped source constructor …)`）は 0 件 | `allocation/AllocationShare.java:63　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:401　call.getArguments()`、`run/IntermediateDataReader.java:392　new IntermediateData.UnparsedFile(r.relativePath(), r.parseFailureReason())` |
+| NOT_IN_SOURCE | 20 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるもの、ラムダの引数の読み出しを引数にする `new` など）。結び付けられないソースのコンストラクタ（`NOT_IN_SOURCE(unmapped source constructor …)`）は 0 件 | `allocation/AllocationShare.java:63　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:402　call.getArguments()`、`run/IntermediateDataReader.java:392　new IntermediateData.UnparsedFile(r.relativePath(), r.parseFailureReason())` |
 | RECEIVER_UNKNOWN | 16 | 受け手の式の型が分からない（ラムダの引数を受け手にする呼び出しなど） | `allocation/PlatformMatcher.java:103　m.declaringType()` |
 | AMBIGUOUS | 15 | メソッド参照の受け取る関数型が決まらず、呼び出し先を 1 つに決められない（名前だけで推測はしない） | `allocation/AllocationShare.java:63　AllocationShare::signature`、`allocation/DefaultAllocationEngine.java:61　RatioKey::ruleId` |
 | NO_IMPLEMENTATION | 4 | インターフェースのメソッドに、ソースの中の実装がない（sealed interface の record の暗黙の読み出しで実装されるもの） | `cli/ConfigFileReader.java:137　root.line()`、`definition/TreeChecks.java:103　node.line()` |
@@ -187,7 +229,7 @@ compact constructor を持つ record 68 個は、すべてソースの中で `ne
 
 | ファイル | 置き換えた値 |
 |---|---|
-| `output/20261129T095921Z-998c33e9/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
-| `output/20261129T095921Z-998c33e9/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
+| `output/20261129T104629Z-c28cc609/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
+| `output/20261129T104629Z-c28cc609/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
 
 ほかの出力のファイルには絶対パスはなく（パスはすべて対象のルートからの相対）、計測の値は置き換えの影響を受けません。実行ID（`runId`）と開始の日時（`startedAt`）は、実行の記録としてそのまま残しています。
