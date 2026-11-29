@@ -44,7 +44,7 @@
     "slug": "implicit-close-abstract",
     "dirName": "261129-implicit-close-abstract",
     "scope": "bugfix",
-    "status": "in-flight",
+    "status": "complete",
     "request": "afbf1773"
   }
 ]
