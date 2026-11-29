@@ -175,7 +175,7 @@ Each run of `analyze` and `report` creates a new **run directory** `<output dire
 (for example `fsa-out/20261128T100000Z-1a2b3c4d/`). An existing directory is never overwritten.
 
 For a detailed guide (how sizes are computed and allocated, and what each bucket and unresolved-call reason means), see [`docs/report-guide.en.md`](docs/report-guide.en.md).
-The detailed specification (commands, input formats, analysis and allocation rules, and every output field) is in [`docs/specification.en.md`](docs/specification.en.md).
+The design document (commands, input formats, analysis and allocation rules, every output field, and also the purpose, constraints, internal design, and development and release practices) is in [`docs/spec/en/`](docs/spec/en/00-README.md).
 
 | File | Contents |
 |---|---|
@@ -265,7 +265,8 @@ features. How to run the measurement again and how to read the results are descr
    the three OSes, builds the JAR and its SHA-256 file, and attaches them to a draft release.
 5. Open the draft, download the attached JAR, check it with `sha256sum -c` and `java -jar ... --version`, write the
    release notes (changes, required Java version, how to verify the SHA-256) and publish it.
-6. For further development, commit the change that sets `version` to the next version (for example `0.1.1-SNAPSHOT`).
+6. After a release, leave `version` at the released version. When the next change starts, raise it directly to the version
+   that will ship that change (for example `0.1.5` for a patch). The `-SNAPSHOT` suffix is not used.
 
 - A published tag or version is never reused. Problems are fixed in a new patch version. Users can go back by using
   the JAR of the previous version.
