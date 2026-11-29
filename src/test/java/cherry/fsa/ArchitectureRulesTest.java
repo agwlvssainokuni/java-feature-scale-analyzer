@@ -210,6 +210,75 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void analysedCodeIsNeverLoadedOrRun() {
+        // u3 の NFR5.1・NFR5.3（security-design.md 1）：依存 JAR はクラスファイルのバイト列として読むだけで、クラスローダーに読み込まない。
+        // 構文木に型の解決の部品を差し込まない。Guava のネットワークまわりと URL を読む部品を使わない
+        DescribedPredicate<JavaMethodCall> inject = new DescribedPredicate<>("JavaSymbolSolver.inject") {
+            @Override
+            public boolean test(JavaMethodCall call) {
+                return call.getTargetOwner().getName().equals("com.github.javaparser.symbolsolver.JavaSymbolSolver")
+                        && call.getName().equals("inject");
+            }
+        };
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .should()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("java.net.URLClassLoader")
+                .orShould()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName(
+                        "com.github.javaparser.symbolsolver.resolution.typesolvers.ClassLoaderTypeSolver")
+                .orShould()
+                .callMethodWhere(inject)
+                .orShould()
+                .dependOnClassesThat()
+                .resideInAPackage("com.google.common.net..")
+                .orShould()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("com.google.common.io.Resources")
+                .because("解析対象のコードを動かさず、ネットワークにも接続しない（NFR5.1・NFR5.3、project.md の Forbidden）")
+                .check(classes);
+    }
+
+    @Test
+    void callGraphDoesNotLoadClassesByName() {
+        // u3 の NFR5.3：callgraph の中では、名前からクラスを読み込む API を使わない
+        DescribedPredicate<JavaMethodCall> loadsClasses =
+                new DescribedPredicate<>("Class.forName or ClassLoader.loadClass") {
+                    @Override
+                    public boolean test(JavaMethodCall call) {
+                        return (call.getTargetOwner().isEquivalentTo(Class.class)
+                                        && call.getName().equals("forName"))
+                                || (call.getTargetOwner().isAssignableTo(ClassLoader.class)
+                                        && call.getName().equals("loadClass"));
+                    }
+                };
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + ".callgraph..")
+                .should()
+                .callMethodWhere(loadsClasses)
+                .because("依存 JAR のクラスを読み込むと、static の初期化として解析対象のコードが動く（NFR5.3）")
+                .check(classes);
+    }
+
+    @Test
+    void onlyCallGraphUsesTheSymbolSolver() {
+        // u3 の logical-components.md：型の解決の部品（JavaParser の symbol solver）を使うのは callgraph だけ
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .and()
+                .resideOutsideOfPackage(ROOT + ".callgraph..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.github.javaparser.symbolsolver..")
+                .check(classes);
+    }
+
+    @Test
     void measurementDoesNotUseThePlatformDefaultCharset() {
         // NFR4.2・NFR4.3：計測の部品は、OS の既定の文字コードを使う API を使わない（文字列への変換は UTF-8 を明示する）
         noClasses()
