@@ -83,7 +83,7 @@
 - [x] **Step 2：按分を仕上げる（AllocationEngine）**（BR1〜BR5、NFR1.5、`security-design.md` 1）
   - `PlatformMatcher`（core の Glob、FILE を先に、次に CLASS・METHOD を書いた順）、CALL_COUNT の重み、`FractionAccumulator`（分母ごと）、メソッド外の行の種類ごとの比率、`DisplayRounding`（HALF_UP と注記の値）、内訳の3つの行の種類、`AllocationResult`・`Reconciliation`・`FeatureTotals` に足す項目（entities.md）。枠への行の shareKind は null のまま
   - Step 1 のテストがすべて通ることを確かめる
-- [ ] **Step 3：按分の性能の小さなテスト**（NFR1.4・NFR1.5、cicd-pipeline.md 2）
+- [x] **Step 3：按分の性能の小さなテスト**（NFR1.4・NFR1.5、cicd-pipeline.md 2）
   - 10,000 メソッド × 50 機能、200 機能に分かれるメソッド、CALL_COUNT で分母の種類が 10,000 の入力で、結果が正しく 30 秒以内（`@Timeout`）
 - [ ] **Step 4：実行のディレクトリと中間データの書き出し（RunStore）**（BR7、BR6.2 の digest、NFR5.6・NFR5.7、`security-design.md` 2・3）
   - `RunDirectories`（作り直し最大 16 回）、`IntermediateRecordWriter`（JsonGenerator で E5 の列の順、分数の文字列、UTF-8・LF、CREATE_NEW）、`writeIntermediate`（run.json を最後に）・`writeDiagnostics`（自分の diagnostics.jsonl に APPEND）、`EntrypointDigest.digestOf`
