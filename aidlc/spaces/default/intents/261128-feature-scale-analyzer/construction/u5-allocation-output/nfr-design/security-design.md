@@ -28,7 +28,7 @@
 
 - `BoundedLineReader`：`InputStream` から1バイトずつ（内部は 64 KB のバッファ）読み、改行（LF）までを1行にする。1行が 1 MB（1,048,576 バイト）を超えた時点で読むのをやめ、ファイル・行番号つきの入力の誤りにする（改行を待たない）。CR は行の終わりの前なら除く。
 - 行ごとに新しい Jackson の `JsonParser`（StreamReadConstraints：maxDocumentLength 1 MB、maxNestingDepth 64、maxStringLength 1 MB）を作り、木にせず決まった項目を1つずつ読む（`IntermediateRecordReader`）。多態の型の指定は使わない。知らない項目は無視する（E5 の reading）。知らない enum の値・分数の形の誤り・分母 0・負の行数・知らない機能 ID を指す reach は、誤りとして集める（最大 20 件、u4 の表示）。按分を始める前にすべて確かめる。
-- run.json は u4 の `InputText.readUtf8`（10 MB の上限）で読み、上と同じ字句の読み方（`IntermediateRecordReader`）で決まった項目を取り出す（`definition` の `SafeDocuments` は使わない。`run` から `definition` の読み込みの部品に依存しないため）。
+- run.json は字下げつき（人が読める形）で書く1つの JSON。u4 の `InputText.readUtf8`（ファイル全体 10 MB の上限）で読み、上と同じ字句の読み方（`IntermediateRecordReader`。ただし run.json では maxDocumentLength を 10 MB にし、行の上限は当てない）で決まった項目を取り出す（`definition` の `SafeDocuments` は使わない。`run` から `definition` の読み込みの部品に依存しないため）。
 - 行ごとのパーサーの細部：行のバイト列を、まず UTF-8 として厳密に（`CodingErrorAction.REPORT`）文字列にしてから `JsonFactory.createParser(String)` に渡す（Jackson の文字コードの自動判別に頼らない。UTF-16・UTF-32 は読めないので入力の誤り）。`StreamReadFeature.STRICT_DUPLICATE_DETECTION` を有効にし、同じキーの重複は入力の誤り。ルートの値（1つの JSON オブジェクト）を閉じた後に字句が残れば入力の誤り。空の行は読み飛ばす。
 - 中間データの中のパスは、データとして持つだけで、ファイルを開くのに使わない。report が開くのは `--run-dir` の下の固定の名前のファイルだけ（`runDir.resolve(固定の名前)` で、値から作らない）。
 
