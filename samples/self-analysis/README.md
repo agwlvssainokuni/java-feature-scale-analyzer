@@ -3,9 +3,9 @@
 Feature Scale Analyzer（fsa）0.1.1 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 927 件）を計測した結果です。
 ツールの出力（`report.md`・`result/`・`intermediate/`）を、手を加えずに（下の「絶対パスの置き換え」を除く）`output/` に入れています。
 
-- 要約のレポート：[`output/20261129T072919Z-33e18138/report.md`](output/20261129T072919Z-33e18138/report.md)
-- 機能別・枠別の値：`output/20261129T072919Z-33e18138/result/`（jsonl・json・csv）
-- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T072919Z-33e18138/intermediate/`
+- 要約のレポート：[`output/20261129T081210Z-9ba47b4e/report.md`](output/20261129T081210Z-9ba47b4e/report.md)
+- 機能別・枠別の値：`output/20261129T081210Z-9ba47b4e/result/`（jsonl・json・csv）
+- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T081210Z-9ba47b4e/intermediate/`
 
 ## 何を計測したか
 
@@ -21,6 +21,11 @@ Feature Scale Analyzer（fsa）0.1.1 で、このリポジトリ自身のソー�
   - `ANALYZE`：`cherry.fsa.cli.AnalyzeCommand#call()`（プロジェクトを解析し、機能別のコード規模を出力する）
   - `REPORT`：`cherry.fsa.cli.ReportCommand#call()`（保存済みの中間データから、按分と出力をやり直す）
   - `SUGGEST_ENTRYPOINTS`：`cherry.fsa.cli.SuggestEntrypointsCommand#call()`（エントリポイントの候補を拾い、ひな形を出力する）
+- 各機能の起点には、`call()` に加えて、Spring がそのコマンドを組み立てるときに呼ぶ `cherry.fsa.app.FsaConfiguration` の `@Bean` のメソッド（コマンドそのものと、コマンドに注入する部品）も入れています。
+  - コマンドは組み立て済みの部品を受け取って使うだけなので、`call()` からたどるだけでは、部品のコンストラクタ（例：`JarInspector#<init>()`、`SymbolSolverCallGraphBuilder#<init>(...)`）に届かず、未到達（UNREACHED）に入るためです。
+  - 例：`ANALYZE` には `analyzeCommand`・`callGraphBuilder`・`structureAnalyzer` など 13 の `@Bean` のメソッド、`REPORT` には `reportCommand` など 8、`SUGGEST_ENTRYPOINTS` には `suggestEntrypointsCommand` など 6 を入れました。複数のコマンドが使う部品（`runStore`・`messages` など）は、使うすべての機能に入れています（按分の方式で分けられます）。
+  - `FsaConfiguration` 自身は `cherry.fsa.app` にあるので、その行は基盤・共通枠に数えたままです（起点にしても、基盤の規則に当てはまった行は機能へは按分しません）。
+  - 組み立てのメソッドを起点に入れる前（`call()` だけ）は、未到達が 1,859.05 行（12.6%）でした。入れた後は 1,630.44 行（11.1%）です。
 - 基盤・共通枠は、どのコマンドも使い、特定の機能のものとは言えない次の 3 つのパッケージです。
   - `app-bootstrap`：`cherry.fsa.app`（起動の部品）
   - `core-model`：`cherry.fsa.core`（共通の型）
@@ -81,14 +86,14 @@ java -jar build\libs\feature-scale-analyzer-0.1.1.jar analyze --config samples\s
 
 0.1.0 では、呼び出しグラフを作るときに構文木に型の解決の仕組み（SymbolResolver）が付いておらず、record の読み出し・compact constructor・ラムダや stream を引数にする呼び出し・入れ子の型の中の呼び出しの多くが `Symbol resolution not configured` で失敗して RESOLVER_ERROR になり、呼び出しの辺が欠けて到達が途中で切れていました。0.1.1 で直しました。
 
-| 項目 | 直す前（0.1.0、実行ID 20261129T063122Z-dac2ab4c） | 直した後（0.1.1、実行ID 20261129T072919Z-33e18138） |
+| 項目 | 直す前（0.1.0、実行ID 20261129T063122Z-dac2ab4c） | 直した後（0.1.1、実行ID 20261129T081210Z-9ba47b4e） |
 |---|---:|---:|
 | 全体総量（code） | 14,688 | 14,748 |
-| ANALYZE（code） | 589.60 | 6,009.64 |
-| REPORT（code） | 2,463.00 | 3,186.62 |
-| SUGGEST_ENTRYPOINTS（code） | 1,148.43 | 2,352.68 |
+| ANALYZE（code） | 589.60 | 6,120.51 |
+| REPORT（code） | 2,463.00 | 3,234.04 |
+| SUGGEST_ENTRYPOINTS（code） | 1,148.43 | 2,423.01 |
 | 基盤・共通枠（code） | 1,340.00 | 1,340.00 |
-| 未到達 UNREACHED（code） | 9,146.98（62.3%） | 1,859.05（12.6%） |
+| 未到達 UNREACHED（code） | 9,146.98（62.3%） | 1,630.44（11.1%） |
 | 呼び出し箇所 | — | 2,339 |
 | 未解決の呼び出し | 2,896 | 91 |
 | うち RESOLVER_ERROR | 2,261 | 36 |
@@ -97,13 +102,14 @@ java -jar build\libs\feature-scale-analyzer-0.1.1.jar analyze --config samples\s
 | うち AMBIGUOUS | 86 | 15 |
 | うち NO_IMPLEMENTATION | 3 | 4 |
 
+- 直した後の列は、組み立てのメソッド（`FsaConfiguration` の `@Bean`）も起点に入れた定義での値です。直す前の列は `call()` だけを起点にした定義での値なので、機能別の値と未到達には、定義の違いの分（未到達で約 229 行）も含まれます。型の解決の修正だけの効果は、同じ定義（`call()` だけ）で 9,146.98 行（62.3%）→ 1,859.05 行（12.6%）でした。
 - 全体総量が 60 行増えたのは、この修正（型の解決の修正と、RESOLVER_ERROR の原因の例外を診断に出す直し）でツールのソースが増えたためです（計測の決まりは変えていません）。
 - ANALYZE は解析の全体（①規模計測・②到達解析・③按分と出力）を通り、REPORT は③だけなので、正しく到達すれば ANALYZE のほうが大きくなります。直す前は逆（ANALYZE 589.60 ＜ REPORT 2,463.00）でしたが、直した後は ANALYZE のほうが大きくなりました。
 - 直した後の `--verbose` のログに `Symbol resolution not configured` は出ません（RESOLVER_ERROR のうち、この例外によるものは 0 件）。
 
 ### 直した後も残る未解決の呼び出し（91 件）
 
-すべては `output/20261129T072919Z-33e18138/intermediate/unresolved.jsonl` にあります。ファイルは `src/main/java/cherry/fsa/` からの相対です。
+すべては `output/20261129T081210Z-9ba47b4e/intermediate/unresolved.jsonl` にあります。ファイルは `src/main/java/cherry/fsa/` からの相対です。
 
 | 理由 | 件数 | 主な原因 | 見本（ファイル：行　式） |
 |---|---:|---|---|
@@ -132,7 +138,7 @@ java -jar build\libs\feature-scale-analyzer-0.1.1.jar analyze --config samples\s
 
 | ファイル | 置き換えた値 |
 |---|---|
-| `output/20261129T072919Z-33e18138/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
-| `output/20261129T072919Z-33e18138/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
+| `output/20261129T081210Z-9ba47b4e/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
+| `output/20261129T081210Z-9ba47b4e/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
 
 ほかの出力のファイルには絶対パスはなく（パスはすべて対象のルートからの相対）、計測の値は置き換えの影響を受けません。実行ID（`runId`）と開始の日時（`startedAt`）は、実行の記録としてそのまま残しています。

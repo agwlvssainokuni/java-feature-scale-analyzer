@@ -1,16 +1,49 @@
 # Feature Scale Analyzer 自身を計測するときのエントリポイント定義（サンプル）
 # suggest-entrypoints のひな形（FsaRunner#run だけが拾われた）から、3 つのコマンドを機能として書き直したもの。
+#
+# 各機能の起点は、コマンドの call() に加えて、Spring がそのコマンドを組み立てるときに呼ぶ
+# FsaConfiguration の @Bean のメソッド（コマンドそのものと、コマンドに注入する部品）。
+# コマンドは組み立て済みの部品を受け取って使うだけなので、call() からたどるだけでは
+# 部品のコンストラクタ（例：JarInspector#<init>()）に届かず、UNREACHED に入るため。
+# 引数を省いたメソッドは、同じ名前のすべてのオーバーロードを指す。
 schemaVersion: "1.0"
 features:
   - featureId: ANALYZE
     description: "fsa analyze（プロジェクトを解析し、機能別のコード規模を出力する）"
     entrypoints:
       - method: "cherry.fsa.cli.AnalyzeCommand#call()"
+      - method: "cherry.fsa.app.FsaConfiguration#analyzeCommand"
+      - method: "cherry.fsa.app.FsaConfiguration#definitionLoader"
+      - method: "cherry.fsa.app.FsaConfiguration#projectScanner"
+      - method: "cherry.fsa.app.FsaConfiguration#runStore"
+      - method: "cherry.fsa.app.FsaConfiguration#clock"
+      - method: "cherry.fsa.app.FsaConfiguration#lineClassifier"
+      - method: "cherry.fsa.app.FsaConfiguration#structureAnalyzer"
+      - method: "cherry.fsa.app.FsaConfiguration#callGraphBuilder"
+      - method: "cherry.fsa.app.FsaConfiguration#reachabilityAnalyzer"
+      - method: "cherry.fsa.app.FsaConfiguration#allocationEngine"
+      - method: "cherry.fsa.app.FsaConfiguration#reportWriter"
+      - method: "cherry.fsa.app.FsaConfiguration#messages"
+      - method: "cherry.fsa.app.FsaConfiguration#verboseLogging"
   - featureId: REPORT
     description: "fsa report（保存済みの中間データから、按分と出力をやり直す）"
     entrypoints:
       - method: "cherry.fsa.cli.ReportCommand#call()"
+      - method: "cherry.fsa.app.FsaConfiguration#reportCommand"
+      - method: "cherry.fsa.app.FsaConfiguration#definitionLoader"
+      - method: "cherry.fsa.app.FsaConfiguration#runStore"
+      - method: "cherry.fsa.app.FsaConfiguration#clock"
+      - method: "cherry.fsa.app.FsaConfiguration#allocationEngine"
+      - method: "cherry.fsa.app.FsaConfiguration#reportWriter"
+      - method: "cherry.fsa.app.FsaConfiguration#messages"
+      - method: "cherry.fsa.app.FsaConfiguration#verboseLogging"
   - featureId: SUGGEST_ENTRYPOINTS
     description: "fsa suggest-entrypoints（エントリポイントの候補を拾い、ひな形を出力する）"
     entrypoints:
       - method: "cherry.fsa.cli.SuggestEntrypointsCommand#call()"
+      - method: "cherry.fsa.app.FsaConfiguration#suggestEntrypointsCommand"
+      - method: "cherry.fsa.app.FsaConfiguration#projectScanner"
+      - method: "cherry.fsa.app.FsaConfiguration#lineClassifier"
+      - method: "cherry.fsa.app.FsaConfiguration#structureAnalyzer"
+      - method: "cherry.fsa.app.FsaConfiguration#entrypointSuggester"
+      - method: "cherry.fsa.app.FsaConfiguration#messages"

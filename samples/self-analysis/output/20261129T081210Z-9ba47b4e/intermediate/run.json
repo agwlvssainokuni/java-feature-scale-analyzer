@@ -1,9 +1,9 @@
 {
   "schemaVersion" : "1.0",
-  "runId" : "20261129T072919Z-33e18138",
+  "runId" : "20261129T081210Z-9ba47b4e",
   "rulesetVersion" : "1.0",
   "toolVersion" : "0.1.1",
-  "startedAt" : "2026-11-29T07:29:19Z",
+  "startedAt" : "2026-11-29T08:12:10Z",
   "sourceRunId" : null,
   "settings" : {
     "command" : "analyze",
@@ -83,5 +83,5 @@
       "rulesetVersion" : "default"
     }
   },
-  "entrypointDefinitionDigest" : "sha256:2bd94dfabc621a5ada8b60acf93b3541310f329206c96d8b125effac10d57af4"
+  "entrypointDefinitionDigest" : "sha256:703b08d648b191db484fdceb9d936694be60105627b75960efb9e93ab175578c"
 }
