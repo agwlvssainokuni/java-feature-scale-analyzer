@@ -12,9 +12,10 @@
 | `cherry.fsa.callgraph` | `CallEdgeContributor` | 公開 | 差し込み口（C3） |
 | `cherry.fsa.callgraph` | `TypeResolution` | 非公開 | `CombinedTypeSolver` の組み立て（security-design 1） |
 | `cherry.fsa.callgraph` | `SourceTypeSolver` | 非公開 | u2 の構文木から型を引く |
-| `cherry.fsa.callgraph` | `JdkModuleTypeSolver` | 非公開 | JDK のシステムのモジュールだけに絞る |
-| `cherry.fsa.callgraph` | `JarInspector` | 非公開 | 依存 JAR の事前の確かめ（security-design 2） |
-| `cherry.fsa.callgraph` | `ResolutionCache` | 非公開 | 解決の結果と子の型の実装の一覧を貯める |
+| `cherry.fsa.callgraph` | `JdkModulePredicate` | 非公開 | `ReflectionTypeSolver` に渡す述語。JDK のシステムのモジュールだけを通す |
+| `cherry.fsa.callgraph` | `SafeJarTypeSolver` | 非公開 | `JarTypeSolver` を包み、例外を「見つからない」に変える（security-design 1 の 3） |
+| `cherry.fsa.callgraph` | `JarInspector` | 非公開 | 依存 JAR の事前の確かめ（`JarFile` で、実際に読む見方と同じに数える。security-design 2） |
+| `cherry.fsa.callgraph` | `ResolutionCache` | 非公開 | メソッドの宣言 → 子の型の実装の一覧、型 → 子の型の一覧だけを貯める（型の名前の結果は `CombinedTypeSolver` の表に任せる） |
 | `cherry.fsa.callgraph` | `TypeHierarchy` | 非公開 | 子の型の一覧、型引数の当てはめ、上書きの判定、受け継いだ実装（BR4.1） |
 | `cherry.fsa.callgraph` | `CallSiteCollector` | 非公開 | 再帰を使わない走査で呼び出しの式を集め、呼び出し元を決める（BR3） |
 | `cherry.fsa.callgraph` | `SyntheticMethods` | 非公開 | 合成の `<init>()`・`<clinit>()`（BR3.4） |
@@ -40,7 +41,7 @@ flowchart LR
 
 ## ArchUnit で足す規則
 
-- `URLClassLoader`・`ClassLoaderTypeSolver`・`com.google.common.net`・`com.google.common.io.Resources` を使わない（security-design 1）。
+- `URLClassLoader`・`ClassLoaderTypeSolver`・`JavaSymbolSolver.inject`・`com.google.common.net`・`com.google.common.io.Resources` を使わない。`cherry.fsa.callgraph` の中で `Class.forName` と `ClassLoader.loadClass` を使わない（security-design 1）。
 - `com.github.javaparser.symbolsolver` を使うのは `cherry.fsa.callgraph` だけ。
 
 ## 外の依存
@@ -54,4 +55,4 @@ flowchart LR
 ## スレッドと資源
 
 - グラフ作りは u2 の専用スレッド1本の上で行う（並列にしない。結果の順を決まったものにするため）。到達は主のスレッド。
-- `JarTypeSolver` が開いた JAR は、グラフ作りが終わったら閉じる（`TypeResolution` を try-with-resources で使う）。
+- `JarTypeSolver` には閉じる手段がないため、javassist の `ClassPool.cacheOpenedJarFile` を false にして、クラスファイルを読むたびに JAR を開いて閉じる（security-design 1 の 4）。グラフ作りが終わったら `JavaParserFacade.clearInstances()` で静的な表を手放す（security-design 1 の 5）。

@@ -7,19 +7,24 @@
 `cherry.fsa.callgraph.TypeResolution` が、1回の実行に1つだけ `CombinedTypeSolver` を作ります。入れる順は次のとおりです。
 
 1. **ソースの型**：u2 の `ParsedSources` が持つ構文木から型を引く自前の `TypeSolver`（`SourceTypeSolver`）。JavaParser の `JavaParserTypeSolver` はディレクトリを読み直すので使わない（構文木を作り直さない。NFR1.3）。同じ FQCN が複数あるときは BR1.3 のとおり。
-2. **JDK の型**：`ReflectionTypeSolver(true)` を包む `JdkModuleTypeSolver`。見つけたクラスの `Class.getModule()` が名前付きで、起動時の層（`ModuleLayer.boot()`）にあり、名前が `java.` か `jdk.` で始まるときだけ返す。それ以外（ツール自身のクラスパスの `javax.*`・Spring・Jackson など）は「見つからない」とする（NFR5.4）。
-3. **依存 JAR の型**：`JarInspector`（2）が通した JAR ごとに `JarTypeSolver` を1つ。JAR はクラスファイルのバイト列として javassist で読むだけで、クラスローダーには読み込まない（NFR5.3）。マニフェストの Class-Path は辿らない（`JarTypeSolver` は辿らないことを、Class-Path を持つ JAR のテストで確かめる。NFR5.5）。
+2. **JDK の型**：`ReflectionTypeSolver(Predicate<String>)` に、自前の述語 `JdkModulePredicate` を渡す。述語は、型の名前のパッケージを持つモジュールを `ModuleLayer.boot().modules()` から探し（`Module.getPackages()`。クラスは読み込まない）、名前が `java.` か `jdk.` で始まるモジュールのときだけ通す。ツール自身のクラスパスの `javax.*`（無名のモジュール）・Spring・Jackson などは通らない（NFR5.4）。述語を渡す形なので、`ReflectionTypeSolver` の親（`getRoot()`）と `tryToSolveTypeInModule` も同じ絞り込みを通る（包みのクラスを作らない）。
+3. **依存 JAR の型**：`JarInspector`（2）が通した JAR ごとに `JarTypeSolver` を1つ作り、`SafeJarTypeSolver` で包む。JAR はクラスファイルのバイト列として javassist で読むだけで、クラスローダーには読み込まない（NFR5.3）。マニフェストの Class-Path は辿らない（`JarTypeSolver` は辿らないことを、Class-Path を持つ JAR のテストで確かめる。NFR5.5）。
+   - `SafeJarTypeSolver` は、内側の `JarTypeSolver` が投げた実行時の例外（壊れたクラスファイル、読めなくなった JAR など）を「見つからない」（`SymbolReference.unsolved()`）に変え、その JAR とクラスの名前を1回だけ CLASSPATH_ENTRY_SKIPPED の警告（理由つき）に記録する。これで `CombinedTypeSolver`（既定の例外の扱いは投げ直す）が後ろの JAR を探し続け、「見つからない」を自分の表（`InMemoryCache`）に貯める（二度試さない。NFR1.3）。
+4. **JAR を開いたままにしない**：javassist の `ClassPool.cacheOpenedJarFile`（static、既定は true で、JDK が開いた JAR を共有の表に持ち続ける）を、`TypeResolution` を初めて作るときに1回だけ false にする。クラスファイルを読むたびに JAR を開いて閉じるので、開いたままのファイルの数は JAR の本数によらず抑えられる（macOS の既定の上限 256 に触れない）。この設定は処理全体に効くが、ツールの中で javassist を使うのは型の解決だけなので影響はない（理由をコードのコメントに書く）。`JarTypeSolver` には閉じる手段がないため、閉じる処理はこの設定に任せる。
+5. **解決の呼び出し方**：`JavaParserFacade.get(combinedTypeSolver)` を直接使う。u2 の構文木に `JavaSymbolSolver.inject` はしない（共有の構文木に `setData` しない。u2 の読み取り専用の前提を守る）。グラフ作りが終わったら `JavaParserFacade.clearInstances()` を呼び、型の解決の部品ごとの静的な表を手放す（同じ JVM で2回目の解析をするテストでも結果が混ざらない）。
 
-使わないもの（ArchUnit で禁じる）：`ClassLoaderTypeSolver`、`java.net.URLClassLoader`、`Class.forName` に利用者の JAR を渡すこと、`com.google.common.net`、`com.google.common.io.Resources`。u1 の `java.net` の禁止はそのまま。
+使わないもの（ArchUnit で禁じる）：`ClassLoaderTypeSolver`、`java.net.URLClassLoader`、`cherry.fsa.callgraph` の中での `Class.forName` と `ClassLoader.loadClass`、`JavaSymbolSolver.inject`、`com.google.common.net`、`com.google.common.io.Resources`。u1 の `java.net` の禁止はそのまま。
 
 ## 2. 依存 JAR の事前の確かめ（NFR9.6・NFR9.7）
 
 `cherry.fsa.callgraph.JarInspector.inspect(Path)` が、型の解決の部品に渡す前に JAR を1本ずつ確かめます。
 
-- `ZipInputStream` で項目を順に流し読みし、実際に展開したバイト数を数える（中央ディレクトリの大きさは見ない）。1つの項目が 64 MB、項目の数が 100,000、展開後の合計が 1 GB を超えた時点で読むのをやめ、その JAR を使わない（CLASSPATH_ENTRY_SKIPPED の警告。理由に超えた上限を書く）。
-- zip として読めない・権限がない JAR も同じ警告にして使わない。
+- 実際にクラスを読む `JarTypeSolver`（javassist の `JarClassPath`）と同じ見方で数える：`java.util.jar.JarFile` で中央ディレクトリを開き、(1) 項目の数が 100,000 を超えれば使わない、(2) 各項目を `getInputStream` で読んで実際に展開したバイト数を数え、1つの項目が 64 MB、合計が 1 GB を超えた時点で読むのをやめて使わない（中央ディレクトリに書かれた大きさは信じない）。
+- 中央ディレクトリの複数の項目が同じ展開データを指す重なり型の zip bomb も、(2) で項目ごとに読んだバイト数を合計するので、合計の上限 1 GB で止まる（重なりそのものを見分ける必要はない）。
+- 使わない JAR は CLASSPATH_ENTRY_SKIPPED の警告にする（理由に超えた上限を書く）。zip として読めない・権限がない JAR も同じ。
 - 本数と合計の大きさの上限（1,000 本・4 GB）は、u4 の `ClasspathExpander` が設定を決める段階で確かめ、超えれば入力の誤り（終了コード 1）にする（この Unit で `ClasspathExpander` に足す）。
-- 確かめた後でも、型の解決の途中で javassist が壊れたクラスファイルに出会えば、その型を「見つからない」として扱う（例外は式ごとに捕まえる。4）。
+- 確かめた後でも、型の解決の途中で javassist が壊れたクラスファイルに出会ったときは、1 の 3 の `SafeJarTypeSolver` がその型を「見つからない」にする（式の未解決にはしない。理由は CLASSPATH_ENTRY_SKIPPED の警告に残る）。
+- テスト：重なり型の zip と、中央ディレクトリの大きさを偽装した zip をテストの中で作り、使われないことを確かめる。壊れたクラスを持つ JAR の後ろに、同じ名前の正常なクラスを持つ JAR を置き、後ろの JAR のクラスで解決されることを確かめる。
 
 ## 3. 構文木の走査と型の解決をどのスレッドで行うか（NFR9.8）
 
@@ -33,12 +38,13 @@
 |---|---|
 | 型の解決の部品の `UnsolvedSymbolException`・`UnsupportedOperationException`・`IllegalStateException`・そのほかの `RuntimeException` | 式ごとに捕まえて u1 の自前の解決へ。決まらなければ RESOLVER_ERROR（例外の型の名前を理由の文に入れる） |
 | 部品の中の `StackOverflowError` | その式を RESOLVER_ERROR |
-| JAR の読み込みの失敗 | 2 のとおり CLASSPATH_ENTRY_SKIPPED |
+| JAR の読み込みの失敗（事前の確かめ） | 2 のとおり、その JAR を使わずに CLASSPATH_ENTRY_SKIPPED |
+| 型の解決の途中の、依存 JAR の中の壊れたクラスファイル | 1 の 3 の `SafeJarTypeSolver` が「見つからない」に変える（式の未解決にはしない。CLASSPATH_ENTRY_SKIPPED を1回記録） |
 | `OutOfMemoryError`・不変条件の破れ | 捕まえない（`FsaInternalException`、終了コード 3） |
 
 ## 5. 性能（NFR1.1〜NFR1.3、BR10.1）
 
-- **貯める表**：`ResolutionCache` が、型の名前 → 解決の結果（失敗も「失敗」として貯める）、メソッドの宣言 → 子の型の実装の一覧、を持つ。同じ式は1回だけ解決する。
+- **貯める表**：型の名前の解決の結果（失敗を含む）は、`CombinedTypeSolver` が持つ表（`InMemoryCache`）にそのまま任せ、自前では持たない。`ResolutionCache` が持つのは、メソッドの宣言 → 子の型の実装の一覧（BR4.1）と、型 → 子の型の一覧だけ。各呼び出しの式は、走査で1回だけ解決する（同じ式を二度解決しない）。NFR1.3 の単体のテストは、同じメソッドの宣言に対する上書きの一覧を求める回数と、同じ型の名前で内側の解決の部品が呼ばれる回数（数える包みをテストで差し込む）を数える。
 - **JAR のクラス**：javassist の `ClassPool` は、解決に要ったクラスだけを読み込む（前もって全クラスを読まない）。JAR の中のクラス名の一覧だけは最初に作る（`JarTypeSolver` の作り）。
 - **グラフ**：`CallGraph` の作成後、`ReachabilityAnalyzer` は「呼び出し元 → CallSite」と「呼び出し先 → CallSite」の2つの対応表を1回だけ作り、全機能で使い回す。
 - **測り方**：Build and Test で、約10万行の公開 OSS に対して `-Xmx4g` で `analyze` を動かし、グラフ作り 6 分・到達 1 分・全体 10 分の目安と比べる。超えたら、型の解決の結果の貯め方と、ソースの型の引き方を見直す。
