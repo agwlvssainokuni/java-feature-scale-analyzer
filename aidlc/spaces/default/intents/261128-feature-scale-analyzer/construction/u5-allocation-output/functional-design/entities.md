@@ -16,7 +16,7 @@ entities:
       - { name: signature, type: MethodSignature, required: false, note: "メソッドの行のとき。メソッド外・未帰属・解析不可のファイルのときは空" }
       - { name: relativePath, type: string, required: true }
       - { name: lineScope, type: "enum[IN_METHOD, OUTSIDE_METHOD, UNATTRIBUTED, WHOLE_FILE]", required: true, note: "追加。どの行の分か" }
-      - { name: shareKind, type: ShareKind, required: true, note: "DIRECT・ALLOCATED・IMPLICIT（BR5.1）。枠への行は ALLOCATED ではなく、枠の名前で分かるので DIRECT とする" }
+      - { name: shareKind, type: ShareKind, required: false, note: "機能への行だけ DIRECT・ALLOCATED・IMPLICIT（BR5.1）。枠への行は null（u1 の不変条件：target が機能のときだけ shareKind を持つ。変えない）" }
       - { name: matchedRuleId, type: string, required: false, note: "PLATFORM のとき、当てはまった規則の id（BR1）" }
       - { name: counts, type: FractionalCounts, required: true }
   - name: FeatureTotals              # 持ち主：AllocationEngine
@@ -39,7 +39,7 @@ entities:
       - { name: status, type: "enum[OK, NG]", required: true }
       - { name: diff, type: FractionalCounts, required: true }
       - { name: sumOfTargets, type: "map<target, FractionalCounts>", required: true, note: "追加（BR4.1）" }
-      - { name: displayRoundingNotes, type: "list<string>", required: true, note: "追加（BR4.2）" }
+      - { name: displayRoundingNotes, type: "list<{lineClass: enum[CODE, COMMENT, BLANK], displayedSum: decimal, total: int, diff: decimal}>", required: true, note: "追加（BR4.2）。言語によらない値で持ち、md の文は Messages で作る（json には値だけを書く）" }
   - name: Run                        # 持ち主：RunStore
     changes: 項目を追加
     attributes:

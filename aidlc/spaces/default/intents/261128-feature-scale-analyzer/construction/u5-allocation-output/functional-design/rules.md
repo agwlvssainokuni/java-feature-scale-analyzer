@@ -29,6 +29,7 @@ rules:
     logic: >
       解析できなかったファイル（UNPARSED）でも、ファイル単位で当てはまれば PLATFORM にする（基盤の指定を優先し、解析不可のファイルの一覧には残す）。
       FILE の規則がメソッドの規則より後に書かれていても、ファイル単位の当てはまりを先に見る（ファイルのすべての行が1つの規則に結びつく）。
+      matchedRuleId の決め方：まず FILE / GLOB の規則だけを定義に書いた順に見て、最初に当てはまった規則をファイル全体の matchedRuleId にする。どれも当てはまらなければ、メソッドごとに CLASS・METHOD の規則を定義に書いた順に見て、最初に当てはまった規則にする（BR1.1）。u4 の「書いた順で最初の1つ」を、粒度の大きい FILE を先にする形で細かくしたもの。
     violation: なし
     source: FR4.1、FR4.4
 
@@ -97,7 +98,8 @@ rules:
     trigger: 出力するとき
     logic: >
       四捨五入は HALF_UP（0.005 は 0.01）。表示上の合計は、表示の値（丸めた値）を足したもの。全体総量は整数なのでそのまま。
-      差がある行の種類ごとに displayRoundingNotes に「表示上の合計 X、全体総量 Y、差 Z（丸めのため。正確な値では一致）」を記録し、md にも書く（u1 の BR9.3）。
+      差がある行の種類ごとに displayRoundingNotes に値（行の種類・表示上の合計・全体総量・差）を記録する（言語によらない値。json・jsonl にはこの値を書く）。
+      md には Messages の文（「表示上の合計 X、全体総量 Y、差 Z（丸めのため。正確な値では一致）」と英語の文）で、--lang の言語で書く。
     violation: なし
     source: FR4.6
   - id: BR4.3
@@ -133,7 +135,11 @@ rules:
       --run-dir の intermediate/run.json の schemaVersion の大きい方の番号が違えば読まない（FsaSchemaMismatchException、終了コード 1）。
       AllocationInput の組み立ては E5 の reading のとおり（基盤コード定義は --platform があればそれ、なければ platform-rules.jsonl）。ソースは読まない。
       新しい実行 ID で、--output-dir（既定は元の実行と同じ出力先）の下に新しい実行のディレクトリを作る。sourceRunId に元の実行 ID を記録し、算出方法の節に書く。
-      中間データの files・methods・callsites・unresolved・reach・types・features・diagnostics は、新しい実行のディレクトリに写す（その実行だけで読める・report を重ねられるように）。
+      新しい実行のディレクトリには、その実行だけで読め、report を重ねられるように、中間データの一式を書く：
+      files・types・methods・callsites・unresolved・reach・features の jsonl は元のレコードを写し、runId だけを新しい実行 ID に書き換える（rulesetVersion は、①②を計算したときの値なので元のまま）。
+      platform-rules.jsonl は、この実行で使った基盤コード定義（--platform を渡せばそのファイルを読んだもの、渡さなければ元の platform-rules.jsonl）を新しい runId で書く。
+      diagnostics.jsonl は、①②の段階の診断だけを写し（③の段階の種類 EQUAL_SPLIT_FALLBACK・MESSAGE_FALLBACK を除く）、runId を書き換え、この実行の③の段階の診断を足す。
+      run.json は新しく書く（新しい runId・この実行の rulesetVersion と settings・sourceRunId・元の entrypointDefinitionDigest を引き継ぐ）。
     violation: 入力の誤り（schemaVersion・読めない中間データ）
     source: FR4.9、E5
   - id: BR6.2
@@ -142,7 +148,9 @@ rules:
     applies_to: Cli（report）
     trigger: --entrypoints を渡したとき
     logic: >
-      渡した定義を u4 で読み、正規化した内容（機能 ID の順の featureId・description・entrypoints の正規形）の SHA-256 を、run.json の entrypointDefinitionDigest と比べる。
+      渡した定義を u4 で読み、正規化した内容の SHA-256 を、run.json の entrypointDefinitionDigest と比べる。
+      正規化：機能を featureId の辞書順に並べ、各機能を {"featureId", "description"（ないときは空の文字列）, "entrypoints"（各 method を正規形の文字列にし、辞書順に並べて重複を除いた並び）} にした JSON の配列を、キーを辞書順に・空白なしで書いた UTF-8 のバイト列（Jackson の ORDER_MAP_ENTRIES_BY_KEYS と SORT_PROPERTIES_ALPHABETICALLY）。analyze の BR7.2 も同じ作り方で digest を書く。
+      定義の書き方（YAML か JSON か、字下げ、機能と起点の順、コメント）が違っても、中身が同じなら同じ digest になる。
       違えば「エントリポイント定義が解析したときと違います。analyze を実行し直してください」と示す（出力は作らない）。
     violation: 入力の誤り（終了コード 1）
     source: FR4.9

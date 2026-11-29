@@ -23275,3 +23275,179 @@
 **Context**: construction > u5-allocation-output > functional-design > rules.md
 
 ---
+
+## Review Requested
+**Timestamp**: 2026-11-29T02:17:09Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u5-allocation-output
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:190b3f6b12b1b75e3af595d8843748532446ea930ffe960c61ffc56717839f66
+**Request Id**: review:eae0c527485e87c80f42a8be7d7996d3
+**Review File**: .aidlc-engine/reviews/functional-design/units/u5-allocation-output/5b2acae71d6d086d/1.eae0c527485e87c80f42a8be7d7996d3.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:17:17Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-29T02:17:29Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T02:17:42Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a2f6086e93e1ae726
+**Message**: 続けて
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T02:17:46Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u5-allocation-output)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T02:17:46Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u5-allocation-output)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T02:17:50Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u5-allocation-output)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:18:59Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviews/functional-design/units/u5-allocation-output/5b2acae71d6d086d/1.eae0c527485e87c80f42a8be7d7996d3.review.md
+**Context**: .aidlc-engine > reviews > functional-design > units > u5-allocation-output > 5b2acae71d6d086d > 1.eae0c527485e87c80f42a8be7d7996d3.review.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T02:19:07Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T02:19:07Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: add41f48d77194c46
+**Review File Digest**: .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.0dfd7cc98700c0f966b16799b74435dc.review.md=4dcbd74de5f35181b1d732aeee5a59bde44fe3aab74aa95dfaa4ad3079d91235; .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.2b5ea10ea5e5f9dcc5f7c70783479dd7.review.md=absent; .aidlc-engine/reviews/functional-design/units/u5-allocation-output/5b2acae71d6d086d/1.eae0c527485e87c80f42a8be7d7996d3.review.md=d18d903b33ee03ba47afabdf5accfeaa988e1a0eb60afc2b03ebaaa7bf4d69c3
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-29T02:19:45Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u5-allocation-output
+**Iteration**: 1
+**Verdict**: NOT-READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:190b3f6b12b1b75e3af595d8843748532446ea930ffe960c61ffc56717839f66
+**Artifact Fingerprint**: sha256:190b3f6b12b1b75e3af595d8843748532446ea930ffe960c61ffc56717839f66
+**Request Id**: review:eae0c527485e87c80f42a8be7d7996d3
+**Review Record**: .aidlc-engine/reviews/functional-design/units/u5-allocation-output/5b2acae71d6d086d/1.json
+**Review Record Digest**: sha256:7ad09246dd6df3cd7b92fbdcf361faf27f6979c735fba9cadbed11031f0ca7a5
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:19:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/entities.md
+**Context**: construction > u5-allocation-output > functional-design > entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:19:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/entities.md
+**Context**: construction > u5-allocation-output > functional-design > entities.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:19:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Context**: construction > u5-allocation-output > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:19:47Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Context**: construction > u5-allocation-output > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:19:47Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Context**: construction > u5-allocation-output > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:19:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Context**: construction > u5-allocation-output > functional-design > rules.md
+
+---
