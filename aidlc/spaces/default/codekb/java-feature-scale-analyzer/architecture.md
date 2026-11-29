@@ -66,16 +66,18 @@ flowchart LR
 
 - **ネットワークなし・解析対象を動かさない**：Web の種類を「なし」に固定。ArchUnit でネットワークの API、`URLClassLoader`、`ClassLoaderTypeSolver`、`JavaSymbolSolver.inject`、Guava の `com.google.common.net..` と `com.google.common.io.Resources` の参照を禁じる。
 - **型の解決の順番**：ソース（`SourceTypeSolver`）→ 実行中の JDK のシステムのモジュール（`JdkModulePredicate`）→ 依存 JAR（`SafeJarTypeSolver`、javassist でバイト列を読むだけ）。決まらなければ自前の `FallbackResolver`。
-- **構文木は 1 回だけ作り、型の解決の部品を差し込まない**：CompilationUnit を作るのは `JavaParserStructureAnalyzer` の 1 か所だけ（`ParserConfiguration` は言語の水準 JAVA_25 だけを設定し、SymbolResolver を持たない）。`callgraph.TypeResolution` は `JavaParserFacade.get(root)` を直接使い、構文木に `JavaSymbolSolver` を入れない。この判断が、record などで型の解決が失敗する不具合の原因です（`code-quality-assessment.md` の「既知の不具合」）。
+- **構文木は 1 回だけ作り、型の解決の部品はグラフ作りのあいだだけ付ける**：CompilationUnit を作るのは `JavaParserStructureAnalyzer` の 1 か所だけ（`ParserConfiguration` は言語の水準 JAVA_25 だけを設定し、SymbolResolver を持たない）。0.1.1（intent symbol-resolver-fix）から、`callgraph.TypeResolution` が組み立てから `close()` までのあいだだけ、すべての構文木に同じ根の部品を使う `JavaSymbolSolver` を `Node.SYMBOL_RESOLVER_KEY` の data として付け、`close()` で外す。式の解決そのものは今も `JavaParserFacade.get(root)` を直接使う。以前の「差し込まない」判断が record などの解決の失敗の原因だった（`code-quality-assessment.md` の「修正済み」の節）。
+- **record の正準コンストラクタの表し方**：構造の解析は compact constructor を `X#<init>(成分の型)`（種類 `COMPACT_CONSTRUCTOR`）として記録し、書かれていなければ `callgraph.SyntheticMethods` が同じ形の合成のコンストラクタを置く。JavaParser の解決の部品は compact constructor を持たず `CanonicalRecordConstructor` を返すため、両者の対応づけが要るが、`new` の経路にはそれがない（`code-quality-assessment.md` の「既知の不具合」。intent record-ctor-edges）。
 - **正確な計算**：按分は `core.Fraction`（BigInteger の分数）で行い、丸めは表示だけ。
 - **信頼できない入力**：入力のファイルは `core.InputText`（上限つき）だけから読む（ArchUnit で強制）。構文解析・構文木の走査・型の解決は、スタック 64 MB の専用のスレッド（`ParserThread`）で行う。
 - **同梱物の管理**：同梱する依存は許可した一覧に限り、lockfile で版を固定し、NOTICE を一覧と解決した依存から生成してリポジトリの NOTICE とバイト列で比べる（`dependencies.md`）。
 
 ### Improvement Opportunities
 
-- 構文木に SymbolResolver がないことで失敗する解決の経路を塞ぐ（直し方の候補は `code-quality-assessment.md`）。設計の判断「構文木に型の解決の部品を差し込まない」とそれを守る ArchUnit の規則の見直しを伴う。
+- compact constructor を持つ record の `new` を、`CanonicalRecordConstructor` から compact constructor へ対応づける。あわせて、ソースの型のコンストラクタが黙って「外部の呼び出し」に数えられないようにする（直し方の候補は `code-quality-assessment.md`）。
+- （済み・0.1.1）構文木に SymbolResolver がないことで失敗する解決の経路を塞いだ。
 - 依存のロックを runtimeClasspath 以外（テスト・ビルドの道具）へ広げるかを決める。
-- 大きなクラス（`SymbolSolverCallGraphBuilder` 1079 行）の分割。
+- 大きなクラス（`SymbolSolverCallGraphBuilder` 1,109 行）の分割。
 - （済み）推移的に同梱される guava の版は、intent guava-cve-fix で Version Catalog と constraints で明示して管理するようにした。
 
 ## Interaction Diagrams
@@ -125,17 +127,21 @@ sequenceDiagram
     ST->>ST: new JavaParser(ParserConfiguration JAVA_25)。SymbolResolver なし
     ST->>PS: CompilationUnit を渡す
     B->>TR: create（CombinedTypeSolver：ソース → JDK → 依存 JAR）
+    TR->>PS: すべての構文木に JavaSymbolSolver を付ける（0.1.1）
     B->>F: solve(式)
-    alt 解決できた
-        F-->>B: 宣言（ソースなら辺、JDK・依存 JAR なら外部の呼び出しとして数える）
-    else 例外（UnsolvedSymbolException 以外は RESOLVER_ERROR の候補）
-        F-->>B: 例外
+    alt 解決できて toAst がソースの宣言
+        F-->>B: 宣言 → ParsedSources のシグネチャで辺
+    else 解決できて toAst が空（CanonicalRecordConstructor など）
+        F-->>B: 宣言 → 合成のコンストラクタがあれば辺、なければ外部の呼び出しとして数えるだけ
+    else 未解決（this(...) が record の中にあるときなど）か例外
+        F-->>B: 未解決または例外
         B->>FB: 自前の解決（引数の型は F に聞く）
         FB-->>B: 呼び出し先、または未解決の理由
     end
+    B->>TR: close（構文木から外す）
 ```
 
-テキストの代わり：構造の解析が SymbolResolver のない構成で構文木を作り、`ParsedSources` で渡す。グラフ作りは `TypeResolution` が組み立てた `CombinedTypeSolver` の `JavaParserFacade` で各式を解決する。例外になると自前の解決へ進み、それでも決まらなければ未解決の理由を付ける。部品の中で構文木の `resolve()` を呼ぶ経路（record の読み出しなど）は、構文木に SymbolResolver がないため `IllegalStateException` になり、自前の解決でも JDK の呼び出しは決められないので `RESOLVER_ERROR` になる。
+テキストの代わり：構造の解析が SymbolResolver のない構成で構文木を作り、`ParsedSources` で渡す。グラフ作りは `TypeResolution` が `CombinedTypeSolver` を組み立て、そのあいだだけ構文木に同じ根の `JavaSymbolSolver` を付ける。各式を `JavaParserFacade` で解決し、宣言がソースの節を持てばそのシグネチャへの辺にする。節を持たない宣言は、合成のコンストラクタがあればその辺に、なければ外部の呼び出しとして数えるだけになる。compact constructor を持つ record の `new` はこの最後の形に落ちて消える（`code-quality-assessment.md` の「既知の不具合」）。未解決か例外なら自前の解決へ進み、それでも決まらなければ未解決の理由を付ける。最後に `close` で構文木から外す。
 
 ### 配布物を作るときの同梱物の確かめ（ビルド）
 

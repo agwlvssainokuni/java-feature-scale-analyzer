@@ -22,5 +22,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "d1115c84"
+  },
+  {
+    "uuid": "01a22667-0889-7733-b26b-7948407b619c",
+    "slug": "record-ctor-edges",
+    "dirName": "261129-record-ctor-edges",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "2f5d6f40"
   }
 ]

@@ -23,10 +23,11 @@
 | Logback ／ SLF4J（starter-logging 経由） | 1.6.6 ／ 2.0.20（BOM） | 標準エラーだけのログ（既定は出さない） |
 | Spring Boot loader | 4.2.0 | 実行可能 JAR の起動の部品（JAR の根） |
 
-### JavaParser symbol-solver の使い方と限界（intent symbol-resolver-fix）
+### JavaParser symbol-solver の使い方と限界（intent symbol-resolver-fix・record-ctor-edges）
 
-- 使い方：`JavaParserFacade.get(CombinedTypeSolver)` を直接呼び、構文木（CompilationUnit）には `JavaSymbolSolver` を入れない（`ParserConfiguration.setSymbolResolver` も `JavaSymbolSolver.inject` も使わない）。
-- 限界：3.28.2 の部品の一部は TypeSolver を受け取らず、構文木の `Node.resolve()`・`Type.resolve()`・`Expression.calculateResolvedType()` を呼びます。これらは CompilationUnit の `SYMBOL_RESOLVER_KEY` を探し、なければ `IllegalStateException: Symbol resolution not configured ...` を投げます。クラスファイルで確かめた経路：record の暗黙の読み出し（`JavaParserRecordDeclaration$ImplicitGetterMethod` の `getReturnType`・`declaringType`）、成分のフィールド（`JavaParserRecordDeclaration$2.getType`）、正準コンストラクタ（`CanonicalRecordConstructor`）、`RecordDeclarationContext`・`ClassOrInterfaceDeclarationContext` の `fieldsExposedToChild`、`MethodCallExprContext` の多相の引数の推論、`TypeExtractor` のラムダ・メソッド参照、`LambdaExprContext.solveSymbolAsValue`、`JavaParserTypeAdapter` の `containerType`・`getDeclaredAnnotations`。つまり record の解決は、構文木に SymbolResolver があることを前提にしています。
+- 使い方：`JavaParserFacade.get(CombinedTypeSolver)` を直接呼ぶ。0.1.1 から、グラフ作りのあいだだけ構文木（CompilationUnit）に同じ根の `JavaSymbolSolver` を `Node.SYMBOL_RESOLVER_KEY` の data として付け、終わったら外す（`ParserConfiguration.setSymbolResolver` と `JavaSymbolSolver.inject` は使わない）。
+- 0.1.0 までの限界（0.1.1 で対処）：3.28.2 の部品の一部は TypeSolver を受け取らず、構文木の `Node.resolve()`・`Type.resolve()`・`Expression.calculateResolvedType()` を呼びます。これらは CompilationUnit の `SYMBOL_RESOLVER_KEY` を探し、なければ `IllegalStateException: Symbol resolution not configured ...` を投げます。クラスファイルで確かめた経路：record の暗黙の読み出し（`JavaParserRecordDeclaration$ImplicitGetterMethod` の `getReturnType`・`declaringType`）、成分のフィールド（`JavaParserRecordDeclaration$2.getType`）、正準コンストラクタ（`CanonicalRecordConstructor`）、`RecordDeclarationContext`・`ClassOrInterfaceDeclarationContext` の `fieldsExposedToChild`、`MethodCallExprContext` の多相の引数の推論、`TypeExtractor` のラムダ・メソッド参照、`LambdaExprContext.solveSymbolAsValue`、`JavaParserTypeAdapter` の `containerType`・`getDeclaredAnnotations`。つまり record の解決は、構文木に SymbolResolver があることを前提にしています。
+- record のコンストラクタの表し方（クラスファイルで確かめた）：`JavaParserRecordDeclaration#getConstructors()` は書かれた `ConstructorDeclaration` だけを集め（compact constructor の `CompactConstructorDeclaration` は含まない）、正準の形のものがなければ `JavaParserRecordDeclaration$CanonicalRecordConstructor` を足す。これは `toAst()` が空で、ソースの compact constructor を指さない。`JavaParserFacade#solve(ExplicitConstructorInvocationStmt)` は `ClassOrInterfaceDeclaration` の祖先を探すので、record の中の `this(...)` は未解決として返る。この 2 つが compact constructor の呼び出しの扱いを分ける（`code-quality-assessment.md` の「既知の不具合」）。
 
 ## ビルドの時だけ使うもの（配布物に含まれない）
 

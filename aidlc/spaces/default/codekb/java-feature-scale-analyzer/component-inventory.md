@@ -23,12 +23,12 @@
 - 依存：core、scan。
 
 ### cherry.fsa.structure
-- 責務：JavaParser（Java 25）による型とメソッドの収集、暗黙の役割、入れ子の深さの事前の確かめ、専用スレッドでの構文解析。**ツールの中で CompilationUnit を作る唯一の部品**（`JavaParserStructureAnalyzer`、`ParserConfiguration` は言語の水準 JAVA_25 だけで SymbolResolver なし）。作った構文木を `ParsedSources`（相対パス → CompilationUnit、宣言 → シグネチャ、FQCN → 型の宣言、自前の型の名前の解決 `TypeNameResolver`、`onParserThread`）で `callgraph` と `suggest` に渡す。
+- 責務：JavaParser（Java 25）による型とメソッドの収集、暗黙の役割、入れ子の深さの事前の確かめ、専用スレッドでの構文解析。**ツールの中で CompilationUnit を作る唯一の部品**（`JavaParserStructureAnalyzer`、`ParserConfiguration` は言語の水準 JAVA_25 だけで SymbolResolver なし）。作った構文木を `ParsedSources`（相対パス → CompilationUnit、宣言 → シグネチャ、FQCN → 型の宣言、自前の型の名前の解決 `TypeNameResolver`、`onParserThread`）で `callgraph` と `suggest` に渡す。record の compact constructor は `MethodUnit.Kind.COMPACT_CONSTRUCTOR` で、シグネチャは正準コンストラクタと同じ `X#<init>(成分の型)`（`MethodCollector`）。
 - 主なクラス：`JavaParserStructureAnalyzer`（package-private）、`ParsedSources`、`ParserThread`、`TypeNameResolver`、`TypeCollector`、`MethodCollector`、`ImplicitRoles`、`NestingDepth`。公開の型は `StructureAnalyzer`・`StructureResult`・`FileMeasurement`・`MethodUnit`・`TypeUnit`・`ParsedSources`。
 - 依存：core、scan、linecount、JavaParser core。
 
 ### cherry.fsa.callgraph
-- 責務：呼び出し箇所の収集（`CallSiteCollector`）と呼び出し先の解決（`SymbolSolverCallGraphBuilder`：ソース → JDK → 依存 JAR、決まらなければ `FallbackResolver`）、型の階層と上書きの判定（`TypeHierarchy`）、合成のメソッド（`SyntheticMethods`）、依存 JAR の事前の確かめ（`JarInspector`）。型の解決の部品は `TypeResolution` が 1 回の実行に 1 つ組み立て（`CombinedTypeSolver` に `SourceTypeSolver`・`ReflectionTypeSolver`＋`JdkModulePredicate`・`SafeJarTypeSolver`）、`JavaParserFacade.get(root)` を直接使う。構文木に `JavaSymbolSolver` を入れない（このため record の読み出しなどの解決が `IllegalStateException` になる。`code-quality-assessment.md`）。
+- 責務：呼び出し箇所の収集（`CallSiteCollector`）と呼び出し先の解決（`SymbolSolverCallGraphBuilder`：ソース → JDK → 依存 JAR、決まらなければ `FallbackResolver`）、型の階層と上書きの判定（`TypeHierarchy`）、合成のメソッド（`SyntheticMethods`）、依存 JAR の事前の確かめ（`JarInspector`）。型の解決の部品は `TypeResolution` が 1 回の実行に 1 つ組み立て（`CombinedTypeSolver` に `SourceTypeSolver`・`ReflectionTypeSolver`＋`JdkModulePredicate`・`SafeJarTypeSolver`）、`JavaParserFacade.get(root)` を直接使い、0.1.1 からグラフ作りのあいだだけ構文木に同じ根の `JavaSymbolSolver` を付けて `close()` で外す。解決した宣言は、ソースの節があればそのシグネチャ、なければ合成のコンストラクタへ対応づけ、どちらでもなければ外部の呼び出しとして数える（`resolved`）。compact constructor を持つ record の `new` はこの最後に落ちて辺を失う（`code-quality-assessment.md` の「既知の不具合」）。
 - 未解決の理由：部品の例外のうち `UnsolvedSymbolException` 以外と深い再帰は `RESOLVER_ERROR`（`reasonOf`・`knownReceiverReason`）。
 - 依存：core、structure、JavaParser symbol-solver-core（推移的に guava・javassist）、javassist（`TypeResolution` が直接 import）。ArchUnit により symbol-solver を使えるのはこのパッケージだけ。
 

@@ -1,0 +1,3 @@
+- 2026-11-29T08:25:58Z 開発者が焦点の走査（structure・callgraph の本体とテスト）を始めた。既存の 9 つの記録と範囲（STALE、intent symbol-resolver-fix）を読んだ。
+- 2026-11-29T08:31:02Z 走査の結果（developer-scan.md）を書いた。原因は SymbolSolverCallGraphBuilder#resolved の 675〜698 行（CanonicalRecordConstructor → externalCalls++）。既存の 9 つを作業用の場所へ写して、まとめ直しを始めた。
+- 2026-11-29T08:34:11Z 9 つの候補を作業用の場所にそろえた（staged 9 件）。範囲の確かめは VALID、前の記録との比べは COVERS。前の深い範囲はこの回と同じ 4 つで読み直したため、浅い範囲へは移さなかった。

@@ -46,13 +46,13 @@ HTTP・gRPC・データベース・メッセージングの API はありませ�
 
 - **入力**：エントリポイント定義（E2、YAML / JSON）、基盤コード定義（E3、YAML / JSON / CSV）、設定ファイル（E4、YAML）。`definition.SafeDocuments` が位置つきの木として読み、項目の表に照らして確かめる（多態の型の扱いは ArchUnit で禁止）。
 - **出力**：実行のディレクトリ `<出力先>/<実行ID>/`（既存は上書きしない）。`report.md`（6 節）、`result/features.*`・`buckets.*`・`shares.*`、`result/reconciliation.json`（常に）、`result/result.json`（`json` のとき）、`intermediate/`（JSON Lines、`run.json`・`diagnostics.jsonl`）。csv は UTF-8（BOM なし）・LF・RFC 4180 で、式として読まれうる値の先頭に `'` を付ける。
-- **未解決の呼び出し**：`intermediate/unresolved.jsonl` の 1 行が `callgraph.UnresolvedCall` の 1 件（`callSiteId`・`caller`・`expressionText`・`reason`・`relativePath`・`line`）。`reason` は `NOT_IN_SOURCE`・`NOT_SUPPORTED_YET`・`AMBIGUOUS`・`RECEIVER_UNKNOWN`・`NO_IMPLEMENTATION`・`DYNAMIC`・`RESOLVER_ERROR`（`UnresolvedCall.Reason`）。`RESOLVER_ERROR` は「型の解決の部品そのものが失敗した」ことを表す（`UnsolvedSymbolException` 以外の例外、または部品の中の深い再帰）。
+- **未解決の呼び出し**：`intermediate/unresolved.jsonl` の 1 行が `callgraph.UnresolvedCall` の 1 件（`callSiteId`・`caller`・`expressionText`・`reason`・`relativePath`・`line`）。`reason` は `NOT_IN_SOURCE`・`NOT_SUPPORTED_YET`・`AMBIGUOUS`・`RECEIVER_UNKNOWN`・`NO_IMPLEMENTATION`・`DYNAMIC`・`RESOLVER_ERROR`（`UnresolvedCall.Reason`）。`RESOLVER_ERROR` は「型の解決の部品そのものが失敗した」ことを表す（`UnsolvedSymbolException` 以外の例外、または部品の中の深い再帰）。0.1.1 から診断のメッセージに原因の例外のクラス名が付く（`RESOLVER_ERROR(IllegalStateException): 式`）。`unresolved.jsonl` に出ない呼び出しは「ソースのメソッドへの辺」か「外部の呼び出し」（件数だけを `CallGraph#externalCallCount` に数える）のどちらかで、compact constructor を持つ record の `new` は誤って後者に数えられている。
 
 ## 内部の契約（部品のインターフェース）
 
 `ProjectScanner`・`LineClassifier`・`StructureAnalyzer`・`CallGraphBuilder`（と差し込み口 `CallEdgeContributor`）・`ReachabilityAnalyzer`・`DefinitionLoader`・`AllocationEngine`・`RunStore`・`ReportWriter`・`Messages`・`EntrypointSuggester`。どれが何を受け取り返すかは `component-inventory.md` を参照。
 
-`StructureAnalyzer` と `CallGraphBuilder` の間は、`StructureResult` が持つ `ParsedSources` で構文木（CompilationUnit）を受け渡します。この構文木は SymbolResolver を持たない構成で作られている、という前提が暗黙の契約になっています（`callgraph` は `JavaParserFacade` を直接使い、構文木の `resolve()` には頼らない設計。ただし JavaParser の部品の中には頼る経路があり、不具合の原因になっている。`code-quality-assessment.md`）。
+`StructureAnalyzer` と `CallGraphBuilder` の間は、`StructureResult` が持つ `ParsedSources` で構文木（CompilationUnit）を受け渡します。この構文木は SymbolResolver を持たない構成で作られ、`callgraph.TypeResolution` だけがグラフ作りのあいだ `JavaSymbolSolver` を付けて、終わったら外す、というのが暗黙の契約です（0.1.1。`code-quality-assessment.md` の「修正済み」の節）。また、`ParsedSources` の「宣言 → シグネチャ」には compact constructor の節（`CompactConstructorDeclaration`）も入り、そのシグネチャは正準コンストラクタと同じ `X#<init>(成分の型)` です。`callgraph` はこれを `new` の解決結果（JavaParser の `CanonicalRecordConstructor`、節を持たない）と対応づけていません（`code-quality-assessment.md` の「既知の不具合」）。
 
 ## ビルドの公開タスク（メンテナー向け）
 
