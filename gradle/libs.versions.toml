@@ -14,7 +14,7 @@ palantir-java-format = "2.103.0"
 archunit = "1.5.1"
 jacoco = "0.8.16"
 # ビルドの時だけ（Spring Boot の Gradle プラグインのクラスパス）。脆弱性（GHSA-j288-q9x7-2f5v）が直った版で、Spring Boot の BOM の版にそろえる
-commons-lang3 = "3.21.0"
+commons-lang3 = "3.22.0"
 
 [libraries]
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
