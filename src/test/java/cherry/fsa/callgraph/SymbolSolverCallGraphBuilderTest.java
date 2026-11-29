@@ -512,6 +512,52 @@ class SymbolSolverCallGraphBuilderTest {
         assertThat(graph.externalCallCount()).isEqualTo(3);
     }
 
+    /** BR1.2：受け手の宣言の型が java.lang.Object（範囲のない型変数を含む）なら、ソースの上書きへ広げず外部の呼び出しに数える。 */
+    @Test
+    void objectReceiversAreExternalCallsNotExpandedToOverrides() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("p/Foo.java", """
+                        package p;
+                        public class Foo {
+                            @Override public boolean equals(Object other) { return false; }
+                            @Override public String toString() { return "foo"; }
+                        }
+                        """)
+                .add("p/Job.java", "package p;\npublic class Job implements Runnable {\n    public void run() {}\n}\n")
+                .add("p/Use.java", """
+                        package p;
+                        public class Use {
+                            void run(Object x) {
+                                Object o = new Foo();
+                                o.equals(x);
+                                Runnable r = new Job();
+                                r.run();
+                            }
+                            <T> void f(T t) {
+                                t.toString();
+                            }
+                            <R extends Runnable> void g(R job) {
+                                job.run();
+                            }
+                        }
+                        """));
+
+        assertThat(graph.callSites())
+                .filteredOn(c -> c.relativePath().equals("p/Use.java"))
+                .extracting(c ->
+                        c.caller().name() + " " + c.line() + " " + c.callee().text())
+                .containsExactly(
+                        "run 4 p.Foo#<init>()",
+                        "run 6 p.Job#<init>()",
+                        // Runnable の受け手はこれまでどおりソースの実装へ広げる
+                        "run 7 p.Job#run()",
+                        // 範囲のある型変数は、その範囲の型（Runnable）の受け手
+                        "g 13 p.Job#run()");
+        // o.equals(x) と t.toString() は外部の呼び出し（Foo#equals・Foo#toString への辺はない）
+        assertThat(graph.externalCallCount()).isEqualTo(2);
+        assertThat(graph.unresolved()).isEmpty();
+    }
+
     @Test
     void contributedCallSitesAreAddedOrIgnored() throws IOException {
         StructureResult structure = new Sources(temp)

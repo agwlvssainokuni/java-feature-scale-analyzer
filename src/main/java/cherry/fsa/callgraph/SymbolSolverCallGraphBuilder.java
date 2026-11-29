@@ -98,6 +98,9 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             "java.lang.invoke.MethodHandle#invokeExact",
             "java.lang.invoke.MethodHandle#invokeWithArguments");
 
+    /** すべての型の親の型。受け手の宣言の型がこれなら、ソースの上書きへ広げない（BR1.2）。 */
+    private static final String JAVA_LANG_OBJECT = "java.lang.Object";
+
     /** 未解決の式の文として、構文木の字句から作る長さの目安（DisplayText がさらに 200 文字で切る）。 */
     private static final int EXPRESSION_TEXT_LIMIT = 1000;
 
@@ -707,6 +710,10 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 Receiver receiver = receiverOfExternalCall(found);
                 String start = receiver.sourceType();
                 String external = start == null ? Objects.requireNonNullElse(receiver.externalType(), declaring) : null;
+                if (JAVA_LANG_OBJECT.equals(external)) {
+                    // BR1.2：受け手の宣言の型が java.lang.Object（範囲のない型変数を含む）なら、ソースの上書きへ広げず外部の呼び出しにする
+                    return List.of();
+                }
                 String key = start + "|" + external + "|" + method.getQualifiedSignature();
                 List<MethodSignature> cached = externalTargets.get(key);
                 if (cached != null) {
@@ -770,8 +777,12 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 LOG.debug("receiver type unknown at {}: {}", found.callSiteId(), e.toString());
                 return new Receiver(null, null);
             }
+            if (type.isTypeVariable()) {
+                // 型変数は型を消したもの（範囲があればその型、なければ java.lang.Object）
+                type = type.erasure();
+            }
             if (!type.isReferenceType()) {
-                return new Receiver(null, null); // 型変数など：メソッドを宣言した型を使う
+                return new Receiver(null, null); // そのほか：メソッドを宣言した型を使う
             }
             Optional<ResolvedReferenceTypeDeclaration> declaration =
                     type.asReferenceType().getTypeDeclaration();
@@ -784,11 +795,8 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                     : new Receiver(null, declaration.get().getQualifiedName());
         }
 
-        /** ソースの外の型 type を継承・実装するソースの型（直接・間接。java.lang.Object ならすべての型）。 */
+        /** ソースの外の型 type を継承・実装するソースの型（直接・間接）。 */
         private Set<String> sourceSubtypesOf(String type) {
-            if (type.equals("java.lang.Object")) {
-                return hierarchy.allTypes();
-            }
             Set<String> result = new TreeSet<>();
             for (String external : hierarchy.externalSupertypes()) {
                 if (external.equals(type) || externalAncestors(external).contains(type)) {

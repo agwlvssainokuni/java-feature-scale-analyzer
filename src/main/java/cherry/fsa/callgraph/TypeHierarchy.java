@@ -42,7 +42,6 @@ import com.github.javaparser.ast.type.WildcardType;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -420,15 +419,6 @@ final class TypeHierarchy {
         Set<String> result = new TreeSet<>(directSubtypes.keySet());
         result.removeAll(types.keySet());
         return result;
-    }
-
-    /**
-     * ソースのすべての型（FQCN の辞書順）。
-     *
-     * @return 型の FQCN
-     */
-    Set<String> allTypes() {
-        return Collections.unmodifiableSet(types.keySet());
     }
 
     /** 型（type）が宣言した、呼び出したメソッドを上書きする（またはそのものの）メソッド。view は型引数の当てはめを見る型。 */
