@@ -3188,3 +3188,44 @@
 **Agent**: aidlc-pipeline-deploy-agent
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T07:48:42Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-execution-questions.md
+**Context**: operation > deployment-execution > deployment-execution-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T07:48:58Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 最新の main を push してから"]
+**Message Id**: af5d978e
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-execution/deployment-execution-questions.md","entries":{"配布の前の確かめ（記録）":"ec15bff3f20e0e56","質問":"c15f089bbe13dea1"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T07:48:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. どのコミットに v0.1.1 のタグを付けて、いま配布の流れを動かしますか？
+**Reply**: A. 最新の main を push してから
+**Options**: ["A. 最新の main を push してから","B. CI 済みの 31998a4 に付ける","C. いまは付けない"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T07:49:06Z
+**Event**: QUESTION_ANSWERED
+**Stage**: deployment-execution
+**Details**: Q1: A
+**Message Id**: af5d978e
+**Person Reply**: A. 最新の main を push してから
+
+---
