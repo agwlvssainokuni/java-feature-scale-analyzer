@@ -12,7 +12,7 @@
     { "id": "NFR6.7", "status": "OK", "target": "security-design.md 1 の verifyBootJarContents" },
     { "id": "NFR6.8", "status": "OK", "target": "security-design.md 3" },
     { "id": "NFR6.9", "status": "OK", "target": "security-design.md 3 の権限と draft" },
-    { "id": "NFR6.10", "status": "OK", "target": "security-design.md 3 の verify" },
+    { "id": "NFR6.10", "status": "OK", "target": "security-design.md 3 の draft の 1" },
     { "id": "NFR6.11", "status": "OK", "target": "security-design.md 1 の generateNotice・verifyBootJarContents" }
   ]
 }

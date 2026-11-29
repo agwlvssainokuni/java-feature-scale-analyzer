@@ -13,14 +13,22 @@
 | `bootJar`（設定） | — | `build/libs/feature-scale-analyzer-<版>.jar` | `archiveFileName` を決め、`from(LICENSE, generateNotice の出力)` を `META-INF/` に、`collectThirdPartyLicenses` の出力を足す。素の `jar` タスクは無効にする |
 | `verifyBootJarContents`（テストとして） | `bootJar` の出力 | — | JAR の全項目が NFR6.7 の5つの場所だけ、`BOOT-INF/lib` が一覧と一致、`META-INF/LICENSE`・`NOTICE`・`licenses/Apache-2.0.txt` などがあり、spring-core の `notice.txt` が写されていることを確かめる。`check` に含める |
 
-- 依存の解決結果は Gradle の `ResolvedArtifactResult` で取り、ファイルのパスは名前の辞書順に処理する（結果が並びに左右されない）。
+- 依存の解決結果は Gradle の `ResolvedArtifactResult` で取り、ファイルのパスは名前の辞書順に処理する（結果が並びに左右されない）。spring-boot-loader は、専用の設定 `bootLoader`（`org.springframework.boot:spring-boot-loader:<Spring Boot の版>`、依存のロックの対象）で解決する。
+- pom は、その依存自身の pom だけを読む（親の pom はたどらない）。`<url>`・`<scm><url>`・`<organization><name>`・`<developers>` が自身の pom になければ、入手先は Maven Central の座標、MIT の著作権の表示は NFR6.4 の「元の配布物を参照」にする（親をたどると、親の組織の名前が子の著作者として出てしまうため）。
+- 告知のファイルの一致の規則：jar の項目のうち、ディレクトリでなく、パスが `META-INF/` で始まり、`META-INF/versions/` で始まらず、`.class` で終わらず、最後のパスの区切りの後のファイル名を小文字にしたものが `license` か `notice` を含むもの。
 - jar の中の読み込みは `java.util.zip.ZipFile` で行い、告知のファイルの大きさは 1 MB まで（超えれば失敗。ビルドの時だけなので、大きな値は要らない）。
 - `.gitattributes` に `NOTICE text eol=lf` を足す。
+
+### 試せる作り（NFR6.2・NFR6.5・NFR6.7 の確かめ方）
+
+- NOTICE の組み立て・許可したライセンスの確かめ・告知のファイルの一致の規則・MIT の著作権の表示の決め方は、`buildSrc/src/main/kotlin/` の Kotlin の関数（Gradle の型に依存しない純粋な関数：一覧の行と、解決した依存の情報（座標・pom の内容・jar の項目の名前）を受け取り、NOTICE の文字列や写す項目の一覧を返す）に置く。`build.gradle.kts` のタスクは、Gradle から情報を集めてこの関数を呼ぶだけにする。
+- `buildSrc/src/test/kotlin/` に JUnit のテストを置き、一覧の行を1つ変えたとき・GPL の行があるとき・一覧にない依存があるとき・告知のファイルの名前のいろいろな形（`license.txt`・`NOTICE.md`・`FastDoubleParser-LICENSE`・`META-INF/versions/9/LICENSE`・`License.class`）の結果を確かめる（buildSrc のテストはビルドのたびに動く）。
+- `verifyBootJarContents` は、`src/test/java` の JUnit のテスト（`BootJarContentsTest`）として書く。`build.gradle.kts` で `test` に `dependsOn(tasks.bootJar)` と `systemProperty("fsa.bootJar", <bootJar の出力のパス>)` を設定し、テストはそのパスの JAR を読む。`collectThirdPartyLicenses` と `generateNotice` は bootJar の入力なので、この順で動く。
 
 ## 2. 版（NFR6.6）
 
 - `build.gradle.kts` の `version` を `0.1.0` にする。`fsa-version.properties` は u1 のとおりビルドの版から作る。
-- `ci.yml` の各 OS のジョブに、`./gradlew check` の後で次の手順を足す：`./gradlew bootJar`、`v=$(./gradlew -q printVersion)`、`java -jar build/libs/feature-scale-analyzer-$v.jar --version` の出力に `$v` が含まれる、`--help` が終了コード 0。Windows は bash の shell で同じ手順を動かす（`shell: bash`）。
+- `ci.yml` の各 OS のジョブに、`./gradlew check` の後で次の手順を足す：`./gradlew bootJar`、`v=$(./gradlew -q printVersion | tr -d '\r')`（Windows の CR を除く）、`java -jar build/libs/feature-scale-analyzer-$v.jar --version` の出力に `$v` が含まれる、`--help` が終了コード 0。Windows は bash の shell で同じ手順を動かす（`shell: bash`）。
 
 ## 3. リリースのワークフロー（`.github/workflows/release.yml`。NFR6.8〜NFR6.10）
 
@@ -31,14 +39,16 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:      # ubuntu-24.04：タグが main の履歴の上にあり、タグの版 = printVersion、同じタグの Release がまだない
+  verify:      # ubuntu-24.04：タグが main の履歴の上にあり、タグの版 = printVersion
   check:       # needs: verify。3 OS の行列で ./gradlew check（ci.yml と同じ手順）
   build:       # needs: check。ubuntu-24.04 だけで bootJar と sha256sum、actions/upload-artifact
-  draft:       # needs: build。permissions: contents: write。actions/download-artifact の後、gh release create --draft --verify-tag
+  draft:       # needs: build。permissions: contents: write。同じタグの Release がないことを確かめ、actions/download-artifact の後、gh release create --draft --verify-tag
 ```
 
-- `verify` の確かめ：`git fetch origin main` の後、`git merge-base --is-ancestor "$GITHUB_SHA" origin/main`。`${GITHUB_REF_NAME#v}` と `printVersion` の一致。`gh release view "$GITHUB_REF_NAME"` が見つかれば失敗（同じタグの下書きや公開済みを上書きしない）。
-- `draft` のジョブはソースをチェックアウトせず、Gradle もキャッシュも使わない。成果物（JAR と `.sha256`）を受け取って `gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" <JAR> <sha256>` を動かすだけ。`GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}`。
+- `verify` の確かめ：`actions/checkout` を `fetch-depth: 0` で（main の履歴とタグを取る）。`git fetch origin main` の後、`git merge-base --is-ancestor "$GITHUB_SHA" origin/main`。`${GITHUB_REF_NAME#v}` と `./gradlew -q printVersion | tr -d '\r'` の一致。
+- `draft` のジョブはソースをチェックアウトせず、Gradle もキャッシュも使わない。環境変数は `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` と `GH_REPO: ${{ github.repository }}`（リポジトリのない作業ディレクトリで gh を動かすため）。シェルは `bash -euo pipefail`。
+  1. 同じタグの Release（下書きを含む）がないことを確かめる：`gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name'` で一覧を取り（`contents: write` のトークンなので下書きも返る。`gh release view` はタグで引くので下書きを見つけないことがあり使わない）、`$GITHUB_REF_NAME` と完全に一致する行があれば失敗。`gh api` の失敗（ネットワーク・権限）は `-e` と `pipefail` でそのままジョブの失敗になり、黙って通らない。
+  2. 成果物（JAR と `.sha256`）を受け取り、`gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" <JAR> <sha256>` を動かす。
 - Actions はすべてコミットの SHA で固定する（u1 と同じ版の checkout・setup-java・setup-gradle、upload-artifact・download-artifact）。
 - SHA-256 のファイルは `sha256sum <JAR の名前> > <JAR の名前>.sha256`（JAR と同じディレクトリで作り、ファイル名だけを含める。利用者が `sha256sum -c` で確かめられる）。
 
@@ -55,5 +65,5 @@ jobs:
 | NFR6.7 | 1 の verifyBootJarContents |
 | NFR6.8 | 3 の verify・check・build・draft |
 | NFR6.9 | 3 の権限と draft のジョブ |
-| NFR6.10 | 3 の verify（同じタグの Release がまだない） |
+| NFR6.10 | 3 の draft の 1（同じタグの Release がまだない） |
 | NFR6.11 | 1 の generateNotice（spring-boot-loader の版）・verifyBootJarContents |
