@@ -12,7 +12,7 @@
     "slug": "guava-cve-fix",
     "dirName": "261129-guava-cve-fix",
     "scope": "security-patch",
-    "status": "in-flight",
+    "status": "complete",
     "request": "99ecc95a"
   }
 ]
