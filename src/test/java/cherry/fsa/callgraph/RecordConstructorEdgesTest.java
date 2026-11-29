@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * record のコンストラクタへの辺を確かめる、再発を防ぐテスト（record-ctor-edges FR1・FR2・FR3.1・FR4.1〜FR4.3・FR4.6〜FR4.8）。
+ * record のコンストラクタへの辺を確かめる、再発を防ぐテスト（record-ctor-edges FR1・FR2・FR3.1・FR4.1〜FR4.3・FR4.6〜FR4.8、レビューの指摘 R-01・R-02）。
  *
  * <p>直す前は、compact constructor を持つ record の {@code new R(...)} が JavaParser の暗黙の正準コンストラクタ（{@code CanonicalRecordConstructor}。宣言の位置を持たない）に解決され、
  * ソースのシグネチャに結び付けられずに、辺も未解決も残さず外部の呼び出しに数えられていた。
@@ -150,6 +150,97 @@ class RecordConstructorEdgesTest {
                         "Outer$Inner#<init>(java.lang.String) -> Outer$Inner#<init>(java.lang.String,int)",
                         "Outer$Inner#<init>(java.lang.String,int) -> Validate#notBlankInner(java.lang.String)");
         assertThat(edges(graph)).noneMatch(e -> e.endsWith(" -> Outer#<init>(java.lang.String,int)"));
+    }
+
+    @Test
+    void constructorsWithTheSameNumberOfParametersAreNotConfused() throws Exception {
+        CallGraph graph = build(fixture());
+
+        // レビューの指摘 R-01：compact constructor と、引数の数が同じで型の違うコンストラクタを持つ record。それぞれの new は、型の合うコンストラクタ
+        // だけに辺を持つ（引数の数だけで compact constructor に結び付けない）
+        String compact = "Pair#<init>(java.lang.String,int)";
+        String swapped = "Pair#<init>(int,java.lang.String)";
+        String widened = "Pair#<init>(java.lang.String,long)";
+        assertThat(edges(graph))
+                .filteredOn(e -> e.startsWith("Factory#pair() -> "))
+                .containsExactly("Factory#pair() -> " + compact);
+        assertThat(edges(graph))
+                .filteredOn(e -> e.startsWith("Factory#swappedPair() -> "))
+                .containsExactly("Factory#swappedPair() -> " + swapped);
+        assertThat(edges(graph))
+                .filteredOn(e -> e.startsWith("Factory#longPair() -> "))
+                .containsExactly("Factory#longPair() -> " + widened);
+        // 書かれたコンストラクタの this(...) は compact constructor へ、compact constructor の中の呼び出しにも辺がある
+        assertThat(edges(graph))
+                .filteredOn(e -> e.startsWith("Pair#"))
+                .containsExactlyInAnyOrder(
+                        swapped + " -> " + compact,
+                        widened + " -> " + compact,
+                        compact + " -> Mark#pair(java.lang.String)");
+    }
+
+    @Test
+    void thisAndNewOfARecordNestedInARecordResolveToTheNestedRecord() throws Exception {
+        CallGraph graph = build(fixture());
+
+        // レビューの指摘 R-02：record の中に入れ子になった record の new と this(...) は、その record のコンストラクタに解決される（外側の record のではない）
+        assertThat(edges(graph))
+                .filteredOn(e -> e.startsWith("Factory#core() -> ")
+                        || e.startsWith("Factory#shortCore() -> ")
+                        || e.startsWith("Shell$Core#"))
+                .containsExactlyInAnyOrder(
+                        "Factory#core() -> Shell$Core#<init>(java.lang.String,int)",
+                        "Factory#shortCore() -> Shell$Core#<init>(java.lang.String)",
+                        "Shell$Core#<init>(java.lang.String) -> Shell$Core#<init>(java.lang.String,int)",
+                        "Shell$Core#<init>(java.lang.String,int) -> Mark#core(java.lang.String)");
+        // 外側の record は、外側の record の new と this(...) だけから呼ばれる
+        assertThat(edges(graph))
+                .filteredOn(e -> e.contains(" -> Shell#"))
+                .containsExactlyInAnyOrder(
+                        "Factory#shell() -> Shell#<init>(java.lang.String,int)",
+                        "Factory#shortShell() -> Shell#<init>(java.lang.String)",
+                        "Shell#<init>(java.lang.String) -> Shell#<init>(java.lang.String,int)");
+        assertThat(edges(graph)).contains("Shell#<init>(java.lang.String,int) -> Mark#shell(java.lang.String)");
+    }
+
+    @Test
+    void thisAndNewOfARecordNestedInAnEnumResolveToTheRecord() throws Exception {
+        CallGraph graph = build(fixture());
+
+        // レビューの指摘 R-02：enum の中に入れ子になった record の new と this(...) は、その record のコンストラクタに解決される（enum のではない）
+        assertThat(edges(graph))
+                .filteredOn(e -> e.startsWith("Factory#entry() -> ")
+                        || e.startsWith("Factory#shortEntry() -> ")
+                        || e.startsWith("Kind$Entry#"))
+                .containsExactlyInAnyOrder(
+                        "Factory#entry() -> Kind$Entry#<init>(java.lang.String,int)",
+                        "Factory#shortEntry() -> Kind$Entry#<init>(java.lang.String)",
+                        "Kind$Entry#<init>(java.lang.String) -> Kind$Entry#<init>(java.lang.String,int)",
+                        "Kind$Entry#<init>(java.lang.String,int) -> Mark#entry(java.lang.String)");
+        // enum のコンストラクタは、enum の定数 A("a", 1) の初期化（<clinit>）からだけ呼ばれる
+        assertThat(edges(graph))
+                .filteredOn(e -> e.contains(" -> Kind#"))
+                .containsExactly("Kind#<clinit>() -> Kind#<init>(java.lang.String,int)");
+    }
+
+    @Test
+    void thisAndNewOfALocalRecordDoNotResolveToTheEnclosingClass() throws Exception {
+        StructureResult structure = fixture();
+        CallGraph graph = build(structure);
+
+        // レビューの指摘 R-02：メソッドの中で宣言するローカルの record は、構造の解析ではメソッドを持たず、その行と中の呼び出しは囲むメソッドのものになる
+        // （BR3.1）。その new と this(...) はローカルの record のコンストラクタに解決されて辺を作らず（囲むクラスのコンストラクタの辺にならない）、
+        // 外部の呼び出しにも未解決にも数えない
+        assertThat(structure.methods())
+                .extracting(m -> m.signature().text().replace(P, ""))
+                .filteredOn(s -> s.startsWith("Locals"))
+                .containsExactlyInAnyOrder(
+                        "Locals#<init>(java.lang.String,int)", "Locals#describe()", "Locals#points()");
+        assertThat(edges(graph))
+                .filteredOn(e -> e.startsWith("Locals#") || e.contains(" -> Locals#"))
+                .containsExactlyInAnyOrder(
+                        "Factory#make() -> Locals#points()", "Locals#points() -> Mark#point(java.lang.String)");
+        assertThat(graph.unresolved()).isEmpty();
     }
 
     @Test

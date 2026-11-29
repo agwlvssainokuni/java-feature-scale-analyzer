@@ -46,6 +46,8 @@ import com.github.javaparser.ast.expr.SuperExpr;
 import com.github.javaparser.ast.expr.ThisExpr;
 import com.github.javaparser.ast.expr.TypeExpr;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
+import com.github.javaparser.ast.stmt.LocalClassDeclarationStmt;
+import com.github.javaparser.ast.stmt.LocalRecordDeclarationStmt;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.MethodUsage;
@@ -320,6 +322,16 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             if (found.node() instanceof MethodReferenceExpr reference
                     && reference.getIdentifier().equals("new")) {
                 constructorReference(found, reference);
+                return;
+            }
+            if (found.node() instanceof ExplicitConstructorInvocationStmt invocation
+                    && enclosingType(invocation)
+                            .filter(t -> t instanceof RecordDeclaration && isLocal(t))
+                            .isPresent()) {
+                // record-ctor-edges（レビューの指摘 R-02）：ローカルの record の中の this(...) は、そのローカルの record のコンストラクタへの呼び出し。
+                // ローカルのクラスのメンバーと同じく、その行と呼び出しは囲むメソッドのものとしてすでに辿られる（BR3.1）ので、辺を作らない。
+                // 自前の解決に任せると、囲む名前のある型（Found#ownerType）のコンストラクタに誤って当ててしまう
+                LOG.debug("call to a local or anonymous class member ignored at {}", found.callSiteId());
                 return;
             }
             Optional<? extends ResolvedMethodLikeDeclaration> declaration;
@@ -653,14 +665,51 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
 
         /** 文をいちばん近くで囲む型の宣言が record か。 */
         private static boolean insideRecord(Node node) {
+            return enclosingType(node)
+                    .filter(t -> t instanceof RecordDeclaration)
+                    .isPresent();
+        }
+
+        /** 節をいちばん近くで囲む型の宣言。 */
+        private static Optional<TypeDeclaration<?>> enclosingType(Node node) {
             Optional<Node> parent = node.getParentNode();
             while (parent.isPresent()) {
                 if (parent.get() instanceof TypeDeclaration<?> type) {
-                    return type instanceof RecordDeclaration;
+                    return Optional.of(type);
                 }
                 parent = parent.get().getParentNode();
             }
+            return Optional.empty();
+        }
+
+        /**
+         * ローカルの型（メソッドの中で宣言する型と、その中に入れ子になった型）か。構造の解析は、ローカルの型をソースの型として持たない（{@link #sourceTypeNames}
+         * にない）。名前のある型は、ローカルの型の宣言の文を囲まないので、ここでは真にならない。
+         */
+        private boolean isLocal(TypeDeclaration<?> type) {
+            if (sourceTypeNames.containsKey(type)) {
+                return false;
+            }
+            Optional<Node> node = Optional.of(type);
+            while (node.isPresent()) {
+                if (node.get() instanceof LocalRecordDeclarationStmt
+                        || node.get() instanceof LocalClassDeclarationStmt) {
+                    return true;
+                }
+                node = node.get().getParentNode();
+            }
             return false;
+        }
+
+        /** 宣言する型が、ソースの中のローカルの型か。 */
+        private boolean declaredInLocalType(ResolvedMethodLikeDeclaration declaration) {
+            return declaration
+                    .declaringType()
+                    .toAst()
+                    .filter(n -> n instanceof TypeDeclaration<?>)
+                    .map(n -> (TypeDeclaration<?>) n)
+                    .filter(this::isLocal)
+                    .isPresent();
         }
 
         private Outcome fallback(Found found) {
@@ -696,6 +745,12 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                     // 無名クラス・ローカルクラスのメソッド：その行と呼び出しは、囲むメソッドのものとしてすでに辿られる（BR3.1）
                     LOG.debug("call to a local or anonymous class member ignored at {}", found.callSiteId());
                 }
+                return;
+            }
+            if (declaredInLocalType(declaration)) {
+                // record-ctor-edges（レビューの指摘 R-02）：ローカルの型の宣言の位置のないメンバー（ローカルの record の正準コンストラクタなど）。
+                // 書かれたメンバーと同じく、囲むメソッドのものとしてすでに辿られる（BR3.1）ので、外部の呼び出しにも未解決にも数えない
+                LOG.debug("call to a local or anonymous class member ignored at {}", found.callSiteId());
                 return;
             }
             Optional<String> sourceType = sourceTypeOf(declaration.declaringType());
