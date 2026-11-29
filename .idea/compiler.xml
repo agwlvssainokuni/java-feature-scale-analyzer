@@ -39,6 +39,9 @@
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_STRING" value="-parameters -Werror -Xlint:all,-processing,-serial &quot;-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="feature-scale-analyzer.buildSrc" options="" />
+      <module name="feature-scale-analyzer.buildSrc.main" options="" />
+      <module name="feature-scale-analyzer.buildSrc.test" options="" />
       <module name="feature-scale-analyzer.test" options="-parameters -Werror -Xlint:all,-processing,-serial &quot;-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepCompilingTestOnlyCode&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
     </option>
   </component>

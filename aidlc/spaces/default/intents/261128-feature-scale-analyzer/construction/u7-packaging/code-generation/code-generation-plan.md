@@ -79,7 +79,7 @@
 - [x] **Step 1：版と小さな下準備**（NFR6.6、security-design 1・2）
   - `build.gradle.kts` の `version` を `0.1.0` にし、`printVersion` のタスクを足す。`.gitattributes` に `NOTICE text eol=lf` を足す
   - `gradle/licenses/Apache-2.0.txt`（リポジトリの `LICENSE` と同じ本文）・`EPL-2.0.txt`・`MIT.txt` を置く。EPL-2.0 と MIT の本文は、同梱する jar の中のライセンスの本文（Logback の EPL-2.0、slf4j の MIT など）から写す（MIT は著作権の行を `<year> <copyright holders>` の形の公式の本文にする）。どこから写したかを各ファイルの先頭の行にコメントせず、コミットのメッセージと code-summary に書く
-- [ ] **Step 2：buildSrc（NOTICE の組み立ての純粋な関数とそのテスト）**（NFR6.2〜NFR6.5、security-design 1 の「試せる作り」）
+- [x] **Step 2：buildSrc（NOTICE の組み立ての純粋な関数とそのテスト）**（NFR6.2〜NFR6.5、security-design 1 の「試せる作り」）
   - `buildSrc/settings.gradle.kts`（本体の `gradle/libs.versions.toml` を versionCatalogs で読む）、`buildSrc/build.gradle.kts`（kotlin-dsl、JUnit・AssertJ、Spotless の kotlin の licenseHeaderFile）
   - `buildSrc/src/main/kotlin/`：一覧の行の読み込み、許可したライセンス（Apache-2.0・EPL-2.0・MIT）の確かめ、NOTICE の文字列の組み立て（座標の辞書順、UTF-8・LF）、告知のファイルの一致の規則、MIT の著作権の表示（自身の pom の organization → developers → 元の配布物を参照）、pom の url・scm の取り出し（自身の pom だけ）
   - `buildSrc/src/test/kotlin/`：一覧の行を1つ変える・GPL の行・一覧にない依存・解決されない依存・告知のファイルの名前のいろいろな形・MIT の著作権の表示の3通り
