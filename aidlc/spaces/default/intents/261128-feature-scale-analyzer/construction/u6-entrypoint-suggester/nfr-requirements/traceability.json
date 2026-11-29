@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u6-entrypoint-suggester",
+  "upstream_ids": ["NFR1","NFR2","NFR3","NFR4","NFR5","NFR6","NFR7","NFR8","NFR9","NFR10"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "security-requirements.md 1 の NFR1（到達と按分を動かさない、5 分以内）" },
+    { "id": "NFR2", "status": "OK", "target": "security-requirements.md 1 の NFR2（当てはまらない）" },
+    { "id": "NFR3", "status": "OK", "target": "security-requirements.md 1 の NFR3（同じ入力で同じバイト列）" },
+    { "id": "NFR4", "status": "OK", "target": "security-requirements.md 1 の NFR4（UTF-8・LF、3 OS で同じ）" },
+    { "id": "NFR5", "status": "OK", "target": "security-requirements.md 1 の NFR5（ArchUnit）" },
+    { "id": "NFR6", "status": "OK", "target": "tech-stack-decisions.md 依存の変更なし" },
+    { "id": "NFR7", "status": "OK", "target": "security-requirements.md 1 の NFR7" },
+    { "id": "NFR8", "status": "OK", "target": "security-requirements.md 1 の NFR8（cherry.fsa.suggest は StructureAnalyzer だけに依存）" },
+    { "id": "NFR9", "status": "OK", "target": "security-requirements.md 1 の NFR9（解析できないファイルの数を表示して続ける）" },
+    { "id": "NFR10", "status": "OK", "target": "security-requirements.md 1 の NFR10 と 2 の NFR11.1（安全に読める形で書く）" }
+  ]
+}
