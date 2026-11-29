@@ -22,10 +22,10 @@
 
 - **FR1.1** `src/main/java/cherry/fsa/cli/ReportCommand.java` の `--output-dir` の説明を、既定が「`--run-dir` の親のディレクトリ」であることが分かる文にする。表現は設計書 5 章（`docs/spec/ja/05-cli.md` の report の表）とそろえる。
 - **FR1.2** 出力先の決め方（振る舞い）は変えない。引数・設定ファイルの `outputDir`・既定（`--run-dir` の親）の優先の順と、出どころの記録（`SOURCE_RUN`）はそのままとする。
-- **FR1.3** 再発を防ぐテストを足す（Q2）。`report --help` の出力で、`--output-dir` の説明が `--run-dir` の親を既定として示し、「元の実行と同じ出力先」とだけ書く文に戻っていないことを確かめる。置き場は `src/test/java/cherry/fsa/cli/ReportCommandTest.java` とする。
+- **FR1.3** 再発を防ぐテストを足す（Q2）。`report --help` の出力の `--output-dir` の説明が、次の 3 つを満たすことを確かめる：「`--run-dir`」を含む、「親」を含む、「元の実行と同じ出力先」を含まない。置き場は `src/test/java/cherry/fsa/cli/ReportCommandTest.java` とする。
 
 受け入れの基準：
-- Given 0.1.5 の JAR、When `java -jar fsa-0.1.5.jar report --help` を実行する、Then `--output-dir` の行は既定が `--run-dir` の親であることを示す。
+- Given 0.1.5 の JAR、When `java -jar fsa-0.1.5.jar report --help` を実行する、Then `--output-dir` の行は「`--run-dir`」と「親」を含み、「元の実行と同じ出力先」を含まない。
 - Given 足したテスト、When 説明の文を元の「既定：元の実行と同じ出力先」に戻す、Then そのテストは失敗する。
 - Given 既存の `ReportCommandTest`（出力先の既定が `--run-dir` の親で、出どころが `SOURCE_RUN` であることのテストを含む）、When `./gradlew check` を実行する、Then すべて通る。
 
@@ -44,13 +44,14 @@
 - **FR3.2** `gradle.lockfile` を手で書かず、`./gradlew :dependencies --write-locks` で作り直す。guava 以外に推移的な依存の版が変わったら（`error_prone_annotations` は 2.50.0 → 2.52.0 の見込み）、それも同じ扱いにする。
 - **FR3.3** 版が変わった同梱のライブラリについて、採用の前にライセンスを確かめる（jar の `META-INF` と pom の `<licenses>`）。Apache License 2.0 と互換であることを確かめたうえで、`gradle/runtime-dependency-allowlist.csv` の該当の行（版・ライセンス・`networkCapable`・`checkedAt`）を直す。
 - **FR3.4** `NOTICE` は手で書かず、`./gradlew generateNotice` が作ったもの（`build/generated/notice/NOTICE`）をそのまま写す。FR3.1〜FR3.4 は同じコミットに入れる。
-- **FR3.5** 解析の振る舞いが変わっていないことを確かめる。自己計測（`samples/self-analysis/`）を 0.1.5 の JAR で計測し直し、0.1.4 と結果（総量、機能ごとの合計、到達、未解決の呼び出し）が同じであることを確かめる。
+- **FR3.5** 解析の振る舞いが変わっていないことを、同じ入力で確かめる。入力はタグ `v0.1.4` の時点のこのリポジトリのソースに固定し、自己計測のサンプルと同じ定義ファイルで、0.1.4 の JAR と 0.1.5 の JAR の両方で `analyze` を実行する。`result/` の各ファイルと中間データを比べ、実行 ID・時刻・ツールの版など実行ごとに違ってよい項目（設計書 12.10）のほかは一致することを確かめる。比べるのは少なくとも、全体総量、機能ごとの合計と内訳、4 つの枠、到達、未解決の呼び出しの件数と理由。
+- **FR3.6** 今のソース（0.1.5）を対象にした自己計測のサンプル（FR6.3）は、ソースそのものが変わるため、0.1.4 のサンプルと値が違ってよい。その違いは、サンプルの README の前の版との比べに書く。
 
 受け入れの基準：
 - Given 更新した設定、When `./gradlew check` を 3 つの OS（macOS・Windows・Linux）の CI で実行する、Then `checkRuntimeDependencyAllowlist`・`checkNotice`・`bootJarTest`（`BootJarContentsTest`）を含めてすべて通る。
 - Given 作った実行可能 JAR、When `BOOT-INF/lib` を見る、Then guava は `guava-33.8.0-jre.jar` の 1 つだけで、許可した一覧と同じ組み合わせになる。
 - Given 一覧の行を 1 つ版違いのまま残す、When `./gradlew check` を実行する、Then 失敗する（既存の確かめで守られていること）。
-- Given 自己計測、When 0.1.4 と 0.1.5 の JAR で計測する、Then 結果の値は同じ。
+- Given タグ `v0.1.4` のソースと自己計測の定義ファイル、When 0.1.4 と 0.1.5 の JAR でそれぞれ `analyze` を実行する、Then 実行ごとに違ってよい項目のほかは、`result/` と中間データが一致する。
 
 ### FR4. ビルドの時だけ使う commons-lang3 を 3.22.0 に上げる（PR #4）
 
@@ -71,7 +72,8 @@
 
 受け入れの基準：
 - Given 直した設計書（日英）、When `gradle/libs.versions.toml`・`gradle.lockfile`・許可した一覧と比べる、Then 版とライセンスが一致する。
-- Given 直した設計書、When 「33.7.2-jre」「2.50.0」「3.21.0」で文字列を探す、Then 下限としての「33.7.2 以上」のほかには残っていない。
+- Given 直した設計書、When `docs/spec/` の下（日英）で「2.50.0」「3.21.0」を探す、Then 見つからない。
+- Given 直した設計書、When `docs/spec/` の下（日英）で「33.7.2」を探す、Then 見つかるのは次の、脆弱性が直った下限としての記述だけである：18.7 の下限の文、19 章のテストの表（`bundledGuavaIsPatchedAgainstGhsaXxphC9wwHj94` の「33.7.2 以上」と `patchedGuavaCheckRejectsVulnerableVersions` の判定の例）、20 章の「33.7.2-jre 以上」。テストのコード `BootJarContentsTest.java` の下限と判定の例も変えない。
 
 ### FR6. 版を 0.1.5 に上げる（Q3）
 
@@ -85,10 +87,12 @@
 
 ### FR7. Dependabot の PR を閉じる
 
-- **FR7.1** FR3・FR4 を `main` に取り込んだ後、PR #3 と PR #4 を、`main` で取り込んだコミットを示すコメントを付けて閉じる（マージはしない。`main` へ直接コミットするトランクベースの約束のため）。
+- **FR7.1** FR3・FR4 を `main` に取り込んで push し、そのコミットで 3 つの OS の CI が通った後に、PR #3 と PR #4 を、`main` で取り込んだコミットを示すコメントを付けて閉じる（マージはしない。`main` へ直接コミットするトランクベースの約束のため）。
+- **FR7.2** CI が失敗したときは PR を閉じず、`main` で原因を直して CI が通ってから閉じる。
 
 受け入れの基準：
-- Given 取り込みのコミットを push した後、When PR #3・#4 を見る、Then どちらも閉じていて、取り込んだコミットへのコメントがある。
+- Given 取り込みのコミットを push し、3 つの OS の CI が通った後、When PR #3・#4 を見る、Then どちらも閉じていて、取り込んだコミットへのコメントがある。
+- Given 取り込みのコミットの CI が失敗している、When PR #3・#4 を見る、Then まだ開いている。
 
 ## 非機能の要件
 
@@ -126,14 +130,14 @@
 | FR2.1 | Q1 の回答 A。`developer-scan.md` の Technical Debt Signals |
 | FR3.1・FR3.3・FR3.4 | 依頼の (2) |
 | FR3.2 | `developer-scan.md` の Handoff Summary（依存のロック） |
-| FR3.5・NFR3 | 設計書 20 章（自己計測の比べ）、bugfix の決まり（既存の結果が変わらないこと） |
+| FR3.5・FR3.6・NFR3 | 設計書 20 章（自己計測の比べ）、bugfix の決まり（既存の結果が変わらないこと）、ご本人の変更の依頼（同じ入力で比べる） |
 | FR4.1・FR4.2 | 依頼の (3) |
 | FR4.3 | `developer-scan.md` の変更 (3)（ビルドの時だけ、同梱しない） |
 | FR5.1 | 依頼の (3) と「設計書も変更に合わせて直す」 |
 | FR5.2・FR5.4 | `developer-scan.md` の Handoff Summary |
 | FR5.3 | 設計書の書き方の約束（設計書の全面改定のときの決定） |
 | FR6.1〜FR6.3 | Q3 の回答 A。README の手順 6、設計書 20 章 |
-| FR7.1 | 依頼の「取り込んだら PR #3・#4 を閉じる」、team.md の Way of Working |
+| FR7.1・FR7.2 | 依頼の「取り込んだら PR #3・#4 を閉じる」、team.md の Way of Working・Testing Posture（3 つの OS の CI） |
 | NFR1 | project.md の必須の事項（ライセンス） |
 | NFR2 | project.md の禁止の事項（ネットワーク） |
 | NFR4 | team.md の Testing Posture・Code Style、org.md |
