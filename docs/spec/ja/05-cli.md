@@ -1,6 +1,6 @@
 # 5. コマンドライン
 
-[目次](README.md)
+[目次](00-README.md)
 
 この章は、fsa の起動のしかた、3 つのサブコマンドのオプション、値の決め方、入力の確かめの順番、終了コード、標準出力と標準エラーに出すものを定める。`report` と `suggest-entrypoints` に固有の処理の流れは [report による出力のやり直し](13-report-command.md) と [suggest-entrypoints](14-suggest-entrypoints.md) で定め、この章ではオプションの一覧と 3 つに共通の決まりだけを書く。定義ファイルと設定ファイルの中身の形は [入力の形式](06-inputs.md) で定める。
 

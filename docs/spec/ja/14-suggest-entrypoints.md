@@ -1,6 +1,6 @@
 # 14. suggest-entrypoints
 
-[目次](README.md)
+[目次](00-README.md)
 
 `suggest-entrypoints` は、解析対象のソースのアノテーションと型の情報からエントリポイントの候補を拾い、[エントリポイント定義](06-inputs.md)のひな形（YAML）として書き出すコマンドである。機能 ID と説明には仮の値を入れ、利用者が直してから `analyze` に渡す前提とする。オプションは [コマンドライン](05-cli.md) で定める。
 
