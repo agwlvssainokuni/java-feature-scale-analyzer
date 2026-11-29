@@ -1,0 +1,21 @@
+{
+  "stage": "nfr-design",
+  "unit": "u5-allocation-output",
+  "upstream_ids": ["NFR1.4","NFR1.5","NFR1.6","NFR1.2","NFR3.2","NFR3.3","NFR5.6","NFR5.7","NFR10.9","NFR10.1","NFR10.10","NFR10.11","NFR10.7","NFR10.12"],
+  "coverage": [
+    { "id": "NFR1.4", "status": "OK", "target": "security-design.md 1：1回だけ計算、計算量" },
+    { "id": "NFR1.5", "status": "OK", "target": "security-design.md 1：FractionAccumulator" },
+    { "id": "NFR1.6", "status": "OK", "target": "security-design.md 6：流して書く、report は1行ずつ" },
+    { "id": "NFR1.2", "status": "OK", "target": "security-design.md 6：-Xmx4g" },
+    { "id": "NFR3.2", "status": "OK", "target": "security-design.md 2：決まった順と同じバイト列" },
+    { "id": "NFR3.3", "status": "OK", "target": "security-design.md 2：report の再現" },
+    { "id": "NFR5.6", "status": "OK", "target": "security-design.md 3：RunDirectories、CREATE_NEW、書く順" },
+    { "id": "NFR5.7", "status": "OK", "target": "security-design.md 3：固定の名前だけ" },
+    { "id": "NFR10.9", "status": "OK", "target": "security-design.md 4：BoundedLineReader と行ごとのパーサー" },
+    { "id": "NFR10.1", "status": "OK", "target": "security-design.md 4：多態の型を使わない" },
+    { "id": "NFR10.10", "status": "OK", "target": "security-design.md 4：パスを開かない" },
+    { "id": "NFR10.11", "status": "OK", "target": "security-design.md 4：値の確かめ" },
+    { "id": "NFR10.7", "status": "OK", "target": "security-design.md 5：DisplayText" },
+    { "id": "NFR10.12", "status": "OK", "target": "security-design.md 5：MarkdownText・CsvFormulaGuard・JsonGenerator" }
+  ]
+}
