@@ -1,0 +1,20 @@
+{
+  "stage": "code-generation",
+  "unit": "u6-entrypoint-suggester",
+  "version": 1,
+  "writes": [
+    { "path": "src/main/java/cherry/fsa/suggest/" },
+    { "path": "src/main/java/cherry/fsa/cli/SuggestEntrypointsCommand.java" },
+    { "path": "src/main/java/cherry/fsa/cli/AnalyzeCommand.java" },
+    { "path": "src/main/java/cherry/fsa/cli/FsaCommand.java" },
+    { "path": "src/main/java/cherry/fsa/app/FsaConfiguration.java" },
+    { "path": "src/main/java/cherry/fsa/messages/MessageKey.java" },
+    { "path": "src/main/java/cherry/fsa/messages/JapaneseMessages.java" },
+    { "path": "src/test/java/cherry/fsa/suggest/" },
+    { "path": "src/test/java/cherry/fsa/cli/SuggestEntrypointsCommandTest.java" },
+    { "path": "src/test/java/cherry/fsa/cli/AnalyzeCommandTest.java" },
+    { "path": "src/test/java/cherry/fsa/app/SuggestEndToEndTest.java" },
+    { "path": "src/test/java/cherry/fsa/ArchitectureRulesTest.java" },
+    { "path": "src/test/resources/fixtures/suggest/" }
+  ]
+}
