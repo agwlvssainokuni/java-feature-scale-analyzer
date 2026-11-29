@@ -122,11 +122,8 @@
 
 
 
-- **Active Unit**: u3-call-graph
 
-- **Unit Stage**: infrastructure-design
 
-- **Unit State**: in-progress
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -188,7 +185,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-29T00:06:15Z
+- **Last Updated**: 2026-11-29T00:07:55Z
 
 - **Construction Autonomy Mode**: autonomous
 
