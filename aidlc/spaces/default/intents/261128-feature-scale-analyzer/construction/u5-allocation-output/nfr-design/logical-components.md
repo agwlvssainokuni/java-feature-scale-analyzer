@@ -15,13 +15,13 @@
 | `cherry.fsa.run` | `FileSystemRunStore`（広げる） | 非公開 | 実行のディレクトリ、中間データの書き出しと読み込み（BR6・BR7） |
 | `cherry.fsa.run` | `RunDirectories` | 非公開 | 実行のディレクトリの作り方（security-design 3） |
 | `cherry.fsa.run` | `BoundedLineReader`・`IntermediateRecordReader`・`IntermediateRecordWriter` | 非公開 | 中間データの jsonl の読み書き（security-design 4） |
-| `cherry.fsa.run` | `EntrypointDigest` | 公開 | 定義の digest（BR6.2。analyze と report の Cli が使う） |
+| `cherry.fsa.run` | `EntrypointDigest` | 公開（`PUBLIC_NON_CONTRACT_CLASSES` に足す） | 定義の digest（BR6.2）。`digestOf(List<FeatureDefinition>) -> String`（"sha256:<16 進>"）。analyze の RunStore と report の Cli が使う |
 | `cherry.fsa.report` | `JsonlReportWriter`・`JsonReportWriter`・`CsvReportWriter`・`MarkdownReportWriter`（広げる）・`CompositeReportWriter` | 非公開 | E6 の各形式（BR8） |
 | `cherry.fsa.report` | `CsvFormulaGuard`・`MarkdownText` | 非公開 | 出力の値（security-design 5） |
 | `cherry.fsa.messages` | `EnglishMessages`（新規）・`DefaultMessages`（言語を選び、欠けたら日本語に戻す） | 非公開 | BR10.1 |
 | `cherry.fsa.cli` | `ReportCommand`（新規）・`AnalyzeCommand`（広げる）・`FsaCommand`（サブコマンドの一覧）・`SummaryPrinter` | `ReportCommand` は公開（picocli） | BR6・BR9 |
 
-## 依存の向き（変更なし）
+## 依存の向き（`run` の許可を契約 C5 に合わせて広げる）
 
 ```mermaid
 flowchart LR
@@ -34,9 +34,18 @@ flowchart LR
     report --> core
     allocation --> core
     run --> core
+    run --> scan
+    run --> structure
+    run --> callgraph
+    run --> reach
+    run --> definition
 ```
 
-テキストでの説明：Cli が按分・実行・出力・文言の部品を使います。出力の部品は按分の結果と文言を使い、按分と実行の部品は CoreModel だけを使います。u1 の ArchitectureRulesTest の許可表のとおりで、変えません（`allocation` は `core` だけ、`run` は `core` だけ。`run` が u4 の `InputText`・`SafeDocuments` を使う分は、`InputText` が `core` にあるので許可表に合う。`SafeDocuments` は `definition` にあるため、`run` では使わず、run.json は `InputText` で読んだ後に `run` の中の決まった項目の読み込みで読む）。
+テキストでの説明：Cli が按分・実行・出力・文言の部品を使います。出力の部品は按分の結果と文言を使い、按分の部品は CoreModel だけを使います。実行の部品（RunStore）は、契約 C5 の `writeIntermediate(Run, ScanResult, StructureResult, CallGraph, ReachResult, List<FeatureDefinition>, List<Diagnostic>)` の引数の型を読むため、`scan`・`structure`・`callgraph`・`reach`・`definition` に依存します。
+
+- ArchitectureRulesTest の許可表の `run` を `{core}` から `{core, scan, structure, callgraph, reach, definition}` に広げる（u1 は writeIntermediate を作っていなかったので、許可表が契約 C5 に追いついていなかった。部品の循環は起きない：これらの部品は `run` に依存しない）。
+- `run` は `definition` の `SafeDocuments` を使わない。run.json は `core.InputText.readUtf8`（10 MB の上限）で読み、`run` の中の決まった項目の読み込み（security-design 4 と同じ字句の読み方）で読む。
+- `allocation` は `core` だけのまま（按分は値だけを入力にする。ADR-005）。
 
 ## 外の依存
 
