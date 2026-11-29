@@ -1022,3 +1022,106 @@
 **Unit**: (missing marker)
 
 ---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-11-29T07:00:07Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: rules-arriving
+**Tool**: Bash
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Stage**: code-generation
+**Unit**: (missing marker)
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-11-29T07:01:03Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Bash
+**Target**: python3 - <<'EOF'\ntc=open('build/tc-render.txt',encoding='utf-8').read().split('\n',2)[2].strip()  # from ```json\nplan=f'''# Code Generation Plan — 型の解決の不具合の修正（
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Stage**: code-generation
+**Unit**: stage-level
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T07:01:45Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T07:01:50Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/unit-test-instructions.md
+**Context**: construction > code-generation > unit-test-instructions.md
+
+---
+
+## Question Asked
+**Timestamp**: 2026-11-29T07:01:54Z
+**Event**: QUESTION_ASKED
+**Question Id**: cca9a95c
+**Question Type**: plan-approval
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:835e5d090b108642db02920c1173529d538a6e94304115172bd7c91f84d7060f
+**Stage**: code-generation
+**Ask Id**: eccf72772550655b7e9c9e927a792f55
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: f9130f37b257072ebbd4554a40a4fdb3e2d4ca6638e48c0ec54eb70feb460884
+**Questions File**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-generation-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T07:02:19Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve Plan"]
+**Message Id**: 7d1f5744
+**Open Questions**: cca9a95c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"c7376ed50fcee61b"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-11-29T07:02:20Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: stage:code-generation
+**Intent**: 01a22605-9801-7385-8faf-dd384097c4ad
+**Directive Epoch**: sha256:8039d036cad01d6a05ee83854512385f1a86b82cf9da99c1c19288c99ef4683a
+**Run floor**: STAGE_STARTED:2026-11-29T06:59:54Z#1
+**Approval Fingerprint**: sha256:v3:4e4d8a9ecfdf18a756b807aeb9d689dc7288fd1c3ca37906375b13e5548d5e97
+**Questions File**: aidlc/spaces/default/intents/261129-symbol-resolver-fix/construction/code-generation/code-generation-questions.md
+**Questions SHA-256**: a74a8e293ab2716f2cabb9c70aff44c2d4b2be080cdf88a28408f089f9985538
+**Prompt SHA-256**: bb399fc74b531740fd947156f147283018a68908a15ce07f69226be86bfe9dc4
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Asked By**: engine
+**Person Reply**: Approve Plan
+**Message Id**: 7d1f5744
+**Git Name**: agwlvssainokuni
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T07:02:20Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Approve the code plan?
+**Reply**: Approve Plan
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+
+---
