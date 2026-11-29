@@ -25,21 +25,21 @@ Java のプロジェクトのソースコードを読み、**機能ごとのコ�
 
    ```bash
    # Linux
-   sha256sum -c feature-scale-analyzer-0.1.2.jar.sha256
+   sha256sum -c feature-scale-analyzer-0.1.3.jar.sha256
    # macOS
-   shasum -a 256 -c feature-scale-analyzer-0.1.2.jar.sha256
+   shasum -a 256 -c feature-scale-analyzer-0.1.3.jar.sha256
    ```
 
    ```powershell
    # Windows（PowerShell）：表示された値が .sha256 の先頭の値と同じことを確かめる
-   Get-FileHash feature-scale-analyzer-0.1.2.jar -Algorithm SHA256
-   Get-Content feature-scale-analyzer-0.1.2.jar.sha256
+   Get-FileHash feature-scale-analyzer-0.1.3.jar -Algorithm SHA256
+   Get-Content feature-scale-analyzer-0.1.3.jar.sha256
    ```
 
 3. 起動を確かめます。
 
    ```bash
-   java -jar feature-scale-analyzer-0.1.2.jar --version
+   java -jar feature-scale-analyzer-0.1.3.jar --version
    ```
 
 以下では `java -jar feature-scale-analyzer-<版>.jar` を `fsa` と書きます。
@@ -198,6 +198,7 @@ classpath: []
   - JDK の型は、実行中の JDK 25 の API で解決します。解析対象が古い Java の版でも、JDK 25 にあるメソッドとして扱います。
   - 自前の解決は、基本の型を広げる変換（`int` → `long` など）を扱わず、あいまい（AMBIGUOUS）にします。`Type::new` は可変長の引数のコンストラクタを選びません。
   - enum 定数の本体の型から enum の static 初期化への呼び出しはつなぎません。
+- **ローカルの enum**：メソッドの中で宣言した enum（ローカルの enum。Java 16 から書けます）は、解析器（JavaParser 3.28.2）が構文を受け付けません。そのファイルは解析できず、すべての行が解析不可（UNPARSED）の枠に入ります（`intermediate/files.jsonl` の `parseFailureReason` と、レポートの要確認の節に理由が出ます）。ローカルのクラスと record は解析できます。
 - **モジュールの検出**：Maven も Gradle も実行せず、ファイルを読むだけで検出します。Gradle は `include(...)` / `include '...'` に書かれた文字列の値だけを拾います。`projectDir` の付け替え、変数やループで作る指定、`includeFlat` は拾えないので、その旨を警告して見つかったものだけで続けます。必要なら `--module` を使ってください。
 - **エントリポイントの候補（suggest-entrypoints）**：拾うのは、Controller のリクエストマッピング付きのメソッド、`@EventListener`・`@TransactionalEventListener`・`@Scheduled`・`@Schedules` のメソッド、`CommandLineRunner`・`ApplicationRunner` を実装したクラスの `run` です（ソースの中の合成アノテーションもたどります）。インターフェースのメソッドに付いたリクエストマッピング、`@Bean` のメソッドがラムダで返す Runner、解析できなかったファイルのメソッドは拾いません。ほかの入口（メッセージのリスナーなど）は定義ファイルに手で書いてください。
 - **ひな形の書き出し**：ハードリンクを作れないファイルシステムでは、出力先へ直接書きます（既にあるファイルは上書きしません）。その書き込みの途中でプロセスが強制終了されたときだけ、途中までのファイルが残ることがあります。

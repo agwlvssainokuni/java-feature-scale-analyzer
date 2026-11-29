@@ -96,7 +96,7 @@
   - `ClasspathSpec#empty`・`ScanRequest#of`・`ParsedSources#empty`・`ParserThread#isParserThread`・`ResolutionCache` の計器・`PlatformMatcher#packageOf`/`simpleName`・`IntermediateData$UnparsedFile` のコンストラクタは残す
   - `ArchitectureRulesTest` の C5 の注釈（73 行付近）を、`writeIntermediate` が 8 引数の形だけになったことに合わせて直す
   - `./gradlew test` が通ることを確かめ、実行可能 JAR で `analyze`・`report`（`analyze` の中間データを読む）・`suggest-entrypoints` を、テストのフィクスチャ（`src/test/resources/fixtures/` の end-to-end のもの）に対して `build/` の下に出力して動かし、終了コード 0 を確かめる（Jackson・picocli・Spring の経路で消したものが使われていないこと）。コミットする
-- [ ] **Step 6：README と版**（FR3・FR6）
+- [x] **Step 6：README と版**（FR3・FR6）
   - `README.md`・`README.en.md` の既知の限界に、ローカルの enum（メソッドの中で宣言した enum）は解析器（JavaParser 3.28.2）が構文を受け付けず、そのファイルはすべての行が解析不可（UNPARSED）になることを書く
   - `build.gradle.kts` の `version` を `0.1.3` にし、README・サンプルの README のコマンドとインストールの例の版を 0.1.3 にする（過去の版を比べる表とリリースの手順の「次の版の例」は変えない）。`printVersion` が `0.1.3`、`build/libs/feature-scale-analyzer-0.1.3.jar` ができ、`--version` が `fsa 0.1.3` を出すことを確かめる。3 つの README のコマンドとインストールの例に `feature-scale-analyzer-0.1.2.jar` が残らないことを grep で確かめる。コミットする
 - [ ] **Step 7：サンプルを計測し直す**（FR7、NFR1）

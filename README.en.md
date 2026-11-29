@@ -32,21 +32,21 @@ holds before writing the results.
 
    ```bash
    # Linux
-   sha256sum -c feature-scale-analyzer-0.1.2.jar.sha256
+   sha256sum -c feature-scale-analyzer-0.1.3.jar.sha256
    # macOS
-   shasum -a 256 -c feature-scale-analyzer-0.1.2.jar.sha256
+   shasum -a 256 -c feature-scale-analyzer-0.1.3.jar.sha256
    ```
 
    ```powershell
    # Windows (PowerShell): check that the hash equals the first field of the .sha256 file
-   Get-FileHash feature-scale-analyzer-0.1.2.jar -Algorithm SHA256
-   Get-Content feature-scale-analyzer-0.1.2.jar.sha256
+   Get-FileHash feature-scale-analyzer-0.1.3.jar -Algorithm SHA256
+   Get-Content feature-scale-analyzer-0.1.3.jar.sha256
    ```
 
 3. Check that it starts.
 
    ```bash
-   java -jar feature-scale-analyzer-0.1.2.jar --version
+   java -jar feature-scale-analyzer-0.1.3.jar --version
    ```
 
 Below, `fsa` stands for `java -jar feature-scale-analyzer-<version>.jar`.
@@ -226,6 +226,10 @@ features. How to run the measurement again and how to read the results are descr
   - The built-in resolution does not handle widening primitive conversions (such as `int` to `long`) and reports them
     as ambiguous (AMBIGUOUS). `Type::new` does not select variable-arity constructors.
   - No call is linked from the body type of an enum constant to the static initializer of the enum.
+- **Local enums**: the parser (JavaParser 3.28.2) does not accept an enum declared inside a method (a local enum,
+  allowed since Java 16). Such a file cannot be parsed and all of its lines go to the unparsed (UNPARSED) bucket (the
+  reason appears as `parseFailureReason` in `intermediate/files.jsonl` and in the review section of the report).
+  Local classes and records are parsed.
 - **Module detection**: Maven and Gradle are not run; modules are detected by reading files only. For Gradle, only
   the string values written in `include(...)` / `include '...'` are picked up. Changing `projectDir`, includes built
   with variables or loops, and `includeFlat` are not picked up; the tool warns about them and continues with the
