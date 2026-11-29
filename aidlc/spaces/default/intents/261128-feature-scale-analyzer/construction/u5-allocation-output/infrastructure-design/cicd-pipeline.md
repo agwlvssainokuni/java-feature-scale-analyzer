@@ -7,7 +7,7 @@
 ## 1. テストを先に書くコミットの例外（u1 の決まり）
 
 - この Unit は按分の規則と総量の整合を変えるので、team.md の Testing Posture のとおり、按分の規則と整合のテスト（FR4.1〜FR4.8 の受け入れ基準）を先に書いて失敗を確かめてから実装する。
-- テストだけのコミットが `main` で `./gradlew check` を失敗させる例外は、u1 の cicd-pipeline.md の決まり（その後の実装のコミットまでの間だけ、コミットのメッセージに「テストを先に書く：失敗を確かめる」と書く）に従う。CI がそのコミットで失敗するのは想定どおりで、次の実装のコミットで通ることを確かめる。
+- テストだけのコミットが `main` で `./gradlew check` を失敗させる例外は、u1 の cicd-pipeline.md の決まり（その後の実装のコミットまでの間だけ。コミットのメッセージには u1 のとおり「テストを先に追加（失敗する）」と書く）に従う。CI がそのコミットで失敗するのは想定どおりで、次の実装のコミットで通ることを確かめる。
 
 ## 2. `./gradlew check` の中身（追加の分）
 
@@ -20,7 +20,7 @@
 | 中間データの読み込みのテスト | 改行のない 2 MB の行・1 MB を超える行・深い入れ子・型の指定・重複キー・後ろに残る字句・UTF-16・知らない enum・壊れた分数・分母 0・負の行数・知らない機能 ID・run.json がない実行のディレクトリで終了コード 1（メモリを使い切らない）。中間データの中の `../` や絶対パスで、ほかのファイルを開かない | 失敗 | NFR10.9〜NFR10.11・NFR10.1 |
 | 出力の値のテスト | `|`・改行・制御文字・`=` で始まる値が md・csv・json で壊れない、csv の `'`、csv を一般的な読み込みで読んで列がずれない | 失敗 | NFR10.12・NFR10.7 |
 | end-to-end のテスト | `allocation-e2e` で analyze → report（CALL_COUNT・別の基盤コード定義・違うエントリポイント定義で終了コード 1）、--lang en、4 形式で値が一致、整合 NG の細工で終了コード 2、知らないサブコマンドで終了コード 1 | 失敗 | — |
-| 境界のテスト（ArchUnit） | 許可表の `run` を `{core, scan, structure, callgraph, reach, definition}` に広げる。`EntrypointDigest` を `PUBLIC_NON_CONTRACT_CLASSES` に足す。それ以外の許可表は変えない | 違反 | — |
+| 境界のテスト（ArchUnit） | 許可表の `run` を、今の `{core}` から `{core, scan, structure, callgraph, reach, definition}` に広げる（`ArchitectureRulesTest.java` の `map.put("run", ...)` の行。理由は logical-components.md の依存の向き）。`EntrypointDigest` を `PUBLIC_NON_CONTRACT_CLASSES` に足す。それ以外の許可表は変えない | 違反 | — |
 
 ## 3. メモリの確かめ（NFR1.2・NFR1.6）
 
