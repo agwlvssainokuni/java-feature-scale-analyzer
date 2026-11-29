@@ -1,0 +1,11 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u6-entrypoint-suggester",
+  "upstream_ids": ["NFR11.1","NFR11.4","NFR11.2","NFR11.3"],
+  "coverage": [
+    { "id": "NFR11.1", "status": "OK", "target": "cicd-pipeline.md 1 の出力の値のテスト、2 のバイト列" },
+    { "id": "NFR11.2", "status": "OK", "target": "cicd-pipeline.md 1 の書き出しのテスト、2 の記号リンク" },
+    { "id": "NFR11.3", "status": "OK", "target": "cicd-pipeline.md 1 の書き出しのテスト（失敗の差し込み）" },
+    { "id": "NFR11.4", "status": "OK", "target": "cicd-pipeline.md 1 の権限のテスト" }
+  ]
+}
