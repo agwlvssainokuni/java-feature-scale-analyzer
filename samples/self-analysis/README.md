@@ -1,11 +1,11 @@
 # サンプル：Feature Scale Analyzer 自身の計測
 
-Feature Scale Analyzer（fsa）0.1.2 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 930 件）を計測した結果です（実行ID 20261129T085630Z-d1988a3c）。
+Feature Scale Analyzer（fsa）0.1.2 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 933 件）を計測した結果です（実行ID 20261129T091930Z-f64671d0）。
 ツールの出力（`report.md`・`result/`・`intermediate/`）を、手を加えずに（下の「絶対パスの置き換え」を除く）`output/` に入れています。
 
-- 要約のレポート：[`output/20261129T085630Z-d1988a3c/report.md`](output/20261129T085630Z-d1988a3c/report.md)
-- 機能別・枠別の値：`output/20261129T085630Z-d1988a3c/result/`（jsonl・json・csv）
-- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T085630Z-d1988a3c/intermediate/`
+- 要約のレポート：[`output/20261129T091930Z-f64671d0/report.md`](output/20261129T091930Z-f64671d0/report.md)
+- 機能別・枠別の値：`output/20261129T091930Z-f64671d0/result/`（jsonl・json・csv）
+- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T091930Z-f64671d0/intermediate/`
 
 ## 何を計測したか
 
@@ -90,21 +90,21 @@ java -jar build\libs\feature-scale-analyzer-0.1.2.jar analyze --config samples\s
 - ソースの型のコンストラクタに解決されたのに、ソースのメソッドに結び付けられないときは、外部の呼び出しに数えず、未解決（`NOT_IN_SOURCE`）として残します。診断のメッセージは `NOT_IN_SOURCE(unmapped source constructor <型の FQCN>): 式` の形で、ほかの `NOT_IN_SOURCE` と見分けられます（出力の項目は増やしていません）。
 - クラスの中に入れ子になった record の `this(...)` が、外側のクラスのコンストラクタに解決されていた（同じ引数の形のコンストラクタが外側にあるとき）のを、その record のコンストラクタに解決されるよう直しました。
 
-| 項目 | 直す前（0.1.1、実行ID 20261129T081210Z-9ba47b4e） | 直した後（0.1.2、実行ID 20261129T085630Z-d1988a3c） |
+| 項目 | 直す前（0.1.1、実行ID 20261129T081210Z-9ba47b4e） | 直した後（0.1.2、実行ID 20261129T091930Z-f64671d0） |
 |---|---:|---:|
-| 全体総量（code） | 14,748 | 14,780 |
-| ANALYZE（code） | 6,120.51 | 6,497.13 |
+| 全体総量（code） | 14,748 | 14,821 |
+| ANALYZE（code） | 6,120.51 | 6,538.13 |
 | REPORT（code） | 3,234.04 | 3,414.21 |
 | SUGGEST_ENTRYPOINTS（code） | 2,423.01 | 2,582.60 |
 | 基盤・共通枠（code） | 1,340.00 | 1,340.00 |
 | 未到達 UNREACHED（code） | 1,630.44（11.1%） | 946.05（6.4%） |
-| 呼び出し箇所 | 2,339 | 2,498 |
+| 呼び出し箇所 | 2,339 | 2,505 |
 | 外部の呼び出しの数（`--verbose` のログの `external calls`） | 4,911 | 4,779 |
 | 未解決の呼び出し | 91 | 91 |
 | うち `NOT_IN_SOURCE(unmapped source constructor …)` | — | 0 |
 | compact constructor を持つ record のうち、`new` からの辺があるもの | 0 / 68 | 67 / 68 |
 
-- 全体総量が 32 行増えたのは、この修正でツールのソースが増えたためです（計測の決まりは変えていません）。
+- 全体総量が 73 行増えたのは、この修正（record のコンストラクタの辺と、入れ子・ローカルの record の `this(...)` の扱い）でツールのソースが増えたためです（計測の決まりは変えていません）。
 - 未解決の呼び出し 91 件は、理由と式の組で比べて 0.1.1 と同じです（この修正で増えた未解決・減った未解決はありません）。
 - **結び付けられないソースのコンストラクタの未解決（`NOT_IN_SOURCE(unmapped source constructor …)`）は 0 件です。** `intermediate/diagnostics.jsonl` に、このメッセージで始まる診断はありません。
 - 0.1.1 の外部の呼び出しの数は出力のファイルにないため、0.1.1 の JAR を `--verbose` で同じ設定で実行し直して、ログの `call graph: … external calls` の値を取りました。
@@ -143,12 +143,12 @@ compact constructor を持つ record 68 個は、すべてソースの中で `ne
 
 ### 0.1.2 で残る未解決の呼び出し（91 件）
 
-すべては `output/20261129T085630Z-d1988a3c/intermediate/unresolved.jsonl` にあります。件数と内訳は 0.1.1 と同じです。ファイルは `src/main/java/cherry/fsa/` からの相対です。
+すべては `output/20261129T091930Z-f64671d0/intermediate/unresolved.jsonl` にあります。件数と内訳は 0.1.1 と同じです。ファイルは `src/main/java/cherry/fsa/` からの相対です。
 
 | 理由 | 件数 | 主な原因 | 見本（ファイル：行　式） |
 |---|---:|---|---|
 | RESOLVER_ERROR | 36 | JavaParser 3.28.2 の型の解決の部品が扱えない形（ラムダの型の制約 `ResolvedLambdaConstraintType`、`switch` の `yield` やラムダの本体の文の中の式の型、型変数を含むメソッド参照など） | `allocation/DefaultAllocationEngine.java:125　methodsByFile.computeIfAbsent(method.relativePath(), k -> new ArrayList<>()).add(method)`、`allocation/PlatformMatcher.java:106　packageOf(m.declaringType())` |
-| NOT_IN_SOURCE | 20 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるもの、ラムダの引数の読み出しを引数にする `new` など）。結び付けられないソースのコンストラクタ（`NOT_IN_SOURCE(unmapped source constructor …)`）は 0 件 | `allocation/AllocationShare.java:63　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:389　call.getArguments()`、`run/IntermediateDataReader.java:392　new IntermediateData.UnparsedFile(r.relativePath(), r.parseFailureReason())` |
+| NOT_IN_SOURCE | 20 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるもの、ラムダの引数の読み出しを引数にする `new` など）。結び付けられないソースのコンストラクタ（`NOT_IN_SOURCE(unmapped source constructor …)`）は 0 件 | `allocation/AllocationShare.java:63　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:401　call.getArguments()`、`run/IntermediateDataReader.java:392　new IntermediateData.UnparsedFile(r.relativePath(), r.parseFailureReason())` |
 | RECEIVER_UNKNOWN | 16 | 受け手の式の型が分からない（ラムダの引数を受け手にする呼び出しなど） | `allocation/PlatformMatcher.java:103　m.declaringType()` |
 | AMBIGUOUS | 15 | メソッド参照の受け取る関数型が決まらず、呼び出し先を 1 つに決められない（名前だけで推測はしない） | `allocation/AllocationShare.java:63　AllocationShare::signature`、`allocation/DefaultAllocationEngine.java:61　RatioKey::ruleId` |
 | NO_IMPLEMENTATION | 4 | インターフェースのメソッドに、ソースの中の実装がない（sealed interface の record の暗黙の読み出しで実装されるもの） | `cli/ConfigFileReader.java:137　root.line()`、`definition/TreeChecks.java:103　node.line()` |
@@ -172,7 +172,7 @@ compact constructor を持つ record 68 個は、すべてソースの中で `ne
 
 | ファイル | 置き換えた値 |
 |---|---|
-| `output/20261129T085630Z-d1988a3c/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
-| `output/20261129T085630Z-d1988a3c/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
+| `output/20261129T091930Z-f64671d0/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
+| `output/20261129T091930Z-f64671d0/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
 
 ほかの出力のファイルには絶対パスはなく（パスはすべて対象のルートからの相対）、計測の値は置き換えの影響を受けません。実行ID（`runId`）と開始の日時（`startedAt`）は、実行の記録としてそのまま残しています。

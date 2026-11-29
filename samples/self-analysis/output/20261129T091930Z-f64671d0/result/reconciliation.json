@@ -1,19 +1,19 @@
 {
-  "runId" : "20261129T085630Z-d1988a3c",
+  "runId" : "20261129T091930Z-f64671d0",
   "status" : "OK",
   "grandTotals" : {
-    "code" : 14780,
-    "comment" : 6175,
-    "blank" : 1668
+    "code" : 14821,
+    "comment" : 6186,
+    "blank" : 1671
   },
   "sumOfTargets" : [
     {
       "target" : "FEATURE",
       "featureId" : "ANALYZE",
       "bucket" : null,
-      "code" : "956160965021078672476709753888865547/147166558638034282341190118722800",
-      "comment" : "218649480076044911/104743711472400",
-      "blank" : "84380905619/136936800"
+      "code" : "962194793925238078052698548756500347/147166558638034282341190118722800",
+      "comment" : "219801660902241311/104743711472400",
+      "blank" : "84791716019/136936800"
     },
     {
       "target" : "FEATURE",
@@ -72,14 +72,14 @@
   "displayRoundingNotes" : [
     {
       "lineClass" : "CODE",
-      "displayedSum" : 14779.99,
-      "total" : 14780,
+      "displayedSum" : 14820.99,
+      "total" : 14821,
       "diff" : 0.01
     },
     {
       "lineClass" : "COMMENT",
-      "displayedSum" : 6174.99,
-      "total" : 6175,
+      "displayedSum" : 6185.99,
+      "total" : 6186,
       "diff" : 0.01
     }
   ]
