@@ -158,6 +158,12 @@
 
 
 
+- **Active Unit**: u7-packaging
+
+- **Unit Stage**: nfr-requirements
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -218,7 +224,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-29T03:37:51Z
+- **Last Updated**: 2026-11-29T03:39:18Z
 
 - **Construction Autonomy Mode**: autonomous
 

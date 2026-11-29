@@ -1,0 +1,13 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u7-packaging",
+  "upstream_ids": [
+    "NFR6"
+  ],
+  "coverage": [
+    {
+      "id": "NFR6",
+      "status": "GAP"
+    }
+  ]
+}
