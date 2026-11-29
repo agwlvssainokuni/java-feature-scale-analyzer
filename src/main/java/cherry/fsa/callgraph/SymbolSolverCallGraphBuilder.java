@@ -17,6 +17,7 @@ package cherry.fsa.callgraph;
 
 import cherry.fsa.callgraph.CallSiteCollector.Found;
 import cherry.fsa.callgraph.CallSiteCollector.Kind;
+import cherry.fsa.callgraph.FallbackResolver.ArgumentType;
 import cherry.fsa.callgraph.FallbackResolver.Outcome;
 import cherry.fsa.callgraph.UnresolvedCall.Reason;
 import cherry.fsa.core.Diagnostic;
@@ -258,7 +259,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                         .computeIfAbsent(method.declaringType(), k -> new ArrayList<>())
                         .add(method);
             }
-            this.fallback = new FallbackResolver(parsed, methodsByType);
+            this.fallback = new FallbackResolver(parsed, methodsByType, new SolverArgumentTypes());
             for (TypeUnit unit : structure.types()) {
                 parsed.typeDeclaration(unit.fqcn()).ifPresent(d -> sourceTypeNames.put(d, unit.fqcn()));
             }
@@ -800,6 +801,51 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 }
             }
             return true;
+        }
+
+        /** 自前の解決で決まらない引数の型を、型の解決の部品で求める（BR1.1・BR6.1）。 */
+        private final class SolverArgumentTypes implements FallbackResolver.ArgumentTypes {
+
+            @Override
+            public ArgumentType typeOf(Expression argument) {
+                try {
+                    ResolvedType type = facade.getType(argument);
+                    if (type.isReferenceType()) {
+                        Optional<ResolvedReferenceTypeDeclaration> declaration =
+                                type.asReferenceType().getTypeDeclaration();
+                        if (declaration.isPresent()) {
+                            Optional<String> source = sourceTypeOf(declaration.get());
+                            if (source.isPresent()) {
+                                return ArgumentType.of(source.get());
+                            }
+                        }
+                    }
+                    return erasedName(type).map(ArgumentType::of).orElse(ArgumentType.UNKNOWN);
+                } catch (UnsolvedSymbolException e) {
+                    // 引数の型（またはその式の中の型）がソースにも JDK にも依存 JAR にもない
+                    LOG.debug("argument type not found: {}", e.toString());
+                    return ArgumentType.MISSING;
+                } catch (RuntimeException | StackOverflowError e) {
+                    LOG.debug("argument type unknown: {}", e.toString());
+                    return ArgumentType.UNKNOWN;
+                }
+            }
+
+            @Override
+            public boolean isAssignable(String argumentType, String parameterType) {
+                if (boxed(argumentType).equals(boxed(parameterType))) {
+                    return true;
+                }
+                if (parameterType.equals("java.lang.Object")) {
+                    return true; // 参照の型はそのまま、基本の型はボクシングで渡せる
+                }
+                if (hierarchy.isSourceType(argumentType)) {
+                    return hierarchy.allBindings(argumentType).containsKey(parameterType)
+                            || sourceAncestors(argumentType).stream()
+                                    .anyMatch(a -> a.getQualifiedName().equals(parameterType));
+                }
+                return externalAncestors(argumentType).contains(parameterType);
+            }
         }
 
         /** ソースの型の、すべての親の型（型引数を当てはめたもの）。enum 定数の本体は enum のもの。 */

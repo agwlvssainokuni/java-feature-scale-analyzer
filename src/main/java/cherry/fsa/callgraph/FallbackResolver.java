@@ -40,6 +40,7 @@ import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.LongLiteralExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.expr.NullLiteralExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.ast.expr.TextBlockLiteralExpr;
@@ -57,7 +58,7 @@ import java.util.Optional;
 /**
  * u1 の自前の解決（BR1.1 の戻り先）。型の解決の部品で決まらなかった式だけに使う。
  *
- * <p>受け手の型は、this・自分の型の静的呼び出し・宣言された型を持つフィールド・引数・ローカル変数（{@code var} は {@code new} かキャストで初期化したもの）から決める。名前と引数の数で候補を絞り、複数あれば引数の型で1つに決める。受け手の型が分からなければ決めない（名前だけで推測しない。Q4）。
+ * <p>受け手の型は、this・自分の型の静的呼び出し・宣言された型を持つフィールド・引数・ローカル変数（{@code var} は {@code new} かキャストで初期化したもの）から決める。名前と引数の数で候補を絞り、すべての引数の型が分かって型が合う候補が1つのときだけ決める（候補が1つでも、名前と引数の数だけでは決めない。BR6.1・Q4）。引数の型は、リテラル・宣言の型から決め、決まらなければ型の解決の部品に聞く（{@link ArgumentTypes}）。受け手の型が分からなければ決めない。
  */
 final class FallbackResolver {
 
@@ -93,12 +94,60 @@ final class FallbackResolver {
         }
     }
 
+    /**
+     * 自前の解決で決まらない引数の型を、型の解決の部品で求める（呼び出し側が与える）。
+     */
+    interface ArgumentTypes {
+
+        /**
+         * 引数の式の型。
+         *
+         * @param argument 引数の式
+         * @return 型を消した FQCN（分からなければ {@link ArgumentType#UNKNOWN}、型がソースにも JDK にも依存 JAR にもなければ {@link
+         *     ArgumentType#MISSING}）
+         */
+        ArgumentType typeOf(Expression argument);
+
+        /**
+         * 引数の型の値を、引数の型に渡せるか。
+         *
+         * @param argumentType 引数の式の型
+         * @param parameterType メソッドの引数の型
+         * @return 渡せるなら true（分からなければ false）
+         */
+        boolean isAssignable(String argumentType, String parameterType);
+    }
+
+    /**
+     * 引数の式の型。
+     *
+     * @param fqcn 型を消した FQCN（決まらなければ null）
+     * @param missing 型がソースにも JDK にも依存 JAR にもない
+     */
+    record ArgumentType(String fqcn, boolean missing) {
+
+        /** 分からない型。 */
+        static final ArgumentType UNKNOWN = new ArgumentType(null, false);
+
+        /** 見つからない型。 */
+        static final ArgumentType MISSING = new ArgumentType(null, true);
+
+        static ArgumentType of(String fqcn) {
+            return new ArgumentType(fqcn, false);
+        }
+    }
+
+    /** null のリテラルの型（参照の型ならどれにでも渡せる）。 */
+    static final String NULL_TYPE = "null";
+
     private final ParsedSources parsed;
     private final Map<String, List<MethodUnit>> methodsByType;
+    private final ArgumentTypes argumentTypes;
 
-    FallbackResolver(ParsedSources parsed, Map<String, List<MethodUnit>> methodsByType) {
+    FallbackResolver(ParsedSources parsed, Map<String, List<MethodUnit>> methodsByType, ArgumentTypes argumentTypes) {
         this.parsed = parsed;
         this.methodsByType = methodsByType;
+        this.argumentTypes = argumentTypes;
     }
 
     /**
@@ -199,19 +248,61 @@ final class FallbackResolver {
         if (candidates.isEmpty()) {
             return Outcome.unresolved(noCandidateReason(fqcn, constructor), true);
         }
-        if (candidates.size() > 1) {
-            List<Optional<String>> argumentTypes = new ArrayList<>();
-            for (Expression argument : arguments) {
-                argumentTypes.add(argumentType(argument, ownerType));
+        // BR6.1・Q4：候補が1つでも、名前と引数の数だけでは決めない。すべての引数の型が分かり、その型が合うときだけ採用する
+        // （候補が1つでも、ソースの外の親の型から受け継ぐ同じ名前のメソッドが本当の呼び出し先でありうる）
+        List<String> types = new ArrayList<>();
+        boolean missing = false;
+        boolean unknown = false;
+        for (Expression argument : arguments) {
+            Optional<String> type = argumentType(argument, ownerType);
+            if (type.isEmpty()) {
+                ArgumentType solved = argumentTypes.typeOf(argument);
+                missing |= solved.missing();
+                unknown |= solved.fqcn() == null;
+                type = Optional.ofNullable(solved.fqcn());
             }
-            candidates = candidates.stream()
-                    .filter(m -> matches(m.signature().parameterTypes(), argumentTypes))
-                    .toList();
-            if (candidates.size() != 1) {
-                return Outcome.unresolved(Reason.AMBIGUOUS, true);
+            types.add(type.orElse(null));
+        }
+        if (missing) {
+            return Outcome.unresolved(Reason.NOT_IN_SOURCE, true);
+        }
+        if (unknown) {
+            return Outcome.unresolved(Reason.AMBIGUOUS, true);
+        }
+        List<MethodUnit> exact = candidates.stream()
+                .filter(m -> m.signature().parameterTypes().equals(types))
+                .toList();
+        if (exact.size() == 1) {
+            return Outcome.resolved(exact.getFirst().signature());
+        }
+        List<MethodUnit> assignable = candidates.stream()
+                .filter(m -> assignable(types, m.signature().parameterTypes()))
+                .toList();
+        if (exact.isEmpty() && assignable.size() == 1) {
+            return Outcome.resolved(assignable.getFirst().signature());
+        }
+        return Outcome.unresolved(Reason.AMBIGUOUS, true);
+    }
+
+    private boolean assignable(List<String> arguments, List<String> parameters) {
+        for (int i = 0; i < parameters.size(); i++) {
+            String argument = arguments.get(i);
+            String parameter = parameters.get(i);
+            boolean ok = argument.equals(parameter)
+                    || (argument.equals(NULL_TYPE) && !isPrimitive(parameter))
+                    || argumentTypes.isAssignable(argument, parameter);
+            if (!ok) {
+                return false;
             }
         }
-        return Outcome.resolved(candidates.getFirst().signature());
+        return true;
+    }
+
+    private static boolean isPrimitive(String type) {
+        return switch (type) {
+            case "boolean", "byte", "char", "short", "int", "long", "float", "double" -> true;
+            default -> false;
+        };
     }
 
     private Reason noCandidateReason(String fqcn, boolean constructor) {
@@ -226,17 +317,10 @@ final class FallbackResolver {
         return Reason.NOT_IN_SOURCE; // 暗黙のコンストラクタ・record の部品の読み出しなど
     }
 
-    private static boolean matches(List<String> parameterTypes, List<Optional<String>> argumentTypes) {
-        for (int i = 0; i < parameterTypes.size(); i++) {
-            Optional<String> argument = argumentTypes.get(i);
-            if (argument.isPresent() && !argument.get().equals(parameterTypes.get(i))) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private Optional<String> argumentType(Expression argument, String ownerType) {
+        if (argument instanceof NullLiteralExpr) {
+            return Optional.of(NULL_TYPE);
+        }
         if (argument instanceof StringLiteralExpr || argument instanceof TextBlockLiteralExpr) {
             return Optional.of("java.lang.String");
         }

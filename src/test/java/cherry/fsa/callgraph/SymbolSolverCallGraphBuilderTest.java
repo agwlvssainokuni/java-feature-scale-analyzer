@@ -299,6 +299,90 @@ class SymbolSolverCallGraphBuilderTest {
         assertThat(graph.unresolved()).isEmpty();
     }
 
+    /** コードのレビューの R-03：自前の解決は、名前と引数の数だけで呼び出し先を決めない（BR6.1・Q4）。 */
+    @Test
+    void fallbackNeedsKnownMatchingArgumentTypes() throws IOException {
+        CallGraph graph = build(
+                new Sources(temp).add("p/S.java", """
+                        package p;
+                        import java.util.ArrayList;
+                        public class S extends ArrayList<String> {
+                            public boolean add(int x) { return true; }
+                        }
+                        """).add("p/Box.java", """
+                        package p;
+                        public class Box {
+                            public void put(Object value) {}
+                            public void take(String text) {}
+                        }
+                        """).add("p/Use.java", """
+                        package p;
+                        import org.lib.Lib;
+                        public class Use {
+                            void run(S s, Box box, Lib lib) {
+                                s.add(Lib.name());
+                                box.put(lib.value());
+                                box.take(null);
+                            }
+                        }
+                        """));
+
+        // S#add(int) への辺は作らない（本当の呼び出し先は親の add(String) でありうる）
+        assertThat(edges(graph)).containsExactly("run->p.Box#take(java.lang.String)");
+        assertThat(graph.unresolved())
+                .extracting(u -> u.reason() + " " + u.expressionText())
+                .containsExactly(
+                        "NOT_IN_SOURCE s.add(Lib.name())",
+                        "NOT_IN_SOURCE Lib.name()",
+                        "NOT_IN_SOURCE box.put(lib.value())",
+                        "NOT_IN_SOURCE lib.value()");
+    }
+
+    @Test
+    void fallbackAdoptsOnlyCandidatesWhoseArgumentTypesMatch() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("p/Shape.java", "package p;\npublic interface Shape {}\n")
+                .add("p/Square.java", "package p;\npublic class Square implements Shape {}\n")
+                .add("p/Canvas.java", """
+                        package p;
+                        import org.missing.Thing;
+                        public class Canvas {
+                            public void draw(Shape shape) {}
+                            public void draw(Thing thing) {}
+                            public void label(String text) {}
+                            public void label(Thing thing) {}
+                            public void keep(Object value) {}
+                            public void keep(Thing thing) {}
+                            public void count(long n) {}
+                            public void count(Thing thing) {}
+                        }
+                        """)
+                .add("p/Use.java", """
+                        package p;
+                        public class Use {
+                            void run(Canvas canvas, Square square) {
+                                canvas.draw(square);
+                                canvas.label("a");
+                                canvas.keep(2);
+                                canvas.count(3);
+                            }
+                        }
+                        """));
+
+        // 候補の引数の型（Thing）が見つからないので型の解決の部品は決められず、自前の解決で、引数の型が合うものだけを採る
+        assertThat(edges(graph))
+                .containsExactly(
+                        // Square は Shape を実装する（ソースの型の階層）
+                        "run->p.Canvas#draw(p.Shape)",
+                        "run->p.Canvas#label(java.lang.String)",
+                        // int はボクシングで Object に渡せる
+                        "run->p.Canvas#keep(java.lang.Object)");
+        // int を long へ広げる変換は扱わない（推測せず未解決にする）
+        assertThat(graph.unresolved())
+                .extracting(u -> u.reason() + " " + u.expressionText())
+                .containsExactly("AMBIGUOUS canvas.count(3)");
+    }
+
     @Test
     void interfaceCallsExpandToImplementationsOrNoImplementation() throws IOException {
         CallGraph graph = build(new Sources(temp)
@@ -449,8 +533,10 @@ class SymbolSolverCallGraphBuilderTest {
         assertThat(edges(without)).isEmpty();
         assertThat(without.unresolved())
                 .extracting(UnresolvedCall::reason)
-                // 列の順：record(...) が先、引数の bank.withdraw() が後
-                .containsExactly(Reason.AMBIGUOUS, Reason.NOT_IN_SOURCE);
+                // 列の順：record(...) が先、引数の bank.withdraw() が後。
+                // record(...) は、引数の型（Bank の戻り値）が依存 JAR がないと見つからないので NOT_IN_SOURCE（BR6.1。
+                // コードのレビューの R-03 の直しの前は、候補が複数あることから AMBIGUOUS にしていた）
+                .containsExactly(Reason.NOT_IN_SOURCE, Reason.NOT_IN_SOURCE);
         assertThat(edges(with)).containsExactly("close->a.Ledger#record(org.lib.Money)");
         assertThat(with.unresolved()).isEmpty();
         assertThat(with.externalCallCount()).isEqualTo(1);
