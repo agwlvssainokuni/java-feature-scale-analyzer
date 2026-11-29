@@ -32,6 +32,8 @@ import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.EnumConstantDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.body.VariableDeclarator;
+import com.github.javaparser.ast.expr.CastExpr;
 import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.MethodReferenceExpr;
@@ -41,12 +43,17 @@ import com.github.javaparser.ast.expr.SuperExpr;
 import com.github.javaparser.ast.expr.ThisExpr;
 import com.github.javaparser.ast.expr.TypeExpr;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
+import com.github.javaparser.ast.type.ArrayType;
+import com.github.javaparser.ast.type.Type;
+import com.github.javaparser.resolution.MethodUsage;
 import com.github.javaparser.resolution.TypeSolver;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.resolution.declarations.ResolvedConstructorDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedMethodLikeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
+import com.github.javaparser.resolution.logic.FunctionalInterfaceLogic;
 import com.github.javaparser.resolution.model.SymbolReference;
+import com.github.javaparser.resolution.types.ResolvedReferenceType;
 import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade;
 import java.nio.file.Path;
@@ -61,6 +68,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import org.slf4j.Logger;
@@ -286,6 +294,11 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
 
         private void resolveExpression(Found found) {
             resolution.sourceTypes().beginExpression(moduleOf(found.relativePath()));
+            if (found.node() instanceof MethodReferenceExpr reference
+                    && reference.getIdentifier().equals("new")) {
+                constructorReference(found, reference);
+                return;
+            }
             Optional<? extends ResolvedMethodLikeDeclaration> declaration;
             RuntimeException failure = null;
             try {
@@ -345,6 +358,193 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                     .filter(c -> hierarchy.methodsOf(type).stream()
                             .noneMatch(m -> m.signature().isConstructor()
                                     && m.signature().parameterTypes().size() == arguments));
+        }
+
+        /**
+         * {@code Type::new}（BR3.2）：{@code Type#<init>(...)} への呼び出し。型は型の解決の部品で決め、ソースの型なら、受け取る関数型のメソッドの引数（数と型）に合うコンストラクタ（書かれていなければ BR3.4
+         * の合成のコンストラクタ）を1つ選ぶ。関数型が分からないときは、コンストラクタが1つだけの型に限ってそれを選ぶ。決まらなければ AMBIGUOUS。JDK・依存 JAR の型なら外部の呼び出し。配列の作成（{@code
+         * T[]::new}）は {@code new T[n]} と同じく呼び出しではない。
+         */
+        private void constructorReference(Found found, MethodReferenceExpr reference) {
+            if (!(reference.getScope() instanceof TypeExpr typeExpr)) {
+                unresolved(found, Reason.RECEIVER_UNKNOWN);
+                return;
+            }
+            if (typeExpr.getType() instanceof ArrayType) {
+                LOG.debug("array constructor reference ignored at {}", found.callSiteId());
+                return;
+            }
+            Optional<String> sourceType;
+            try {
+                ResolvedType type = facade.convertToUsage(typeExpr.getType());
+                Optional<ResolvedReferenceTypeDeclaration> declaration =
+                        type.isReferenceType() ? type.asReferenceType().getTypeDeclaration() : Optional.empty();
+                if (declaration.isEmpty()) {
+                    unresolved(found, Reason.RECEIVER_UNKNOWN);
+                    return;
+                }
+                sourceType = sourceTypeOf(declaration.get());
+            } catch (StackOverflowError e) {
+                LOG.debug("stack overflow while resolving {}", found.callSiteId());
+                unresolved(found, Reason.RESOLVER_ERROR);
+                return;
+            } catch (UnsolvedSymbolException e) {
+                LOG.debug("constructor reference type not found at {}: {}", found.callSiteId(), e.toString());
+                unresolved(found, resolution.sourceTypes().ambiguousHit() ? Reason.AMBIGUOUS : Reason.NOT_IN_SOURCE);
+                return;
+            } catch (RuntimeException e) {
+                LOG.debug("constructor reference type resolution failed at {}: {}", found.callSiteId(), e.toString());
+                unresolved(found, Reason.RESOLVER_ERROR);
+                return;
+            }
+            if (sourceType.isEmpty()) {
+                if (resolution.sourceTypes().ambiguousHit()) {
+                    unresolved(found, Reason.AMBIGUOUS);
+                } else {
+                    // JDK・依存 JAR の型のコンストラクタ（BR1.2）
+                    externalCalls++;
+                }
+                return;
+            }
+            Optional<MethodSignature> constructor =
+                    selectConstructor(constructorsOf(sourceType.get()), functionalParameters(reference));
+            if (constructor.isPresent()) {
+                record(found, List.of(constructor.get()));
+            } else {
+                unresolved(found, Reason.AMBIGUOUS);
+            }
+        }
+
+        /** 型のコンストラクタ（書かれたものと、BR3.4 の合成のもの）。 */
+        private List<MethodSignature> constructorsOf(String type) {
+            Set<MethodSignature> constructors = new TreeSet<>();
+            for (MethodUnit method : hierarchy.methodsOf(type)) {
+                if (method.kind() == MethodUnit.Kind.CONSTRUCTOR
+                        || method.kind() == MethodUnit.Kind.COMPACT_CONSTRUCTOR) {
+                    constructors.add(method.signature());
+                }
+            }
+            synthetic.defaultConstructor(type).ifPresent(constructors::add);
+            return List.copyOf(constructors);
+        }
+
+        /**
+         * メソッド参照が受け取る関数型のメソッドの引数の型（型引数を当てはめて消したもの。分からない引数は空）。関数型が分からなければ空。
+         */
+        private Optional<List<Optional<String>>> functionalParameters(MethodReferenceExpr reference) {
+            Optional<ResolvedType> functional = functionalTypeOf(reference);
+            if (functional.isEmpty() || !functional.get().isReferenceType()) {
+                return Optional.empty();
+            }
+            try {
+                ResolvedReferenceType type = functional.get().asReferenceType();
+                Optional<MethodUsage> method = FunctionalInterfaceLogic.getFunctionalMethod(type);
+                if (method.isEmpty()) {
+                    return Optional.empty();
+                }
+                List<Optional<String>> parameters = new ArrayList<>();
+                for (ResolvedType parameter : method.get().getParamTypes()) {
+                    parameters.add(erasedName(type.useThisTypeParametersOnTheGivenType(parameter)));
+                }
+                return Optional.of(parameters);
+            } catch (RuntimeException | StackOverflowError e) {
+                LOG.debug("functional method unknown for {}: {}", reference, e.toString());
+                return Optional.empty();
+            }
+        }
+
+        /** メソッド参照の関数型。型の解決の部品で求め、だめなら書かれた型（変数の宣言・キャスト）から求める。 */
+        private Optional<ResolvedType> functionalTypeOf(MethodReferenceExpr reference) {
+            try {
+                return Optional.of(facade.getType(reference));
+            } catch (RuntimeException | StackOverflowError e) {
+                LOG.debug("method reference type unknown: {}", e.toString());
+            }
+            Optional<Type> written = reference.getParentNode().flatMap(parent -> switch (parent) {
+                case VariableDeclarator variable
+                when !variable.getType().isVarType() -> Optional.of(variable.getType());
+                case CastExpr cast -> Optional.of(cast.getType());
+                default -> Optional.empty();
+            });
+            if (written.isEmpty()) {
+                return Optional.empty();
+            }
+            try {
+                return Optional.of(facade.convertToUsage(written.get()));
+            } catch (RuntimeException | StackOverflowError e) {
+                LOG.debug("declared functional type unknown: {}", e.toString());
+                return Optional.empty();
+            }
+        }
+
+        /**
+         * コンストラクタを1つ選ぶ：引数の数が合うものが1つならそれ、複数なら引数の型が同じもの、なければボクシングで合うものが1つのとき。関数型が分からなければ、コンストラクタが1つだけのときに限る。
+         */
+        private static Optional<MethodSignature> selectConstructor(
+                List<MethodSignature> constructors, Optional<List<Optional<String>>> parameters) {
+            if (parameters.isEmpty()) {
+                return constructors.size() == 1 ? Optional.of(constructors.getFirst()) : Optional.empty();
+            }
+            List<Optional<String>> types = parameters.get();
+            List<MethodSignature> arity = constructors.stream()
+                    .filter(c -> c.parameterTypes().size() == types.size())
+                    .toList();
+            if (arity.size() <= 1) {
+                return arity.stream().findFirst();
+            }
+            for (boolean boxing : new boolean[] {false, true}) {
+                List<MethodSignature> matching = arity.stream()
+                        .filter(c -> sameTypes(c.parameterTypes(), types, boxing))
+                        .toList();
+                if (matching.size() == 1) {
+                    return Optional.of(matching.getFirst());
+                }
+            }
+            return Optional.empty();
+        }
+
+        private static boolean sameTypes(List<String> parameters, List<Optional<String>> types, boolean boxing) {
+            for (int i = 0; i < parameters.size(); i++) {
+                Optional<String> type = types.get(i);
+                if (type.isPresent()
+                        && !type.get().equals(parameters.get(i))
+                        && !(boxing && boxed(type.get()).equals(boxed(parameters.get(i))))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static String boxed(String type) {
+            return switch (type) {
+                case "boolean" -> "java.lang.Boolean";
+                case "byte" -> "java.lang.Byte";
+                case "char" -> "java.lang.Character";
+                case "short" -> "java.lang.Short";
+                case "int" -> "java.lang.Integer";
+                case "long" -> "java.lang.Long";
+                case "float" -> "java.lang.Float";
+                case "double" -> "java.lang.Double";
+                default -> type;
+            };
+        }
+
+        /** 型を消した名前（u2 のシグネチャの引数の書き方）。型変数・ワイルドカードなど決まらないものは空。 */
+        static Optional<String> erasedName(ResolvedType type) {
+            if (type.isPrimitive()) {
+                return Optional.of(type.asPrimitive().describe());
+            }
+            if (type.isArray()) {
+                return erasedName(type.asArrayType().getComponentType()).map(c -> c + "[]");
+            }
+            if (type.isReferenceType()) {
+                return Optional.of(type.asReferenceType().getQualifiedName());
+            }
+            if (type.isWildcard() && type.asWildcard().isBounded()) {
+                // ? super Integer・? extends Shape（ストリームの map などの引数の関数型）
+                return erasedName(type.asWildcard().getBoundedType());
+            }
+            return Optional.empty();
         }
 
         private static Reason reasonOf(Outcome outcome, RuntimeException failure, boolean ambiguous) {

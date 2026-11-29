@@ -204,6 +204,80 @@ class SymbolSolverCallGraphBuilderTest {
         assertThat(graph.externalCallCount()).isEqualTo(2);
     }
 
+    /** コードのレビューの R-01：{@code Type::new} は {@code Type#<init>(...)} への呼び出し（BR3.2）。 */
+    @Test
+    void constructorReferencesCallTheMatchingConstructor() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("p/A.java", "package p;\npublic class A {\n    public A() { init(); }\n    void init() {}\n}\n")
+                .add("p/B.java", "package p;\npublic class B {}\n")
+                .add("p/Pt.java", "package p;\npublic record Pt(int x) {}\n")
+                .add("p/C.java", "package p;\npublic class C {\n    public C(int a) {}\n    public C(String s) {}\n}\n")
+                .add("p/Use.java", """
+                        package p;
+                        import java.util.ArrayList;
+                        import java.util.List;
+                        import java.util.function.Function;
+                        import java.util.function.Supplier;
+                        import java.util.stream.Stream;
+                        import org.external.Missing;
+                        public class Use {
+                            void run() {
+                                Supplier<A> a = A::new;
+                                Supplier<B> b = B::new;
+                                Function<Integer, Pt> pt = Pt::new;
+                                Supplier<List<String>> list = ArrayList::new;
+                                Function<String, C> c = C::new;
+                                Stream.of(1, 2).map(C::new).toList();
+                                Function<Integer, String[]> array = String[]::new;
+                                Supplier<Missing> missing = Missing::new;
+                            }
+                        }
+                        """));
+
+        assertThat(graph.callSites())
+                .filteredOn(c -> c.relativePath().equals("p/Use.java"))
+                .extracting(c -> c.line() + " " + c.callee().text() + " " + c.dispatchTargetCount())
+                .containsExactly(
+                        "10 p.A#<init>() 1",
+                        // 書かれていない既定のコンストラクタと record の正準コンストラクタ（BR3.4）
+                        "11 p.B#<init>() 1",
+                        "12 p.Pt#<init>(int) 1",
+                        "14 p.C#<init>(java.lang.String) 1",
+                        // 引数の数が同じコンストラクタが2つ：Integer はボクシングで C(int) に合う
+                        "15 p.C#<init>(int) 1");
+        // ArrayList::new は JDK のコンストラクタ（外部の呼び出し）。Stream.of・map・toList の 3 件も外部
+        assertThat(graph.externalCallCount()).isEqualTo(4);
+        // 配列の作成は呼び出しではない。ソースにも JDK にもない型は NOT_IN_SOURCE
+        assertThat(graph.unresolved())
+                .extracting(u -> u.reason() + " " + u.expressionText())
+                .containsExactly("NOT_IN_SOURCE Missing::new");
+        // コンストラクタの中の呼び出しにも辺がある（A::new から到達できる）
+        assertThat(edges(graph)).contains("<init>->p.A#init()");
+    }
+
+    @Test
+    void constructorReferenceWithoutAFunctionalTypeNeedsASingleConstructor() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("p/One.java", "package p;\npublic class One {\n    public One(int a) {}\n}\n")
+                .add("p/C.java", "package p;\npublic class C {\n    public C(int a) {}\n    public C(String s) {}\n}\n")
+                .add("p/Use.java", """
+                        package p;
+                        import org.external.Sink;
+                        public class Use {
+                            void run(Sink sink) {
+                                sink.accept(One::new);
+                                sink.accept(C::new);
+                            }
+                        }
+                        """));
+
+        assertThat(graph.callSites()).extracting(c -> c.callee().text()).containsExactly("p.One#<init>(int)");
+        assertThat(graph.unresolved())
+                .extracting(u -> u.reason() + " " + u.expressionText())
+                .containsExactly(
+                        "NOT_IN_SOURCE sink.accept(One::new)", "NOT_IN_SOURCE sink.accept(C::new)", "AMBIGUOUS C::new");
+    }
+
     @Test
     void overloadsAreResolvedByArgumentTypes() throws IOException {
         CallGraph graph = build(new Sources(temp).add("a/Over.java", """
