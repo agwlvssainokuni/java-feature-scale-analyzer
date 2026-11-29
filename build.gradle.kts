@@ -2,6 +2,18 @@ import java.util.jar.JarFile
 import java.util.zip.ZipFile
 import net.ltgt.gradle.errorprone.errorprone
 
+// ビルドスクリプトのクラスパス（plugins の Spring Boot の Gradle プラグインが commons-compress 経由で commons-lang3 を持ち込む）。
+// ビルドの時だけ使い、配布物には入らない。脆弱性の直った版へ上げる
+buildscript {
+    dependencies {
+        constraints {
+            classpath(libs.commons.lang3) {
+                because("GHSA-j288-q9x7-2f5v の対策（ビルドの時だけ）")
+            }
+        }
+    }
+}
+
 plugins {
     java
     jacoco
