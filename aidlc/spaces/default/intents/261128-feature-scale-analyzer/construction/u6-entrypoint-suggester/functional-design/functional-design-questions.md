@@ -11,7 +11,7 @@ B. 連番（`FEATURE_001`・`FEATURE_002` …）
 C. リクエストマッピングのパスがあればそれから作る（`GET /orders/{id}` → `GET_ORDERS_ID`）。なければ A
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q2. [開発] 候補を機能にまとめる単位
 
@@ -20,7 +20,7 @@ B. 1 つのクラス（Controller など）を 1 つの機能にし、そのク�
 C. リクエストマッピングのパスの先頭（`/orders/...`）ごとに 1 つの機能にまとめる
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q3. [開発] 拾うアノテーションの範囲（FR6.1、A-04）
 
@@ -29,4 +29,4 @@ B. Spring の標準のものだけ（合成アノテーションはたどらな�
 C. A に加えて、拾うアノテーションを設定ファイルで足せるようにする
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A

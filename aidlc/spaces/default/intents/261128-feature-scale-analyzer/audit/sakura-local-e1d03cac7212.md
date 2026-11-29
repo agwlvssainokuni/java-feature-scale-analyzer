@@ -20839,3 +20839,113 @@
 **Context**: construction > u6-entrypoint-suggester > functional-design > functional-design-questions.md
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-11-29T01:30:33Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. クラス名＋メソッド名 (Recommended)","A. 1 メソッド＝1 機能 (Recommended)","A. 標準＋ソースの合成アノテーション (Recommended)"]
+**Message Id**: 02477d6a
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c, 074eaf8d
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-questions.md","entries":{"Plan Approval":"a3bfb8684a58f0a4"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T01:30:34Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. ヒナ形に入れる候補の機能 ID（仮の値）は、どう付けますか？
+**Reply**: A. クラス名＋メソッド名 (Recommended)
+**Options**: ["A. クラス名＋メソッド名 (Recommended)","B. 連番","C. パスから作る"]
+**Recommended**: ["A. クラス名＋メソッド名"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T01:30:34Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q2. 候補を機能にまとめる単位は、どれにしますか？
+**Reply**: A. 1 メソッド＝1 機能 (Recommended)
+**Options**: ["A. 1 メソッド＝1 機能 (Recommended)","B. 1 クラス＝1 機能","C. パスの先頭ごと"]
+**Recommended**: ["A. 1 メソッド＝1 機能"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T01:30:34Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q3. 拾うアノテーションの範囲は、どこまでにしますか？
+**Reply**: A. 標準＋ソースの合成アノテーション (Recommended)
+**Options**: ["A. 標準＋ソースの合成アノテーション (Recommended)","B. 標準のものだけ","C. A＋設定で足せる"]
+**Recommended**: ["A. 標準＋ソースの合成アノテーション"]
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T01:30:34Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:30:43Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/functional-design-questions.md
+**Context**: construction > u6-entrypoint-suggester > functional-design > functional-design-questions.md
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T01:30:47Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1〜Q3: すべて A（クラス名＋メソッド名・1 メソッド＝1 機能・標準＋ソースの合成アノテーション）
+**Unit**: u6-entrypoint-suggester
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T01:31:47Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/rules.md
+**Context**: construction > u6-entrypoint-suggester > functional-design > rules.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T01:31:54Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/entities.md
+**Context**: construction > u6-entrypoint-suggester > functional-design > entities.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T01:32:15Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/functional-spec.md
+**Context**: construction > u6-entrypoint-suggester > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T01:32:17Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u6-entrypoint-suggester/functional-design/traceability.json
+**Context**: construction > u6-entrypoint-suggester > functional-design > traceability.json
+
+---
