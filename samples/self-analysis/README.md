@@ -29,7 +29,11 @@ Feature Scale Analyzer（fsa）0.1.1 で、このリポジトリ自身のソー�
 
 ## 計測のし直し方
 
-リポジトリのルートで、次を順に実行します（macOS・Linux の例）。
+リポジトリのルートで、次を順に実行します。
+
+### macOS・Linux
+
+macOS で、この手順のとおりに実行して確かめています（Linux は同じコマンドで動くはずですが、手元では確かめていません）。
 
 ```bash
 # 1. 実行可能 JAR を作る（build/libs/feature-scale-analyzer-0.1.1.jar）
@@ -43,7 +47,31 @@ unzip -q -j -o build/libs/feature-scale-analyzer-0.1.1.jar 'BOOT-INF/lib/*' -d b
 java -jar build/libs/feature-scale-analyzer-0.1.1.jar analyze --config samples/self-analysis/fsa.yaml
 ```
 
-実行するたびに新しい実行ID のディレクトリができます。サンプルとして入れ直すときは、前の出力を消してから実行し、`output/` に 1 回分だけを置きます。
+### Windows（PowerShell）
+
+**この手順は Windows では確かめていません**（手元に Windows の環境がないため）。macOS の手順を PowerShell に置き換えたものです。手順 2 の `jar --extract --file … --dir … BOOT-INF/lib/`（JDK 25 の `jar` コマンド）が `BOOT-INF/lib/` の 36 個の JAR だけを取り出すことは、macOS で確かめています。
+
+```powershell
+# 1. 実行可能 JAR を作る（build\libs\feature-scale-analyzer-0.1.1.jar）
+.\gradlew.bat bootJar
+
+# 2. JAR に同梱した依存 JAR を build\self-analysis-cp\ に取り出す（型の解決に使う）
+#    JDK の jar コマンドで BOOT-INF/lib/ だけを一時のディレクトリに展開し、その中の *.jar を移す
+if (Test-Path build\self-analysis-cp) { Remove-Item -Recurse -Force build\self-analysis-cp }
+if (Test-Path build\self-analysis-jar) { Remove-Item -Recurse -Force build\self-analysis-jar }
+jar --extract --file build\libs\feature-scale-analyzer-0.1.1.jar --dir build\self-analysis-jar BOOT-INF/lib/
+New-Item -ItemType Directory -Force build\self-analysis-cp | Out-Null
+Move-Item build\self-analysis-jar\BOOT-INF\lib\*.jar build\self-analysis-cp\
+
+# 3. 計測する（出力は samples\self-analysis\output\<実行ID>\）
+java -jar build\libs\feature-scale-analyzer-0.1.1.jar analyze --config samples\self-analysis\fsa.yaml
+```
+
+`jar` コマンドの代わりに `Expand-Archive` も使えます。ただし `Expand-Archive` は拡張子が `.zip` のファイルしか受け付けないため、JAR を `.zip` の名前で写してから展開します（`Copy-Item build\libs\feature-scale-analyzer-0.1.1.jar build\self-analysis-jar.zip` の後に `Expand-Archive build\self-analysis-jar.zip -DestinationPath build\self-analysis-jar`）。
+
+### 入れ直すとき
+
+実行するたびに新しい実行ID のディレクトリができます。サンプルとして入れ直すときは、前の出力を消してから実行し、`output/` に 1 回分だけを置きます。その後、下の「絶対パスの置き換え」のとおり、`report.md` と `intermediate/run.json` の中のリポジトリのルートの絶対パスを `<repo>` に置き換えます（どの OS でも、リポジトリを置いたディレクトリの絶対パスそのものを置き換えます。Windows ではパスの区切りが `\` で、JSON の `run.json` の中では `\\` と書かれる点に注意してください）。置き換えた後、`samples/` の中に手元の PC のパス（ホームディレクトリや一時ディレクトリの下のパス）やユーザー名が残っていないことを確かめます。
 
 ## 結果の要点
 
