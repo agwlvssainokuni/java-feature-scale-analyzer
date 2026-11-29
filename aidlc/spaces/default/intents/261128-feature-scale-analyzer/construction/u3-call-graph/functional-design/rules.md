@@ -48,7 +48,8 @@ rules:
     applies_to: CallSite
     trigger: 呼び出し先が決まったとき
     logic: >
-      呼び出しの式は、メソッドの呼び出し・new・super(...) / this(...)・メソッド参照。callSiteId は <relativePath>:<line>:<column>（式の始まり）。
+      呼び出しの式は、メソッドの呼び出し・new・super(...) / this(...)・メソッド参照。callSiteId は <relativePath>:<line>:<column>。
+      列は、メソッドの呼び出しではメソッドの名前の位置、それ以外（new・super(...) / this(...)・メソッド参照）は式の始まり（`a.b().c()` の2つの呼び出しの ID が同じにならないように。Code Generation で決めた）。
       1つの式に呼び出し先が複数あるとき（BR4）や、1つの式を複数の呼び出し元が持つとき（BR3.3 の初期化）は、組ごとに1件の CallSite を作り、同じ callSiteId を持たせる。
       CallSite は (callSiteId, caller, callee) で一意、UnresolvedCall は (callSiteId, caller) で一意（契約 C3 の「一意」をこの形に改める）。
     violation: なし

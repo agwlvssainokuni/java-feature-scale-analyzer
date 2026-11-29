@@ -19814,3 +19814,527 @@
 **Options**: ["Approve Plan","Request Changes","I'll edit the files"]
 
 ---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-29T00:10:27Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T00:10:29Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Agent
+**Details**: dispatch of aidlc-developer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:10:36Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: acdfc11b1c853fbbc
+**Message**: 続けて
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:10:42Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ab025b789e64c64a3
+**Message**: 続けて
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:10:47Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a5929452c034e9c72
+**Message**: 続けて
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:10:54Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a863c312ed1076466
+**Message**: 続けて
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:11:10Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a4c083d39c409e6b4
+**Message**: 続けて
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:11:15Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a2e3771d3ac04325f
+**Message**: 続けて
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:11:22Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a7a841af950e5eaa3
+**Message**: 続けて
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:11:28Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: af25a6111df08dc21
+**Message**: 続けて
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:13:40Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:23:35Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:25:47Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:29:41Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:32:27Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:41:34Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:45:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:46:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:46:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:48:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:54:20Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T00:55:07Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Context**: construction > u3-call-graph > code-generation > code-generation-plan.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T00:56:10Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:56:10Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: a9f156a25caf32845
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T00:56:50Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/traceability.json
+**Context**: construction > u3-call-graph > code-generation > traceability.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T00:56:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/source-manifest.json
+**Context**: construction > u3-call-graph > code-generation > source-manifest.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T00:57:14Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md
+**Context**: construction > u3-call-graph > code-generation > code-summary.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T00:57:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2e341c0f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T00:57:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2e341c0f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-plan.md
+**Duration ms**: 89
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T00:57:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9532df44
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T00:57:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9532df44
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/unit-test-instructions.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T00:57:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: eb3218ed
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T00:57:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: eb3218ed
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-summary.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T00:57:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 17e8e7d6
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T00:57:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 17e8e7d6
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/traceability.json
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T00:57:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: e0157a73
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T00:57:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: e0157a73
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u3-call-graph
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/traceability.json
+**Duration ms**: 82
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T00:57:22Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u4-inputs
+**Checkpoint**: review-receipt
+**Changed**: build.gradle.kts, gradle.lockfile, gradle/libs.versions.toml, gradle/runtime-dependency-allowlist.csv, src/main/java/cherry/fsa/callgraph/SourceOnlyCallGraphBuilder.java, src/main/java/cherry/fsa/cli/AnalyzeCommand.java, src/main/java/cherry/fsa/cli/ClasspathExpander.java, src/main/java/cherry/fsa/cli/InputErrorPrinter.java, src/main/java/cherry/fsa/core/DiagnosticKind.java, src/main/java/cherry/fsa/scan/GradleSettingsReader.java (and 21 more)
+**Recorded**: sha256:79d8f35deb45093beeac27b3929e2740cabab9af61c9a877367756340dffd976
+**Current**: sha256:049ec379a37a79fd1111b9f309a2989dca3146ce0785f3dd1d22fed5d4892149
+**Details**: build.gradle.kts, gradle.lockfile, gradle/libs.versions.toml, gradle/runtime-dependency-allowlist.csv, src/main/java/cherry/fsa/callgraph/SourceOnlyCallGraphBuilder.java, src/main/java/cherry/fsa/cli/AnalyzeCommand.java, src/main/java/cherry/fsa/cli/ClasspathExpander.java, src/main/java/cherry/fsa/cli/InputErrorPrinter.java, src/main/java/cherry/fsa/core/DiagnosticKind.java, src/main/java/cherry/fsa/scan/GradleSettingsReader.java (and 21 more) changed after the inputs Unit was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-11-29T00:57:22Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-walking-skeleton
+**Checkpoint**: review-receipt
+**Changed**: src/main/java/cherry/fsa/app/FsaConfiguration.java, src/main/java/cherry/fsa/callgraph/CallEdgeContributor.java, src/main/java/cherry/fsa/callgraph/CallGraph.java, src/main/java/cherry/fsa/callgraph/CallGraphBuilder.java, src/main/java/cherry/fsa/callgraph/CallSiteCollector.java, src/main/java/cherry/fsa/callgraph/FallbackResolver.java, src/main/java/cherry/fsa/callgraph/JarInspector.java, src/main/java/cherry/fsa/callgraph/JdkModulePredicate.java, src/main/java/cherry/fsa/callgraph/ResolutionCache.java, src/main/java/cherry/fsa/callgraph/SafeJarTypeSolver.java (and 11 more)
+**Recorded**: sha256:49ebb18935b6b9f2c8f51594a0fa78d94b0bed787d7f8f30bf50137f344b29bc
+**Current**: sha256:8f455fde9c67576ebed96d9d0663547b3dc48588e14226af85f6aa5a94b88560
+**Details**: src/main/java/cherry/fsa/app/FsaConfiguration.java, src/main/java/cherry/fsa/callgraph/CallEdgeContributor.java, src/main/java/cherry/fsa/callgraph/CallGraph.java, src/main/java/cherry/fsa/callgraph/CallGraphBuilder.java, src/main/java/cherry/fsa/callgraph/CallSiteCollector.java, src/main/java/cherry/fsa/callgraph/FallbackResolver.java, src/main/java/cherry/fsa/callgraph/JarInspector.java, src/main/java/cherry/fsa/callgraph/JdkModulePredicate.java, src/main/java/cherry/fsa/callgraph/ResolutionCache.java, src/main/java/cherry/fsa/callgraph/SafeJarTypeSolver.java (and 11 more) changed after the walking skeleton Unit was reviewed; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-29T00:57:22Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-call-graph
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:529d60885e0d86f3487f6112825852f266196d629cb34958276b2113c704c306
+**Request Id**: review:10833035d55863e3b71341e3d1061318
+**Source Fingerprint**: 6199c982da0ebe44aab7e53895730d6d37ff99f5a72d3e3f990647152c6d57cc
+**Unit Source Fingerprint**: sha256:1b27bd6a7679aea7c3f340f85735ff74470b70c11274ea8e92f45f078e93e53d
+**Review File**: .aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/1.10833035d55863e3b71341e3d1061318.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T00:57:28Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-29T00:57:42Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T00:57:55Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ac84efd47e3ced208
+**Message**: 続けて
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T00:58:30Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u3-call-graph)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T01:01:07Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer (unit u3-call-graph)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T01:02:05Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/1.10833035d55863e3b71341e3d1061318.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u3-call-graph > 5b2acae71d6d086d > 1.10833035d55863e3b71341e3d1061318.review.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T01:02:15Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:02:15Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a9d1b2e8491a53ede
+**Review File Digest**: .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.0dfd7cc98700c0f966b16799b74435dc.review.md=4dcbd74de5f35181b1d732aeee5a59bde44fe3aab74aa95dfaa4ad3079d91235; .aidlc-engine/reviews/functional-design/units/u3-call-graph/5b2acae71d6d086d/2.2b5ea10ea5e5f9dcc5f7c70783479dd7.review.md=absent; .aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/1.10833035d55863e3b71341e3d1061318.review.md=19ae332539b85eb0fcd0b6163f584831c391b3d8e10764b99194e446b300fe18
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-29T01:02:22Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u3-call-graph
+**Iteration**: 1
+**Verdict**: NOT-READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:529d60885e0d86f3487f6112825852f266196d629cb34958276b2113c704c306
+**Artifact Fingerprint**: sha256:529d60885e0d86f3487f6112825852f266196d629cb34958276b2113c704c306
+**Request Id**: review:10833035d55863e3b71341e3d1061318
+**Request Source Fingerprint**: 6199c982da0ebe44aab7e53895730d6d37ff99f5a72d3e3f990647152c6d57cc
+**Source Fingerprint**: 6199c982da0ebe44aab7e53895730d6d37ff99f5a72d3e3f990647152c6d57cc
+**Source Listing**: sha256:ba0e44228e993301be1de5e46b6d0973eea0710f0e92e6bae420efcc00257ca0
+**Unit Source Fingerprint**: sha256:1b27bd6a7679aea7c3f340f85735ff74470b70c11274ea8e92f45f078e93e53d
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u3-call-graph/5b2acae71d6d086d/1.json
+**Review Record Digest**: sha256:378e25b439b6b4f4c810813941cbb51165b06b4813cd05c168cd6fed663202ed
+**Testing Contract**: sha256:31f11c5ff56e76ec1237c0a8804477dd85c2fdd2a4890a5fa8afd9a376b887d9
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T01:02:28Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:02:29Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
