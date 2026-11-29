@@ -1,0 +1,19 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u3-call-graph",
+  "upstream_ids": ["NFR5.1","NFR5.3","NFR5.5","NFR9.6","NFR9.8","NFR10.7","NFR1.1","NFR1.3","NFR3.1","NFR5.4","NFR9.7","NFR1.2"],
+  "coverage": [
+    { "id": "NFR5.1", "status": "OK", "target": "cicd-pipeline.md 1 の ArchUnit と依存の確認" },
+    { "id": "NFR5.3", "status": "OK", "target": "cicd-pipeline.md 1 の JAR のテスト（static の初期化が動かない）と ArchUnit" },
+    { "id": "NFR5.4", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテスト（JDK の型の絞り込み）" },
+    { "id": "NFR5.5", "status": "OK", "target": "cicd-pipeline.md 1 の JAR のテスト（Class-Path）" },
+    { "id": "NFR9.6", "status": "OK", "target": "cicd-pipeline.md 1 の JAR のテスト（壊れた zip・壊れたクラスファイル）" },
+    { "id": "NFR9.7", "status": "OK", "target": "cicd-pipeline.md 1 の JAR のテスト（重なり型・偽装・上限）" },
+    { "id": "NFR9.8", "status": "OK", "target": "cicd-pipeline.md 1 の深い式のテスト" },
+    { "id": "NFR10.7", "status": "OK", "target": "cicd-pipeline.md 1 の値の加工のテスト" },
+    { "id": "NFR1.1", "status": "OK", "target": "cicd-pipeline.md 2 の Build and Test での測定と check の小さな確かめ" },
+    { "id": "NFR1.2", "status": "OK", "target": "cicd-pipeline.md 2 の -Xmx4g、3 の 300 本の JAR" },
+    { "id": "NFR1.3", "status": "OK", "target": "cicd-pipeline.md 1 の単体のテスト（結果の貯め方の回数）" },
+    { "id": "NFR3.1", "status": "OK", "target": "cicd-pipeline.md 1 の end-to-end のテスト（2回解析して同じ）" }
+  ]
+}
