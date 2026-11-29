@@ -21,7 +21,8 @@ ahead of that run-stage. Adopt it for the whole run.
 
 ## The loop
 
-1. `directive = aidlc engine orchestrate next --scope mvp $ARGUMENTS`
+1. `directive = aidlc engine orchestrate next --entry --scope mvp`, whatever they typed after the command:
+   AI-DLC reads their line from its own record.
 2. Before acting on each directive, read
    `.claude/aidlc-common/protocols/stage-protocol.md` once per session,
    then read every
@@ -62,10 +63,8 @@ ahead of that run-stage. Adopt it for the whole run.
    Never use `report` as a fallback for an engine ask answer; a selected guard
    remedy may still explicitly name a stage report.
 3. `aidlc engine orchestrate report --stage <directive.stage> --result <outcome> [--user-input '<text>']` only after acting on a stage directive. A redo, jump, or start-fresh request on re-entry is the sole non-stage report round-trip and uses `report --result resumed --choice <redo|jump|fresh>`.
-4. Pass `$ARGUMENTS` only to the first `next` in step 1: every later pass runs
-   bare `aidlc engine orchestrate next`, with no `--scope` and no
-   `$ARGUMENTS` (repeating them would redo a jump or a setting the person
-   already asked for). Keep going until `directive.kind == done`. A `done`
+4. Every pass after step 1 runs bare `aidlc engine orchestrate next`, with no
+   `--scope` and nothing else after it. Keep going until `directive.kind == done`. A `done`
    without `directive.workflow_continues` is the real end: present the
    completion summary and stop. A `done` that carries it only recorded a step:
    run that bare `next` at once and act on what it returns, with no completion
@@ -74,14 +73,14 @@ ahead of that run-stage. Adopt it for the whole run.
    `aidlc engine orchestrate park --person-asked` instead and act on its
    `parked` directive.
 
-On that first `next`, pass `$ARGUMENTS` through verbatim after `--scope mvp`; the engine parses
-any flags (`--status`, `--stage`, …) and the `--scope` from the
+That first `next --entry` carries none of the person's words, which AI-DLC reads from its own record,
+flags included; the `--scope` from the
 state file always wins on an existing workflow, so re-running a started workflow
 resumes it. To run a different scope, use `/aidlc --scope <other>` instead.
 
 ## Starting unrelated new work?
 
-Before you forward `$ARGUMENTS` on step 1, make the SAME recognise-vs-route
+Before step 1, make the SAME recognise-vs-route
 judgment the `/aidlc` orchestrator makes: does this input **continue** the
 active intent, or does it describe a **genuinely new, unrelated** piece of work?
 This matters most when the active intent is already **complete**: then `next`
