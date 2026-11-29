@@ -77,7 +77,7 @@
 
 ## Steps
 
-- [ ] **Step 1：いまの状態を記録し、フィクスチャを作る**（FR2.3、NFR1）
+- [x] **Step 1：いまの状態を記録し、フィクスチャを作る**（FR2.3、NFR1）
   - 変える前に `./gradlew check` が通ることを確かめる
   - 0.1.2 のサンプル（`samples/self-analysis/output/20261129T095921Z-998c33e9/`）の数字（機能別の code、基盤・共通枠、UNREACHED、`reach.jsonl` の到達したメソッドの集合）を code-summary 用に控える
   - `src/test/resources/fixtures/callgraph/` の下に enum のフィクスチャを新しく作る（ライセンスヘッダーを付ける）：クラスの中の enum（外側に同じ引数の形のコンストラクタがある）、クラスの中の enum（外側が既定のコンストラクタだけ）、クラスの中の record の中の enum、本体を持つ enum の定数（`A("a") { ... }`）、引数のあるコンストラクタから `this(...)` で既定の形へ委ねる enum、最上位の enum、それぞれを呼ぶ起点
