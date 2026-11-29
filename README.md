@@ -187,6 +187,10 @@ classpath: []
 | 2 | 総量の整合が取れなかった（結果は出力したうえで終わる） |
 | 3 | 予期しない内部エラー |
 
+### サンプル（このツール自身の計測）
+
+[`samples/self-analysis/`](samples/self-analysis/) に、このツール自身のソースを 3 つのコマンドを機能として計測した設定・定義ファイルと出力（`report.md`・`result/`・`intermediate/`）があります。計測のし直し方と結果の読み方は [`samples/self-analysis/README.md`](samples/self-analysis/README.md)（日本語）にあります。
+
 ## 既知の限界
 
 - **呼び出しの解決**

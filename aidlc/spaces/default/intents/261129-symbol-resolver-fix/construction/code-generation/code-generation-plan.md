@@ -102,7 +102,7 @@
   - `samples/self-analysis/README.md`（日本語）を書く：何を計測したか、3 つの機能と基盤の決め方、計測のし直し方、結果の要点（直す前と後の機能別の code・UNREACHED の割合・未解決の理由ごとの件数、残る未解決の理由と見本）、絶対パスを `<repo>` に置き換えたこと（どのファイルのどの値か）
   - NFR1 の3つの基準（「Symbol resolution not configured」による RESOLVER_ERROR が 0 件、ANALYZE の code ＞ REPORT の code、UNREACHED の code の割合が 62% より下）を確かめて code-summary に書く。満たさなければ止まって原因を調べる
   - `samples/**` が Spotless・解析・テストの対象に入らないことを確かめる（`./gradlew spotlessCheck` が通る）
-- [ ] **Step 7：README の案内と全体の確認**（FR5.3、NFR2）
+- [x] **Step 7：README の案内と全体の確認**（FR5.3、NFR2）
   - `README.md`・`README.en.md` に、サンプル（`samples/self-analysis/`）への短い案内を足す
   - `./gradlew clean check` を実行し、Spotless・Error Prone・依存の一覧の確認・checkNotice・全テスト・bootJarTest・行カバレッジ 80% 以上が通ることを確かめる
   - code-summary と source-manifest を書く

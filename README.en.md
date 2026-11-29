@@ -208,6 +208,13 @@ and method (settings, ruleset version and tool version used).
 | 2 | The totals did not reconcile (the results are still written) |
 | 3 | Unexpected internal error |
 
+### Sample (the tool measuring itself)
+
+[`samples/self-analysis/`](samples/self-analysis/) contains the configuration, the definition files and the output
+(`report.md`, `result/`, `intermediate/`) of measuring this tool's own sources, with its three commands as the
+features. How to run the measurement again and how to read the results are described in
+[`samples/self-analysis/README.md`](samples/self-analysis/README.md) (in Japanese).
+
 ## Known limitations
 
 - **Call resolution**
