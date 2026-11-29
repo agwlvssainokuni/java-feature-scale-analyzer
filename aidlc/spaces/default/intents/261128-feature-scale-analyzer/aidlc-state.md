@@ -164,11 +164,8 @@
 
 
 
-- **Active Unit**: u7-packaging
 
-- **Unit Stage**: infrastructure-design
 
-- **Unit State**: in-progress
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -230,7 +227,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-29T03:52:04Z
+- **Last Updated**: 2026-11-29T03:54:44Z
 
 - **Construction Autonomy Mode**: autonomous
 
