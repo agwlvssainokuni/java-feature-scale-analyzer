@@ -36,6 +36,12 @@ dependencies {
     implementation(libs.jackson.dataformat.yaml)
     // 基盤コード定義の CSV の読み込み（u4、tech-stack-decisions.md。Apache-2.0）
     implementation(libs.jackson.dataformat.csv)
+    constraints {
+        // JavaParser の推移的な依存の guava を、脆弱性が直った版へ上げる（JavaParser の宣言は変えない）
+        implementation(libs.guava) {
+            because("GHSA-xxph-c9ww-hj94 の対策（同梱）")
+        }
+    }
 
     // ビルド時だけ使う道具（配布物に含めない）
     errorprone(libs.errorprone.core)

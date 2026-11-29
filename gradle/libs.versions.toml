@@ -5,6 +5,8 @@
 spring-boot = "4.2.0"
 picocli = "4.7.7"
 javaparser = "3.28.2"
+# JavaParser 3.28.2 の親 pom が決める 33.6.0-jre を、脆弱性（GHSA-xxph-c9ww-hj94）が直った版へ上げる（同梱）
+guava = "33.7.2-jre"
 errorprone = "2.53.0"
 errorprone-plugin = "5.2.0"
 spotless = "8.12.0"
@@ -20,6 +22,7 @@ picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 picocli-spring-boot-starter = { module = "info.picocli:picocli-spring-boot-starter", version.ref = "picocli" }
 javaparser-core = { module = "com.github.javaparser:javaparser-core", version.ref = "javaparser" }
 javaparser-symbol-solver-core = { module = "com.github.javaparser:javaparser-symbol-solver-core", version.ref = "javaparser" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml" }
 jackson-dataformat-csv = { module = "tools.jackson.dataformat:jackson-dataformat-csv" }

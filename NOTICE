@@ -58,11 +58,11 @@ com.github.javaparser:javaparser-symbol-solver-core:3.28.2
   Copied files: none (the original JAR contains no license or notice file)
 
 ------------------------------------------------------------------------
-com.google.errorprone:error_prone_annotations:2.47.0
+com.google.errorprone:error_prone_annotations:2.50.0
   Name: error-prone annotations
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
-  Source: Maven Central, com.google.errorprone:error_prone_annotations:2.47.0
+  Source: Maven Central, com.google.errorprone:error_prone_annotations:2.50.0
   Copied files: none (the original JAR contains no license or notice file)
 
 ------------------------------------------------------------------------
@@ -75,7 +75,7 @@ com.google.guava:failureaccess:1.0.3
     META-INF/licenses/com.google.guava/failureaccess/LICENSE
 
 ------------------------------------------------------------------------
-com.google.guava:guava:33.6.0-jre
+com.google.guava:guava:33.7.2-jre
   Name: Guava: Google Core Libraries for Java
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
