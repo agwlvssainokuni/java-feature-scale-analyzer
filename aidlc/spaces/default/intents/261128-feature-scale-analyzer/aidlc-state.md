@@ -143,6 +143,12 @@
 
 
 
+- **Active Unit**: u5-allocation-output
+
+- **Unit Stage**: functional-design
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -203,7 +209,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-29T02:09:49Z
+- **Last Updated**: 2026-11-29T02:11:49Z
 
 - **Construction Autonomy Mode**: autonomous
 

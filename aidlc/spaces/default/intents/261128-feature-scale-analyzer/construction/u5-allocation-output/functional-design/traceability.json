@@ -1,0 +1,93 @@
+{
+  "stage": "functional-design",
+  "unit": "u5-allocation-output",
+  "upstream_ids": [
+    "FR4.1",
+    "FR4.2",
+    "FR4.3",
+    "FR4.4",
+    "FR4.5",
+    "FR4.6",
+    "FR4.7",
+    "FR4.8",
+    "FR4.9",
+    "FR5.1",
+    "FR5.2",
+    "FR5.3",
+    "FR5.4",
+    "FR5.5",
+    "FR5.6",
+    "FR7.1",
+    "FR7.2"
+  ],
+  "coverage": [
+    {
+      "id": "FR4.1",
+      "status": "GAP"
+    },
+    {
+      "id": "FR4.2",
+      "status": "GAP"
+    },
+    {
+      "id": "FR4.3",
+      "status": "GAP"
+    },
+    {
+      "id": "FR4.4",
+      "status": "GAP"
+    },
+    {
+      "id": "FR4.5",
+      "status": "GAP"
+    },
+    {
+      "id": "FR4.6",
+      "status": "GAP"
+    },
+    {
+      "id": "FR4.7",
+      "status": "GAP"
+    },
+    {
+      "id": "FR4.8",
+      "status": "GAP"
+    },
+    {
+      "id": "FR4.9",
+      "status": "GAP"
+    },
+    {
+      "id": "FR5.1",
+      "status": "GAP"
+    },
+    {
+      "id": "FR5.2",
+      "status": "GAP"
+    },
+    {
+      "id": "FR5.3",
+      "status": "GAP"
+    },
+    {
+      "id": "FR5.4",
+      "status": "GAP"
+    },
+    {
+      "id": "FR5.5",
+      "status": "GAP"
+    },
+    {
+      "id": "FR5.6",
+      "status": "GAP"
+    },
+    {
+      "id": "FR7.1",
+      "status": "GAP"
+    },
+    {
+      "id": "FR7.2",
+      "status": "GAP"
+    }
+  ]
+}
