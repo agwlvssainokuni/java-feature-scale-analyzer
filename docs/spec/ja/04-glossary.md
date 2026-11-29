@@ -44,7 +44,7 @@
 | ローカルの型 | 構造の解析が記録する型に含まれない、自分か囲む節がメソッドの中のクラス・record の宣言（`LocalClassDeclarationStmt`・`LocalRecordDeclarationStmt`）である型。中の呼び出しは囲むメソッドの呼び出しとして扱う | [構造とシグネチャ](08-signatures.md)、[コールグラフ](09-call-graph.md) |
 | 子の型 | ソースの中で、直接・間接にその型を継承・実装する名前のある型（無名クラス・ローカルクラスを除く） | [コールグラフ](09-call-graph.md) |
 | compact constructor | record の `R(...) { ... }` の形のコンストラクタ（`CompactConstructorDeclaration`）。シグネチャは `R#<init>(成分の型,...)` | [構造とシグネチャ](08-signatures.md) |
-| 暗黙の正規のコンストラクタ | JavaParser が compact constructor の代わりに record に足す、ソースの位置を持たない（`toAst()` が空の）正規のコンストラクタ（`CanonicalRecordConstructor`）。呼び出しの解決でこれに決まったときは、書かれた compact constructor に結び付ける | [コールグラフ](09-call-graph.md) |
+| 暗黙の正準コンストラクタ | JavaParser が compact constructor の代わりに record に足す、ソースの位置を持たない（`toAst()` が空の）正準コンストラクタ（`CanonicalRecordConstructor`）。呼び出しの解決でこれに決まったときは、書かれた compact constructor に結び付ける | [コールグラフ](09-call-graph.md) |
 | 合成のメソッド（synthetic method） | ソースに書かれていないが、グラフに置くメソッド。既定のコンストラクタ `X#<init>()`、record の正準コンストラクタ `X#<init>(成分の型,...)`、static の初期化 `X#<clinit>()` の 3 種類。行を持たない | [構造とシグネチャ](08-signatures.md) |
 | 抽象メソッド（本体のないソースのメソッド） | 本体がなく、static でも native でもない通常のメソッド。インターフェースの抽象メソッド、抽象クラスの抽象メソッド、抽象メソッドを持つ enum の抽象メソッドを含み、アノテーション型の要素は含まない | [コールグラフ](09-call-graph.md) |
 | Spring の印 | 型を Spring のコンポーネントとみなすためのアノテーション。標準の 9 つと、それが（推移的に）付いたソースの中のアノテーション型 | [構造とシグネチャ](08-signatures.md) |
