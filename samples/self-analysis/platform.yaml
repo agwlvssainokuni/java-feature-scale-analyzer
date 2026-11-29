@@ -1,10 +1,37 @@
 # Feature Scale Analyzer 自身を計測するときの基盤コード定義（サンプル）
-# 3 つのコマンドが共通に使う起動の部品・共通の型・文言を「基盤・共通枠（PLATFORM）」に入れる。
+# 3 つのコマンドが共通に使う部品を「基盤・共通枠（PLATFORM）」に入れる。
+# 1 つの行は、書いた順で最初に当てはまった規則に数える（ファイル単位の規則を先に見る）。
 schemaVersion: "1.0"
 rules:
+  # 起動の部品・共通の型・文言は、ファイル単位で基盤に入れる。
+  # クラス単位の規則はメソッドの行にだけ当てはまり、enum の定数などのメソッドの外の行は
+  # 未到達（UNREACHED）に残るため、パッケージごとファイル単位にしている。
   - id: app-bootstrap
-    class: { package: cherry.fsa.app }
+    file: "**/cherry/fsa/app/**/*.java"
   - id: core-model
-    class: { package: cherry.fsa.core }
+    file: "**/cherry/fsa/core/**/*.java"
   - id: messages
-    class: { package: cherry.fsa.messages }
+    file: "**/cherry/fsa/messages/**/*.java"
+  # ライブラリ（JavaParser・Jackson・SnakeYAML）から呼ばれる差し込み口。
+  # ソースの中の誰からも呼ばれていないように見えるため、起点からはたどれない。
+  - id: library-callback-jar-type-solver
+    class: { fqcn: cherry.fsa.callgraph.SafeJarTypeSolver }
+  - id: library-callback-source-type-solver
+    class: { fqcn: cherry.fsa.callgraph.SourceTypeSolver }
+  - id: library-callback-type-name-cache
+    class: { fqcn: "cherry.fsa.callgraph.TypeResolution$TypeNameCache" }
+  - id: library-callback-yaml-factory
+    class: { fqcn: "cherry.fsa.definition.SafeDocuments$CheckingYamlFactory" }
+  - id: library-callback-yaml-parser
+    class: { fqcn: "cherry.fsa.definition.SafeDocuments$CheckingYamlParser" }
+  - id: library-callback-yaml-tree-reader
+    class: { fqcn: "cherry.fsa.definition.SafeDocuments$TreeReader" }
+  # 起動とエラー表示の経路（実際の入口は FsaRunner#run で、3 つのコマンドに共通）。
+  - id: cli-startup-command-line
+    class: { fqcn: cherry.fsa.cli.FsaCommandLine }
+  - id: cli-startup-root-command
+    class: { fqcn: cherry.fsa.cli.FsaCommand }
+  - id: cli-startup-input-error-printer
+    class: { fqcn: cherry.fsa.cli.InputErrorPrinter }
+  - id: cli-startup-tool-version
+    class: { fqcn: cherry.fsa.cli.ToolVersion }

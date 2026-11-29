@@ -1,11 +1,11 @@
 # サンプル：Feature Scale Analyzer 自身の計測
 
-Feature Scale Analyzer（fsa）0.1.2 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 933 件）を計測した結果です（実行ID 20261129T091930Z-f64671d0）。
+Feature Scale Analyzer（fsa）0.1.2 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 933 件）を計測した結果です（実行ID 20261129T095921Z-998c33e9）。
 ツールの出力（`report.md`・`result/`・`intermediate/`）を、手を加えずに（下の「絶対パスの置き換え」を除く）`output/` に入れています。
 
-- 要約のレポート：[`output/20261129T091930Z-f64671d0/report.md`](output/20261129T091930Z-f64671d0/report.md)
-- 機能別・枠別の値：`output/20261129T091930Z-f64671d0/result/`（jsonl・json・csv）
-- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T091930Z-f64671d0/intermediate/`
+- 要約のレポート：[`output/20261129T095921Z-998c33e9/report.md`](output/20261129T095921Z-998c33e9/report.md)
+- 機能別・枠別の値：`output/20261129T095921Z-998c33e9/result/`（jsonl・json・csv）
+- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T095921Z-998c33e9/intermediate/`
 
 ## 何を計測したか
 
@@ -26,10 +26,10 @@ Feature Scale Analyzer（fsa）0.1.2 で、このリポジトリ自身のソー�
   - 例：`ANALYZE` には `analyzeCommand`・`callGraphBuilder`・`structureAnalyzer` など 13 の `@Bean` のメソッド、`REPORT` には `reportCommand` など 8、`SUGGEST_ENTRYPOINTS` には `suggestEntrypointsCommand` など 6 を入れました。複数のコマンドが使う部品（`runStore`・`messages` など）は、使うすべての機能に入れています（按分の方式で分けられます）。
   - `FsaConfiguration` 自身は `cherry.fsa.app` にあるので、その行は基盤・共通枠に数えたままです（起点にしても、基盤の規則に当てはまった行は機能へは按分しません）。
   - 0.1.1 で計測したとき、組み立てのメソッドを起点に入れる前（`call()` だけ）は、未到達が 1,859.05 行（12.6%）でした。入れた後は 1,630.44 行（11.1%）でした（0.1.2 では 946.05 行、6.4%。下の「record のコンストラクタの辺の不具合を直す前（0.1.1）と後（0.1.2）」）。
-- 基盤・共通枠は、どのコマンドも使い、特定の機能のものとは言えない次の 3 つのパッケージです。
-  - `app-bootstrap`：`cherry.fsa.app`（起動の部品）
-  - `core-model`：`cherry.fsa.core`（共通の型）
-  - `messages`：`cherry.fsa.messages`（文言）
+- 基盤・共通枠には、どのコマンドも使い、特定の機能のものとは言えない次の部品を入れています（[`platform.yaml`](platform.yaml)）。
+  - **パッケージ（ファイル単位）**：`app-bootstrap`（`cherry.fsa.app`、起動の部品）・`core-model`（`cherry.fsa.core`、共通の型）・`messages`（`cherry.fsa.messages`、文言）。クラス単位の規則はメソッドの行にだけ当てはまり、enum の定数などのメソッドの外の行が未到達に残るため、ファイル単位の規則にしています。
+  - **ライブラリから呼ばれる差し込み口（クラス単位）**：JavaParser の型の解決の部品の実装（`callgraph.SafeJarTypeSolver`・`callgraph.SourceTypeSolver`）、型の解決のキャッシュ（`callgraph.TypeResolution$TypeNameCache`）、Jackson・SnakeYAML から呼ばれる `definition.SafeDocuments` の中のクラス（`CheckingYamlFactory`・`CheckingYamlParser`・`TreeReader`）。ライブラリが呼ぶメソッドは、ソースの中の誰からも呼ばれていないように見えるため、起点からはたどれません。
+  - **起動とエラー表示の経路（クラス単位）**：`cli.FsaCommandLine`・`cli.FsaCommand`・`cli.InputErrorPrinter`・`cli.ToolVersion`。実際の入口は `FsaRunner#run` で、3 つのコマンドに共通です（機能の起点はコマンドの `call()` なので、ここには届きません）。
 - 按分の方式は `EQUAL_REACH`（複数の機能が到達したメソッドの行を、到達した機能の数で均等に分ける）です。
 
 ## 計測のし直し方
@@ -82,6 +82,21 @@ java -jar build\libs\feature-scale-analyzer-0.1.2.jar analyze --config samples\s
 
 総量の整合（各機能の合計 ＋ 基盤・共通枠 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量）は code・comment・blank のすべてで OK です。
 
+### 基盤の定義を広げる前と後（0.1.2）
+
+未到達に残っていた行のうち、実際には使われている、または使われないのが設計どおりの部品（基盤のパッケージのメソッドの外の行、ライブラリから呼ばれる差し込み口、起動とエラー表示の経路）を、基盤・共通枠に入れるよう定義を広げました（上の「3 つの機能と基盤の決め方」）。ツールは同じ 0.1.2 で、変えたのは `platform.yaml` だけです。
+
+| 項目 | 広げる前（実行ID 20261129T091930Z-f64671d0） | 広げた後（実行ID 20261129T095921Z-998c33e9） |
+|---|---:|---:|
+| ANALYZE（code） | 6,538.13 | 6,311.09 |
+| REPORT（code） | 3,414.21 | 3,356.58 |
+| SUGGEST_ENTRYPOINTS（code） | 2,582.60 | 2,524.96 |
+| 基盤・共通枠（code） | 1,340.00 | 2,175.91 |
+| 未到達 UNREACHED（code） | 946.05（6.4%） | 452.46（3.1%） |
+
+- 機能の値が少し減ったのは、`FsaCommandLine`・`ToolVersion` などのうち機能から到達していた行も、基盤の規則に当てはまって基盤に数えるようになったためです（基盤の規則に当てはまった行は、到達していても機能へは按分しません）。
+- 残る未到達（452.46 行）の主なものは、`src/main` から呼ばれない互換用のコンストラクタ・メソッド（record の引数の少ない古い形、`RunStore#writeIntermediate` の互換の形など。テストからだけ使われる）、ユーティリティクラスの `private` コンストラクタ（作らせないための書き方）、try-with-resources が暗黙に呼ぶ `close()`、未解決の呼び出しの先のメソッドと、それらのファイルのメソッドの外の行です。
+
 ### record のコンストラクタの辺の不具合を直す前（0.1.1）と後（0.1.2）
 
 0.1.1 では、compact constructor を持つ record の `new R(...)`（例：`new MethodUnit(...)`）が、型の解決の部品（JavaParser 3.28.2）の中で「宣言の位置を持たない暗黙の正準コンストラクタ」に解決され、ソースの compact constructor に結び付けられずに、辺にも未解決にもならず外部の呼び出しとして数えられて消えていました。そのため compact constructor とその中から呼ぶメソッドが到達せず、未到達に入っていました。0.1.2 で次のとおり直しました。
@@ -90,7 +105,7 @@ java -jar build\libs\feature-scale-analyzer-0.1.2.jar analyze --config samples\s
 - ソースの型のコンストラクタに解決されたのに、ソースのメソッドに結び付けられないときは、外部の呼び出しに数えず、未解決（`NOT_IN_SOURCE`）として残します。診断のメッセージは `NOT_IN_SOURCE(unmapped source constructor <型の FQCN>): 式` の形で、ほかの `NOT_IN_SOURCE` と見分けられます（出力の項目は増やしていません）。
 - クラスの中に入れ子になった record の `this(...)` が、外側のクラスのコンストラクタに解決されていた（同じ引数の形のコンストラクタが外側にあるとき）のを、その record のコンストラクタに解決されるよう直しました。
 
-| 項目 | 直す前（0.1.1、実行ID 20261129T081210Z-9ba47b4e） | 直した後（0.1.2、実行ID 20261129T091930Z-f64671d0） |
+| 項目 | 直す前（0.1.1、実行ID 20261129T081210Z-9ba47b4e） | 直した後（0.1.2、実行ID 20261129T091930Z-f64671d0。基盤の定義を広げる前） |
 |---|---:|---:|
 | 全体総量（code） | 14,748 | 14,821 |
 | ANALYZE（code） | 6,120.51 | 6,538.13 |
@@ -143,7 +158,7 @@ compact constructor を持つ record 68 個は、すべてソースの中で `ne
 
 ### 0.1.2 で残る未解決の呼び出し（91 件）
 
-すべては `output/20261129T091930Z-f64671d0/intermediate/unresolved.jsonl` にあります。件数と内訳は 0.1.1 と同じです。ファイルは `src/main/java/cherry/fsa/` からの相対です。
+すべては `output/20261129T095921Z-998c33e9/intermediate/unresolved.jsonl` にあります。件数と内訳は 0.1.1 と同じです。ファイルは `src/main/java/cherry/fsa/` からの相対です。
 
 | 理由 | 件数 | 主な原因 | 見本（ファイル：行　式） |
 |---|---:|---|---|
@@ -172,7 +187,7 @@ compact constructor を持つ record 68 個は、すべてソースの中で `ne
 
 | ファイル | 置き換えた値 |
 |---|---|
-| `output/20261129T091930Z-f64671d0/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
-| `output/20261129T091930Z-f64671d0/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
+| `output/20261129T095921Z-998c33e9/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
+| `output/20261129T095921Z-998c33e9/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
 
 ほかの出力のファイルには絶対パスはなく（パスはすべて対象のルートからの相対）、計測の値は置き換えの影響を受けません。実行ID（`runId`）と開始の日時（`startedAt`）は、実行の記録としてそのまま残しています。
