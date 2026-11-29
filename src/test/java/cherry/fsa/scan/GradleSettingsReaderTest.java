@@ -67,6 +67,31 @@ class GradleSettingsReaderTest {
     }
 
     @Test
+    void groovyIncludesSeparatedBySemicolonsAreAllRead() throws IOException {
+        // u4 のコードのレビューの申し送り：セミコロンで区切った2つめの include を、1つめの引数として読まない
+        GradleSettingsReader.Result result = read("settings.gradle", """
+                include 'a'; include 'b'
+                include 'c', 'd'; include ':e:f'
+                """);
+
+        assertThat(result.modulePaths()).containsExactly("a", "b", "c", "d", "e", "e/f");
+        assertThat(result.incomplete()).isFalse();
+    }
+
+    @Test
+    void includeFlatIsReportedAsIncomplete() throws IOException {
+        // includeFlat は対象ルートの外の隣のディレクトリを指すので拾わず、拾えない書き方として警告にする
+        GradleSettingsReader.Result result = read("settings.gradle", """
+                include 'core'
+                includeFlat 'sibling'
+                """);
+
+        assertThat(result.modulePaths()).containsExactly("core");
+        assertThat(result.incomplete()).isTrue();
+        assertThat(result.incompleteLine()).isEqualTo(2);
+    }
+
+    @Test
     void commentsAreIgnoredButCommentMarkersInStringsAreNot() throws IOException {
         GradleSettingsReader.Result result = read("settings.gradle.kts", """
                 // include("commented")

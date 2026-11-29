@@ -26,8 +26,9 @@ import java.util.Set;
  * settings.gradle(.kts) の {@code include} に文字列で書かれた値を拾う（BR1.3、functional-spec.md ST1、NFR10.5）。
  *
  * <p>Gradle は実行せず、スクリプトとしても実行しない。コメント（{@code //} と、スラッシュとアスタリスクで囲むブロックのコメント）と文字列（{@code '...'}・{@code "..."}・三重の引用符、{@code \}
- * のエスケープ）を見分ける自前の字句の読み取りで、{@code include(...)} と {@code include '...'} の引数のうち、{@code $} を含まない文字列だけを拾う。文字列でない引数（変数・関数の呼び出し・ループ）、{@code
- * projectDir} の付け替え、{@code includeBuild}、{@code $} を含む文字列、読めないバイトがあれば、拾えないものがあったことを返す。
+ * のエスケープ）を見分ける自前の字句の読み取りで、{@code include(...)} と {@code include '...'} の引数のうち、{@code $} を含まない文字列だけを拾う。括弧のない呼び出しは行の終わりかセミコロンで終わる（{@code
+ * include 'a'; include 'b'}）。文字列でない引数（変数・関数の呼び出し・ループ）、{@code projectDir} の付け替え、{@code includeBuild}、{@code includeFlat}、{@code $}
+ * を含む文字列、読めないバイトがあれば、拾えないものがあったことを返す。
  */
 final class GradleSettingsReader {
 
@@ -168,7 +169,8 @@ final class GradleSettingsReader {
                 }
                 switch (token.text()) {
                     case "include" -> parseInclude(token);
-                    case "includeBuild", "projectDir" -> markIncomplete(token.line());
+                    // includeFlat は対象ルートの外（隣のディレクトリ）を指すので拾わず、拾えない書き方として警告にする
+                    case "includeBuild", "includeFlat", "projectDir" -> markIncomplete(token.line());
                     default -> {
                         // ほかの語は読まない
                     }
@@ -201,6 +203,11 @@ final class GradleSettingsReader {
                     break;
                 }
                 if (parenthesized && depth == 0 && token.is(Kind.SYMBOL, ")")) {
+                    break;
+                }
+                if (!parenthesized && depth == 0 && token.is(Kind.SYMBOL, ";")) {
+                    // セミコロンで区切った次の文（include 'a'; include 'b'）は、次の呼び出しとして読む
+                    position--;
                     break;
                 }
                 afterComma = false;

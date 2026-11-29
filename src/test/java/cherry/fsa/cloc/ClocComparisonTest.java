@@ -16,6 +16,8 @@
 package cherry.fsa.cloc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.fail;
 
 import cherry.fsa.core.LineCounts;
@@ -49,8 +51,8 @@ import org.junit.jupiter.api.io.TempDir;
  * <p>境界の場合のフィクスチャ（{@code fixtures/measurement/} のファイルと、{@link ByteFixtures#clocCases()} のバイト列）を LineClassifier
  * で数え、保存した cloc の結果（{@code cloc/expected.csv}）と比べる。違いは既知の違いの一覧（{@code cloc/known-differences.csv}）にあれば通す。
  *
- * <p>cloc がパスにあれば実物とも比べる。環境変数 {@code FSA_REQUIRE_CLOC=true} のときは、cloc が見つからない・実行できなければ失敗にする（CI の Linux
- * のジョブ）。{@code FSA_CLOC_LIVE=false} のときは実物との比較を飛ばす（別の版の cloc が入っている macOS・Windows のジョブ）。
+ * <p>cloc がパスにあれば実物とも比べる。環境変数 {@code FSA_REQUIRE_CLOC=true} のときは、cloc が見つからない・実行できない・版が保存した結果と違えば失敗にする（CI の
+ * Linux のジョブ）。{@code FSA_CLOC_LIVE=false} のときは実物との比較を飛ばす（別の版の cloc が入っている macOS・Windows のジョブ）。
  */
 class ClocComparisonTest {
 
@@ -162,9 +164,7 @@ class ClocComparisonTest {
             }
             Assumptions.abort("cloc がパスにないため、実物の cloc との比較を飛ばす");
         }
-        if (!version.get().equals(expectedVersion)) {
-            System.out.println("cloc の版が保存した結果と違う：実物 " + version.get() + "、保存 " + expectedVersion);
-        }
+        requireSameVersion(require, version.get(), expectedVersion);
 
         for (Map.Entry<String, byte[]> fixture : fixtures.entrySet()) {
             ByteFixtures.write(temp, fixture.getKey(), fixture.getValue());
@@ -183,6 +183,34 @@ class ClocComparisonTest {
 
         assertThat(live.keySet()).containsExactlyInAnyOrderElementsOf(fixtures.keySet());
         assertThat(differences(live)).as("実物の cloc と違い、既知の違いの一覧にないもの").isEmpty();
+    }
+
+    /**
+     * 実物の cloc の版を、保存した結果の版と比べる。{@code FSA_REQUIRE_CLOC=true}（CI の Linux のジョブ）なら、版が違えば失敗にする（保存した結果を作った版で比べることを保証するため。u2
+     * のコードのレビューの申し送り）。そうでなければ違いを書き出すだけ。
+     *
+     * @param require 実物の cloc を必須にするか
+     * @param actual 実物の版
+     * @param saved 保存した結果の版
+     */
+    static void requireSameVersion(boolean require, String actual, String saved) {
+        if (actual.equals(saved)) {
+            return;
+        }
+        String message = "cloc の版が保存した結果と違う：実物 " + actual + "、保存 " + saved;
+        if (require) {
+            fail(message + "（FSA_REQUIRE_CLOC=true のときは、cloc/expected.csv を作った版の cloc で比べる）");
+        }
+        System.out.println(message);
+    }
+
+    @Test
+    void differentClocVersionFailsOnlyWhenClocIsRequired() {
+        assertThatThrownBy(() -> requireSameVersion(true, "2.08", "2.06"))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("実物 2.08、保存 2.06");
+        assertThatCode(() -> requireSameVersion(false, "2.08", "2.06")).doesNotThrowAnyException();
+        assertThatCode(() -> requireSameVersion(true, "2.06", "2.06")).doesNotThrowAnyException();
     }
 
     /** このツールの数え方（LineClassifier）。 */

@@ -103,7 +103,7 @@
   - `AnalyzeCommand` が `EffectiveSettings.classpath` を `ClasspathSpec` に渡し、グラフ作りを `ParsedSources.onParserThread` の上で呼ぶ。`app/FsaConfiguration` で `CallGraphBuilder.create(List.of())`（本番は差し込みなし）
 - [x] **Step 9：ArchUnit の規則を足す**（NFR5.1・NFR5.3、`logical-components.md`）
   - `URLClassLoader`・`ClassLoaderTypeSolver`・`JavaSymbolSolver.inject`・`com.google.common.net`・`com.google.common.io.Resources` を使わない。`callgraph` の中で `Class.forName`・`ClassLoader.loadClass` を使わない。`com.github.javaparser.symbolsolver` を使うのは `callgraph` だけ
-- [ ] **Step 10：前の Unit のレビューで残った小さな直し**（u2・u4 のコードのレビューの申し送り。stage の日記に記録済み）
+- [x] **Step 10：前の Unit のレビューで残った小さな直し**（u2・u4 のコードのレビューの申し送り。stage の日記に記録済み）
   - u4：入力の誤りの表示で、項目・理由・直し方のすべてを `DisplayText.quote` に通す（ディレクトリ名から来た値。NFR10.7）。`GradleSettingsReader` がセミコロンで区切った `include 'a'; include 'b'` を読み、`includeFlat` を拾えない書き方として警告にする
   - u2：`FSA_REQUIRE_CLOC=true` のとき、cloc の版が `expected.csv` の版と違えば失敗にする
   - テスト：それぞれの再現のテスト
