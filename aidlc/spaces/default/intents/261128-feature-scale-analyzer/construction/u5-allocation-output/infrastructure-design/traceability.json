@@ -1,0 +1,21 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u5-allocation-output",
+  "upstream_ids": ["NFR1.4","NFR1.6","NFR3.2","NFR3.3","NFR5.6","NFR5.7","NFR10.9","NFR10.12","NFR1.2","NFR10.1","NFR10.7","NFR1.5","NFR10.11","NFR10.10"],
+  "coverage": [
+    { "id": "NFR1.4", "status": "OK", "target": "cicd-pipeline.md 2 の性能のテスト" },
+    { "id": "NFR1.5", "status": "OK", "target": "cicd-pipeline.md 2 の按分と整合のテスト・性能のテスト" },
+    { "id": "NFR1.6", "status": "OK", "target": "cicd-pipeline.md 3（Build and Test で -Xmx4g）" },
+    { "id": "NFR1.2", "status": "OK", "target": "cicd-pipeline.md 3（Build and Test で -Xmx4g）" },
+    { "id": "NFR3.2", "status": "OK", "target": "cicd-pipeline.md 2 の再現性のテスト" },
+    { "id": "NFR3.3", "status": "OK", "target": "cicd-pipeline.md 2 の再現性のテスト" },
+    { "id": "NFR5.6", "status": "OK", "target": "cicd-pipeline.md 2 の書き出しのテスト" },
+    { "id": "NFR5.7", "status": "OK", "target": "cicd-pipeline.md 2 の書き出しのテスト" },
+    { "id": "NFR10.9", "status": "OK", "target": "cicd-pipeline.md 2 の中間データの読み込みのテスト" },
+    { "id": "NFR10.10", "status": "OK", "target": "cicd-pipeline.md 2 の中間データの読み込みのテスト" },
+    { "id": "NFR10.11", "status": "OK", "target": "cicd-pipeline.md 2 の中間データの読み込みのテスト" },
+    { "id": "NFR10.1", "status": "OK", "target": "cicd-pipeline.md 2 の中間データの読み込みのテスト（型の指定）" },
+    { "id": "NFR10.12", "status": "OK", "target": "cicd-pipeline.md 2 の出力の値のテスト" },
+    { "id": "NFR10.7", "status": "OK", "target": "cicd-pipeline.md 2 の出力の値のテスト" }
+  ]
+}
