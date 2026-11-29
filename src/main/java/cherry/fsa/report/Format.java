@@ -15,7 +15,7 @@
  */
 package cherry.fsa.report;
 
-/** 結果の出力の形式（E1 の --format、E6）。u1 が書くのは MD だけ（ほかは u5）。 */
+/** 結果の出力の形式（E1 の --format、E6）。 */
 public enum Format {
     /** JSON Lines。 */
     JSONL,

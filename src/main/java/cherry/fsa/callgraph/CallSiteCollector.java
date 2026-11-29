@@ -52,8 +52,8 @@ import java.util.Optional;
 /**
  * 構文木から呼び出しの式を集め、呼び出し元を決める（BR2.1・BR3.1〜BR3.5、NFR9.8）。
  *
- * <p>走査は再帰を使わず、JavaParser の {@link Node#walk(TreeTraversal, java.util.function.Consumer)}（内部は明示のスタックで回る）で行う（u2 のコードのレビューの
- * Major：30,000 項の連結式で再帰の走査が {@link StackOverflowError} になった）。構文解析の専用スレッドの上で呼ぶ。
+ * <p>走査は再帰を使わず、JavaParser の {@link Node#walk(TreeTraversal, java.util.function.Consumer)}（内部は明示のスタックで回る）で行う（30,000 項の連結式で
+ * 再帰の走査が {@link StackOverflowError} にならないようにするため）。構文解析の専用スレッドの上で呼ぶ。
  *
  * <ul>
  *   <li>ラムダ式・無名クラス・ローカルクラスの中は、それを囲むメソッドからの呼び出し（BR3.1）。
@@ -317,7 +317,7 @@ final class CallSiteCollector {
             if (kind == null) {
                 return;
             }
-            // メソッドの呼び出しは名前の位置（a.b().c() の b と c を別の箇所にする。u1 のとおり）
+            // メソッドの呼び出しは名前の位置（a.b().c() の b と c を別の箇所にする）
             Optional<Position> position =
                     node instanceof MethodCallExpr call ? call.getName().getBegin() : node.getBegin();
             Position at = position.or(node::getBegin).orElse(Position.HOME);

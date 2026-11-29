@@ -37,7 +37,7 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
- * u2 が作った構文木から型を引く型の解決の部品（security-design.md 1 の 1、BR1.1・BR1.3）。
+ * 構造の解析が作った構文木から型を引く型の解決の部品（security-design.md 1 の 1、BR1.1・BR1.3）。
  *
  * <p>JavaParser の {@code JavaParserTypeSolver} はディレクトリのソースを読み直すため使わない（構文木を作り直さない。NFR1.3）。名前は JavaParser の形（入れ子の型も {@code .}
  * 区切り）で受け取る。同じ FQCN の型がソースに複数あるときは、{@link #beginExpression(String)} で知らせた呼び出し元のモジュールのものを選び、そのモジュールにもなければ、またはそのモジュールにも複数あれば「見つからない」を返して
@@ -51,7 +51,7 @@ final class SourceTypeSolver implements TypeSolver {
     /**
      * ソースの型。
      *
-     * @param fqcn u2 の FQCN（入れ子は {@code $}、重なったものは {@code @<path>:<line>} つき）
+     * @param fqcn 構造の解析の FQCN（入れ子は {@code $}、重なったものは {@code @<path>:<line>} つき）
      * @param declaration 型の宣言
      * @param module 型を宣言したファイルのモジュール（{@link #moduleOf} で決めたもの）
      */
@@ -104,9 +104,9 @@ final class SourceTypeSolver implements TypeSolver {
     }
 
     /**
-     * u2 の FQCN を JavaParser の形にする（区別の印 {@code @...} を除き、{@code $} を {@code .} にする）。
+     * 構造の解析の FQCN を JavaParser の形にする（区別の印 {@code @...} を除き、{@code $} を {@code .} にする）。
      *
-     * @param fqcn u2 の FQCN
+     * @param fqcn 構造の解析の FQCN
      * @return JavaParser の形の名前
      */
     static String dottedName(String fqcn) {

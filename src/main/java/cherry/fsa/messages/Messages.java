@@ -17,7 +17,7 @@ package cherry.fsa.messages;
 
 import java.util.List;
 
-/** 表示とレポートの文言（C5、u1 の BR9.4、u5 の BR10.1）。 */
+/** 表示とレポートの文言（C5、BR9.4・BR10.1）。 */
 public interface Messages {
 
     /**
@@ -32,7 +32,7 @@ public interface Messages {
     String text(MessageKey key, Language language, Object... args);
 
     /**
-     * 英語の文言が欠けていて日本語に戻した鍵（u5、BR10.1。一度ずつ、起きた順）。Cli が MESSAGE_FALLBACK の診断にする。
+     * 英語の文言が欠けていて日本語に戻した鍵（BR10.1。一度ずつ、起きた順）。Cli が MESSAGE_FALLBACK の診断にする。
      *
      * @return 日本語に戻した鍵（なければ空）
      */

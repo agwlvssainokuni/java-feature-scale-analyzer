@@ -15,10 +15,10 @@
  */
 package cherry.fsa.core;
 
-/** 按分方式。u1 が使うのは EQUAL_REACH だけ（BR8.1）。 */
+/** 按分方式（--allocation）。 */
 public enum AllocationMode {
     /** 到達した機能の数で均等に分ける。 */
     EQUAL_REACH,
-    /** 呼び出し回数の比で分ける（u5）。 */
+    /** 呼び出し回数の比で分ける（起点と暗黙の紐づけは 1 を足す）。 */
     CALL_COUNT
 }

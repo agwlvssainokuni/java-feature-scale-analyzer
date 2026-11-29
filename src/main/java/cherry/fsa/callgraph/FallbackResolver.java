@@ -56,7 +56,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * u1 の自前の解決（BR1.1 の戻り先）。型の解決の部品で決まらなかった式だけに使う。
+ * 自前の解決（BR1.1 の戻り先）。型の解決の部品で決まらなかった式だけに使う。
  *
  * <p>受け手の型は、this・自分の型の静的呼び出し・宣言された型を持つフィールド・引数・ローカル変数（{@code var} は {@code new} かキャストで初期化したもの）から決める。名前と引数の数で候補を絞り、すべての引数の型が分かって型が合う候補が1つのときだけ決める（候補が1つでも、名前と引数の数だけでは決めない。BR6.1・Q4）。引数の型は、リテラル・宣言の型から決め、決まらなければ型の解決の部品に聞く（{@link ArgumentTypes}）。受け手の型が分からなければ決めない。
  */
@@ -69,7 +69,7 @@ final class FallbackResolver {
      * 自前の解決の結果。
      *
      * @param callee 決まった呼び出し先（決まらなければ null）
-     * @param reason 決まらなかった理由（u1 の理由）
+     * @param reason 決まらなかった理由（NOT_SUPPORTED_YET は途中の値で、呼び出し側が読み替える）
      * @param receiverKnown 受け手の型は決まったか
      */
     record Outcome(MethodSignature callee, Reason reason, boolean receiverKnown) {

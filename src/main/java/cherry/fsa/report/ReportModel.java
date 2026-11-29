@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * レポートを書くための共通の内部データ（C5 の ReportWriter.write の ReportModel。u5 の entities.md で6節の中身を持つよう広げた）。
+ * レポートを書くための共通の内部データ（C5 の ReportWriter.write の ReportModel。md の6節の中身を持つ）。
  *
  * <p>出力の部品は CoreModel・按分・文言だけに依存するため（logical-components.md の依存の向き）、実行（Run）・未解決の呼び出し（UnresolvedCall）は、この部品の値の形に写して持つ。
  *

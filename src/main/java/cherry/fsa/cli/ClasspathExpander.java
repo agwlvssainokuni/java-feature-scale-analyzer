@@ -33,10 +33,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * 依存 JAR の場所を展開する（BR5.5、NFR4.3、security-design.md 5）。JAR の中身を読むのは u3。
+ * 依存 JAR の場所を展開する（BR5.5、NFR4.3、security-design.md 5）。JAR の中身は、呼び出しグラフを作るとき（callgraph の JarInspector と型の解決の部品）に読む。
  *
  * <p>JAR のファイルはそのまま、ディレクトリは直下の名前が {@code .jar} で終わるファイル（大文字と小文字を区別しない）を名前の辞書順に並べる。下のディレクトリはたどらない。直下の記号リンクは、実際のパスが指したディレクトリの外なら読まずに警告にする。同じ
- * JAR は最初の1つだけにする。展開した JAR が {@value #MAX_JARS} 本を超えるか、ファイルとしての大きさの合計が 4 GB を超えれば、入力の誤りにする（u3、NFR9.7）。
+ * JAR は最初の1つだけにする。展開した JAR が {@value #MAX_JARS} 本を超えるか、ファイルとしての大きさの合計が 4 GB を超えれば、入力の誤りにする（NFR9.7）。
  */
 final class ClasspathExpander {
 
@@ -67,10 +67,10 @@ final class ClasspathExpander {
      */
     record Entry(Path path, Path file, Integer line, String item) {}
 
-    /** 依存 JAR の本数の上限（u3、NFR9.7、security-design.md 2）。 */
+    /** 依存 JAR の本数の上限（NFR9.7、security-design.md 2）。 */
     static final int MAX_JARS = 1_000;
 
-    /** 依存 JAR のファイルとしての大きさの合計の上限（4 GB。u3、NFR9.7）。 */
+    /** 依存 JAR のファイルとしての大きさの合計の上限（4 GB。NFR9.7）。 */
     static final long MAX_TOTAL_BYTES = 4L * 1024 * 1024 * 1024;
 
     private ClasspathExpander() {}
@@ -113,7 +113,7 @@ final class ClasspathExpander {
                 try {
                     total += Files.size(jar);
                 } catch (IOException e) {
-                    // 大きさを読めない JAR は、型の解決の前の確かめ（u3 の JarInspector）で警告にして使わない
+                    // 大きさを読めない JAR は、型の解決の前の確かめ（callgraph の JarInspector）で警告にして使わない
                     LOG.debug("cannot read the size of {}: {}", jar, e.toString());
                 }
             }

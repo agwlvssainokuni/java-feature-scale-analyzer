@@ -15,13 +15,13 @@
  */
 package cherry.fsa.core;
 
-/** メソッドの暗黙の役割（FR2.5）。この順で優先する。u1 が付けるのは ENTRY_POINT と NORMAL だけ（BR4.5）。 */
+/** メソッドの暗黙の役割（FR2.5）。この順で優先する。 */
 public enum ImplicitRole {
     /** エントリポイントに指定されたメソッド。 */
     ENTRY_POINT,
-    /** 注入のためのコンストラクタ（u2）。 */
+    /** 注入のためのコンストラクタ。 */
     INJECT_CONSTRUCTOR,
-    /** getter / setter（u2）。 */
+    /** getter / setter。 */
     GETTER_SETTER,
     /** それ以外。 */
     NORMAL

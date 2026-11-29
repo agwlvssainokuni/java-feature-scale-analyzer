@@ -40,7 +40,7 @@ import java.util.TreeMap;
  * @param reconciliation 総量の整合
  * @param equalSplitFallbacks CALL_COUNT の重みの合計が 0 で均等割りに切り替えたメソッド（シグネチャの辞書順）
  * @param diagnostics 按分の段階の診断（EQUAL_SPLIT_FALLBACK）
- * @param platformByRule 基盤コードの規則ごとの行数（規則の id の辞書順。当てはまらなかった規則も 0 で持つ。u5 で追加）
+ * @param platformByRule 基盤コードの規則ごとの行数（規則の id の辞書順。当てはまらなかった規則も 0 で持つ）
  */
 public record AllocationResult(
         String runId,

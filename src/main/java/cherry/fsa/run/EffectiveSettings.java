@@ -26,9 +26,9 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * 1回の実行で実際に使った設定（持ち主：Cli。RunStore の入力の型のため、このパッケージに置く。u4 の entities.md、E5 の settings）。
+ * 1回の実行で実際に使った設定（持ち主：Cli。RunStore の入力の型のため、このパッケージに置く。E5 の settings）。
  *
- * <p>u4 で E1・E4 のすべてのキーに広げた（u1 の項目の名前と意味は変えない）。パスは絶対パスに解いたもの（BR5.2）。
+ * <p>E1・E4 のすべてのキーを持つ。パスは絶対パスに解いたもの（BR5.2）。
  *
  * @param command サブコマンド
  * @param projectRoot 対象ルート（analyze と suggest-entrypoints では必須。ほかは null でよい）
@@ -37,7 +37,7 @@ import java.util.TreeMap;
  * @param allocationMode 按分方式
  * @param rulesetVersion ルールのバージョン
  * @param reportLanguage レポートの言語（{@code ja} か {@code en}）
- * @param sourceOfEachValue 各値の出どころ（E4 のキーから、引数・設定ファイル・既定値・元の実行のどれか。BR5.1、u5 の BR6.3）
+ * @param sourceOfEachValue 各値の出どころ（E4 のキーから、引数・設定ファイル・既定値・元の実行のどれか。BR5.1・BR6.3）
  * @param platformPath 基盤コード定義（なければ null）
  * @param configPath 設定ファイル（なければ null）
  * @param formats 出力の形式（{@code jsonl}・{@code json}・{@code csv}・{@code md} の1つ以上。重複は1つにまとめ、書かれた順）
@@ -73,9 +73,9 @@ public record EffectiveSettings(
     public enum Command {
         /** 解析する。 */
         ANALYZE,
-        /** 中間データからレポートを作り直す（u5）。 */
+        /** 中間データからレポートを作り直す。 */
         REPORT,
-        /** エントリポイントの候補を出す（u6）。 */
+        /** エントリポイントの候補を出す。 */
         SUGGEST_ENTRYPOINTS
     }
 
@@ -83,11 +83,11 @@ public record EffectiveSettings(
     public enum ValueSource {
         /** コマンドの引数。 */
         ARGUMENT,
-        /** 設定ファイル（u4）。 */
+        /** 設定ファイル。 */
         CONFIG,
         /** 既定値。 */
         DEFAULT,
-        /** report で、元の実行の値を引き継いだ（u5、BR6.3。互換のある追加）。 */
+        /** report で、元の実行の値を引き継いだ（BR6.3。互換のある追加）。 */
         SOURCE_RUN
     }
 

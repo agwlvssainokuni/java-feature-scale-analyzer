@@ -15,12 +15,12 @@
  */
 package cherry.fsa.core;
 
-/** 到達の種別（FR3.9）。この順で優先する。u1 が付けるのは ENTRY_POINT と DIRECT だけ（BR7.2）。 */
+/** 到達の種別（FR3.9）。この順で優先する。 */
 public enum ReachKind {
     /** その機能の起点。 */
     ENTRY_POINT,
     /** 呼び出し箇所を辿って到達した。 */
     DIRECT,
-    /** クラス単位の暗黙の紐づけ（u3）。 */
+    /** クラス単位の暗黙の紐づけ（呼び出し元のない注入のためのコンストラクタ・getter / setter を、同じクラスのほかのメソッドに到達した機能へ紐づけた。BR7.2・FR3.8）。 */
     IMPLICIT_CLASS_FALLBACK
 }

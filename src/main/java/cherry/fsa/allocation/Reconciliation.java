@@ -30,8 +30,8 @@ import java.util.TreeMap;
  *
  * @param status OK / NG
  * @param diff 差（丸める前の正確な値）
- * @param sumOfTargets 行き先ごとの合計（すべての機能と4つの枠。行き先の順。u5 で追加）
- * @param displayRoundingNotes 丸めで表示上の合計が全体総量と合わない行の種類ごとの注記の値（code・comment・blank の順。u5 で追加）
+ * @param sumOfTargets 行き先ごとの合計（すべての機能と4つの枠。行き先の順）
+ * @param displayRoundingNotes 丸めで表示上の合計が全体総量と合わない行の種類ごとの注記の値（code・comment・blank の順）
  */
 public record Reconciliation(
         Status status,

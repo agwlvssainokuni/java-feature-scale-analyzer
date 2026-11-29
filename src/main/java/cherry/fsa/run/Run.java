@@ -20,7 +20,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * 1回の実行（持ち主：RunStore。u5 の entities.md で sourceRunId と settings を足した）。
+ * 1回の実行（持ち主：RunStore）。
  *
  * @param runId 実行 ID（{@code YYYYMMDDTHHMMSSZ-<8桁の16進>}。E5、BR7.1）
  * @param rulesetVersion ルールのバージョン

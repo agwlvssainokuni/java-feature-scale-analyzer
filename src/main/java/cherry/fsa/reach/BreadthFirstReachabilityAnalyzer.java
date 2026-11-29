@@ -183,7 +183,7 @@ final class BreadthFirstReachabilityAnalyzer implements ReachabilityAnalyzer {
                 types.put(type.fqcn(), type);
             }
             for (TypeUnit type : structure.types()) {
-                // 親のクラス：extends は supertypes の先頭（u2 の TypeCollector）。インターフェースは含めない
+                // 親のクラス：extends は supertypes の先頭（構造の解析の TypeCollector）。インターフェースは含めない
                 if ((type.kind() == TypeUnit.Kind.CLASS || type.kind() == TypeUnit.Kind.ENUM_CONSTANT_BODY)
                         && !type.supertypes().isEmpty()) {
                     TypeUnit parent = types.get(type.supertypes().getFirst());

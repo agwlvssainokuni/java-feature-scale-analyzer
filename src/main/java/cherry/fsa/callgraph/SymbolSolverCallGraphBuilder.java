@@ -87,8 +87,8 @@ import org.slf4j.LoggerFactory;
 /**
  * 型の解決の部品（ソース → JDK → 依存 JAR）で呼び出し先を決める C3 の実装（BR1〜BR6・BR9・BR10、functional-spec.md WF1・ST1）。
  *
- * <p>u1 の {@code SourceOnlyCallGraphBuilder} を置き換える（その自前の解決は {@link FallbackResolver} に残す）。グラフ作り（構文木の走査・型の解決・上書きの判定）は、すべて
- * u2 の構文解析の専用スレッド（スタック 64 MB）の上で行う。各呼び出しの式は1回だけ解決する。名前と引数の数だけで推測して当てることはしない（Q4）。
+ * <p>型の解決の部品で決まらない式は、自前の解決（{@link FallbackResolver}）に任せる。グラフ作り（構文木の走査・型の解決・上書きの判定）は、すべて
+ * 構文解析の専用スレッド（スタック 64 MB）の上で行う。各呼び出しの式は1回だけ解決する。名前と引数の数だけで推測して当てることはしない（Q4）。
  */
 final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
 
@@ -683,7 +683,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             };
         }
 
-        /** 型を消した名前（u2 のシグネチャの引数の書き方）。型変数・ワイルドカードなど決まらないものは空。 */
+        /** 型を消した名前（構造の解析のシグネチャの引数の書き方）。型変数・ワイルドカードなど決まらないものは空。 */
         static Optional<String> erasedName(ResolvedType type) {
             if (type.isPrimitive()) {
                 return Optional.of(type.asPrimitive().describe());
@@ -922,7 +922,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         }
 
         /**
-         * 受け手の宣言の型。ソースの型なら sourceType（u2 の FQCN）、ソースの外の型なら externalType。分からなければ両方 null。
+         * 受け手の宣言の型。ソースの型なら sourceType（構造の解析の FQCN）、ソースの外の型なら externalType。分からなければ両方 null。
          *
          * @param sourceType ソースの型
          * @param externalType ソースの外の型の FQCN
@@ -1160,7 +1160,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             return found.kind() == Kind.IMPLICIT_CLOSE;
         }
 
-        /** 受け手の宣言の型（ソースの型なら u2 の FQCN）。 */
+        /** 受け手の宣言の型（ソースの型なら構造の解析の FQCN）。 */
         private String receiverTypeOf(Found found) {
             if (found.kind() == Kind.IMPLICIT_CLOSE) {
                 try {

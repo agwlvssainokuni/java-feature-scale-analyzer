@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * ソースに書かれた型の名前を、依存 JAR なしで、型引数を消した FQCN（入れ子は {@code $}）にする（BR6.2）。
  *
- * <p>基本型とその配列はそのまま、型変数は最初の上限（なければ {@code java.lang.Object}）。単純名は {@link #resolveSimpleName} の順で探し、決まらなければ書かれたままの名前を返す（呼び出しの解決での精度は u3 が仕上げる）。
+ * <p>基本型とその配列はそのまま、型変数は最初の上限（なければ {@code java.lang.Object}）。単純名は {@link #resolveSimpleName} の順で探し、決まらなければ書かれたままの名前を返す（呼び出し先の決定では、型の解決の部品の結果を先に使う）。
  */
 final class TypeNameResolver {
 

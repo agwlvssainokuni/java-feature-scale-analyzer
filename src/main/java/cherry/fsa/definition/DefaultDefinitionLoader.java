@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * 定義ファイルの読み込みの既定の実装（C4、u1 の YamlDefinitionLoader を置き換える。BR3・BR6.1）。
+ * 定義ファイルの読み込みの既定の実装（C4、BR3・BR6.1）。
  *
  * <p>{@link SafeDocuments} で位置つきの木として読み、項目ごとに確かめて誤りを集める。誤りがあれば、行の順に最大 20 件と「ほかに N 件」を持つ入力の誤りにする。
  */

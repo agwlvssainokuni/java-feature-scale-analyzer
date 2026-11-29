@@ -47,7 +47,7 @@ import java.util.Set;
 /**
  * 候補の入口の説明を作る（BR3.1）。リクエストマッピングは、構文木からパスと HTTP のメソッドを読む。
  *
- * <p>構文木は {@link ParsedSources} だけから読み、u2 の構文解析の専用スレッドの上（{@link ParsedSources#onParserThread}）で、再帰を使わずに走査する。読めるのは文字列のリテラル（か、その並びの最初）だけで、定数や式のときはパスを書かず種類の名前だけにする。説明の値は {@link DisplayText#quote} で加工する。
+ * <p>構文木は {@link ParsedSources} だけから読み、構文解析の専用スレッドの上（{@link ParsedSources#onParserThread}）で、再帰を使わずに走査する。読めるのは文字列のリテラル（か、その並びの最初）だけで、定数や式のときはパスを書かず種類の名前だけにする。説明の値は {@link DisplayText#quote} で加工する。
  */
 final class MappingDescriber {
 

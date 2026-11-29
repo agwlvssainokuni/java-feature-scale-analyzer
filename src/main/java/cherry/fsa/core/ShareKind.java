@@ -15,12 +15,12 @@
  */
 package cherry.fsa.core;
 
-/** 機能ごとの内訳の種類（FR4.7）。u1 が付けるのは DIRECT と ALLOCATED だけ（BR8.6）。 */
+/** 機能ごとの内訳の種類（FR4.7）。 */
 public enum ShareKind {
     /** 1つの機能だけが到達したメソッドの行。 */
     DIRECT,
     /** 複数の機能で分けた行と、メソッド外の行の按分。 */
     ALLOCATED,
-    /** 暗黙の紐づけ（u3）。 */
+    /** 暗黙の紐づけ（IMPLICIT_CLASS_FALLBACK のメソッドの行）。 */
     IMPLICIT
 }

@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 /**
  * エントリポイントの候補（持ち主：EntrypointSuggester。entities.md）。
  *
- * @param signature 候補のメソッド（u2 の MethodUnit のシグネチャ）
+ * @param signature 候補のメソッド（構造の解析の MethodUnit のシグネチャ）
  * @param triggerKind 候補の種類（BR1.6 の順で1つ）
  * @param triggerAnnotation メソッドに実際に付いていたアノテーションの FQCN（合成ならその FQCN）。RUNNER は実装したインターフェースの FQCN
  * @param suggestedFeatureId 仮の機能 ID（英数字・{@code _} の1〜64 文字。候補の中で一意。BR2.2・BR2.3）

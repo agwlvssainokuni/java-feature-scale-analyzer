@@ -54,7 +54,7 @@ import org.slf4j.LoggerFactory;
  * ReflectionTypeSolver}）→ 依存 JAR ごとの {@code JarTypeSolver}（{@link SafeJarTypeSolver} で包む）の順に入れる。依存 JAR はクラスファイルのバイト列として
  * javassist で読むだけで、クラスローダーには読み込まない（NFR5.3）。マニフェストの Class-Path は辿らない（{@code JarTypeSolver} は辿らない。NFR5.5）。
  *
- * <p>呼び出しの式の解決は {@link JavaParserFacade#get(TypeSolver)} を直接使う。あわせて、組み立てから {@link #close()} までのあいだだけ、u2 の構文木（すべての
+ * <p>呼び出しの式の解決は {@link JavaParserFacade#get(TypeSolver)} を直接使う。あわせて、組み立てから {@link #close()} までのあいだだけ、構造の解析の構文木（すべての
  * CompilationUnit）に、同じ根の部品を使う {@link JavaSymbolSolver} を SymbolResolver として付ける（{@link Node#SYMBOL_RESOLVER_KEY} の data）。
  * JavaParser の symbol solver の一部（record の暗黙の読み出しと正準コンストラクタ、record の成分のフィールド、{@code RecordDeclarationContext}、
  * ラムダ・メソッド参照を引数にする呼び出しの型の推論、{@code TypeExtractor}、{@code JavaParserTypeAdapter#containerType()} など）は、渡した TypeSolver を使わず、構文木の

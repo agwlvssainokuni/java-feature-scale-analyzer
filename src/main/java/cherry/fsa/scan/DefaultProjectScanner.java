@@ -37,7 +37,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * 既定の列挙の実装（u1 の BR2.1・BR2.2、NFR5.6 に、u4 の BR1・BR2 を足した）。
+ * 既定の列挙の実装（BR1・BR2、NFR5.6）。
  *
  * <ul>
  *   <li>モジュールは {@link ModuleResolver} がビルド定義を読むだけで検出し、選択と除外を当てる（Maven も Gradle も実行しない）

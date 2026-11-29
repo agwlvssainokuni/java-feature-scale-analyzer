@@ -24,14 +24,14 @@ import java.util.Comparator;
 import java.util.Objects;
 
 /**
- * 按分の明細の1件（E6 の shares の1行。u5 の entities.md で lineScope と matchedRuleId を足した）。
+ * 按分の明細の1件（E6 の shares の1行）。
  *
  * @param target 行き先
  * @param signature メソッド内の行の分ならそのメソッド（メソッド外・未帰属・ファイル全体の分は null）
  * @param relativePath 行のあるファイル
  * @param lineScope どの行の分か
  * @param counts 行数（正確な分数）
- * @param shareKind 機能への分なら内訳の種類（枠への分は null。u1 の不変条件）
+ * @param shareKind 機能への分なら内訳の種類（枠への分は null）
  * @param matchedRuleId PLATFORM への分なら当てはまった基盤コードの規則の id（ほかは null。BR1）
  */
 public record AllocationShare(

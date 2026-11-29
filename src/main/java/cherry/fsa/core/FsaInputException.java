@@ -21,12 +21,12 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 続けられない入力の誤り（C7、BR11.1、u4 の BR6.1）。終了コードは 1。
+ * 続けられない入力の誤り（C7、BR11.1・BR6.1）。終了コードは 1。
  *
  * <p>何が（file・line・item）・なぜ（reason）・どう直すか（fix）を持つ。reason と fix は利用者に見せる日本語の文。
  *
- * <p>u4 で、確かめの段階ごとに集めた誤り（{@link #problems()}、最大 {@value #MAX_REPORTED_PROBLEMS} 件）と、上限を超えた分の数（{@link
- * #omittedCount()}）を足した。file・line・item・reason・fix は1件目の問題の値（u1 との互換）。
+ * <p>確かめの段階ごとに集めた誤り（{@link #problems()}、最大 {@value #MAX_REPORTED_PROBLEMS} 件）と、上限を超えた分の数（{@link
+ * #omittedCount()}）も持つ。file・line・item・reason・fix は1件目の問題の値。
  */
 public class FsaInputException extends RuntimeException {
 

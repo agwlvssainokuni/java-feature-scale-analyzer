@@ -18,7 +18,7 @@ package cherry.fsa.core;
 import java.nio.file.Path;
 
 /**
- * 中間データの版が違う（C7、E5）。終了コードは 1。u1 では型だけを定義し、投げるのは u5（report コマンド）。
+ * 中間データの版が違う（C7、E5）。終了コードは 1。report が中間データを読み直すときに投げる。
  */
 public class FsaSchemaMismatchException extends FsaInputException {
 

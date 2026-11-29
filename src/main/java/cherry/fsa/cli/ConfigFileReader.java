@@ -122,7 +122,11 @@ final class ConfigFileReader {
                 SafeDocuments.Format.of(file).filter(f -> f != SafeDocuments.Format.CSV);
         if (format.isEmpty()) {
             problems.add(new InputProblem(
-                    file, null, ITEM, "設定ファイルの拡張子が正しくありません。", "設定ファイルは YAML で書き、拡張子 .yaml か .yml を付けてください。"));
+                    file,
+                    null,
+                    ITEM,
+                    "設定ファイルの拡張子が正しくありません。",
+                    "設定ファイルは YAML（.yaml・.yml）か JSON（.json）で書き、その拡張子を付けてください。"));
             return new Config(file, values, problems);
         }
         SafeDocuments.Document document = SafeDocuments.readTree(file, ITEM, format.get());

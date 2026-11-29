@@ -27,7 +27,7 @@ import java.util.Objects;
  * @param relativePath ファイル
  * @param line 行（1 から）
  * @param column 列（1 から）
- * @param dispatchTargetCount 呼び出し先の実装の数（u1 では常に 1）
+ * @param dispatchTargetCount その式の呼び出し先の数（1 以上。同じ呼び出し箇所の行の数と同じ。上書きへ広げなければ 1。抽象メソッドの宣言への辺を含む）
  */
 public record CallSite(
         String callSiteId,

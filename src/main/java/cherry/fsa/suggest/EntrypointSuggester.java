@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * エントリポイントの候補の抽出とひな形の出力（C6、FR6.1、ADR-006）。
  *
- * <p>候補は構造の解析の結果（u2）だけから拾い、到達解析と按分は使わない。
+ * <p>候補は構造の解析の結果だけから拾い、到達解析と按分は使わない。
  */
 public interface EntrypointSuggester {
 

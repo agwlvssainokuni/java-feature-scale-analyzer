@@ -19,7 +19,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * 依存 JAR の場所の並び（FR3.11）。u1 では常に空。中身は u3 が決める。
+ * 依存 JAR の場所の並び（--classpath を展開したもの。FR3.11）。
  *
  * @param entries 依存 JAR の場所
  */

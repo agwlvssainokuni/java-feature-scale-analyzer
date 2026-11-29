@@ -30,7 +30,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * 基盤コード定義の当てはめ（BR1.1・BR1.2、u4 の BR4.6）。
+ * 基盤コード定義の当てはめ（BR1.1・BR1.2・BR4.6）。
  *
  * <p>まず FILE / GLOB の規則だけを定義に書いた順に見て、最初に当てはまった規則をファイル全体に使う。どれも当てはまらなければ、メソッドごとに CLASS・METHOD
  * の規則を定義に書いた順に見て、最初に当てはまった規則を使う。
@@ -91,7 +91,7 @@ final class PlatformMatcher {
         try {
             return Glob.compile(rule.pattern());
         } catch (IllegalArgumentException e) {
-            // 定義の読み込み（u4）と中間データの読み込みで確かめた後なので、ここに来るのは不具合
+            // 定義の読み込みと中間データの読み込みで確かめた後なので、ここに来るのは不具合
             throw new FsaInternalException("invalid glob in platform rule " + rule.ruleId() + ": " + e.getMessage(), e);
         }
     }

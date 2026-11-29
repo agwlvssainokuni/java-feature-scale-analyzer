@@ -17,7 +17,7 @@ package cherry.fsa.core;
 
 /** 機能以外の枠（C1）。 */
 public enum Bucket {
-    /** 基盤（u1 では常に 0）。 */
+    /** 基盤・共通枠（基盤コード定義の規則に当てはまった行）。 */
     PLATFORM,
     /** どの機能からも到達しない。 */
     UNREACHED,

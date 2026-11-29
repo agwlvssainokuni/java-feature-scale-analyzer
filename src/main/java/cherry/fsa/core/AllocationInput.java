@@ -27,8 +27,8 @@ import java.util.Objects;
  * @param files ファイルごとの行数
  * @param methods メソッドごとの行数
  * @param reaches 機能ごとの到達
- * @param platformRules 基盤コード定義（u1 では常に空。u4・u5）
- * @param typeAnnotations 型のアノテーション（u1 では常に空）
+ * @param platformRules 基盤コード定義（--platform を読んだもの。指定がなければ空）
+ * @param typeAnnotations 型のアノテーション（クラス単位の基盤指定に使う）
  */
 public record AllocationInput(
         String runId,
@@ -134,7 +134,7 @@ public record AllocationInput(
     }
 
     /**
-     * 基盤コード定義の1件（C1。E3 を読んだ結果。u1 では使わない）。
+     * 基盤コード定義の1件（C1。E3 を読んだ結果）。
      *
      * @param ruleId 規則の ID
      * @param granularity 単位
@@ -178,7 +178,7 @@ public record AllocationInput(
     }
 
     /**
-     * 型のアノテーション（C1。クラス単位の基盤指定に使う。u1 では使わない）。
+     * 型のアノテーション（C1。クラス単位の基盤指定に使う）。
      *
      * @param fqcn 型の FQCN
      * @param relativePath 宣言したファイル

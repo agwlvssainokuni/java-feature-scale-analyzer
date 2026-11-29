@@ -147,7 +147,7 @@
     - `SymbolSolverCallGraphBuilderTest#typeNamesAndOverrideListsAreResolvedOnlyOnce`
     - `CallGraphEndToEndTest#interfaceAndParentCallsReachAllImplementations`
   - `./gradlew test` が通ることを確かめ、Step 4・5 を 1 つのコミットにする。
-- [ ] **Step 6：ソースの誤記を直す**（FR4.1〜FR4.4）
+- [x] **Step 6：ソースの誤記を直す**（FR4.1〜FR4.4）
   - 設定ファイルの拡張子の誤りの文（`ConfigFileReader.java:125`）と、`--config` の説明（3 つのコマンド）を「YAML（.yaml・.yml）か JSON（.json）」にする。
   - developer-scan.md の表の E7〜E17 を 1 行ずつ直す。E18 は直さない。
   - `src/main` のコメントから、作った途中の段階の名前（`u1`〜`u7`）を取り除くか、今の振る舞いの説明に書き換える。`grep -rnE '(^|[^A-Za-z0-9_])u[1-7]([^0-9]|$)' src/main/java` が 0 件になることを確かめる。

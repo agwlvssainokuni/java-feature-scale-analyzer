@@ -20,7 +20,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * 英語の文言（u5、BR10.1）。日本語の {@link JapaneseMessages} と同じ鍵と、同じ引数の並びを持つ。
+ * 英語の文言（BR10.1）。日本語の {@link JapaneseMessages} と同じ鍵と、同じ引数の並びを持つ。
  *
  * <p>文言は {@link java.text.MessageFormat} の形で書く（単一引用符は 2 つ重ねて書く）。
  */

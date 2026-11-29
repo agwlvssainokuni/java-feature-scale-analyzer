@@ -24,8 +24,8 @@ import java.util.List;
  *
  * @param callSites 呼び出し箇所（ファイル・行・列・呼び出し先の順。(callSiteId, caller, callee) で一意。BR2.1・BR9.1）
  * @param unresolved 未解決の呼び出し（ファイル・行・列の順。(callSiteId, caller) で一意）
- * @param syntheticMethods 合成のメソッド（書かれていない既定のコンストラクタと {@code <clinit>()}。シグネチャの辞書順。u3 で追加、BR3.4）
- * @param externalCallCount ソースの外（JDK・依存 JAR）に解決できた呼び出しの式の数（到達には使わない。u3 で追加、BR1.2）
+ * @param syntheticMethods 合成のメソッド（書かれていない既定のコンストラクタと {@code <clinit>()}。シグネチャの辞書順。BR3.4）
+ * @param externalCallCount ソースの外（JDK・依存 JAR）に解決できた呼び出しの式の数（到達には使わない。BR1.2）
  * @param diagnostics 診断（未解決の呼び出しごとに CALL_UNRESOLVED、依存 JAR の CLASSPATH_ENTRY_SKIPPED、差し込みの CONTRIBUTION_IGNORED）
  */
 public record CallGraph(

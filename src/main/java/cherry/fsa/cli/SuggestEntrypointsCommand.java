@@ -71,7 +71,7 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
     @Spec
     private CommandSpec spec;
 
-    // 値は文字列で受け取り、SettingsResolver が analyze と同じ決まりで確かめる（u4 の BR5.3）
+    // 値は文字列で受け取り、SettingsResolver が analyze と同じ決まりで確かめる（BR5.3）
 
     @Option(
             names = "--project-root",
@@ -82,7 +82,7 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
     @Option(names = "--output", paramLabel = "<path>", description = "ひな形の出力先（既定：./entrypoints.yaml）。既にあれば上書きしない")
     private String output;
 
-    @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML）。引数が優先する")
+    @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML / JSON）。引数が優先する")
     private String config;
 
     @Option(names = "--lang", paramLabel = "<lang>", description = "ターミナル表示の言語。ja か en（既定：ja）")
@@ -136,11 +136,11 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
         PrintWriter out = spec.commandLine().getOut();
         Path workingDirectory = Path.of("").toAbsolutePath();
 
-        // WF1 1：設定を決める（u4 の SettingsResolver。誤りは最大 20 件を FsaCommandLine が表示して終了コード 1）
+        // WF1 1：設定を決める（SettingsResolver。誤りは最大 20 件を FsaCommandLine が表示して終了コード 1）
         EffectiveSettings settings = SettingsResolver.resolve(
                         EffectiveSettings.Command.SUGGEST_ENTRYPOINTS, arguments(), workingDirectory)
                 .settings();
-        // u5（BR9.1）：表示は --lang に従う
+        // 表示は --lang に従う（BR9.1）
         Language language = Language.of(settings.reportLanguage());
 
         // WF1 2：出力先を解析の前に確かめる（BR3.2。書くときにも上書きしない書き方で改めて確かめる）
@@ -155,7 +155,7 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
                 settings.exclude(),
                 settings.includeTests()));
 
-        // WF1 4：行を分類し、構造を解析する（構文解析は u2 の専用スレッドの上）
+        // WF1 4：行を分類し、構造を解析する（構文解析は専用のスレッドの上）
         Map<String, FileLineProfile> profiles = new HashMap<>();
         for (SourceFile file : scan.sourceFiles()) {
             profiles.put(file.relativePath(), AnalyzeCommand.classify(lineClassifier, file));

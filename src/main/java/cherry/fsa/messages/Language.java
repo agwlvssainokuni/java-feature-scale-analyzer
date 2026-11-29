@@ -17,11 +17,11 @@ package cherry.fsa.messages;
 
 import java.util.Locale;
 
-/** 表示とレポートの言語（E1 の --lang。u5 で英語を足した）。 */
+/** 表示とレポートの言語（E1 の --lang）。 */
 public enum Language {
     /** 日本語。 */
     JA,
-    /** 英語（u5）。 */
+    /** 英語。 */
     EN;
 
     /**

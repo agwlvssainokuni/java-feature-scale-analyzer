@@ -20,7 +20,7 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Spec;
 
-/** 最上位のコマンド {@code fsa}（E1、BR9.2）。サブコマンドは analyze・suggest-entrypoints（u6）・report（u5）。 */
+/** 最上位のコマンド {@code fsa}（E1、BR9.2）。サブコマンドは analyze・suggest-entrypoints・report。 */
 @Command(
         name = "fsa",
         mixinStandardHelpOptions = true,

@@ -43,7 +43,7 @@ final class InputErrorPrinter {
      */
     static void print(FsaInputException error, Messages messages, Language language, PrintWriter err) {
         for (InputProblem problem : error.problems()) {
-            // 項目・理由・直し方も、ディレクトリ名や設定の値から来ることがあるので、表示の前に加工する（u4 のコードのレビューの申し送り、NFR10.7）
+            // 項目・理由・直し方も、ディレクトリ名や設定の値から来ることがあるので、表示の前に加工する（NFR10.7）
             err.println(messages.text(MessageKey.ERROR_INPUT, language, DisplayText.quote(problem.reason())));
             if (problem.file() != null) {
                 err.println(messages.text(

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 /**
  * 対象ルートからの相対パス（{@code /} 区切り）に当てる glob（BR2.1・BR4.4、NFR4.2、security-design.md 5）。
  *
- * <p>除外の glob（scan）と、基盤コード定義の FILE / GLOB の当てはめ（u5 の allocation）の両方が使う。OS で振る舞いが変わる JDK の {@code
+ * <p>除外の glob（scan）と、基盤コード定義の FILE / GLOB の当てはめ（allocation）の両方が使う。OS で振る舞いが変わる JDK の {@code
  * PathMatcher} は使わず、正規表現に変換する。大文字と小文字はどの OS でも区別する。
  *
  * <ul>

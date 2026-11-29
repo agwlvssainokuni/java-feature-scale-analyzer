@@ -15,17 +15,17 @@
  */
 package cherry.fsa.messages;
 
-/** 表示とレポートの文言の鍵（u1 の BR9.4、u5 の BR10.1。すべての鍵に日本語と英語の文言がある）。 */
+/** 表示とレポートの文言の鍵（BR9.4・BR10.1。すべての鍵に日本語と英語の文言がある）。 */
 public enum MessageKey {
     // 進み具合と要約（標準出力）
     PROGRESS_MEASURE,
     PROGRESS_REACH,
     PROGRESS_ALLOCATE,
     SUMMARY,
-    // u4：ルート直下を1つのモジュールとして扱ったこと（FR1.1。要約の次の行）
+    // ルート直下を1つのモジュールとして扱ったこと（FR1.1。要約の次の行）
     SUMMARY_SINGLE_MODULE_NO_BUILD_FILE,
     SUMMARY_SINGLE_MODULE_NO_SUBMODULES,
-    // u6：suggest-entrypoints の進み具合と要約（標準出力。BR4.1・BR3.3）
+    // suggest-entrypoints の進み具合と要約（標準出力。BR4.1・BR3.3）
     SUGGEST_PROGRESS_STRUCTURE,
     SUGGEST_CANDIDATES,
     SUGGEST_NO_CANDIDATES,
@@ -38,7 +38,7 @@ public enum MessageKey {
     ERROR_INPUT_LINE,
     ERROR_INPUT_ITEM,
     ERROR_INPUT_FIX,
-    // u4：20 件を超えた入力の誤りの数（BR6.1）
+    // 20 件を超えた入力の誤りの数（BR6.1）
     ERROR_INPUT_OMITTED,
     ERROR_INTERNAL,
     ERROR_MISSING_OPTION,
@@ -67,7 +67,7 @@ public enum MessageKey {
     REPORT_BUCKET_UNPARSED,
     REPORT_ROUNDING_NOTE,
     REPORT_ROUNDING_NOTE_ITEM,
-    // u5：md の6節（BR8.3、FR5.5）
+    // md の6節（BR8.3、FR5.5）
     REPORT_SOURCE_RUN_ID,
     REPORT_RECONCILIATION_DESCRIPTION,
     REPORT_TARGETS_HEADING,
@@ -101,7 +101,7 @@ public enum MessageKey {
     REPORT_METHOD_CSV_NOT_GUARDED,
     REPORT_METHOD_SETTINGS_HEADING,
     REPORT_METHOD_SETTINGS_TABLE_HEADER,
-    // u5：要約の NG の差、知らないサブコマンド、途中で失敗したときに残した実行のディレクトリ（BR4.3・BR9.2・BR9.3）
+    // 要約の NG の差、知らないサブコマンド、途中で失敗したときに残した実行のディレクトリ（BR4.3・BR9.2・BR9.3）
     SUMMARY_NG_DIFF,
     ERROR_UNKNOWN_SUBCOMMAND,
     ERROR_RUN_DIRECTORY_KEPT

@@ -20,7 +20,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * 日本語の文言（u1 で作り、u5 で6節の文言などを足した）。英語は EnglishMessages、言語の選択と欠けたときの切り替えは DefaultMessages。
+ * 日本語の文言。英語は EnglishMessages、言語の選択と欠けたときの切り替えは DefaultMessages。
  *
  * <p>数値の引数は桁区切りを付けずにそのまま埋める。
  */

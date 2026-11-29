@@ -15,7 +15,7 @@
  */
 package cherry.fsa.scan;
 
-/** 対象ファイルの列挙（C4。u4 でモジュールの検出と選択・除外の glob・テストコードの場所を仕上げた）。 */
+/** 対象ファイルの列挙（C4。モジュールの検出と選択・除外の glob・テストコードの場所の判定を含む）。 */
 public interface ProjectScanner {
 
     /**

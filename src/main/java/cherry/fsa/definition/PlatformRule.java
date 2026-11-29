@@ -24,7 +24,7 @@ import java.util.Objects;
 /**
  * 基盤コードの規則（持ち主：DefinitionLoader。entities.md、E3、BR4）。
  *
- * <p>何に当てはまるか（BR4.6）を当てはめるのは u5 の AllocationEngine。{@link #toInput()} で C1 の {@link PlatformRuleInput} にして渡す。
+ * <p>何に当てはまるか（BR4.6）を当てはめるのは AllocationEngine。{@link #toInput()} で C1 の {@link PlatformRuleInput} にして渡す。
  *
  * @param ruleId 規則の ID（ファイルの中で一意。省略時は {@code rule-<並びの番号>}）
  * @param granularity 粒度

@@ -21,10 +21,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * モジュール（持ち主：ProjectScanner。u4 の entities.md）。
+ * モジュール（持ち主：ProjectScanner）。
  *
  * @param modulePath モジュールのパス（対象ルートからのディレクトリの相対パス、{@code /} 区切り。ルートは {@code "."}。BR1.5）
- * @param buildSystem ビルドの仕組み（u1 との互換のため残す。{@code buildSystems} の最初の1つ（MAVEN を先）、空なら NONE）
+ * @param buildSystem ビルドの仕組み（{@code buildSystems} の最初の1つ（MAVEN を先）、空なら NONE）
  * @param buildSystems このモジュールを見つけたビルドの仕組み（Maven と Gradle の両方で見つかれば両方。ビルド定義がなければ空。BR1.1）
  * @param excluded {@code --module}・{@code --exclude-module} で対象から外したか（外したモジュールのファイルは列挙しない。BR1.6）
  */

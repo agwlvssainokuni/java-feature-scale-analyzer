@@ -340,7 +340,7 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
                 LineCounts.ZERO,
                 ParseStatus.UNPARSED,
                 reason));
-        // 構文解析の誤りの文はソースの断片を含みうるので、診断の文に入れる前に加工する（u4 の NFR10.7）
+        // 構文解析の誤りの文はソースの断片を含みうるので、診断の文に入れる前に加工する（NFR10.7）
         diagnostics.add(
                 Diagnostic.warning(DiagnosticKind.PARSE_FAILED, file.relativePath(), null, DisplayText.quote(reason)));
         LOG.debug("cannot parse {}: {}", file.relativePath(), reason);

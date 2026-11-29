@@ -27,7 +27,7 @@ import java.util.Objects;
  * @param signature 到達したメソッド（ソースのメソッド。合成のメソッドは含まない）
  * @param reachKind 到達の種別（BR7.3）
  * @param callCount その機能が到達した呼び出し元の中の、このメソッドへの呼び出し箇所の数（BR2.2）
- * @param shortestPath 起点からの最短経路（起点から始まり signature で終わる。途中に合成のメソッドが入ることがある。u3 で追加、BR8.1）
+ * @param shortestPath 起点からの最短経路（起点から始まり signature で終わる。途中に合成のメソッドが入ることがある。BR8.1）
  */
 public record FeatureReach(
         String featureId,

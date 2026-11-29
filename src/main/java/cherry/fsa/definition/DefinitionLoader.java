@@ -18,11 +18,11 @@ package cherry.fsa.definition;
 import java.nio.file.Path;
 import java.util.List;
 
-/** 定義ファイルの読み込み（C4、E2・E3）。u4 でエントリポイント定義の YAML / JSON を仕上げた。 */
+/** 定義ファイルの読み込み（C4、E2・E3）。 */
 public interface DefinitionLoader {
 
     /**
-     * エントリポイント定義を読む（E2、u4 の BR3.1〜BR3.5）。形式は拡張子で決める（.yaml・.yml は YAML、.json は JSON）。
+     * エントリポイント定義を読む（E2、BR3.1〜BR3.5）。形式は拡張子で決める（.yaml・.yml は YAML、.json は JSON）。
      *
      * @param path 定義ファイル
      * @return 機能の一覧（定義ファイルに書かれた順）
@@ -31,7 +31,7 @@ public interface DefinitionLoader {
     List<FeatureDefinition> loadEntrypoints(Path path);
 
     /**
-     * 基盤コード定義を読む（E3、u4 の BR4.1〜BR4.5）。形式は拡張子で決める（.yaml・.yml は YAML、.json は JSON、.csv は CSV）。
+     * 基盤コード定義を読む（E3、BR4.1〜BR4.5）。形式は拡張子で決める（.yaml・.yml は YAML、.json は JSON、.csv は CSV）。
      *
      * @param path 定義ファイル
      * @return 規則の一覧（定義ファイルに書かれた順。0 件でもよい）

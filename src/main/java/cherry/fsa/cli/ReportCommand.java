@@ -85,7 +85,7 @@ public final class ReportCommand implements Callable<Integer> {
     @Option(names = "--platform", paramLabel = "<path>", description = "基盤コード定義（既定：元の実行で使ったもの）")
     private String platform;
 
-    @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML）。引数が優先する")
+    @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML / JSON）。引数が優先する")
     private String config;
 
     @Option(names = "--output-dir", paramLabel = "<path>", description = "出力先（既定：元の実行と同じ出力先）")
@@ -156,7 +156,7 @@ public final class ReportCommand implements Callable<Integer> {
         // WF2 2：中間データを読み、確かめる（schemaVersion・値。BR6.1）
         IntermediateData source = runStore.readIntermediate(runDirectory);
 
-        // 渡されたエントリポイント定義と基盤コード定義を読む（2つの誤りを合わせて数える。u4 の BR6.1）
+        // 渡されたエントリポイント定義と基盤コード定義を読む（2つの誤りを合わせて数える。BR6.1）
         Definitions definitions = loadDefinitions(requested);
         if (definitions.features() != null) {
             String digest = EntrypointDigest.digestOf(definitions.features());

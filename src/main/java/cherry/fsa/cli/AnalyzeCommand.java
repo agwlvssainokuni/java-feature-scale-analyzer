@@ -81,7 +81,7 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Spec;
 
 /**
- * サブコマンド {@code analyze}（E1、u1 の BR10.1〜BR10.3、u5 の BR9）。部品をつなぐ順番（u1・u5 の functional-spec.md WF1）はこのクラスだけが持つ（NFR8.3）。
+ * サブコマンド {@code analyze}（E1、BR10.1〜BR10.3・BR9）。部品をつなぐ順番（functional-spec.md WF1）はこのクラスだけが持つ（NFR8.3）。
  *
  * <p>標準出力には進み具合3行と要約だけを --lang の言語で出し、ログの仕組みを通さない（observability-design.md 1）。書く順は、実行のディレクトリ → 中間データ（run.json を最後に） → ③の診断の追記 → 結果（reconciliation.json を最後に）（security-design.md 3）。
  */
@@ -121,7 +121,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
     @Option(names = "--platform", paramLabel = "<path>", description = "基盤コード定義（YAML / JSON / CSV）")
     private String platform;
 
-    @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML）。引数が優先する")
+    @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML / JSON）。引数が優先する")
     private String config;
 
     @Option(names = "--output-dir", paramLabel = "<path>", description = "出力先（既定：./fsa-out）")
@@ -251,7 +251,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
                 settings.exclude(),
                 settings.includeTests()));
 
-        // u5 の WF1 1：入力の確かめが終わったので実行のディレクトリを作る（BR7.1）
+        // WF1 1：入力の確かめが終わったので実行のディレクトリを作る（BR7.1）
         Run run = runStore.createRun(settings);
         try {
             return analyze(run, settings, definitions, scan, resolved.diagnostics(), printer, err, language);
@@ -295,7 +295,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
         printer.measured(structure.files().size(), structure.methods().size());
 
         // ②到達解析
-        // 依存 JAR は --classpath を展開したもの（FR3.11）。グラフ作り（構文木の走査と型の解決）は、構文解析の専用スレッドの上で呼ぶ（u3、NFR9.8）
+        // 依存 JAR は --classpath を展開したもの（FR3.11）。グラフ作り（構文木の走査と型の解決）は、構文解析の専用スレッドの上で呼ぶ（NFR9.8）
         ClasspathSpec classpath = new ClasspathSpec(settings.classpath());
         CallGraph callGraph = structure.parsed().onParserThread(() -> callGraphBuilder.build(structure, classpath));
         diagnostics.addAll(callGraph.diagnostics());
@@ -322,12 +322,12 @@ public final class AnalyzeCommand implements Callable<Integer> {
         }
         printer.reached(features.size(), callGraph.callSites().size());
 
-        // u5 の WF1 2：①②の後で中間データを書く（run.json を最後に。BR7.2）
+        // WF1 2：①②の後で中間データを書く（run.json を最後に。BR7.2）
         List<PlatformRuleInput> platformRules =
                 definitions.platformRules().stream().map(PlatformRule::toInput).toList();
         runStore.writeIntermediate(run, scan, structure, callGraph, reach, features, platformRules, diagnostics);
 
-        // u5 の WF1 3：按分（BR1〜BR5）。③の段階の診断は diagnostics.jsonl に足す
+        // WF1 3：按分（BR1〜BR5）。③の段階の診断は diagnostics.jsonl に足す
         AllocationResult result = allocationEngine.allocate(allocationInput(
                 run, settings.allocationMode(), definitions, platformRules, profiles, structure, reach));
         runStore.writeDiagnostics(run, result.diagnostics());
@@ -336,7 +336,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
             LOG.debug("diagnostic: {}", diagnostic);
         }
 
-        // u5 の WF1 4：選んだ形式で書く（reconciliation.json は必ず。BR8.1）
+        // WF1 4：選んだ形式で書く（reconciliation.json は必ず。BR8.1）
         Map<UnresolvedCall.Reason, Integer> unresolvedCounts = new EnumMap<>(UnresolvedCall.Reason.class);
         List<UnresolvedCall> samples = ReportModels.samples(callGraph.unresolved(), unresolvedCounts);
         List<ReportModel.UnparsedFile> unparsed = new ArrayList<>();
@@ -350,7 +350,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
         reportWriter.write(model, formats(settings), language, run.runDirectory());
         printer.allocated(result);
 
-        // u5 の WF1 5：要約と終了コード（整合が NG なら 2。BR4.3）
+        // WF1 5：要約と終了コード（整合が NG なら 2。BR4.3）
         printer.summary(result, callGraph.unresolved().size(), unparsed.size(), run.runDirectory());
         singleModuleLine(scan).ifPresent(printer::line);
         runStore.writeDiagnostics(run, SummaryPrinter.fallbackDiagnostics(messages));
@@ -453,7 +453,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
     /**
      * ファイルのバイト列を読んで行を分類する。読めなければ、行のない理由つきの分類にして続ける（BR5.2、NFR9.4）。
      *
-     * <p>理由には例外の種類だけを入れ、絶対パスを含めない。suggest-entrypoints も同じ読み方で使う（u6。解析の対象のソースは上限を設けずに読む）。
+     * <p>理由には例外の種類だけを入れ、絶対パスを含めない。suggest-entrypoints も同じ読み方で使う（解析の対象のソースは上限を設けずに読む）。
      *
      * @param lineClassifier 行の分類
      * @param file 対象のファイル
@@ -471,7 +471,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
         return lineClassifier.classify(file, content);
     }
 
-    /** ①②の結果から按分の入力を組み立てる（C1。基盤コード定義と型のアノテーションも渡す。u5）。 */
+    /** ①②の結果から按分の入力を組み立てる（C1。基盤コード定義と型のアノテーションも渡す）。 */
     private static AllocationInput allocationInput(
             Run run,
             AllocationMode allocationMode,

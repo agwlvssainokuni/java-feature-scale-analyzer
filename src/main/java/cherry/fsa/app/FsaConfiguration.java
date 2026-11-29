@@ -87,7 +87,7 @@ class FsaConfiguration {
 
     @Bean
     CallGraphBuilder callGraphBuilder() {
-        // 初版の本番の構成では、呼び出しを補う差し込み口（CallEdgeContributor）を1つも登録しない（u3、BR5.1・FR3.5）
+        // 初版の本番の構成では、呼び出しを補う差し込み口（CallEdgeContributor）を1つも登録しない（BR5.1・FR3.5）
         return CallGraphBuilder.create(List.of());
     }
 
@@ -145,7 +145,7 @@ class FsaConfiguration {
                 verboseLogging);
     }
 
-    /** 1回の実行ごとに作り直すコマンド（u5。picocli がオプションの値を書き込むため）。 */
+    /** 1回の実行ごとに作り直すコマンド（picocli がオプションの値を書き込むため）。 */
     @Bean
     @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
     ReportCommand reportCommand(
@@ -160,11 +160,11 @@ class FsaConfiguration {
 
     @Bean
     EntrypointSuggester entrypointSuggester() {
-        // ひな形の先頭のコメントに書く版は cli の ToolVersion から取って渡す（suggest から cli に依存しない。u6 の security-design.md 1）
+        // ひな形の先頭のコメントに書く版は cli の ToolVersion から取って渡す（suggest から cli に依存しない。security-design.md 1）
         return EntrypointSuggester.create(ToolVersion.current());
     }
 
-    /** 1回の実行ごとに作り直すコマンド（u6。picocli がオプションの値を書き込むため）。 */
+    /** 1回の実行ごとに作り直すコマンド（picocli がオプションの値を書き込むため）。 */
     @Bean
     @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
     SuggestEntrypointsCommand suggestEntrypointsCommand(
