@@ -297,3 +297,4 @@ README（日・英）：
   - `AMBIGUOUS` の例では、`Item::id` に加えて、外側の `items.sort(...)` が `RESOLVER_ERROR` になった。
   - 例を確かめたときのソースの書き方（record の部品やクラスの形）が、手元の写しと違う可能性がある。文書を直すかは、ご本人の判断に委ねる。
 - `.idea/` の変更はなかった。
+- レビューの指摘の修正（承認の後）：R-01 は `src/test` のコメント（Java のテストと、フィクスチャの settings.gradle(.kts)・pom.xml・YAML のコメント行。30 ファイル）から作った途中の段階の名前 u1〜u7 を取り除き、`grep -rnE '(^|[^A-Za-z0-9_])u[1-7]([^0-9]|$)' src/test` が 0 行になった（コード・期待値・データ行は変えていない）。R-02 は読み方ガイド 7.3 の `AMBIGUOUS` の例に、外側の `items.sort(...)` も `RESOLVER_ERROR` で出ることがある旨を ja・en の両方に 1 行足した（`build/r02-check/` で 0.1.4 の JAR を動かして確かめた）。`./gradlew check` は通り、行カバレッジは 92.9%。

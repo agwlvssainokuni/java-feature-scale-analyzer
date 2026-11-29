@@ -448,6 +448,7 @@ items.sort(Comparator.comparing(Item::name)
         .thenComparing(Item::id, Comparator.reverseOrder()));   // AMBIGUOUS：Item::id
 ```
 
+- この例では、外側の `items.sort(...)` も `RESOLVER_ERROR` の未解決の呼び出しとして出ることがあります（引数の型が決まらないため）。
 - ほかに、同じ FQCN の型がソースに複数あって呼び出し元のモジュールで 1 つに決められないとき、enum 定数の引数の数に合うコンストラクタが 1 つに決まらない（ないか、複数ある）とき、`Type::new` のコンストラクタを 1 つに選べないとき、自前の解決で引数の型が分からないか合うオーバーロードが 1 つに決まらないとき（自前の解決は、基本の型を広げる変換 `int` → `long` を扱いません）にも出ます。
 - サンプルの 15 件は、すべてメソッド参照です（`AllocationShare::signature`・`Fraction::plus` など）。
 

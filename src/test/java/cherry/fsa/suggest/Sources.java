@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** テストのソースを一時ディレクトリに書き、構造の解析の結果を作る（Spring の JAR は要らない。u2 が import から FQCN に解決する）。 */
+/** テストのソースを一時ディレクトリに書き、構造の解析の結果を作る（Spring の JAR は要らない。構造の解析が import から FQCN に解決する）。 */
 final class Sources {
 
     private final Path root;

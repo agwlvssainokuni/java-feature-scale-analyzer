@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
-/** 列挙のテスト（u1 の BR2.1・BR2.2、u4 の BR1・BR2、functional-spec.md 6 のフィクスチャ）。 */
+/** 列挙のテスト（ソースの列挙の BR2.1・BR2.2、モジュールの検出と除外の BR1・BR2、functional-spec.md 6 のフィクスチャ）。 */
 class DefaultProjectScannerTest {
 
     private final ProjectScanner scanner = new DefaultProjectScanner();
@@ -91,7 +91,7 @@ class DefaultProjectScannerTest {
         }
     }
 
-    // ---- u1 から引き継いだもの（u4 で、SINGLE_MODULE の INFO と除外の決まりが足された） ----
+    // ---- ソースの列挙の基本（SINGLE_MODULE の INFO と除外の決まりを含む） ----
 
     @Test
     void excludesBuildTargetAndSrcTest() throws IOException {
@@ -107,7 +107,7 @@ class DefaultProjectScannerTest {
         assertThat(paths(result)).containsExactly("src/main/java/a/A.java");
         assertThat(result.modules()).containsExactly(new Module(".", Module.BuildSystem.NONE, Set.of(), false));
         assertThat(result.sourceFiles().getFirst().absolutePath()).isAbsolute().exists();
-        // u4：sub はモジュールではないので、sub/target は「モジュールの直下のビルドの出力」ではなく、EXCLUDED_BY_DEFAULT を残す
+        // sub はモジュールではないので、sub/target は「モジュールの直下のビルドの出力」ではなく、EXCLUDED_BY_DEFAULT を残す
         assertThat(result.diagnostics())
                 .filteredOn(d -> d.kind() == DiagnosticKind.EXCLUDED_BY_DEFAULT)
                 .extracting(Diagnostic::relativePath)
@@ -169,7 +169,7 @@ class DefaultProjectScannerTest {
         ScanResult result = scanner.scan(ScanRequest.of(root));
 
         assertThat(paths(result)).containsExactly("src/A.java");
-        // u4：ビルド定義がないので SINGLE_MODULE の INFO も残る（記号リンクの診断は1件のまま）
+        // ビルド定義がないので SINGLE_MODULE の INFO も残る（記号リンクの診断は1件のまま）
         assertThat(result.diagnostics())
                 .filteredOn(d -> d.kind() == DiagnosticKind.SYMLINK_SKIPPED)
                 .singleElement()
@@ -186,11 +186,11 @@ class DefaultProjectScannerTest {
         ScanResult result = scanner.scan(ScanRequest.of(root));
 
         assertThat(paths(result)).containsExactly("a/A.java");
-        // u4：SINGLE_MODULE の INFO が足された
+        // ビルド定義がないので SINGLE_MODULE の INFO も出る
         assertThat(kinds(result)).containsOnly(DiagnosticKind.SYMLINK_SKIPPED, DiagnosticKind.SINGLE_MODULE);
     }
 
-    // ---- u4：モジュールの検出と選択（FR1.1、BR1.1〜BR1.6） ----
+    // ---- モジュールの検出と選択（FR1.1、BR1.1〜BR1.6） ----
 
     @Test
     void mavenModulesAreDetectedNestedAndFilesBelongToTheDeepestModule() throws IOException {
@@ -380,7 +380,7 @@ class DefaultProjectScannerTest {
                         FsaInputException.class, e -> assertThat(e.item()).isEqualTo("pom.xml"));
     }
 
-    // ---- u4：除外とテストコード（FR1.5、BR2.1〜BR2.3） ----
+    // ---- 除外とテストコード（FR1.5、BR2.1〜BR2.3） ----
 
     @Test
     void testCodeAndGeneratedCodeAreExcludedByDefault() throws IOException {

@@ -68,7 +68,7 @@ class GradleSettingsReaderTest {
 
     @Test
     void groovyIncludesSeparatedBySemicolonsAreAllRead() throws IOException {
-        // u4 のコードのレビューの申し送り：セミコロンで区切った2つめの include を、1つめの引数として読まない
+        // 入力の読み込みのコードのレビューの申し送り：セミコロンで区切った2つめの include を、1つめの引数として読まない
         GradleSettingsReader.Result result = read("settings.gradle", """
                 include 'a'; include 'b'
                 include 'c', 'd'; include ':e:f'

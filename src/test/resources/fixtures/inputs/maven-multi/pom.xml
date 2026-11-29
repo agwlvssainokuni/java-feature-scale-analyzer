@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Maven のマルチモジュールのフィクスチャ（u4）。テストの中で読むだけで、Maven として動かさない -->
+<!-- Maven のマルチモジュールのフィクスチャ（入力の読み込みのテスト）。テストの中で読むだけで、Maven として動かさない -->
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.example</groupId>

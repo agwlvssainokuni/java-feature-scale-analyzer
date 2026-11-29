@@ -1,4 +1,4 @@
-// Gradle（Kotlin DSL）のマルチモジュールのフィクスチャ（u4）。テストの中で読むだけで、Gradle として動かさない
+// Gradle（Kotlin DSL）のマルチモジュールのフィクスチャ（入力の読み込みのテスト）。テストの中で読むだけで、Gradle として動かさない
 rootProject.name = "gradle-multi"
 
 // include(":commented-out")

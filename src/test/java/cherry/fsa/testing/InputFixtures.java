@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * u4 のマルチモジュールのフィクスチャ（{@code src/test/resources/fixtures/inputs/}）を一時ディレクトリに写す、テストだけの道具。
+ * 入力の読み込みのテストのマルチモジュールのフィクスチャ（{@code src/test/resources/fixtures/inputs/}）を一時ディレクトリに写す、テストだけの道具。
  *
  * <p>リポジトリの {@code .gitignore} は {@code build/} を除外するため、{@code build} という名前のディレクトリは、フィクスチャでは {@code _build_}
  * と書いておき、写すときに {@code build} に変える（{@code build/generated} とパッケージ名 {@code build} のソースを作るため）。

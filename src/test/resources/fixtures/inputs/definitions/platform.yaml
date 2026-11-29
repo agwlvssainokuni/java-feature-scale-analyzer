@@ -1,4 +1,4 @@
-# 基盤コード定義の正しい例（u4 のテスト。platform.json・platform.csv と同じ内容）
+# 基盤コード定義の正しい例（入力の読み込みのテスト。platform.json・platform.csv と同じ内容）
 schemaVersion: "1.0"
 rules:
   - id: common-util

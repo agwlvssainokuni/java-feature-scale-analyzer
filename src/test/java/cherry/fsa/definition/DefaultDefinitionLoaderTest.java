@@ -30,7 +30,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** エントリポイント定義の読み込みのテスト（FR1.2・FR1.6・FR1.7、BR3.1〜BR3.5、BR6.1。u1 の YamlDefinitionLoaderTest を引き継ぐ）。 */
+/** エントリポイント定義の読み込みのテスト（FR1.2・FR1.6・FR1.7、BR3.1〜BR3.5、BR6.1）。 */
 class DefaultDefinitionLoaderTest {
 
     private final DefinitionLoader loader = DefinitionLoader.create();

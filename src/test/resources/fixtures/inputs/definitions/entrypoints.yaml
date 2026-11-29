@@ -1,4 +1,4 @@
-# エントリポイント定義の正しい例（u4 のテスト。entrypoints.json と同じ内容）
+# エントリポイント定義の正しい例（入力の読み込みのテスト。entrypoints.json と同じ内容）
 schemaVersion: "1.0"
 features:
   - featureId: ORDER_PLACE

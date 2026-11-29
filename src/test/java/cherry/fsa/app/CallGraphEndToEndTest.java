@@ -61,9 +61,9 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
- * u3 のフィクスチャ（{@code fixtures/callgraph/}）で、到達・未到達・最短経路・未解決を確かめる end-to-end のテスト（functional-spec.md 6、FR3.1〜FR3.11、NFR3.1）。
+ * 到達解析のフィクスチャ（{@code fixtures/callgraph/}）で、到達・未到達・最短経路・未解決を確かめる end-to-end のテスト（functional-spec.md 6、FR3.1〜FR3.11、NFR3.1）。
  *
- * <p>各フィクスチャはツールを起動して analyze を通し（終了コード 0・総量の整合 OK）、さらに部品を同じ順につないで、到達の結果を細かく確かめる（中間データの出力は u5）。
+ * <p>各フィクスチャはツールを起動して analyze を通し（終了コード 0・総量の整合 OK）、さらに部品を同じ順につないで、到達の結果を細かく確かめる（中間データの出力はここでは確かめない）。
  */
 @ExtendWith(OutputCaptureExtension.class)
 @Timeout(60)

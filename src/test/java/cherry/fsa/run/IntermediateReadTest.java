@@ -532,7 +532,7 @@ class IntermediateReadTest {
 
     @Test
     void methodInMethodThatDoesNotAddUpToTheFileIsAnInputErrorOnTheFileLine() throws IOException {
-        // u5 のコードのレビューの R-02：壊れた中間データを按分の不整合（終了コード 2）と読ませない
+        // 按分と出力のコードのレビューの R-02：壊れた中間データを按分の不整合（終了コード 2）と読ませない
         rewriteLine(
                 "methods.jsonl", "a.web.TextUtil#format()", "\"inMethod\":{\"code\":2", "\"inMethod\":{\"code\":50");
 
@@ -560,7 +560,7 @@ class IntermediateReadTest {
 
     @Test
     void brokenFileLineDoesNotCascadeToItsMethods() throws IOException {
-        // u5 のコードのレビューの R-01：files.jsonl の1行の誤りから、同じファイルのメソッドの誤りが連鎖して出ない
+        // 按分と出力のコードのレビューの R-01：files.jsonl の1行の誤りから、同じファイルのメソッドの誤りが連鎖して出ない
         rewriteLine("files.jsonl", "web/Ctl.java", "\"totals\":{\"code\":8", "\"totals\":{\"code\":80");
 
         List<InputProblem> problems = readFails().problems();

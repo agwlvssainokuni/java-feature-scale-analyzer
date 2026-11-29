@@ -70,7 +70,7 @@ class ArchitectureRulesTest {
         map.put("callgraph", Set.of("core", "structure"));
         map.put("definition", Set.of("core"));
         map.put("reach", Set.of("core", "callgraph", "structure", "definition"));
-        // u5：RunStore は契約 C5 の writeIntermediate(Run, ScanResult, StructureResult, CallGraph, ReachResult,
+        // RunStore は契約 C5 の writeIntermediate(Run, ScanResult, StructureResult, CallGraph, ReachResult,
         // List<FeatureDefinition>, List<PlatformRuleInput>, List<Diagnostic>)
         // の引数の型を読むため、scan・structure・callgraph・reach・
         // definition に依存する（logical-components.md の依存の向き）。enum-ctor-cleanup FR5：C5 の writeIntermediate は 8 引数の形だけになった
@@ -78,7 +78,7 @@ class ArchitectureRulesTest {
         map.put("run", Set.of("core", "scan", "structure", "callgraph", "reach", "definition"));
         map.put("messages", Set.of());
         map.put("report", Set.of("core", "allocation", "messages"));
-        // u6：EntrypointSuggester は StructureResult（とそれが参照する SourceFile）と CoreModel だけを使う（ADR-006、NFR8）
+        // EntrypointSuggester は StructureResult（とそれが参照する SourceFile）と CoreModel だけを使う（ADR-006、NFR8）
         map.put("suggest", Set.of("core", "structure", "scan"));
         return map;
     }
@@ -93,7 +93,7 @@ class ArchitectureRulesTest {
     }
 
     /**
-     * インターフェース・record・enum・例外のほかに、公開してよいクラス。構文木を包む ParsedSources と、u4 の logical-components.md で「公開」とした入力の読み込みの部品
+     * インターフェース・record・enum・例外のほかに、公開してよいクラス。構文木を包む ParsedSources と、logical-components.md で「公開」とした入力の読み込みの部品
      * （core の InputText・DisplayText・Glob、definition の SafeDocuments）。
      */
     private static final Set<String> PUBLIC_NON_CONTRACT_CLASSES = Set.of(
@@ -102,7 +102,7 @@ class ArchitectureRulesTest {
             ROOT + ".core.DisplayText",
             ROOT + ".core.Glob",
             ROOT + ".definition.SafeDocuments",
-            // u5：エントリポイント定義の digest（analyze の RunStore と report の Cli が使う。logical-components.md）
+            // エントリポイント定義の digest（analyze の RunStore と report の Cli が使う。logical-components.md）
             ROOT + ".run.EntrypointDigest");
 
     @Test
@@ -220,7 +220,7 @@ class ArchitectureRulesTest {
 
     @Test
     void analysedCodeIsNeverLoadedOrRun() {
-        // u3 の NFR5.1・NFR5.3（security-design.md 1）：依存 JAR はクラスファイルのバイト列として読むだけで、クラスローダーに読み込まない。
+        // NFR5.1・NFR5.3（security-design.md 1）：依存 JAR はクラスファイルのバイト列として読むだけで、クラスローダーに読み込まない。
         // Guava のネットワークまわりと URL を読む部品を使わない。
         // 構文木に SymbolResolver を付けることの決まりは onlyTypeResolutionAttachesASymbolResolver（symbol-resolver-fix で
         // 「inject しない」から「TypeResolution だけが付けて外す」に改めた）
@@ -299,7 +299,7 @@ class ArchitectureRulesTest {
 
     @Test
     void callGraphDoesNotLoadClassesByName() {
-        // u3 の NFR5.3：callgraph の中では、名前からクラスを読み込む API を使わない
+        // NFR5.3：callgraph の中では、名前からクラスを読み込む API を使わない
         DescribedPredicate<JavaMethodCall> loadsClasses =
                 new DescribedPredicate<>("Class.forName or ClassLoader.loadClass") {
                     @Override
@@ -321,7 +321,7 @@ class ArchitectureRulesTest {
 
     @Test
     void onlyCallGraphUsesTheSymbolSolver() {
-        // u3 の logical-components.md：型の解決の部品（JavaParser の symbol solver）を使うのは callgraph だけ
+        // logical-components.md：型の解決の部品（JavaParser の symbol solver）を使うのは callgraph だけ
         noClasses()
                 .that()
                 .resideInAPackage(ROOT + "..")
@@ -361,7 +361,7 @@ class ArchitectureRulesTest {
 
     @Test
     void untrustedInputFilesAreReadOnlyThroughInputText() {
-        // u4 の NFR10.3・NFR10.6（security-design.md 1）：定義ファイル・設定ファイル・ビルド定義は、大きさの上限つきの InputText だけで読む。
+        // NFR10.3・NFR10.6（security-design.md 1）：定義ファイル・設定ファイル・ビルド定義は、大きさの上限つきの InputText だけで読む。
         // 解析の対象のソース（.java）は計測の対象で上限を設けないため、AnalyzeCommand の classify（行の分類に渡すバイト列）は対象外
         Set<String> unbounded = Set.of("readAllBytes", "readString", "newBufferedReader", "readAllLines", "lines");
         DescribedPredicate<JavaMethodCall> readsWithoutLimit =
@@ -387,7 +387,7 @@ class ArchitectureRulesTest {
 
     @Test
     void noPolymorphicTypeHandling() {
-        // u4 の NFR10.1：Jackson の default typing と @JsonTypeInfo を使わない（任意の型を生成しない）
+        // NFR10.1：Jackson の default typing と @JsonTypeInfo を使わない（任意の型を生成しない）
         DescribedPredicate<JavaMethodCall> defaultTyping =
                 new DescribedPredicate<>("a call that enables default typing") {
                     @Override
@@ -418,7 +418,7 @@ class ArchitectureRulesTest {
 
     @Test
     void noProcessesOrScripts() {
-        // u4 の NFR5.1・NFR10.5：Maven・Gradle を実行せず、settings.gradle(.kts) をスクリプトとして実行しない
+        // NFR5.1・NFR10.5：Maven・Gradle を実行せず、settings.gradle(.kts) をスクリプトとして実行しない
         DescribedPredicate<JavaMethodCall> exec = new DescribedPredicate<>("Runtime.exec") {
             @Override
             public boolean test(JavaMethodCall call) {

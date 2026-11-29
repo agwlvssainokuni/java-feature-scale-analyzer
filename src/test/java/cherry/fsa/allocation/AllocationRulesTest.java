@@ -49,7 +49,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * u5 の按分の規則と総量の整合のテスト（rules.md の BR1〜BR5、FR4.1〜FR4.8 の受け入れ基準）。実装より先に書く（team.md の Testing Posture）。
+ * 按分の規則と総量の整合のテスト（rules.md の BR1〜BR5、FR4.1〜FR4.8 の受け入れ基準）。実装より先に書く（team.md の Testing Posture）。
  *
  * <p>手で作った {@link AllocationInput} だけで動かし、ソースも Spring も使わない（ADR-005）。
  */
@@ -204,7 +204,7 @@ class AllocationRulesTest {
         assertThat(result.perFeature().get("F").total()).isEqualTo(whole(4, 0, 0));
         assertThat(result.buckets().get(Bucket.PLATFORM)).isEqualTo(whole(6, 0, 0));
         assertThat(result.platformByRule()).containsEntry("util", whole(6, 0, 0));
-        // 到達（u3 の結果）は変えない：F が到達したメソッドの数は基盤のメソッドも含めて 2
+        // 到達（到達解析の結果）は変えない：F が到達したメソッドの数は基盤のメソッドも含めて 2
         assertThat(result.perFeature().get("F").reachedMethodCount()).isEqualTo(2);
         assertReconciled(result);
     }
@@ -301,7 +301,7 @@ class AllocationRulesTest {
 
     @Test
     void classRulesMatchNestedTypesSubpackagesAndDirectAnnotations() {
-        // u4 の BR4.6：FQCN は入れ子の型も、PACKAGE は下のパッケージも、ANNOTATION は型に直接付いたものだけ
+        // BR4.6：FQCN は入れ子の型も、PACKAGE は下のパッケージも、ANNOTATION は型に直接付いたものだけ
         MethodSignature inner = sig("a.Outer$Inner", "run");
         MethodSignature deep = sig("b.sub.deep.Thing", "run");
         MethodSignature config = sig("c.AppConfig", "bean");

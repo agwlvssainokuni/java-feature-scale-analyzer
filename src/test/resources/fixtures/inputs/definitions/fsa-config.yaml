@@ -1,4 +1,4 @@
-# 設定ファイルの正しい例（u4 のテスト。E4）。パスはこのファイルのある場所から解く
+# 設定ファイルの正しい例（入力の読み込みのテスト。E4）。パスはこのファイルのある場所から解く
 schemaVersion: "1.0"
 projectRoot: ../maven-multi
 entrypoints: ./entrypoints.yaml

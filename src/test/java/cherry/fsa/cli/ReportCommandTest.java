@@ -392,7 +392,7 @@ class ReportCommandTest {
 
     @Test
     void brokenMethodLinesInIntermediateDataExitOneInsteadOfReconciliationNg() throws IOException {
-        // u5 のコードのレビューの R-02：メソッドの inMethod を書き換えた中間データは、総量の整合 NG（2）ではなく入力の誤り（1）
+        // 按分と出力のコードのレビューの R-02：メソッドの inMethod を書き換えた中間データは、総量の整合 NG（2）ではなく入力の誤り（1）
         Path methods = source.runDirectory().resolve("intermediate/methods.jsonl");
         String original = Files.readString(methods);
         String rewritten = original.lines()

@@ -101,7 +101,7 @@ class MarkdownReportWriterTest {
         assertThat(content).contains("## 総量の整合", "## 機能別の規模", "- 実行ID：20261128T100000Z-00000001");
         assertThat(content).contains("未解決の呼び出し 3 件").doesNotContain("\r");
         assertThat(content.indexOf("## 総量の整合")).isLessThan(content.indexOf("## 機能別の規模"));
-        // u5（BR8.3）：6節をこの順に書く
+        // BR8.3：6節をこの順に書く
         List<String> headings = content.lines().filter(l -> l.startsWith("## ")).toList();
         assertThat(headings)
                 .containsExactly("## 総量の整合", "## 機能別の規模", "## 基盤・共通枠", "## 未到達・未帰属・解析不可の枠", "## 要確認", "## 算出方法");
@@ -122,8 +122,8 @@ class MarkdownReportWriterTest {
         String content =
                 render(sharedTen(List.of("F1", "F2", "F3"), List.of("F1", "F2", "F3"), new LineCounts(10, 0, 0)));
 
-        // u5（BR5.1・BR4.2）：機能の表に暗黙の紐づけと到達したメソッドの数の列を足した。注記の差は「全体総量 − 表示上の合計」で、
-        // 文は rules.md の BR4.2 のとおり（u1 の「表示上の差 -0.01」から直した。全体総量は整数なのでそのまま）
+        // BR5.1・BR4.2：機能の表には暗黙の紐づけと到達したメソッドの数の列もある。注記の差は「全体総量 − 表示上の合計」で、
+        // 文は rules.md の BR4.2 のとおり（全体総量は整数なのでそのまま）
         assertThat(content).contains("| F1 | 3.33 | 0.00 | 0.00 | 0.00 | 3.33 | 0.00 | 1 |");
         assertThat(content).contains("注記：表示は小数第2位で四捨五入しています。");
         assertThat(content).contains("- code：表示上の合計 9.99、全体総量 10、差 0.01（丸めのため。正確な値では一致）");
@@ -143,7 +143,7 @@ class MarkdownReportWriterTest {
                 render(sharedTen(List.of("B_FEATURE"), List.of("B_FEATURE", "A_FEATURE"), new LineCounts(10, 0, 0)));
 
         assertThat(content.indexOf("| A_FEATURE |")).isLessThan(content.indexOf("| B_FEATURE |"));
-        // u5：暗黙の紐づけと到達したメソッドの数の列を足した。PLATFORM は「基盤・共通枠」の節の合計の行、ほかの3つは枠の節に出る
+        // 暗黙の紐づけと到達したメソッドの数の列もある。PLATFORM は「基盤・共通枠」の節の合計の行、ほかの3つは枠の節に出る
         assertThat(content).contains("| B_FEATURE | 10.00 | 0.00 | 0.00 | 10.00 | 0.00 | 0.00 | 1 |");
         assertThat(content).contains("直接到達（code）", "按分で受け取った分（code）", "暗黙の紐づけ（code）");
         assertThat(content)
@@ -156,7 +156,7 @@ class MarkdownReportWriterTest {
 
     @Test
     void doesNotOverwrite() throws IOException {
-        // u5：jsonl・json・csv は CompositeReportWriter が書くようになったので、形式を断る確かめは外した。上書きしないことだけを確かめる
+        // jsonl・json・csv は CompositeReportWriter が書くので、ここでは上書きしないことだけを確かめる
         // （実行のディレクトリに同じ名前のファイルがあるのはツールの不具合なので、内部の誤り。security-design.md 3）
         AllocationResult result =
                 AllocationEngine.create().allocate(sharedTen(List.of("F1"), List.of("F1"), new LineCounts(10, 0, 0)));

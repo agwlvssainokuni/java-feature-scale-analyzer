@@ -121,7 +121,7 @@ class FileSystemRunStoreTest {
 
         RunStore store = new FileSystemRunStore(CLOCK, sequence(5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5), "v");
 
-        // u5（BR7.1）：作り直しは最大 16 回で、16 回とも重なれば内部の誤り（u1 は 3 回の作り直しの後に入力の誤りだった）
+        // BR7.1：作り直しは最大 16 回で、16 回とも重なれば内部の誤り（入力の誤りではない）
         assertThatThrownBy(() -> store.createRun(settings(out)))
                 .isInstanceOf(FsaInternalException.class)
                 .hasMessageContaining("16 attempts");

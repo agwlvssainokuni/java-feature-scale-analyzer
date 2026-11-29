@@ -32,7 +32,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
- * u6 の suggest-entrypoints の end-to-end のテスト（FR6.1 の2つの受け入れ基準、NFR3・NFR4・NFR9、code-generation-plan.md の Step 9）。
+ * suggest-entrypoints の end-to-end のテスト（FR6.1 の2つの受け入れ基準、NFR3・NFR4・NFR9、code-generation-plan.md の Step 9）。
  *
  * <p>フィクスチャ（{@code src/test/resources/fixtures/suggest/}）は読むだけなので、写さずにそのまま対象ルートにする。
  */

@@ -448,6 +448,7 @@ items.sort(Comparator.comparing(Item::name)
         .thenComparing(Item::id, Comparator.reverseOrder()));   // AMBIGUOUS: Item::id
 ```
 
+- In this example, the outer `items.sort(...)` can also appear as an unresolved call with `RESOLVER_ERROR` (because its argument type cannot be decided).
 - It also appears when the sources have several types with the same FQCN and the caller's module cannot pick one, when the number of arguments of an enum constant does not match exactly one enum constructor (none or several), when no single constructor can be chosen for `Type::new`, and when the tool's own resolution cannot tell an argument type or cannot narrow the overloads to one (it does not handle widening primitive conversions such as `int` to `long`).
 - All 15 cases in the sample are method references (`AllocationShare::signature`, `Fraction::plus` and so on).
 

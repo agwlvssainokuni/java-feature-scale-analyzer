@@ -31,7 +31,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** ひな形の YAML（BR3.1・BR3.3、NFR11.1）のテスト。出力は u4 の DefinitionLoader で読み戻して確かめる。 */
+/** ひな形の YAML（BR3.1・BR3.3、NFR11.1）のテスト。出力は DefinitionLoader で読み戻して確かめる。 */
 class TemplateWriterTest {
 
     @TempDir

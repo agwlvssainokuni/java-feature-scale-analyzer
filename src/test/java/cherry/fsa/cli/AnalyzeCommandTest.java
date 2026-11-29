@@ -97,7 +97,7 @@ class AnalyzeCommandTest {
         List<FeatureDefinition> loadEntrypoints(Path path);
     }
 
-    /** 基盤コード定義の読み込みを差し替える入れ物（u4）。 */
+    /** 基盤コード定義の読み込みを差し替える入れ物。 */
     private interface PlatformLoading {
         List<PlatformRule> loadPlatformRules(Path path);
     }
@@ -174,7 +174,7 @@ class AnalyzeCommandTest {
                 null);
         ReachabilityAnalyzer reach = (graph, structure, features) -> new ReachResult(
                 List.of(new FeatureReach("F1", RUN, ReachKind.ENTRY_POINT, 0, List.of(RUN))), List.of(), List.of());
-        // u5：RunStore に中間データの書き出し（C5）を足したので、ラムダでなく偽物のクラスにした
+        // RunStore は中間データの書き出し（C5）も持つので、ラムダでなく偽物のクラスにした
         RunStore runStore = new RunStore() {
             @Override
             public Run createRun(EffectiveSettings settings, String sourceRunId) {
@@ -260,7 +260,7 @@ class AnalyzeCommandTest {
                     return type.cast(command());
                 }
                 if (type == ReportCommand.class) {
-                    // u5 で足したサブコマンド。picocli が組み立てのときに作る（このテストでは動かさない）
+                    // report サブコマンド。picocli が組み立てのときに作る（このテストでは動かさない）
                     return type.cast(new ReportCommand(
                             DefinitionLoader.create(),
                             RunStore.create(java.time.Clock.systemUTC(), new java.util.Random(1), "test"),
@@ -270,7 +270,7 @@ class AnalyzeCommandTest {
                             () -> {}));
                 }
                 if (type == SuggestEntrypointsCommand.class) {
-                    // u6 で足したサブコマンド。picocli が組み立てのときに作るため、引数のない作り方のない部品を渡す（このテストでは動かさない）
+                    // suggest-entrypoints サブコマンド。picocli が組み立てのときに作るため、引数のない作り方のない部品を渡す（このテストでは動かさない）
                     return type.cast(new SuggestEntrypointsCommand(
                             projectScanner,
                             LineClassifier.create(),
@@ -303,7 +303,7 @@ class AnalyzeCommandTest {
 
     @Test
     void callGraphIsBuiltOnTheParserThreadWithTheExpandedClasspath() throws IOException {
-        // u3（C3・FR3.11・NFR9.8）：展開した依存 JAR を ClasspathSpec で渡し、グラフ作りを構文解析の専用スレッドの上で呼ぶ
+        // C3・FR3.11・NFR9.8：展開した依存 JAR を ClasspathSpec で渡し、グラフ作りを構文解析の専用スレッドの上で呼ぶ
         Path jar = Files.writeString(temp.resolve("lib.jar"), "x");
         List<String> threads = new ArrayList<>();
         List<ClasspathSpec> classpaths = new ArrayList<>();
@@ -467,7 +467,7 @@ class AnalyzeCommandTest {
                         "--classpath");
     }
 
-    // ---- u4：設定・定義ファイル・モジュールの確かめの順番と、誤りの表示（BR6.1・BR6.2、NFR10.7・NFR10.8） ----
+    // ---- 設定・定義ファイル・モジュールの確かめの順番と、誤りの表示（BR6.1・BR6.2、NFR10.7・NFR10.8） ----
 
     @Test
     void settingsErrorStopsBeforeReadingDefinitions() {
@@ -578,7 +578,7 @@ class AnalyzeCommandTest {
                     .containsEntry("projectRoot", EffectiveSettings.ValueSource.ARGUMENT)
                     .containsEntry("format", EffectiveSettings.ValueSource.CONFIG);
         });
-        // u5：形式の指定は ReportWriter にそのまま渡し、中間データも書く
+        // 形式の指定は ReportWriter にそのまま渡し、中間データも書く
         assertThat(reportsWritten).hasValue(1);
         assertThat(intermediateWrites).hasValue(1);
     }
@@ -603,7 +603,7 @@ class AnalyzeCommandTest {
         assertThat(outLines().get(4)).startsWith("モジュール：ビルド定義にサブモジュールがないため");
     }
 
-    // ---- u5：言語・中間データ・途中で失敗したとき（BR9.1・BR7.2、security-design.md 3） ----
+    // ---- 言語・中間データ・途中で失敗したとき（BR9.1・BR7.2、security-design.md 3） ----
 
     @Test
     void englishProgressAndSummaryWhenLangIsEn() {

@@ -84,7 +84,7 @@ class SuggestEntrypointsCommandTest {
                             messages));
                 }
                 if (type == ReportCommand.class) {
-                    // u5 で足したサブコマンド。picocli が組み立てのときに作る（このテストでは動かさない）
+                    // report サブコマンド。picocli が組み立てのときに作る（このテストでは動かさない）
                     return type.cast(new ReportCommand(
                             DefinitionLoader.create(),
                             RunStore.create(Clock.systemUTC(), new Random(1), "test"),

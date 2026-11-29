@@ -66,7 +66,7 @@ import tools.jackson.dataformat.csv.CsvMapper;
 import tools.jackson.dataformat.csv.CsvSchema;
 
 /**
- * 按分と出力の end-to-end のテスト（u5 の functional-spec.md 6、cicd-pipeline.md 2）。マルチモジュールで基盤コード定義つきのフィクスチャ {@code allocation-e2e}
+ * 按分と出力の end-to-end のテスト（functional-spec.md 6、cicd-pipeline.md 2）。マルチモジュールで基盤コード定義つきのフィクスチャ {@code allocation-e2e}
  * に対して analyze → report を動かす。
  */
 @ExtendWith(OutputCaptureExtension.class)

@@ -32,9 +32,9 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
- * u4 の入力の end-to-end のテスト（FR1.1〜FR1.7、NFR10.8、code-generation-plan.md の Step 11）。マルチモジュールのフィクスチャに対してツールを起動する。
+ * 入力の end-to-end のテスト（FR1.1〜FR1.7、NFR10.8、code-generation-plan.md の Step 11）。マルチモジュールのフィクスチャに対してツールを起動する。
  *
- * <p>中間データ（intermediate/run.json）は u5 が書くため、設定の出どころ（sourceOfEachValue）は AnalyzeCommandTest で確かめ、ここでは引数が設定ファイルより優先した結果（出力先とレポートのルールのバージョン）を確かめる。
+ * <p>設定の出どころ（中間データ intermediate/run.json の sourceOfEachValue）は AnalyzeCommandTest で確かめ、ここでは引数が設定ファイルより優先した結果（出力先とレポートのルールのバージョン）を確かめる。
  */
 @ExtendWith(OutputCaptureExtension.class)
 @Timeout(30)

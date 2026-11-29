@@ -349,8 +349,7 @@ class DefaultAllocationEngineTest {
         AllocationResult result = engine.allocate(in);
 
         assertThat(result.perFeature()).containsKey("UNUSED");
-        // u5（entities.md）：FeatureTotals に featureId と reachedMethodCount を足したので、0 の値は機能ごとに作る（u1 の FeatureTotals.ZERO
-        // から直した）
+        // entities.md：FeatureTotals は featureId と reachedMethodCount を持つので、0 の値は機能ごとに作る
         assertThat(result.perFeature().get("UNUSED"))
                 .isEqualTo(new FeatureTotals(
                         "UNUSED",

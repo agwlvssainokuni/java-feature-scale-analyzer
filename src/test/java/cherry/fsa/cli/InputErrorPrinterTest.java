@@ -27,7 +27,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** 入力の誤りの表示（u4 のコードのレビューの申し送り、NFR10.7）。 */
+/** 入力の誤りの表示（入力の読み込みのコードのレビューの申し送り、NFR10.7）。 */
 class InputErrorPrinterTest {
 
     private static final String ESC = String.valueOf((char) 0x1b);

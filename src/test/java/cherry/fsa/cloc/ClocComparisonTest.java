@@ -186,8 +186,8 @@ class ClocComparisonTest {
     }
 
     /**
-     * 実物の cloc の版を、保存した結果の版と比べる。{@code FSA_REQUIRE_CLOC=true}（CI の Linux のジョブ）なら、版が違えば失敗にする（保存した結果を作った版で比べることを保証するため。u2
-     * のコードのレビューの申し送り）。そうでなければ違いを書き出すだけ。
+     * 実物の cloc の版を、保存した結果の版と比べる。{@code FSA_REQUIRE_CLOC=true}（CI の Linux のジョブ）なら、版が違えば失敗にする（保存した結果を作った版で比べることを保証するため。規模計測の
+     * コードのレビューの申し送り）。そうでなければ違いを書き出すだけ。
      *
      * @param require 実物の cloc を必須にするか
      * @param actual 実物の版

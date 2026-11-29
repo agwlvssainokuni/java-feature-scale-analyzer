@@ -152,19 +152,18 @@ class AnalyzeEndToEndTest {
         // 機能別の規模（validate は2機能に半分ずつ、register は ORDER_PLACE に DIRECT、メソッド外は比率で按分）
         // ヘッダーの 15 行は、OrderService ではメソッドの行数の比 6.5:11.5:4、OrderController では 6:6:4 で
         // ORDER_CANCEL・ORDER_PLACE・UNREACHED に按分され、メソッドのない OrderLine では全行が UNREACHED に入る。
-        // u3（BR7.2・FR3.8）：呼び出し元のない OrderController の DI コンストラクタ（INJECT_CONSTRUCTOR）は、同じクラスの place・cancel
-        // に到達した2つの機能へ IMPLICIT_CLASS_FALLBACK で紐づくようになった。コンストラクタの行（code 3・blank 1）は2機能に半分ずつ入り、
-        // OrderController のヘッダーの按分の比も変わるため、u1 の期待値（ORDER_CANCEL 14.19・ORDER_PLACE 20.78・UNREACHED 11.02 など）から直した
-        // u5（BR3.1）：メソッド外の行は code・comment・blank のそれぞれで、その行の種類のメソッドの行の比率で分けるようになった（u1・u3 は3つの和の比率）。
+        // BR7.2・FR3.8：呼び出し元のない OrderController の DI コンストラクタ（INJECT_CONSTRUCTOR）は、同じクラスの place・cancel
+        // に到達した2つの機能へ IMPLICIT_CLASS_FALLBACK で紐づく。コンストラクタの行（code 3・blank 1）は2機能に半分ずつ入り、
+        // OrderController のヘッダーの按分の比もそのコンストラクタの行を含めて決まる
+        // BR3.1：メソッド外の行は code・comment・blank のそれぞれで、その行の種類のメソッドの行の比率で分ける。
         // OrderController のメソッドの comment は cancel の1行だけなので、ヘッダーのコメント 16 行はすべて ORDER_CANCEL に入り、OrderService の
-        // メソッドの comment は validate の1行だけなので、そのメソッド外の comment は2機能に半分ずつ入る。u3 の期待値（ORDER_CANCEL 16.57・14.23・4.39、
-        // ORDER_PLACE 23.16・16.86・6.07、UNREACHED 6.27・18.91・2.55）から直した
+        // メソッドの comment は validate の1行だけなので、そのメソッド外の comment は2機能に半分ずつ入る
         assertThat(report)
-                // u5（BR5.1）：暗黙の紐づけ（DI コンストラクタの code 3 を2機能で半分ずつ）と到達したメソッドの数の列を足した
+                // BR5.1：暗黙の紐づけ（DI コンストラクタの code 3 を2機能で半分ずつ）と到達したメソッドの数の列も確かめる
                 .contains("| ORDER_CANCEL | 16.35 | 25.50 | 4.00 | 4.00 | 10.85 | 1.50 | 3 |")
                 .contains("| ORDER_PLACE | 23.49 | 8.50 | 6.00 | 9.00 | 12.99 | 1.50 | 4 |");
         assertThat(report)
-                // u5（BR8.3）：PLATFORM は「基盤・共通枠」の節の合計の行に出す
+                // BR8.3：PLATFORM は「基盤・共通枠」の節の合計の行に出す
                 .contains("## 基盤・共通枠", "| 合計 | 0.00 | 0.00 | 0.00 |")
                 .contains("| 未到達（UNREACHED） | 6.17 | 16.00 | 3.00 |")
                 .contains("| 未帰属（UNATTRIBUTED） | 0.00 | 1.00 | 0.00 |")
@@ -179,10 +178,10 @@ class AnalyzeEndToEndTest {
 
         List<String> lines = output.getOut().lines().toList();
         Path run = onlyRunDirectory();
-        // u4：walking-skeleton のフィクスチャにはビルド定義がないので、ルート直下を1つのモジュールとして扱った旨を要約の次の行に出す
+        // walking-skeleton のフィクスチャにはビルド定義がないので、ルート直下を1つのモジュールとして扱った旨を要約の次の行に出す
         // （FR1.1 の2つめの受け入れ基準、BR1.4）。
-        // u3：呼び出し箇所は new OrderLine(...)（合成の正準コンストラクタ。BR3.4）が増えて 4 件、JDK の呼び出しは外部の呼び出しとして数えるので
-        // 未解決は 0 件（BR1.2。u1 では JDK の呼び出し 5 件と new OrderLine の 1 件が NOT_IN_SOURCE だった）
+        // 呼び出し箇所は new OrderLine(...)（合成の正準コンストラクタ。BR3.4）を含めて 4 件、JDK の呼び出しは外部の呼び出しとして数えるので
+        // 未解決は 0 件（BR1.2）
         assertThat(lines)
                 .containsExactly(
                         "①規模計測が終わりました（ファイル 3 件、メソッド 6 件）",
@@ -298,8 +297,8 @@ class AnalyzeEndToEndTest {
         assertThat(sharesOf(result, legacy))
                 .singleElement()
                 .satisfies(s -> assertThat(s.target()).isEqualTo(AllocationTarget.bucket(Bucket.UNREACHED)));
-        // u3（BR7.2・FR3.8）：呼び出し元のない DI コンストラクタは、同じクラスに到達した2機能に IMPLICIT_CLASS_FALLBACK で紐づく
-        // （u1 では UNREACHED だった）。紐づけは EQUAL_REACH で半分ずつ
+        // BR7.2・FR3.8：呼び出し元のない DI コンストラクタは、同じクラスに到達した2機能に IMPLICIT_CLASS_FALLBACK で紐づく
+        // （UNREACHED にはならない）。紐づけは EQUAL_REACH で半分ずつ
         assertThat(sharesOf(result, constructor))
                 .hasSize(2)
                 .allSatisfy(s -> assertThat(s.counts())
@@ -324,8 +323,8 @@ class AnalyzeEndToEndTest {
                 });
         assertThat(result.buckets().get(Bucket.PLATFORM).isZero()).isTrue();
         assertThat(result.buckets().get(Bucket.UNPARSED).isZero()).isTrue();
-        // u3（BR1.2）：JDK のメソッドへの呼び出し（Objects.requireNonNull・List.add など）は未解決でなく外部の呼び出しとして数え、
-        // new OrderLine(...) は record の合成の正準コンストラクタへの呼び出しになったので、このフィクスチャの未解決は 0 件
+        // BR1.2：JDK のメソッドへの呼び出し（Objects.requireNonNull・List.add など）は未解決でなく外部の呼び出しとして数え、
+        // new OrderLine(...) は record の合成の正準コンストラクタへの呼び出しになるので、このフィクスチャの未解決は 0 件
         assertThat(graph.unresolved()).isEmpty();
         assertThat(graph.externalCallCount()).isPositive();
         assertThat(result.reconciliation().isOk()).isTrue();
@@ -428,7 +427,7 @@ class AnalyzeEndToEndTest {
         assertThat(withoutRunLines(verboseOut, ids)).isEqualTo(withoutRunLines(plainOut, ids));
         assertThat(output.getErr().substring(0, errLength)).isEmpty();
         assertThat(verboseErr).contains("DEBUG").contains("cherry.fsa");
-        // ログはファイルに書かない（実行のディレクトリには決まった名前の出力だけ。u5 で intermediate/ の中間データと result/ の結果を書くようになった）
+        // ログはファイルに書かない（実行のディレクトリには決まった名前の出力だけ。intermediate/ の中間データと result/ の結果を書く）
         for (Path run : runs) {
             try (Stream<Path> files = Files.list(run)) {
                 assertThat(files.map(p -> p.getFileName().toString()).sorted().toList())
