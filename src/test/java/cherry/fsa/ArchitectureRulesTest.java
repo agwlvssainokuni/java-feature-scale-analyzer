@@ -219,14 +219,9 @@ class ArchitectureRulesTest {
     @Test
     void analysedCodeIsNeverLoadedOrRun() {
         // u3 の NFR5.1・NFR5.3（security-design.md 1）：依存 JAR はクラスファイルのバイト列として読むだけで、クラスローダーに読み込まない。
-        // 構文木に型の解決の部品を差し込まない。Guava のネットワークまわりと URL を読む部品を使わない
-        DescribedPredicate<JavaMethodCall> inject = new DescribedPredicate<>("JavaSymbolSolver.inject") {
-            @Override
-            public boolean test(JavaMethodCall call) {
-                return call.getTargetOwner().getName().equals("com.github.javaparser.symbolsolver.JavaSymbolSolver")
-                        && call.getName().equals("inject");
-            }
-        };
+        // Guava のネットワークまわりと URL を読む部品を使わない。
+        // 構文木に SymbolResolver を付けることの決まりは onlyTypeResolutionAttachesASymbolResolver（symbol-resolver-fix で
+        // 「inject しない」から「TypeResolution だけが付けて外す」に改めた）
         noClasses()
                 .that()
                 .resideInAPackage(ROOT + "..")
@@ -238,14 +233,65 @@ class ArchitectureRulesTest {
                 .haveFullyQualifiedName(
                         "com.github.javaparser.symbolsolver.resolution.typesolvers.ClassLoaderTypeSolver")
                 .orShould()
-                .callMethodWhere(inject)
-                .orShould()
                 .dependOnClassesThat()
                 .resideInAPackage("com.google.common.net..")
                 .orShould()
                 .dependOnClassesThat()
                 .haveFullyQualifiedName("com.google.common.io.Resources")
                 .because("解析対象のコードを動かさず、ネットワークにも接続しない（NFR5.1・NFR5.3、project.md の Forbidden）")
+                .check(classes);
+    }
+
+    @Test
+    void onlyTypeResolutionAttachesASymbolResolver() {
+        // symbol-resolver-fix の FR1.1・FR1.3：JavaParser の symbol solver の一部（record の暗黙の読み出し・正準コンストラクタ、ラムダを引数にする
+        // 呼び出しの型の推論など）は構文木の SymbolResolver を要るため、呼び出しグラフを作るあいだだけ構文木に付ける。付けてよいのは
+        // callgraph.TypeResolution だけ（解決の部品の根と同じ、クラスを読み込まず通信もしない部品を付け、close() で外す）。ほかの部品は、
+        // SymbolResolver を作ることも、構文木に付けること（inject・Node の data・ParserConfiguration の設定）もしない
+        String typeResolution = ROOT + ".callgraph.TypeResolution";
+        DescribedPredicate<JavaMethodCall> attaches =
+                new DescribedPredicate<>("a call that attaches a symbol resolver to syntax trees") {
+                    @Override
+                    public boolean test(JavaMethodCall call) {
+                        String owner = call.getTargetOwner().getName();
+                        String name = call.getName();
+                        return (owner.equals("com.github.javaparser.symbolsolver.JavaSymbolSolver")
+                                        && name.equals("inject"))
+                                || (owner.equals("com.github.javaparser.ParserConfiguration")
+                                        && name.equals("setSymbolResolver"))
+                                || (call.getTargetOwner().isAssignableTo("com.github.javaparser.ast.Node")
+                                        && (name.equals("setData") || name.equals("removeData")));
+                    }
+                };
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .and()
+                .doNotHaveFullyQualifiedName(typeResolution)
+                .should()
+                .callMethodWhere(attaches)
+                .orShould()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("com.github.javaparser.symbolsolver.JavaSymbolSolver")
+                .orShould()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("com.github.javaparser.resolution.SymbolResolver")
+                .because("構文木に型の解決の部品を付けるのは TypeResolution だけで、呼び出しグラフを作るあいだに限る（symbol-resolver-fix FR1.3、NFR5.3）")
+                .check(classes);
+        // TypeResolution の中でも inject は使わない（付けた構文木を覚えて close() で外すため、Node の data で付ける）
+        noClasses()
+                .that()
+                .haveFullyQualifiedName(typeResolution)
+                .should()
+                .callMethodWhere(new DescribedPredicate<>("JavaSymbolSolver.inject") {
+                    @Override
+                    public boolean test(JavaMethodCall call) {
+                        return call.getTargetOwner()
+                                        .getName()
+                                        .equals("com.github.javaparser.symbolsolver.JavaSymbolSolver")
+                                && call.getName().equals("inject");
+                    }
+                })
                 .check(classes);
     }
 

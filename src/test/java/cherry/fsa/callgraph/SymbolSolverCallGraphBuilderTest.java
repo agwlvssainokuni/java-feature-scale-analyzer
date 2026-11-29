@@ -206,7 +206,10 @@ class SymbolSolverCallGraphBuilderTest {
         assertThat(graph.unresolved())
                 .extracting(u -> u.reason() + " " + u.expressionText())
                 .containsExactly(
-                        "RESOLVER_ERROR shapes.stream().map(Shape::area).collect(Collectors.toList())",
+                        // symbol-resolver-fix（FR3.1）：以前は stream().map(Shape::area).collect(...) の式を RESOLVER_ERROR と
+                        // 期待していた。これは構文木に SymbolResolver がなく、メソッド参照を引数にする呼び出しの型の推論が
+                        // 「Symbol resolution not configured」で失敗するという不具合の症状だった。直した後は JDK の呼び出し
+                        // （外部の呼び出し）として数えられ、未解決にならない
                         // 受け手（StringBuilder）は分かるが、引数の型がどこにもない
                         "NOT_IN_SOURCE text.append(Lib.name())",
                         "NOT_IN_SOURCE Lib.name()",

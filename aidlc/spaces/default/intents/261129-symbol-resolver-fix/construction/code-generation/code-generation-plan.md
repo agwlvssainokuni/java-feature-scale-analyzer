@@ -77,21 +77,21 @@
 
 ## Steps
 
-- [ ] **Step 1：いまの状態を記録し、不具合を小さく再現するフィクスチャを作る**（FR2.2、NFR1）
+- [x] **Step 1：いまの状態を記録し、不具合を小さく再現するフィクスチャを作る**（FR2.2、NFR1）
   - 変える前に `./gradlew check` が通ることを確かめる（比べる土台）
   - 直す前の自己計測の数字（`samples/self-analysis/output/20261129T063122Z-dac2ab4c/report.md`：機能別の code、UNREACHED の割合、未解決の理由ごとの件数）を code-summary 用に控える
   - record・compact constructor・ラムダ・stream・入れ子の型を含む小さなフィクスチャを `src/test/resources/fixtures/callgraph/` の下に新しく作る（ライセンスヘッダーを付ける）
-- [ ] **Step 2：再発を防ぐテストを書き、直す前のコードで失敗することを確かめる**（FR2.1・FR2.2・FR2.3・FR1.4）
+- [x] **Step 2：再発を防ぐテストを書き、直す前のコードで失敗することを確かめる**（FR2.1・FR2.2・FR2.3・FR1.4）
   - `src/test/java/cherry/fsa/callgraph/` に、Step 1 のフィクスチャで次を確かめるテストを書く：record の読み出しが解決される、compact constructor の中の成分の参照が解決される、record の読み出しを引数にするソースのメソッドの呼び出しで辺ができる、入れ子の型の中の呼び出しが解決される、ラムダや stream を引数にする JDK の呼び出しが外部の呼び出しとして数えられる（RESOLVER_ERROR にならない）、2回続けて解析しても結果が同じ
   - 型の解決の途中で例外が出る場合に、内部エラー（終了コード 3）にならず未解決の `RESOLVER_ERROR` が記録されることを確かめるテストを書く
   - `./gradlew test --tests 'cherry.fsa.callgraph.*'` で、新しいテストが失敗することを確かめ、失敗の内容を code-summary に書く（このステップだけではコミットしない）
-- [ ] **Step 3：構文木に型の解決の仕組みを付ける**（FR1.1〜FR1.4、NFR3）
+- [x] **Step 3：構文木に型の解決の仕組みを付ける**（FR1.1〜FR1.4、NFR3）
   - `TypeResolution` の生成で、解析するすべての構文木に、いまと同じ `CombinedTypeSolver` を使う `JavaSymbolSolver` を SymbolResolver として付け（`Node.SYMBOL_RESOLVER_KEY` の data）、`close()` で外す。型の解決の部品（ソース・指定した依存 JAR・JDK の型）は変えない
   - `TypeResolution` の Javadoc の「inject しない」という設計の判断を、直した理由（record・ラムダ・入れ子の型の解決が構文木の SymbolResolver を要ること、付けるのは呼び出しグラフを作るあいだだけで外すこと）とともに書き直す
   - `ArchitectureRulesTest` の inject を禁じる規則を、新しい設計に合わせて直す（例：SymbolResolver を構文木に付けるのは `TypeResolution` だけに許し、ほかの部品からは禁じる）。規則を消すだけにはしない
   - `SymbolSolverCallGraphBuilder` の try の外にある `declaringType()` などの呼び出しを、失敗しても未解決の `RESOLVER_ERROR` として扱うように直す
   - Step 2 のテストが通ることを確かめる。Step 2・3 を「再発を防ぐテストと修正」として 1 つのコミットにする
-- [ ] **Step 4：既存のテストの期待値を直す**（FR3.1・FR3.2）
+- [x] **Step 4：既存のテストの期待値を直す**（FR3.1・FR3.2）
   - `./gradlew test` を動かし、落ちたテストを1つずつ見る。不具合の症状を期待値にしていたもの（`SymbolSolverCallGraphBuilderTest` の stream の RESOLVER_ERROR など、件数・辺の数・end-to-end の結果・`ResourceUsageTest` の回数）だけを正しい値に直し、テストのコメントに理由を書く
   - それ以外の理由で落ちたテストがあれば、期待値を変えずに止まって原因を調べる
 - [ ] **Step 5：版を 0.1.1 にする**（FR4）

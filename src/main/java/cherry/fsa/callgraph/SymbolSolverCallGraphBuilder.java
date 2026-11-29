@@ -327,7 +327,14 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 failure = e;
             }
             if (declaration.isPresent()) {
-                resolved(found, declaration.get());
+                try {
+                    resolved(found, declaration.get());
+                } catch (RuntimeException | StackOverflowError e) {
+                    // FR1.4（symbol-resolver-fix）：呼び出し先が決まった後（宣言した型・名前を求めるところ）で部品が失敗しても、内部エラーにせず
+                    // その式を RESOLVER_ERROR にして続ける（BR6.1）
+                    LOG.debug("type resolution failed after solving {}: {}", found.callSiteId(), e.toString());
+                    unresolved(found, Reason.RESOLVER_ERROR);
+                }
                 return;
             }
             boolean ambiguous = resolution.sourceTypes().ambiguousHit();

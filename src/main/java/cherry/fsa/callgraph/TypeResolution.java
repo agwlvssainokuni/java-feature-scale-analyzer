@@ -18,12 +18,17 @@ package cherry.fsa.callgraph;
 import cherry.fsa.core.Diagnostic;
 import cherry.fsa.core.DiagnosticKind;
 import cherry.fsa.core.DisplayText;
+import cherry.fsa.structure.ParsedSources;
 import cherry.fsa.structure.StructureResult;
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Node;
+import com.github.javaparser.resolution.SymbolResolver;
 import com.github.javaparser.resolution.TypeSolver;
 import com.github.javaparser.resolution.cache.Cache;
 import com.github.javaparser.resolution.cache.CacheStats;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.model.SymbolReference;
+import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import com.github.javaparser.symbolsolver.cache.DefaultCacheStats;
 import com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver;
@@ -49,8 +54,15 @@ import org.slf4j.LoggerFactory;
  * ReflectionTypeSolver}）→ 依存 JAR ごとの {@code JarTypeSolver}（{@link SafeJarTypeSolver} で包む）の順に入れる。依存 JAR はクラスファイルのバイト列として
  * javassist で読むだけで、クラスローダーには読み込まない（NFR5.3）。マニフェストの Class-Path は辿らない（{@code JarTypeSolver} は辿らない。NFR5.5）。
  *
- * <p>解決は {@link JavaParserFacade#get(TypeSolver)} を直接使い、u2 の構文木に {@code JavaSymbolSolver.inject} はしない。使い終わったら {@link #close()}
- * で部品ごとの静的な表を手放す。この部品は構文解析の専用スレッドの上だけで使う（NFR9.8）。
+ * <p>呼び出しの式の解決は {@link JavaParserFacade#get(TypeSolver)} を直接使う。あわせて、組み立てから {@link #close()} までのあいだだけ、u2 の構文木（すべての
+ * CompilationUnit）に、同じ根の部品を使う {@link JavaSymbolSolver} を SymbolResolver として付ける（{@link Node#SYMBOL_RESOLVER_KEY} の data）。
+ * JavaParser の symbol solver の一部（record の暗黙の読み出しと正準コンストラクタ、record の成分のフィールド、{@code RecordDeclarationContext}、
+ * ラムダ・メソッド参照を引数にする呼び出しの型の推論、{@code TypeExtractor}、{@code JavaParserTypeAdapter#containerType()} など）は、渡した TypeSolver を使わず、構文木の
+ * {@code Node#getSymbolResolver()} を経て解決するため、付けないと {@code IllegalStateException: Symbol resolution not configured} で失敗し、record・ラムダ・
+ * 入れ子の型を含む呼び出しが RESOLVER_ERROR になって辺が欠けていた（symbol-resolver-fix FR1.1・FR1.3）。付ける部品は解決の部品の根と同じもの（ソース → JDK →
+ * 依存 JAR。どれもクラスを読み込まず、通信もしない）で、読むものは変わらない（NFR3）。{@link #close()} で外すので、構文木を後で使う部品にも、同じ JVM の次の解析にも残らない
+ * （FR2.3）。構文木に SymbolResolver を付けてよいのはこの部品だけ（{@code ArchitectureRulesTest}）。使い終わったら {@link #close()} で部品ごとの静的な表も手放す。この部品は
+ * 構文解析の専用スレッドの上だけで使う（NFR9.8）。
  */
 final class TypeResolution implements AutoCloseable {
 
@@ -68,16 +80,19 @@ final class TypeResolution implements AutoCloseable {
     private final CombinedTypeSolver root;
     private final JavaParserFacade facade;
     private final List<Diagnostic> diagnostics;
+    private final List<CompilationUnit> attached;
 
     private TypeResolution(
             SourceTypeSolver sourceTypes,
             CombinedTypeSolver root,
             JavaParserFacade facade,
-            List<Diagnostic> diagnostics) {
+            List<Diagnostic> diagnostics,
+            List<CompilationUnit> attached) {
         this.sourceTypes = sourceTypes;
         this.root = root;
         this.facade = facade;
         this.diagnostics = diagnostics;
+        this.attached = attached;
     }
 
     /**
@@ -107,7 +122,46 @@ final class TypeResolution implements AutoCloseable {
                 "type resolution: {} type solvers, {} duplicated source type names",
                 elements.size(),
                 sourceTypes.duplicatedNames().size());
-        return new TypeResolution(sourceTypes, root, JavaParserFacade.get(root), diagnostics);
+        JavaParserFacade facade = JavaParserFacade.get(root);
+        List<CompilationUnit> attached;
+        try {
+            attached = attach(structure.parsed(), new JavaSymbolSolver(root));
+        } catch (RuntimeException e) {
+            JavaParserFacade.clearInstances();
+            throw e;
+        }
+        return new TypeResolution(sourceTypes, root, facade, diagnostics, attached);
+    }
+
+    /**
+     * すべての構文木に SymbolResolver を付ける（FR1.1）。ほかの SymbolResolver がすでに付いている構文木は、前の解析の後始末の漏れなので、内部の誤りとして止める。
+     *
+     * @param parsed 構文木
+     * @param resolver 付ける SymbolResolver
+     * @return 付けた構文木（{@link #close()} で外す）
+     */
+    private static List<CompilationUnit> attach(ParsedSources parsed, SymbolResolver resolver) {
+        List<CompilationUnit> units = new ArrayList<>();
+        for (String path : parsed.relativePaths()) {
+            Optional<CompilationUnit> unit = parsed.compilationUnit(path);
+            if (unit.isEmpty()) {
+                continue;
+            }
+            if (unit.get().containsData(Node.SYMBOL_RESOLVER_KEY)) {
+                detach(units);
+                throw new IllegalStateException("a symbol resolver is already attached: " + path);
+            }
+            unit.get().setData(Node.SYMBOL_RESOLVER_KEY, resolver);
+            units.add(unit.get());
+        }
+        LOG.debug("symbol resolver attached to {} compilation units", units.size());
+        return List.copyOf(units);
+    }
+
+    private static void detach(List<CompilationUnit> units) {
+        for (CompilationUnit unit : units) {
+            unit.removeData(Node.SYMBOL_RESOLVER_KEY);
+        }
     }
 
     private static Optional<TypeSolver> jarSolver(Path jar, List<Diagnostic> diagnostics) {
@@ -162,8 +216,13 @@ final class TypeResolution implements AutoCloseable {
 
     @Override
     public void close() {
-        // 解決の入口ごとの静的な表を手放す（同じ JVM で2回目の解析をしても結果が混ざらない。security-design.md 1 の 5）
-        JavaParserFacade.clearInstances();
+        try {
+            // 構文木に付けた SymbolResolver を外す（後の部品と、同じ JVM の次の解析に残さない。FR1.1・FR2.3）
+            detach(attached);
+        } finally {
+            // 解決の入口ごとの静的な表を手放す（同じ JVM で2回目の解析をしても結果が混ざらない。security-design.md 1 の 5）
+            JavaParserFacade.clearInstances();
+        }
     }
 
     /**
