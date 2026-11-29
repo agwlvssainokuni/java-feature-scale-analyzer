@@ -99,7 +99,7 @@
 - [x] **Step 7：到達・暗黙の紐づけ・最短経路（reach）**（BR7・BR8・BR3.4、FR3.7〜FR3.10、NFR3）
   - `BreadthFirstReachabilityAnalyzer` を広げる：同じ距離はシグネチャの辞書順、`<clinit>` の辺（距離はメンバーの最小 + 1、親の `<clinit>` へも）、`ImplicitLinker`（自己再帰を除いて呼び出し元がないもの、手順 (1)〜(3) を増えなくなるまで）、`ShortestPaths`。`FeatureReach` に `shortestPath` を足す。合成のメソッドは FeatureReach と未到達に出さない
   - テスト：手で作ったグラフ（ADR-002）で、FR3.8 の受け入れ基準2つ、FR3.9、FR3.10（E → A → C）、`<clinit>` の経路（E → X#m → X#<clinit>() → Y#n で距離 3）、紐づけの経路、循環、起点が複数
-- [ ] **Step 8：つなぎ込み（cli・app）**（C3、FR3.11）
+- [x] **Step 8：つなぎ込み（cli・app）**（C3、FR3.11）
   - `AnalyzeCommand` が `EffectiveSettings.classpath` を `ClasspathSpec` に渡し、グラフ作りを `ParsedSources.onParserThread` の上で呼ぶ。`app/FsaConfiguration` で `CallGraphBuilder.create(List.of())`（本番は差し込みなし）
 - [ ] **Step 9：ArchUnit の規則を足す**（NFR5.1・NFR5.3、`logical-components.md`）
   - `URLClassLoader`・`ClassLoaderTypeSolver`・`JavaSymbolSolver.inject`・`com.google.common.net`・`com.google.common.io.Resources` を使わない。`callgraph` の中で `Class.forName`・`ClassLoader.loadClass` を使わない。`com.github.javaparser.symbolsolver` を使うのは `callgraph` だけ

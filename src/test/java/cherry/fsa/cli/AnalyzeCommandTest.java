@@ -22,6 +22,7 @@ import cherry.fsa.allocation.AllocationResult;
 import cherry.fsa.allocation.Reconciliation;
 import cherry.fsa.callgraph.CallGraph;
 import cherry.fsa.callgraph.CallGraphBuilder;
+import cherry.fsa.callgraph.ClasspathSpec;
 import cherry.fsa.callgraph.UnresolvedCall;
 import cherry.fsa.core.AllocationInput;
 import cherry.fsa.core.Diagnostic;
@@ -221,6 +222,27 @@ class AnalyzeCommandTest {
 
     private List<String> outLines() {
         return out.toString().lines().toList();
+    }
+
+    @Test
+    void callGraphIsBuiltOnTheParserThreadWithTheExpandedClasspath() throws IOException {
+        // u3（C3・FR3.11・NFR9.8）：展開した依存 JAR を ClasspathSpec で渡し、グラフ作りを構文解析の専用スレッドの上で呼ぶ
+        Path jar = Files.writeString(temp.resolve("lib.jar"), "x");
+        List<String> threads = new ArrayList<>();
+        List<ClasspathSpec> classpaths = new ArrayList<>();
+        CallGraphBuilder original = callGraphBuilder;
+        callGraphBuilder = (structure, classpath) -> {
+            threads.add(Thread.currentThread().getName());
+            classpaths.add(classpath);
+            return original.build(structure, classpath);
+        };
+
+        int code = analyze("--classpath", jar.toString());
+
+        assertThat(code).isZero();
+        assertThat(threads).containsExactly("fsa-parser");
+        assertThat(classpaths)
+                .containsExactly(new ClasspathSpec(List.of(jar.toAbsolutePath().normalize())));
     }
 
     @Test

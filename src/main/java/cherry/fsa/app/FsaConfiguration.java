@@ -30,6 +30,7 @@ import cherry.fsa.scan.ProjectScanner;
 import cherry.fsa.structure.StructureAnalyzer;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.util.List;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
@@ -83,7 +84,8 @@ class FsaConfiguration {
 
     @Bean
     CallGraphBuilder callGraphBuilder() {
-        return CallGraphBuilder.create();
+        // 初版の本番の構成では、呼び出しを補う差し込み口（CallEdgeContributor）を1つも登録しない（u3、BR5.1・FR3.5）
+        return CallGraphBuilder.create(List.of());
     }
 
     @Bean

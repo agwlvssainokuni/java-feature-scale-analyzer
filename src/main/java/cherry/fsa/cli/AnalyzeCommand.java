@@ -273,7 +273,9 @@ public final class AnalyzeCommand implements Callable<Integer> {
         out.flush();
 
         // WF1 6：②到達解析
-        CallGraph callGraph = callGraphBuilder.build(structure, new ClasspathSpec(settings.classpath()));
+        // 依存 JAR は --classpath を展開したもの（FR3.11）。グラフ作り（構文木の走査と型の解決）は、構文解析の専用スレッドの上で呼ぶ（u3、NFR9.8）
+        ClasspathSpec classpath = new ClasspathSpec(settings.classpath());
+        CallGraph callGraph = structure.parsed().onParserThread(() -> callGraphBuilder.build(structure, classpath));
         diagnostics.addAll(callGraph.diagnostics());
         ReachResult reach = reachabilityAnalyzer.analyze(callGraph, structure, features);
         diagnostics.addAll(reach.diagnostics());
