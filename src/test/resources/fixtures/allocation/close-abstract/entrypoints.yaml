@@ -1,0 +1,8 @@
+schemaVersion: "1.0"
+features:
+  - featureId: OPEN
+    entrypoints:
+      - method: com.example.closeabs.App#open(com.example.closeabs.Store,com.example.closeabs.Gateway)
+  - featureId: SAVE
+    entrypoints:
+      - method: com.example.closeabs.App#save(com.example.closeabs.Store,com.example.closeabs.Hook)

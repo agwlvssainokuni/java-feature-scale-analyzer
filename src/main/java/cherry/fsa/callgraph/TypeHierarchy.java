@@ -21,6 +21,7 @@ import cherry.fsa.structure.ParsedSources;
 import cherry.fsa.structure.StructureResult;
 import cherry.fsa.structure.TypeUnit;
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.CallableDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
@@ -322,6 +323,22 @@ final class TypeHierarchy {
             return true;
         }
         return finalTypes.contains(unit.declaringType());
+    }
+
+    /**
+     * 本体のない、上書きされるためのソースのメソッドか（インターフェースの抽象メソッド、抽象クラス・enum の抽象メソッド。implicit-close-abstract FR2.1・FR2.5）。static・native
+     * のメソッド、アノテーション型の要素は含まない。
+     *
+     * @param method メソッド
+     * @return 抽象メソッドなら true
+     */
+    boolean isAbstract(MethodSignature method) {
+        MethodUnit unit = methods.get(method);
+        if (unit == null || unit.kind() != MethodUnit.Kind.METHOD || unit.isStatic() || unit.hasBody()) {
+            return false;
+        }
+        CallableDeclaration<?> declaration = declarations.get(method);
+        return declaration == null || !declaration.hasModifier(Modifier.Keyword.NATIVE);
     }
 
     /**

@@ -440,9 +440,11 @@ class SymbolSolverCallGraphBuilderTest {
                         }
                         """));
 
+        // implicit-close-abstract FR2：抽象メソッドの宣言も呼び出し先に入り、dispatchTargetCount は宣言を含めた数。
+        // 実装のない Gateway#send() は、宣言への辺と NO_IMPLEMENTATION の未解決の両方に出る
         assertThat(graph.callSites())
                 .extracting(c -> c.callee().text() + " " + c.dispatchTargetCount())
-                .containsExactly("p.Bank#pay() 2", "p.Card#pay() 2");
+                .containsExactly("p.Bank#pay() 3", "p.Card#pay() 3", "p.PaymentService#pay() 3", "p.Gateway#send() 1");
         assertThat(graph.unresolved()).extracting(UnresolvedCall::reason).containsExactly(Reason.NO_IMPLEMENTATION);
     }
 
@@ -668,8 +670,9 @@ class SymbolSolverCallGraphBuilderTest {
 
         CallGraph graph = builder.build(structure, ClasspathSpec.empty());
 
-        // 1 行に pay()・合成の Other#<init>()・go() の 3 件
-        assertThat(graph.callSites()).hasSize(150);
+        // 1 行に pay() の 2 件（Card#pay() と、宣言の PaymentService#pay()。implicit-close-abstract FR2.1）・合成の Other#<init>()・go()
+        // の 4 件
+        assertThat(graph.callSites()).hasSize(200);
         assertThat(graph.externalCallCount()).isEqualTo(100);
         assertThat(counts.maxPerSolverAndName()).isEqualTo(1);
         // 上書きの一覧は、宣言ごとに1回（PaymentService#pay() と Other#go() の 2 つ。呼び出しは 100 回）

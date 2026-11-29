@@ -240,7 +240,7 @@ class CallGraphEndToEndTest {
         Analysis analysis = analyze(copy("dispatch"), List.of());
 
         String p = "com.example.dispatch.";
-        // FR3.4：2つの実装に到達し、呼び出し箇所に実装の数（2）を記録する
+        // FR3.4：2つの実装に到達し、呼び出し箇所に呼び出し先の数（2つの実装と宣言で 3）を記録する
         assertThat(analysis.reached("CHECKOUT"))
                 .contains(
                         p + "CardPayment#pay(int)",
@@ -255,10 +255,11 @@ class CallGraphEndToEndTest {
                         p + "OrderHandler#handle(" + p + "Order)",
                         p + "BaseGreeter#greet()")
                 .doesNotContain(p + "SpecialOrderService#fixAgain()");
+        // implicit-close-abstract FR2：抽象メソッドの宣言（PaymentService#pay(int)）も呼び出し先に入り、数は宣言を含めた 3
         assertThat(analysis.graph().callSites())
                 .filteredOn(c -> c.callee().name().equals("pay"))
                 .extracting(CallSite::dispatchTargetCount)
-                .containsExactly(2, 2);
+                .containsExactly(3, 3, 3);
         assertThat(analysis.graph().callSites())
                 .filteredOn(c ->
                         c.callee().name().equals("fix") || c.callee().name().equals("secret"))

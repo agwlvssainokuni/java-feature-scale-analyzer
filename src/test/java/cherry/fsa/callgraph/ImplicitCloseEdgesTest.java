@@ -235,7 +235,7 @@ class ImplicitCloseEdgesTest {
     }
 
     @Test
-    void abstractCloseOfASourceInterfaceReachesTheImplementation() throws IOException {
+    void abstractCloseOfASourceInterfaceReachesTheDeclarationAndTheImplementation() throws IOException {
         CallGraph graph = build(
                 """
                 package p;
@@ -252,8 +252,9 @@ class ImplicitCloseEdgesTest {
                 "p/SqlConn.java",
                 "package p;\npublic class SqlConn implements Conn {\n    public void close() {}\n}\n");
 
-        // 宣言（Conn#close()）への辺は、抽象メソッドの宣言への辺（FR2）を直した後に確かめる
-        assertThat(closeEdges(graph)).contains("p/Use.java:4:14 go->p.SqlConn#close() 1");
+        // FR1.4：close() がソースのインターフェースの抽象メソッドなら、宣言（FR2）と実装の両方への辺
+        assertThat(closeEdges(graph))
+                .containsExactly("p/Use.java:4:14 go->p.Conn#close() 2", "p/Use.java:4:14 go->p.SqlConn#close() 2");
     }
 
     @Test

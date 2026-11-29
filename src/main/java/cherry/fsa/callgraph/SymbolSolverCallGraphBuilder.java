@@ -1110,7 +1110,10 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             return ancestors;
         }
 
-        /** ソースのメソッドが呼び出し先のとき。上書きできるものは子の型の上書きへ広げる（BR4）。 */
+        /**
+         * ソースのメソッドが呼び出し先のとき。上書きできるものは子の型の上書きへ広げる（BR4）。静的に決まった呼び出し先が本体のないソースのメソッド（抽象メソッド）なら、その宣言も呼び出し先に加える
+         * （implicit-close-abstract FR2.1・FR2.2。dispatchTargetCount は宣言を含めた数）。
+         */
         private void sourceCallee(Found found, MethodSignature callee, String receiverType) {
             if (!isVirtualCall(found, callee)) {
                 record(found, List.of(callee));
@@ -1121,16 +1124,24 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 start = callee.declaringType();
             }
             List<MethodSignature> targets = hierarchy.dispatchTargets(start, callee);
-            if (!targets.isEmpty()) {
+            if (hierarchy.isAbstract(callee)) {
+                Set<MethodSignature> callees = new TreeSet<>(targets);
+                callees.add(callee);
+                record(found, List.copyOf(callees));
+            } else if (!targets.isEmpty()) {
                 record(found, targets);
+            }
+            if (!targets.isEmpty()) {
                 return;
             }
             if (hierarchy.mayBeImplementedAnonymously(start)
                     || hierarchy.mayBeImplementedAnonymously(callee.declaringType())) {
-                // BR4.3 のただし書き：実装がラムダ・無名クラス・ローカルクラスだけなら、作った場所の囲むメソッドから辿られるので記録しない
+                // BR4.3 のただし書き：実装がラムダ・無名クラス・ローカルクラスだけなら、作った場所の囲むメソッドから辿られるので未解決にしない
+                // （抽象メソッドなら、上で宣言への辺だけを作った。FR2.3）
                 LOG.debug("only anonymous implementations for {} at {}", callee, found.callSiteId());
                 return;
             }
+            // 本体のある実装がソースにない：宣言への辺（抽象メソッドのとき）に加えて、未解決にも残す（FR2.3。同じ呼び出し箇所が辺と未解決の両方に出る）
             unresolved(found, Reason.NO_IMPLEMENTATION);
         }
 
