@@ -1,0 +1,220 @@
+# タグ v<MAJOR>.<MINOR>.<PATCH> の push で、実行可能 JAR と SHA-256 のファイルを Releases の下書きに添付する
+# （NFR6.8〜NFR6.10、u7 の security-design 3・cicd-pipeline.md 2）。公開はご本人が手で行う。
+# 権限は既定で読み取りだけ。書き込みは下書きを作る draft のジョブだけで、そのジョブはソースを取得せず、Gradle もキャッシュも使わない。
+# Actions はコミットの識別子で固定する。秘密の値は GitHub が渡す GITHUB_TOKEN だけを使う。
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify（タグと版の確かめ）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: ソースを取得する（main の履歴とタグを含む）
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Java 25（Temurin）を入れる
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Gradle を準備する（Wrapper の検証とキャッシュ）
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: タグのコミットが main の履歴の上にあることを確かめる
+        run: |
+          set -euo pipefail
+          # fetch-depth: 0 の取得で、origin/main も取れている
+          git rev-parse --verify --quiet origin/main > /dev/null
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "タグ ${GITHUB_REF_NAME} のコミット ${GITHUB_SHA} が main の履歴の上にありません" >&2
+            exit 1
+          fi
+
+      - name: タグの版とビルドの版が一致することを確かめる
+        run: |
+          set -euo pipefail
+          tag_version="${GITHUB_REF_NAME#v}"
+          # Windows の CR と同じく、念のため CR を除く
+          build_version="$(./gradlew -q printVersion | tr -d '\r')"
+          if [ "${tag_version}" != "${build_version}" ]; then
+            echo "タグの版 ${tag_version} とビルドの版 ${build_version} が違います（build.gradle.kts の version を直してください）" >&2
+            exit 1
+          fi
+
+  check:
+    name: check (${{ matrix.os }})
+    needs: verify
+    strategy:
+      # 1つの OS で失敗しても、ほかの OS は最後まで動かす（どれかが失敗すれば下書きは作らない）
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: ソースを取得する
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Java 25（Temurin）を入れる
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Gradle を準備する（Wrapper の検証とキャッシュ）
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # ci.yml と同じ：cloc の実物との比較を Linux のジョブで必ず動かす（版と SHA-256 を固定）
+      - name: cloc を入れる（版を固定、Linux のみ）
+        if: matrix.os == 'ubuntu-24.04'
+        env:
+          CLOC_VERSION: "2.12"
+          CLOC_SHA256: "621592d34f835ef178115a1643f15ebc8e73ec1d47b5484c46376fc15b78f03e"
+        run: |
+          set -euo pipefail
+          bin_dir="${RUNNER_TEMP}/cloc-bin"
+          mkdir -p "${bin_dir}"
+          curl --fail --location --silent --show-error --retry 3 \
+            -o "${bin_dir}/cloc" \
+            "https://github.com/AlDanial/cloc/releases/download/v${CLOC_VERSION}/cloc-${CLOC_VERSION}.pl"
+          echo "${CLOC_SHA256}  ${bin_dir}/cloc" | sha256sum --check --strict
+          chmod +x "${bin_dir}/cloc"
+          echo "${bin_dir}" >> "${GITHUB_PATH}"
+
+      - name: cloc が動くことを確かめる（Linux のみ）
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          set -euo pipefail
+          perl --version
+          test "$(cloc --version)" = "2.12"
+
+      - name: ./gradlew check
+        env:
+          FSA_REQUIRE_CLOC: ${{ matrix.os == 'ubuntu-24.04' && 'true' || 'false' }}
+          FSA_CLOC_LIVE: ${{ matrix.os == 'ubuntu-24.04' && 'true' || 'false' }}
+        run: ./gradlew check --console=plain
+
+      - name: 実行可能 JAR を作る
+        run: ./gradlew bootJar --console=plain
+
+      - name: 実行可能 JAR の起動を確かめる（--version と --help）
+        run: |
+          set -euo pipefail
+          v="$(./gradlew -q printVersion | tr -d '\r')"
+          jar="build/libs/feature-scale-analyzer-${v}.jar"
+          test -f "${jar}"
+          out="$(java -jar "${jar}" --version | tr -d '\r')"
+          echo "${out}"
+          case "${out}" in
+            *"${v}"*) ;;
+            *) echo "--version の出力に版 ${v} がありません" >&2; exit 1 ;;
+          esac
+          java -jar "${jar}" --help > /dev/null
+
+  build:
+    name: build（JAR と SHA-256）
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: ソースを取得する
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Java 25（Temurin）を入れる
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Gradle を準備する（Wrapper の検証とキャッシュ）
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: 実行可能 JAR と SHA-256 のファイルを作る
+        run: |
+          set -euo pipefail
+          ./gradlew bootJar --console=plain
+          name="feature-scale-analyzer-${GITHUB_REF_NAME#v}.jar"
+          mkdir -p dist
+          cp "build/libs/${name}" "dist/${name}"
+          # JAR と同じディレクトリで作り、ファイル名だけを含める（利用者が sha256sum -c で確かめられる形）
+          cd dist
+          sha256sum "${name}" > "${name}.sha256"
+          cat "${name}.sha256"
+
+      - name: JAR と SHA-256 のファイルを渡す
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-jar
+          path: |
+            dist/*.jar
+            dist/*.jar.sha256
+          retention-days: 7
+          if-no-files-found: error
+
+  draft:
+    name: draft（Releases の下書き）
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # 書き込みの権限はこのジョブだけ。ソースを取得せず、Gradle もキャッシュも使わない（NFR6.9）
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    defaults:
+      run:
+        shell: bash -euo pipefail {0}
+    steps:
+      - name: JAR と SHA-256 のファイルを受け取る
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-jar
+          path: dist
+
+      - name: 同じタグの Release（下書きを含む）がないことを確かめる
+        run: |
+          # contents: write のトークンなので下書きも返る。gh の失敗（通信・権限）は -e と pipefail でジョブの失敗になる
+          tags="$(gh api --paginate "repos/${GH_REPO}/releases" --jq '.[].tag_name')"
+          if grep -Fxq -- "${GITHUB_REF_NAME}" <<< "${tags}"; then
+            echo "タグ ${GITHUB_REF_NAME} の Release（下書きを含む）が既にあります。公開済みの版は使い回さず、公開していない下書きなら消してから再実行してください" >&2
+            exit 1
+          fi
+
+      - name: Releases の下書きを作る
+        run: |
+          name="feature-scale-analyzer-${GITHUB_REF_NAME#v}.jar"
+          test -f "dist/${name}"
+          test -f "dist/${name}.sha256"
+          gh release create "${GITHUB_REF_NAME}" \
+            --draft \
+            --verify-tag \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "" \
+            "dist/${name}" \
+            "dist/${name}.sha256"
