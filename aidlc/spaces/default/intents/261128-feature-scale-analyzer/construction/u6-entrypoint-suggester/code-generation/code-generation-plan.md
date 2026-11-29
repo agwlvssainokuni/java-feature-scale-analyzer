@@ -85,7 +85,7 @@
 - [x] **Step 3：機能 ID**（BR2.1〜BR2.3、Q1・Q2）
   - `FeatureIdNamer`（単語の区切り、英数字以外を _、<init> を INIT、64 文字の切り詰め、シグネチャの辞書順で _2・_3、付けた ID の重なりも避ける）
   - テスト：`OrderController#place`、`HTTPClientController`、64 文字を超える名前、オーバーロード、別のパッケージの同じ単純名、`_2` がほかの ID と重なる場合
-- [ ] **Step 4：説明のパスと HTTP のメソッド**（BR3.1）
+- [x] **Step 4：説明のパスと HTTP のメソッド**（BR3.1）
   - `MappingDescriber`（ParsedSources の構文木で、シグネチャからメソッドの宣言と型の宣言を見つけ、value / path の文字列のリテラルを読んでつなぐ。合成アノテーションは @interface に付いた標準のアノテーションから。`RequestMapping` の method 属性。専用スレッドの上で。DisplayText で加工）
   - テスト：型とメソッドのパスをつなぐ、`@GetMapping` と `@RequestMapping(method = RequestMethod.POST)`、文字列の並び、定数（パスを書かない）、合成アノテーションのパス、制御文字と長い値
 - [ ] **Step 5：ひな形の YAML**（BR3.1・BR3.3、NFR11.1、`security-design.md` 1）
