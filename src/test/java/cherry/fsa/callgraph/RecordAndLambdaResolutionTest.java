@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import cherry.fsa.callgraph.UnresolvedCall.Reason;
+import cherry.fsa.core.Diagnostic;
+import cherry.fsa.core.DiagnosticKind;
 import cherry.fsa.structure.StructureResult;
 import com.github.javaparser.ast.Node;
 import java.io.IOException;
@@ -186,5 +188,55 @@ class RecordAndLambdaResolutionTest {
         assertThat(graph[0].unresolved())
                 .extracting(u -> u.reason() + " " + u.expressionText())
                 .containsExactly("RESOLVER_ERROR broken.call()");
+        // R-01：診断のメッセージに、原因になった例外のクラスの単純名が出る（出力の項目は増やさない）
+        assertThat(resolverErrorMessages(graph[0]))
+                .containsExactly("RESOLVER_ERROR(IllegalStateException): broken.call()");
+    }
+
+    @Test
+    void resolverErrorsOnTheRegressionFixtureAreNotCausedByMissingResolverOrNulls() throws Exception {
+        CallGraph graph = build(records());
+
+        // R-01：再発を防ぐフィクスチャでは、SymbolResolver の付け忘れ（IllegalStateException「Symbol resolution not configured」）や
+        // NullPointerException による RESOLVER_ERROR が1件もない（このツールの不具合を、部品の失敗に見せかけない）
+        assertThat(resolverErrorMessages(graph))
+                .noneMatch(m -> m.startsWith("RESOLVER_ERROR(IllegalStateException)"))
+                .noneMatch(m -> m.startsWith("RESOLVER_ERROR(NullPointerException)"));
+        assertThat(graph.diagnostics())
+                .extracting(Diagnostic::message)
+                .noneMatch(m -> m.contains("Symbol resolution not configured"));
+    }
+
+    @Test
+    void otherReasonsKeepThePlainMessage() throws Exception {
+        StructureResult structure =
+                new Sources(temp.resolve("plain")).add("p/Use.java", """
+                        package p;
+                        public class Use {
+                            void run() {
+                                missing().call();
+                            }
+                        }
+                        """).analyze();
+
+        CallGraph graph = build(structure);
+
+        // RESOLVER_ERROR 以外の理由のメッセージには、括弧の原因を付けない（今までの形のまま）
+        assertThat(graph.diagnostics())
+                .filteredOn(d -> d.kind() == DiagnosticKind.CALL_UNRESOLVED)
+                .extracting(Diagnostic::message)
+                .isNotEmpty()
+                .filteredOn(m -> !m.startsWith("RESOLVER_ERROR"))
+                .isNotEmpty()
+                .allMatch(m -> m.matches("^[A-Z_]+: .*"));
+    }
+
+    /** 呼び出しの未解決の診断のうち、理由が RESOLVER_ERROR のもののメッセージ。 */
+    private static List<String> resolverErrorMessages(CallGraph graph) {
+        return graph.diagnostics().stream()
+                .filter(d -> d.kind() == DiagnosticKind.CALL_UNRESOLVED)
+                .map(Diagnostic::message)
+                .filter(m -> m.startsWith("RESOLVER_ERROR"))
+                .toList();
     }
 }

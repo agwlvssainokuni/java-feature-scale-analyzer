@@ -1,0 +1,3 @@
+{"runId":"20261129T072919Z-33e18138","rulesetVersion":"1.0","ruleId":"app-bootstrap","granularity":"CLASS","matchBy":"PACKAGE","pattern":"cherry.fsa.app"}
+{"runId":"20261129T072919Z-33e18138","rulesetVersion":"1.0","ruleId":"core-model","granularity":"CLASS","matchBy":"PACKAGE","pattern":"cherry.fsa.core"}
+{"runId":"20261129T072919Z-33e18138","rulesetVersion":"1.0","ruleId":"messages","granularity":"CLASS","matchBy":"PACKAGE","pattern":"cherry.fsa.messages"}

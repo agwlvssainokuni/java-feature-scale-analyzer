@@ -242,6 +242,9 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         private final Map<String, CallSite> callSites = new LinkedHashMap<>();
         private final Map<String, UnresolvedCall> unresolved = new LinkedHashMap<>();
         private final Map<String, Integer> unresolvedColumns = new LinkedHashMap<>();
+        /** RESOLVER_ERROR の原因になった例外のクラスの単純名（診断のメッセージにだけ出す。出力の項目は増やさない）。 */
+        private final Map<String, String> unresolvedCauses = new HashMap<>();
+
         private final Map<String, List<MethodSignature>> externalTargets = new HashMap<>();
         private final Map<String, Set<String>> externalAncestors = new HashMap<>();
         private final Map<String, List<ResolvedReferenceType>> sourceAncestors = new HashMap<>();
@@ -318,7 +321,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             } catch (StackOverflowError e) {
                 // BR6.1：部品の中の深い再帰は、その式を RESOLVER_ERROR にして続ける（OutOfMemoryError などは捕まえない）
                 LOG.debug("stack overflow while resolving {}", found.callSiteId());
-                unresolved(found, Reason.RESOLVER_ERROR);
+                unresolved(found, Reason.RESOLVER_ERROR, e);
                 return;
             } catch (RuntimeException e) {
                 // UnsolvedSymbolException・UnsupportedOperationException・IllegalStateException など。式ごとに自前の解決へ進む
@@ -331,9 +334,9 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                     resolved(found, declaration.get());
                 } catch (RuntimeException | StackOverflowError e) {
                     // FR1.4（symbol-resolver-fix）：呼び出し先が決まった後（宣言した型・名前を求めるところ）で部品が失敗しても、内部エラーにせず
-                    // その式を RESOLVER_ERROR にして続ける（BR6.1）
+                    // その式を RESOLVER_ERROR にして続ける（BR6.1）。本当の不具合を見分けられるよう、例外のクラスの名前を診断に残す
                     LOG.debug("type resolution failed after solving {}: {}", found.callSiteId(), e.toString());
-                    unresolved(found, Reason.RESOLVER_ERROR);
+                    unresolved(found, Reason.RESOLVER_ERROR, e);
                 }
                 return;
             }
@@ -359,7 +362,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 sourceCallee(found, outcome.callee(), null);
                 return;
             }
-            unresolved(found, knownReceiverReason(found, reasonOf(outcome, failure, ambiguous)));
+            unresolved(found, knownReceiverReason(found, reasonOf(outcome, failure, ambiguous)), failure);
         }
 
         /**
@@ -448,7 +451,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 sourceType = sourceTypeOf(declaration.get());
             } catch (StackOverflowError e) {
                 LOG.debug("stack overflow while resolving {}", found.callSiteId());
-                unresolved(found, Reason.RESOLVER_ERROR);
+                unresolved(found, Reason.RESOLVER_ERROR, e);
                 return;
             } catch (UnsolvedSymbolException e) {
                 LOG.debug("constructor reference type not found at {}: {}", found.callSiteId(), e.toString());
@@ -456,7 +459,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 return;
             } catch (RuntimeException e) {
                 LOG.debug("constructor reference type resolution failed at {}: {}", found.callSiteId(), e.toString());
-                unresolved(found, Reason.RESOLVER_ERROR);
+                unresolved(found, Reason.RESOLVER_ERROR, e);
                 return;
             }
             if (sourceType.isEmpty()) {
@@ -1025,6 +1028,14 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         }
 
         private void unresolved(Found found, Reason reason) {
+            unresolved(found, reason, null);
+        }
+
+        /**
+         * 未解決の呼び出しを記録する。理由が RESOLVER_ERROR で原因の例外が分かるときは、そのクラスの単純名を覚えておき、診断のメッセージに {@code RESOLVER_ERROR(IllegalStateException): 式}
+         * の形で出す（レビューの指摘 R-01：部品の失敗と、このツールの不具合による例外を見分けられるようにする。終了コードは変えない）。
+         */
+        private void unresolved(Found found, Reason reason, Throwable cause) {
             String text = DisplayText.quote(expressionText(found.node()));
             for (MethodSignature caller : found.callers()) {
                 String key = found.callSiteId() + "|" + caller.text();
@@ -1034,8 +1045,17 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                             new UnresolvedCall(
                                     found.callSiteId(), caller, text, reason, found.relativePath(), found.line()));
                     unresolvedColumns.put(key, found.column());
+                    if (reason == Reason.RESOLVER_ERROR && cause != null) {
+                        unresolvedCauses.put(key, causeName(cause));
+                    }
                 }
             }
+        }
+
+        /** 例外のクラスの単純名（無名のクラスなどで単純名が空なら完全な名前）。 */
+        private static String causeName(Throwable cause) {
+            String name = cause.getClass().getSimpleName();
+            return name.isEmpty() ? cause.getClass().getName() : name;
         }
 
         /** 式の文（構文木の字句から作る。深い式でも再帰の印字を使わない。空白は1つにまとめる）。 */
@@ -1072,7 +1092,10 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 UnresolvedCall call = unresolved.get(key);
                 calls.add(call);
                 // 式はソースの断片（信頼できない入力）で、記録の時点で DisplayText で加工してある（NFR10.7）
-                String message = call.reason() + ": " + call.expressionText();
+                // RESOLVER_ERROR で原因の例外が分かるときは、理由の後ろにそのクラスの単純名を括弧で付ける（R-01。項目は増やさない）
+                String cause = unresolvedCauses.get(key);
+                String message =
+                        call.reason() + (cause == null ? "" : "(" + cause + ")") + ": " + call.expressionText();
                 all.add(
                         call.reason() == Reason.NOT_IN_SOURCE
                                 ? Diagnostic.info(

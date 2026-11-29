@@ -1,11 +1,11 @@
 # サンプル：Feature Scale Analyzer 自身の計測
 
-Feature Scale Analyzer（fsa）0.1.1 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 925 件）を計測した結果です。
+Feature Scale Analyzer（fsa）0.1.1 で、このリポジトリ自身のソース（`src/main/java` の 150 ファイル、メソッド 927 件）を計測した結果です。
 ツールの出力（`report.md`・`result/`・`intermediate/`）を、手を加えずに（下の「絶対パスの置き換え」を除く）`output/` に入れています。
 
-- 要約のレポート：[`output/20261129T071344Z-85f8e481/report.md`](output/20261129T071344Z-85f8e481/report.md)
-- 機能別・枠別の値：`output/20261129T071344Z-85f8e481/result/`（jsonl・json・csv）
-- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T071344Z-85f8e481/intermediate/`
+- 要約のレポート：[`output/20261129T072919Z-33e18138/report.md`](output/20261129T072919Z-33e18138/report.md)
+- 機能別・枠別の値：`output/20261129T072919Z-33e18138/result/`（jsonl・json・csv）
+- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261129T072919Z-33e18138/intermediate/`
 
 ## 何を計測したか
 
@@ -53,15 +53,15 @@ java -jar build/libs/feature-scale-analyzer-0.1.1.jar analyze --config samples/s
 
 0.1.0 では、呼び出しグラフを作るときに構文木に型の解決の仕組み（SymbolResolver）が付いておらず、record の読み出し・compact constructor・ラムダや stream を引数にする呼び出し・入れ子の型の中の呼び出しの多くが `Symbol resolution not configured` で失敗して RESOLVER_ERROR になり、呼び出しの辺が欠けて到達が途中で切れていました。0.1.1 で直しました。
 
-| 項目 | 直す前（0.1.0、実行ID 20261129T063122Z-dac2ab4c） | 直した後（0.1.1、実行ID 20261129T071344Z-85f8e481） |
+| 項目 | 直す前（0.1.0、実行ID 20261129T063122Z-dac2ab4c） | 直した後（0.1.1、実行ID 20261129T072919Z-33e18138） |
 |---|---:|---:|
-| 全体総量（code） | 14,688 | 14,735 |
-| ANALYZE（code） | 589.60 | 5,996.64 |
+| 全体総量（code） | 14,688 | 14,748 |
+| ANALYZE（code） | 589.60 | 6,009.64 |
 | REPORT（code） | 2,463.00 | 3,186.62 |
 | SUGGEST_ENTRYPOINTS（code） | 1,148.43 | 2,352.68 |
 | 基盤・共通枠（code） | 1,340.00 | 1,340.00 |
-| 未到達 UNREACHED（code） | 9,146.98（62.3%） | 1,859.06（12.6%） |
-| 呼び出し箇所 | — | 2,337 |
+| 未到達 UNREACHED（code） | 9,146.98（62.3%） | 1,859.05（12.6%） |
+| 呼び出し箇所 | — | 2,339 |
 | 未解決の呼び出し | 2,896 | 91 |
 | うち RESOLVER_ERROR | 2,261 | 36 |
 | うち RECEIVER_UNKNOWN | 368 | 16 |
@@ -69,21 +69,34 @@ java -jar build/libs/feature-scale-analyzer-0.1.1.jar analyze --config samples/s
 | うち AMBIGUOUS | 86 | 15 |
 | うち NO_IMPLEMENTATION | 3 | 4 |
 
-- 全体総量が 47 行増えたのは、この修正でツールのソースが増えたためです（計測の決まりは変えていません）。
+- 全体総量が 60 行増えたのは、この修正（型の解決の修正と、RESOLVER_ERROR の原因の例外を診断に出す直し）でツールのソースが増えたためです（計測の決まりは変えていません）。
 - ANALYZE は解析の全体（①規模計測・②到達解析・③按分と出力）を通り、REPORT は③だけなので、正しく到達すれば ANALYZE のほうが大きくなります。直す前は逆（ANALYZE 589.60 ＜ REPORT 2,463.00）でしたが、直した後は ANALYZE のほうが大きくなりました。
 - 直した後の `--verbose` のログに `Symbol resolution not configured` は出ません（RESOLVER_ERROR のうち、この例外によるものは 0 件）。
 
 ### 直した後も残る未解決の呼び出し（91 件）
 
-すべては `output/20261129T071344Z-85f8e481/intermediate/unresolved.jsonl` にあります。ファイルは `src/main/java/cherry/fsa/` からの相対です。
+すべては `output/20261129T072919Z-33e18138/intermediate/unresolved.jsonl` にあります。ファイルは `src/main/java/cherry/fsa/` からの相対です。
 
 | 理由 | 件数 | 主な原因 | 見本（ファイル：行　式） |
 |---|---:|---|---|
 | RESOLVER_ERROR | 36 | JavaParser 3.28.2 の型の解決の部品が扱えない形（ラムダの型の制約 `ResolvedLambdaConstraintType`、`switch` の `yield` やラムダの本体の文の中の式の型、型変数を含むメソッド参照など） | `allocation/DefaultAllocationEngine.java:125　methodsByFile.computeIfAbsent(method.relativePath(), k -> new ArrayList<>()).add(method)`、`allocation/PlatformMatcher.java:106　packageOf(m.declaringType())` |
-| NOT_IN_SOURCE | 20 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるものが多い） | `allocation/AllocationShare.java:63　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:378　call.getArguments()` |
+| NOT_IN_SOURCE | 20 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるものが多い） | `allocation/AllocationShare.java:63　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:381　call.getArguments()` |
 | RECEIVER_UNKNOWN | 16 | 受け手の式の型が分からない（ラムダの引数を受け手にする呼び出しなど） | `allocation/PlatformMatcher.java:103　m.declaringType()` |
 | AMBIGUOUS | 15 | メソッド参照の受け取る関数型が決まらず、呼び出し先を 1 つに決められない（名前だけで推測はしない） | `allocation/AllocationShare.java:63　AllocationShare::signature`、`allocation/DefaultAllocationEngine.java:61　RatioKey::ruleId` |
 | NO_IMPLEMENTATION | 4 | インターフェースのメソッドに、ソースの中の実装がない（sealed interface の record の暗黙の読み出しで実装されるもの） | `cli/ConfigFileReader.java:137　root.line()`、`definition/TreeChecks.java:103　node.line()` |
+
+#### RESOLVER_ERROR の原因（例外のクラス別）
+
+0.1.1 から、RESOLVER_ERROR の診断のメッセージ（`intermediate/diagnostics.jsonl` の `message`）に、原因になった例外のクラスの単純名を `RESOLVER_ERROR(UnsupportedOperationException): 式` の形で付けています（出力の項目は増やしていません）。このツールの不具合による例外（`Symbol resolution not configured` の `IllegalStateException` や `NullPointerException`）を、型の解決の部品の失敗と見分けるためです。36 件の内訳は次のとおりです。
+
+| 原因 | 件数 | 中身 |
+|---|---:|---|
+| 例外なし（括弧なしの `RESOLVER_ERROR: 式`） | 12 | 型の解決の部品が例外を投げずに「解決できない」と返し、受け手の型は部品で分かるもの。ラムダの引数 `r`・`m` を受け手にする record の読み出し（`r.relativePath()`・`m.declared()` など） |
+| `UnsupportedOperationException` | 11 | 部品が扱えない形（ラムダの型の制約など）。`packageOf(m.declaringType())`・`simpleName(m.declaringType())` など |
+| `UnsolvedSymbolException` | 9 | 部品が型や名前を見つけられず、自前の解決でも決まらず、受け手の型は部品で分かるもの |
+| `MethodAmbiguityException` | 3 | 部品が呼び出し先を 1 つに決められない（`TypeResolution.java:110`・`111`・`114` の `elements.add(inner.apply(...))`） |
+| `IllegalStateException` | 1 | `callgraph/TypeHierarchy.java:628` の条件演算子（`? :`）を引数にする呼び出し。`--verbose` のログでは `Resolved type is null for node: …`（JavaParser の部品が条件演算子の型を求められない）で、`Symbol resolution not configured` ではありません |
+| `NullPointerException` | 0 | — |
 
 ## 絶対パスの置き換え
 
@@ -91,7 +104,7 @@ java -jar build/libs/feature-scale-analyzer-0.1.1.jar analyze --config samples/s
 
 | ファイル | 置き換えた値 |
 |---|---|
-| `output/20261129T071344Z-85f8e481/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
-| `output/20261129T071344Z-85f8e481/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
+| `output/20261129T072919Z-33e18138/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
+| `output/20261129T072919Z-33e18138/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
 
 ほかの出力のファイルには絶対パスはなく（パスはすべて対象のルートからの相対）、計測の値は置き換えの影響を受けません。実行ID（`runId`）と開始の日時（`startedAt`）は、実行の記録としてそのまま残しています。
