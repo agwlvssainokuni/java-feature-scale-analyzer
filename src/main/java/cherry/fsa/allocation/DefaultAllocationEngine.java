@@ -15,210 +15,424 @@
  */
 package cherry.fsa.allocation;
 
+import cherry.fsa.allocation.AllocationShare.LineScope;
 import cherry.fsa.core.AllocationInput;
 import cherry.fsa.core.AllocationInput.FeatureInput;
 import cherry.fsa.core.AllocationInput.FileInput;
 import cherry.fsa.core.AllocationInput.MethodInput;
+import cherry.fsa.core.AllocationInput.PlatformRuleInput;
 import cherry.fsa.core.AllocationInput.ReachInput;
 import cherry.fsa.core.AllocationMode;
 import cherry.fsa.core.AllocationTarget;
 import cherry.fsa.core.Bucket;
+import cherry.fsa.core.Diagnostic;
+import cherry.fsa.core.DiagnosticKind;
 import cherry.fsa.core.Fraction;
 import cherry.fsa.core.FractionalCounts;
 import cherry.fsa.core.FsaInternalException;
+import cherry.fsa.core.LineClass;
 import cherry.fsa.core.LineCounts;
 import cherry.fsa.core.MethodSignature;
 import cherry.fsa.core.ParseStatus;
+import cherry.fsa.core.ReachKind;
 import cherry.fsa.core.ShareKind;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * 按分の部品の既定の実装（functional-spec.md WF5）。分数で正確に計算し、丸めない。
+ * 按分の部品の既定の実装（rules.md の BR1〜BR5）。分数で正確に計算し、丸めない（表示の丸めは注記の値を作るときだけ）。
+ *
+ * <p>ファイルごとに、ファイル単位の基盤 → 解析不可 → メソッド（基盤・機能・未到達）→ メソッド外 → 未帰属 の順に行き先を決める（functional-spec.md
+ * ST1）。メソッドごとの按分は1回だけ計算し、明細と行き先の合計の両方に使う（security-design.md 1）。
  */
 final class DefaultAllocationEngine implements AllocationEngine {
 
+    /** メソッド外の行の比率の元：行き先と、PLATFORM のときの規則の id。 */
+    private record RatioKey(AllocationTarget target, String ruleId) implements Comparable<RatioKey> {
+        private static final Comparator<RatioKey> ORDER = Comparator.comparing(RatioKey::target)
+                .thenComparing(RatioKey::ruleId, Comparator.nullsFirst(Comparator.naturalOrder()));
+
+        @Override
+        public int compareTo(RatioKey other) {
+            return ORDER.compare(this, other);
+        }
+    }
+
     @Override
     public AllocationResult allocate(AllocationInput input) {
-        if (input.allocationMode() != AllocationMode.EQUAL_REACH) {
-            throw new FsaInternalException("allocation mode " + input.allocationMode() + " is not supported in u1");
+        return new Run(input).allocate();
+    }
+
+    /** 1回の按分の作業場所。 */
+    private static final class Run {
+
+        private final AllocationInput input;
+        private final PlatformMatcher matcher;
+        private final TreeSet<String> featureIds = new TreeSet<>();
+        private final Map<MethodSignature, SortedMap<String, ReachInput>> reachesBySignature = new TreeMap<>();
+        private final Map<String, FileInput> files = new TreeMap<>();
+        private final Map<String, List<MethodInput>> methodsByFile = new TreeMap<>();
+
+        private final List<AllocationShare> shares = new ArrayList<>();
+        private final Map<AllocationTarget, FractionAccumulator> targetTotals = new TreeMap<>();
+        private final Map<String, FractionAccumulator[]> breakdown = new TreeMap<>();
+        private final Map<String, FractionAccumulator> platformByRule = new TreeMap<>();
+        private final List<MethodSignature> equalSplitFallbacks = new ArrayList<>();
+        private final List<Diagnostic> diagnostics = new ArrayList<>();
+
+        Run(AllocationInput input) {
+            this.input = input;
+            this.matcher = new PlatformMatcher(input.platformRules(), input.typeAnnotations());
+            index();
         }
 
-        SortedSet<String> featureIds = new TreeSet<>();
-        for (FeatureInput feature : input.features()) {
-            featureIds.add(feature.featureId());
-        }
-
-        // 到達：シグネチャごとに、到達した機能（辞書順）
-        Map<MethodSignature, SortedSet<String>> reachedBy = new TreeMap<>();
-        for (ReachInput reach : input.reaches()) {
-            if (!featureIds.contains(reach.featureId())) {
-                throw new FsaInternalException("reach refers to an unknown feature: " + reach.featureId());
+        private void index() {
+            for (FeatureInput feature : input.features()) {
+                if (!featureIds.add(feature.featureId())) {
+                    throw new FsaInternalException("duplicate feature in allocation input: " + feature.featureId());
+                }
             }
-            reachedBy.computeIfAbsent(reach.signature(), k -> new TreeSet<>()).add(reach.featureId());
-        }
-
-        // ファイルごとのメソッド（シグネチャの辞書順）
-        Map<String, FileInput> files = new TreeMap<>();
-        for (FileInput file : input.files()) {
-            if (files.put(file.relativePath(), file) != null) {
-                throw new FsaInternalException("duplicate file in allocation input: " + file.relativePath());
+            for (ReachInput reach : input.reaches()) {
+                if (!featureIds.contains(reach.featureId())) {
+                    throw new FsaInternalException("reach refers to an unknown feature: " + reach.featureId());
+                }
+                SortedMap<String, ReachInput> byFeature =
+                        reachesBySignature.computeIfAbsent(reach.signature(), k -> new TreeMap<>());
+                if (byFeature.put(reach.featureId(), reach) != null) {
+                    throw new FsaInternalException(
+                            "duplicate reach in allocation input: " + reach.featureId() + " " + reach.signature());
+                }
+            }
+            for (FileInput file : input.files()) {
+                if (files.put(file.relativePath(), file) != null) {
+                    throw new FsaInternalException("duplicate file in allocation input: " + file.relativePath());
+                }
+            }
+            for (MethodInput method : input.methods()) {
+                if (!files.containsKey(method.relativePath())) {
+                    throw new FsaInternalException("method refers to an unknown file: " + method.signature());
+                }
+                methodsByFile
+                        .computeIfAbsent(method.relativePath(), k -> new ArrayList<>())
+                        .add(method);
+            }
+            for (List<MethodInput> methods : methodsByFile.values()) {
+                methods.sort(Comparator.comparing(MethodInput::signature));
+            }
+            for (String featureId : featureIds) {
+                targetTotals.put(AllocationTarget.feature(featureId), new FractionAccumulator());
+                breakdown.put(featureId, new FractionAccumulator[] {
+                    new FractionAccumulator(), new FractionAccumulator(), new FractionAccumulator()
+                });
+            }
+            for (Bucket bucket : Bucket.values()) {
+                targetTotals.put(AllocationTarget.bucket(bucket), new FractionAccumulator());
+            }
+            for (PlatformRuleInput rule : input.platformRules()) {
+                platformByRule.put(rule.ruleId(), new FractionAccumulator());
             }
         }
-        Map<String, List<MethodInput>> methodsByFile = new TreeMap<>();
-        for (MethodInput method : input.methods()) {
-            if (!files.containsKey(method.relativePath())) {
-                throw new FsaInternalException("method refers to an unknown file: " + method.signature());
+
+        AllocationResult allocate() {
+            LineCounts grandTotals = LineCounts.ZERO;
+            for (FileInput file : files.values()) {
+                grandTotals = grandTotals.plus(file.totals());
+                allocateFile(file);
             }
-            methodsByFile
-                    .computeIfAbsent(method.relativePath(), k -> new ArrayList<>())
-                    .add(method);
-        }
-        for (List<MethodInput> methods : methodsByFile.values()) {
-            methods.sort(Comparator.comparing(MethodInput::signature));
+
+            Map<String, FeatureTotals> perFeature = new TreeMap<>();
+            for (String featureId : featureIds) {
+                FractionalCounts total =
+                        targetTotals.get(AllocationTarget.feature(featureId)).total();
+                FractionAccumulator[] parts = breakdown.get(featureId);
+                FeatureTotals totals = new FeatureTotals(
+                        featureId,
+                        total,
+                        parts[0].total(),
+                        parts[1].total(),
+                        parts[2].total(),
+                        reachedMethodCount(featureId));
+                if (!totals.direct()
+                        .plus(totals.allocated())
+                        .plus(totals.implicit())
+                        .equals(total)) {
+                    throw new FsaInternalException("feature breakdown does not match its total: " + featureId);
+                }
+                perFeature.put(featureId, totals);
+            }
+            Map<Bucket, FractionalCounts> buckets = new EnumMap<>(Bucket.class);
+            for (Bucket bucket : Bucket.values()) {
+                buckets.put(
+                        bucket,
+                        targetTotals.get(AllocationTarget.bucket(bucket)).total());
+            }
+
+            // 総量の整合（BR4.1）：行き先ごとの合計を足し、全体総量との差を正確な値で見る
+            Map<AllocationTarget, FractionalCounts> sumOfTargets = new TreeMap<>();
+            FractionalCounts sum = FractionalCounts.ZERO;
+            for (Map.Entry<String, FeatureTotals> entry : perFeature.entrySet()) {
+                sumOfTargets.put(
+                        AllocationTarget.feature(entry.getKey()),
+                        entry.getValue().total());
+                sum = sum.plus(entry.getValue().total());
+            }
+            for (Map.Entry<Bucket, FractionalCounts> entry : buckets.entrySet()) {
+                sumOfTargets.put(AllocationTarget.bucket(entry.getKey()), entry.getValue());
+                sum = sum.plus(entry.getValue());
+            }
+            Reconciliation reconciliation = Reconciliation.of(
+                    FractionalCounts.of(grandTotals).minus(sum),
+                    sumOfTargets,
+                    DisplayRounding.notes(sumOfTargets.values(), grandTotals));
+
+            Map<String, FractionalCounts> rules = new TreeMap<>();
+            for (Map.Entry<String, FractionAccumulator> entry : platformByRule.entrySet()) {
+                rules.put(entry.getKey(), entry.getValue().total());
+            }
+            shares.sort(AllocationShare.ORDER);
+            equalSplitFallbacks.sort(Comparator.naturalOrder());
+            return new AllocationResult(
+                    input.runId(),
+                    input.allocationMode(),
+                    shares,
+                    perFeature,
+                    buckets,
+                    grandTotals,
+                    reconciliation,
+                    equalSplitFallbacks,
+                    diagnostics,
+                    rules);
         }
 
-        // 手順 1：全体総量
-        LineCounts grandTotals = LineCounts.ZERO;
-        for (FileInput file : files.values()) {
-            grandTotals = grandTotals.plus(file.totals());
+        private int reachedMethodCount(String featureId) {
+            int count = 0;
+            for (Map.Entry<MethodSignature, SortedMap<String, ReachInput>> entry : reachesBySignature.entrySet()) {
+                if (entry.getValue().containsKey(featureId)) {
+                    count++;
+                }
+            }
+            return count;
         }
 
-        List<AllocationShare> shares = new ArrayList<>();
-        for (FileInput file : files.values()) {
+        private void allocateFile(FileInput file) {
             String path = file.relativePath();
-            // 手順 2：解析不可のファイルは全行を UNPARSED（BR8.4）
+            // BR1.2：ファイル単位の基盤は、解析できたかどうかによらずファイルのすべての行
+            Optional<String> fileRule = matcher.fileRule(path);
+            if (fileRule.isPresent()) {
+                add(
+                        AllocationTarget.bucket(Bucket.PLATFORM),
+                        null,
+                        path,
+                        LineScope.WHOLE_FILE,
+                        FractionalCounts.of(file.totals()),
+                        null,
+                        fileRule.get());
+                return;
+            }
+            // BR3.2：解析できなかったファイルは全行を UNPARSED
             if (file.parseStatus() == ParseStatus.UNPARSED) {
-                addIfNonZero(
-                        shares,
+                add(
                         AllocationTarget.bucket(Bucket.UNPARSED),
                         null,
                         path,
+                        LineScope.WHOLE_FILE,
                         FractionalCounts.of(file.totals()),
+                        null,
                         null);
-                continue;
+                return;
             }
 
-            // 手順 3：メソッドを1つずつ按分する（BR8.1・BR8.2）
-            Map<AllocationTarget, Fraction> weights = new TreeMap<>();
+            // メソッドごとの行き先（BR1.1・BR2）と、メソッド外の比率の元（BR3.1）
+            Map<RatioKey, FractionAccumulator> ratio = new TreeMap<>();
+            LineCounts inMethodTotal = LineCounts.ZERO;
             for (MethodInput method : methodsByFile.getOrDefault(path, List.of())) {
-                FractionalCounts inMethod = FractionalCounts.of(method.inMethod());
-                Set<String> reaching = reachedBy.getOrDefault(method.signature(), new TreeSet<>());
-                if (reaching.isEmpty()) {
-                    AllocationTarget target = AllocationTarget.bucket(Bucket.UNREACHED);
-                    addIfNonZero(shares, target, method.signature(), path, inMethod, null);
-                    weights.merge(target, inMethod.total(), Fraction::plus);
-                } else {
-                    Fraction portion = Fraction.of(1, reaching.size());
-                    ShareKind kind = reaching.size() == 1 ? ShareKind.DIRECT : ShareKind.ALLOCATED;
-                    FractionalCounts each = inMethod.times(portion);
-                    for (String featureId : reaching) {
-                        AllocationTarget target = AllocationTarget.feature(featureId);
-                        addIfNonZero(shares, target, method.signature(), path, each, kind);
-                        weights.merge(target, each.total(), Fraction::plus);
-                    }
-                }
+                inMethodTotal = inMethodTotal.plus(method.inMethod());
+                allocateMethod(method, ratio);
             }
 
-            // 手順 4：メソッド外の行を、行き先ごとの比率で按分する（BR8.3）
-            FractionalCounts outside = FractionalCounts.of(file.outsideMethod());
-            Fraction totalWeight = weights.values().stream().reduce(Fraction.ZERO, Fraction::plus);
-            if (totalWeight.isZero()) {
-                addIfNonZero(shares, AllocationTarget.bucket(Bucket.UNREACHED), null, path, outside, null);
-            } else {
-                for (Map.Entry<AllocationTarget, Fraction> entry : weights.entrySet()) {
-                    AllocationTarget target = entry.getKey();
-                    FractionalCounts part = outside.times(entry.getValue().dividedBy(totalWeight));
-                    addIfNonZero(shares, target, null, path, part, target.isFeature() ? ShareKind.ALLOCATED : null);
-                }
-            }
+            allocateOutside(path, FractionalCounts.of(file.outsideMethod()), inMethodTotal, ratio);
 
-            // 手順 5：未帰属の行（BR8.4）
-            addIfNonZero(
-                    shares,
+            add(
                     AllocationTarget.bucket(Bucket.UNATTRIBUTED),
                     null,
                     path,
+                    LineScope.UNATTRIBUTED,
                     FractionalCounts.of(file.unattributed()),
+                    null,
                     null);
         }
 
-        // 手順 6：機能ごとの合計と内訳（BR8.6）、枠ごとの合計
-        Map<String, FractionalCounts[]> perFeatureParts = new TreeMap<>();
-        for (String featureId : featureIds) {
-            perFeatureParts.put(featureId, zeros(4));
+        private void allocateMethod(MethodInput method, Map<RatioKey, FractionAccumulator> ratio) {
+            FractionalCounts inMethod = FractionalCounts.of(method.inMethod());
+            String path = method.relativePath();
+            MethodSignature signature = method.signature();
+            Optional<String> rule = matcher.methodRule(method);
+            if (rule.isPresent()) {
+                AllocationTarget target = AllocationTarget.bucket(Bucket.PLATFORM);
+                add(target, signature, path, LineScope.IN_METHOD, inMethod, null, rule.get());
+                ratio.computeIfAbsent(new RatioKey(target, rule.get()), k -> new FractionAccumulator())
+                        .add(inMethod);
+                return;
+            }
+            SortedMap<String, ReachInput> reaching = reachesBySignature.getOrDefault(signature, new TreeMap<>());
+            if (reaching.isEmpty()) {
+                AllocationTarget target = AllocationTarget.bucket(Bucket.UNREACHED);
+                add(target, signature, path, LineScope.IN_METHOD, inMethod, null, null);
+                ratio.computeIfAbsent(new RatioKey(target, null), k -> new FractionAccumulator())
+                        .add(inMethod);
+                return;
+            }
+            Map<String, Long> weights = weights(reaching, method);
+            long weightSum = 0;
+            for (long weight : weights.values()) {
+                weightSum += weight;
+            }
+            for (Map.Entry<String, ReachInput> entry : reaching.entrySet()) {
+                Fraction portion = Fraction.of(weights.get(entry.getKey()), weightSum);
+                FractionalCounts counts = inMethod.times(portion);
+                ShareKind kind;
+                if (entry.getValue().reachKind() == ReachKind.IMPLICIT_CLASS_FALLBACK) {
+                    kind = ShareKind.IMPLICIT;
+                } else {
+                    kind = reaching.size() == 1 ? ShareKind.DIRECT : ShareKind.ALLOCATED;
+                }
+                AllocationTarget target = AllocationTarget.feature(entry.getKey());
+                add(target, signature, path, LineScope.IN_METHOD, counts, kind, null);
+                ratio.computeIfAbsent(new RatioKey(target, null), k -> new FractionAccumulator())
+                        .add(counts);
+            }
         }
-        Map<Bucket, FractionalCounts> buckets = new EnumMap<>(Bucket.class);
-        for (Bucket bucket : Bucket.values()) {
-            buckets.put(bucket, FractionalCounts.ZERO);
+
+        /** 機能ごとの重み（BR2.1・BR2.2）。CALL_COUNT で合計が 0 なら均等にして記録する。 */
+        private Map<String, Long> weights(SortedMap<String, ReachInput> reaching, MethodInput method) {
+            Map<String, Long> weights = new TreeMap<>();
+            if (input.allocationMode() == AllocationMode.EQUAL_REACH) {
+                reaching.keySet().forEach(id -> weights.put(id, 1L));
+                return weights;
+            }
+            long sum = 0;
+            for (Map.Entry<String, ReachInput> entry : reaching.entrySet()) {
+                ReachInput reach = entry.getValue();
+                boolean plusOne = reach.reachKind() == ReachKind.ENTRY_POINT
+                        || reach.reachKind() == ReachKind.IMPLICIT_CLASS_FALLBACK;
+                long weight = (long) reach.callCount() + (plusOne ? 1 : 0);
+                weights.put(entry.getKey(), weight);
+                sum += weight;
+            }
+            if (sum == 0) {
+                reaching.keySet().forEach(id -> weights.put(id, 1L));
+                equalSplitFallbacks.add(method.signature());
+                diagnostics.add(Diagnostic.info(
+                        DiagnosticKind.EQUAL_SPLIT_FALLBACK,
+                        method.relativePath(),
+                        null,
+                        "call-count weights of " + method.signature().text() + " sum to zero; split equally among "
+                                + reaching.size() + " features"));
+            }
+            return weights;
         }
-        FractionalCounts sumOfTargets = FractionalCounts.ZERO;
-        for (AllocationShare share : shares) {
-            sumOfTargets = sumOfTargets.plus(share.counts());
-            if (share.target().isFeature()) {
-                FractionalCounts[] parts = perFeatureParts.get(share.target().featureId());
-                parts[0] = parts[0].plus(share.counts());
-                int index = switch (share.shareKind()) {
-                    case DIRECT -> 1;
-                    case ALLOCATED -> 2;
-                    case IMPLICIT -> 3;
+
+        /** メソッド外の行を、ファイルのメソッドの行き先の比率で行の種類ごとに分ける（BR3.1）。 */
+        private void allocateOutside(
+                String path,
+                FractionalCounts outside,
+                LineCounts inMethodTotal,
+                Map<RatioKey, FractionAccumulator> ratio) {
+            if (outside.isZero()) {
+                return;
+            }
+            Map<RatioKey, FractionalCounts> sources = new TreeMap<>();
+            for (Map.Entry<RatioKey, FractionAccumulator> entry : ratio.entrySet()) {
+                sources.put(entry.getKey(), entry.getValue().total());
+            }
+            Map<RatioKey, EnumMap<LineClass, Fraction>> parts = new TreeMap<>();
+            RatioKey unreached = new RatioKey(AllocationTarget.bucket(Bucket.UNREACHED), null);
+            for (LineClass lineClass : LineClass.values()) {
+                Fraction lines = DisplayRounding.of(outside, lineClass);
+                if (lines.isZero()) {
+                    continue;
+                }
+                // その行の種類の合計が 0 なら code の比率、code も 0 なら UNREACHED
+                LineClass basis = count(inMethodTotal, lineClass) > 0
+                        ? lineClass
+                        : (inMethodTotal.code() > 0 ? LineClass.CODE : null);
+                if (basis == null) {
+                    part(parts, unreached).merge(lineClass, lines, Fraction::plus);
+                    continue;
+                }
+                Fraction base = Fraction.of(count(inMethodTotal, basis));
+                for (Map.Entry<RatioKey, FractionalCounts> source : sources.entrySet()) {
+                    Fraction weight = DisplayRounding.of(source.getValue(), basis);
+                    if (weight.isZero()) {
+                        continue;
+                    }
+                    part(parts, source.getKey()).merge(lineClass, lines.times(weight.dividedBy(base)), Fraction::plus);
+                }
+            }
+            for (Map.Entry<RatioKey, EnumMap<LineClass, Fraction>> entry : parts.entrySet()) {
+                EnumMap<LineClass, Fraction> p = entry.getValue();
+                AllocationTarget target = entry.getKey().target();
+                add(
+                        target,
+                        null,
+                        path,
+                        LineScope.OUTSIDE_METHOD,
+                        new FractionalCounts(
+                                p.getOrDefault(LineClass.CODE, Fraction.ZERO),
+                                p.getOrDefault(LineClass.COMMENT, Fraction.ZERO),
+                                p.getOrDefault(LineClass.BLANK, Fraction.ZERO)),
+                        target.isFeature() ? ShareKind.ALLOCATED : null,
+                        entry.getKey().ruleId());
+            }
+        }
+
+        private static EnumMap<LineClass, Fraction> part(
+                Map<RatioKey, EnumMap<LineClass, Fraction>> parts, RatioKey key) {
+            return parts.computeIfAbsent(key, k -> new EnumMap<>(LineClass.class));
+        }
+
+        private static long count(LineCounts counts, LineClass lineClass) {
+            return switch (lineClass) {
+                case CODE -> counts.code();
+                case COMMENT -> counts.comment();
+                case BLANK -> counts.blank();
+            };
+        }
+
+        /** 明細を1件足し、行き先・内訳・規則ごとの合計にも足す（0 の明細は作らない）。 */
+        private void add(
+                AllocationTarget target,
+                MethodSignature signature,
+                String relativePath,
+                LineScope lineScope,
+                FractionalCounts counts,
+                ShareKind kind,
+                String ruleId) {
+            if (counts.isZero()) {
+                return;
+            }
+            shares.add(new AllocationShare(target, signature, relativePath, lineScope, counts, kind, ruleId));
+            Objects.requireNonNull(targetTotals.get(target), "target").add(counts);
+            if (target.isFeature()) {
+                int index = switch (kind) {
+                    case DIRECT -> 0;
+                    case ALLOCATED -> 1;
+                    case IMPLICIT -> 2;
                 };
-                parts[index] = parts[index].plus(share.counts());
-            } else {
-                buckets.merge(share.target().bucket(), share.counts(), FractionalCounts::plus);
+                breakdown.get(target.featureId())[index].add(counts);
+            } else if (ruleId != null) {
+                platformByRule
+                        .computeIfAbsent(ruleId, k -> new FractionAccumulator())
+                        .add(counts);
             }
         }
-        Map<String, FeatureTotals> perFeature = new TreeMap<>();
-        for (Map.Entry<String, FractionalCounts[]> entry : perFeatureParts.entrySet()) {
-            FractionalCounts[] parts = entry.getValue();
-            FractionalCounts breakdown = parts[1].plus(parts[2]).plus(parts[3]);
-            if (!breakdown.equals(parts[0])) {
-                throw new FsaInternalException("feature breakdown does not match its total: " + entry.getKey());
-            }
-            perFeature.put(entry.getKey(), new FeatureTotals(parts[0], parts[1], parts[2], parts[3]));
-        }
-
-        // 手順 7：総量の整合（BR8.5）
-        Reconciliation reconciliation =
-                Reconciliation.of(FractionalCounts.of(grandTotals).minus(sumOfTargets));
-
-        // 手順 8：決まった順に並べる（BR8.7）
-        shares.sort(AllocationShare.ORDER);
-
-        return new AllocationResult(
-                input.runId(),
-                input.allocationMode(),
-                shares,
-                perFeature,
-                buckets,
-                grandTotals,
-                reconciliation,
-                List.of(),
-                List.of());
-    }
-
-    private static void addIfNonZero(
-            List<AllocationShare> shares,
-            AllocationTarget target,
-            MethodSignature signature,
-            String relativePath,
-            FractionalCounts counts,
-            ShareKind kind) {
-        if (!counts.isZero()) {
-            shares.add(new AllocationShare(target, signature, relativePath, counts, kind));
-        }
-    }
-
-    private static FractionalCounts[] zeros(int size) {
-        FractionalCounts[] array = new FractionalCounts[size];
-        java.util.Arrays.fill(array, FractionalCounts.ZERO);
-        return array;
     }
 }

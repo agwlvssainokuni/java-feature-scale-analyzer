@@ -155,12 +155,16 @@ class AnalyzeEndToEndTest {
         // u3（BR7.2・FR3.8）：呼び出し元のない OrderController の DI コンストラクタ（INJECT_CONSTRUCTOR）は、同じクラスの place・cancel
         // に到達した2つの機能へ IMPLICIT_CLASS_FALLBACK で紐づくようになった。コンストラクタの行（code 3・blank 1）は2機能に半分ずつ入り、
         // OrderController のヘッダーの按分の比も変わるため、u1 の期待値（ORDER_CANCEL 14.19・ORDER_PLACE 20.78・UNREACHED 11.02 など）から直した
+        // u5（BR3.1）：メソッド外の行は code・comment・blank のそれぞれで、その行の種類のメソッドの行の比率で分けるようになった（u1・u3 は3つの和の比率）。
+        // OrderController のメソッドの comment は cancel の1行だけなので、ヘッダーのコメント 16 行はすべて ORDER_CANCEL に入り、OrderService の
+        // メソッドの comment は validate の1行だけなので、そのメソッド外の comment は2機能に半分ずつ入る。u3 の期待値（ORDER_CANCEL 16.57・14.23・4.39、
+        // ORDER_PLACE 23.16・16.86・6.07、UNREACHED 6.27・18.91・2.55）から直した
         assertThat(report)
-                .contains("| ORDER_CANCEL | 16.57 | 14.23 | 4.39 | 4.00 | 12.57 |")
-                .contains("| ORDER_PLACE | 23.16 | 16.86 | 6.07 | 9.00 | 14.16 |");
+                .contains("| ORDER_CANCEL | 16.35 | 25.50 | 4.00 | 4.00 | 10.85 |")
+                .contains("| ORDER_PLACE | 23.49 | 8.50 | 6.00 | 9.00 | 12.99 |");
         assertThat(report)
                 .contains("| 基盤（PLATFORM） | 0.00 | 0.00 | 0.00 |")
-                .contains("| 未到達（UNREACHED） | 6.27 | 18.91 | 2.55 |")
+                .contains("| 未到達（UNREACHED） | 6.17 | 16.00 | 3.00 |")
                 .contains("| 未帰属（UNATTRIBUTED） | 0.00 | 1.00 | 0.00 |")
                 .contains("| 解析不可（UNPARSED） | 0.00 | 0.00 | 0.00 |");
         assertThat(report.indexOf("## 総量の整合")).isLessThan(report.indexOf("## 機能別の規模"));

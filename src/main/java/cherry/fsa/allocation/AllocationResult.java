@@ -33,13 +33,14 @@ import java.util.TreeMap;
  *
  * @param runId 実行 ID
  * @param allocationMode 按分方式
- * @param shares 按分の明細（BR8.7 の順）
+ * @param shares 按分の明細（{@link AllocationShare#ORDER} の順）
  * @param perFeature 機能ごとの規模（featureId の辞書順。到達が 0 の機能も 0 で持つ）
  * @param buckets 枠ごとの行数（4つの枠をすべて持つ）
  * @param grandTotals 全体総量
  * @param reconciliation 総量の整合
- * @param equalSplitFallbacks 均等割りに切り替えたメソッド（u1 では常に空）
- * @param diagnostics 按分の段階の診断
+ * @param equalSplitFallbacks CALL_COUNT の重みの合計が 0 で均等割りに切り替えたメソッド（シグネチャの辞書順）
+ * @param diagnostics 按分の段階の診断（EQUAL_SPLIT_FALLBACK）
+ * @param platformByRule 基盤コードの規則ごとの行数（規則の id の辞書順。当てはまらなかった規則も 0 で持つ。u5 で追加）
  */
 public record AllocationResult(
         String runId,
@@ -50,7 +51,8 @@ public record AllocationResult(
         LineCounts grandTotals,
         Reconciliation reconciliation,
         List<MethodSignature> equalSplitFallbacks,
-        List<Diagnostic> diagnostics) {
+        List<Diagnostic> diagnostics,
+        Map<String, FractionalCounts> platformByRule) {
 
     public AllocationResult {
         Objects.requireNonNull(runId, "runId");
@@ -69,6 +71,43 @@ public record AllocationResult(
         Objects.requireNonNull(reconciliation, "reconciliation");
         equalSplitFallbacks = List.copyOf(equalSplitFallbacks);
         diagnostics = List.copyOf(diagnostics);
+        platformByRule = Collections.unmodifiableMap(new TreeMap<>(platformByRule));
+    }
+
+    /**
+     * u1 との互換の形で作る（規則ごとの行数は空）。テストの細工などに使う。
+     *
+     * @param runId 実行 ID
+     * @param allocationMode 按分方式
+     * @param shares 按分の明細
+     * @param perFeature 機能ごとの規模
+     * @param buckets 枠ごとの行数
+     * @param grandTotals 全体総量
+     * @param reconciliation 総量の整合
+     * @param equalSplitFallbacks 均等割りに切り替えたメソッド
+     * @param diagnostics 按分の段階の診断
+     */
+    public AllocationResult(
+            String runId,
+            AllocationMode allocationMode,
+            List<AllocationShare> shares,
+            Map<String, FeatureTotals> perFeature,
+            Map<Bucket, FractionalCounts> buckets,
+            LineCounts grandTotals,
+            Reconciliation reconciliation,
+            List<MethodSignature> equalSplitFallbacks,
+            List<Diagnostic> diagnostics) {
+        this(
+                runId,
+                allocationMode,
+                shares,
+                perFeature,
+                buckets,
+                grandTotals,
+                reconciliation,
+                equalSplitFallbacks,
+                diagnostics,
+                Map.of());
     }
 
     /**
