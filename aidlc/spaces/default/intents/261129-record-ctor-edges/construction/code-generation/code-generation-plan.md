@@ -77,7 +77,7 @@
 
 ## Steps
 
-- [ ] **Step 1：いまの状態を記録し、フィクスチャを作る**（FR4.5、NFR1）
+- [x] **Step 1：いまの状態を記録し、フィクスチャを作る**（FR4.5、NFR1）
   - 変える前に `./gradlew check` が通ることを確かめる
   - 直す前の自己計測の数字（`samples/self-analysis/output/20261129T081210Z-9ba47b4e/`：機能別の code、UNREACHED、未解決の理由ごとの件数、`externalCallCount`、`new` から compact constructor への辺の数＝0）を code-summary 用に控える
   - `src/test/resources/fixtures/callgraph/` の下に、次を含む小さなフィクスチャを新しく作る（ライセンスヘッダーを付ける）：compact constructor を持つ record とその `new`、compact constructor と `this(...)` で委ねる別の形のコンストラクタを持つ record（`MethodUnit` の形）とその 2 つの形の `new`、ジェネリクスの型・可変長引数・配列・入れ子の型を部品に持つ compact constructor の record とその `new`、コンストラクタを書いていない record とその `new`、クラスの中に入れ子になった record の `new` と `this(...)`
