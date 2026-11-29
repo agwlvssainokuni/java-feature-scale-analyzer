@@ -41,6 +41,8 @@ import com.github.javaparser.ast.type.TypeParameter;
 import com.github.javaparser.ast.type.WildcardType;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -52,6 +54,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 
 /**
  * ソースの中の型の階層と上書きの判定（BR4.1〜BR4.3、FR3.4）。
@@ -373,23 +376,74 @@ final class TypeHierarchy {
      */
     List<MethodSignature> dispatchTargets(String receiverType, MethodSignature method) {
         String start = receiverType != null && types.containsKey(receiverType) ? receiverType : method.declaringType();
+        Matcher matcher = (type, view) -> own(type, method, view);
         return cache.targets(new ResolutionCache.DispatchKey(start, method), () -> {
             Set<MethodSignature> result = new TreeSet<>();
-            result.addAll(runsIn(start, method, true));
+            result.addAll(runsIn(start, matcher, true));
             for (String subtype : subtypes(start)) {
-                result.addAll(runsIn(subtype, method, false));
+                result.addAll(runsIn(subtype, matcher, false));
             }
             return List.copyOf(result);
         });
     }
 
-    /** 型 type のインスタンスで、method を呼んだときに実際に動くメソッド。 */
-    private Set<MethodSignature> runsIn(String type, MethodSignature method, boolean isStart) {
+    /**
+     * ソースの外（JDK・依存 JAR）の型で宣言された、上書きできるメソッドへの呼び出しの、ソースの中の呼び出し先（BR4.1、FR3.4）。
+     *
+     * <p>{@link #dispatchTargets} と同じ規則で、各型のインスタンスで実際に動くソースのメソッドを集める。上書きの判定は、ソースの外のメソッドの引数の型を知っている呼び出し側が
+     * {@code overrides} で行う。ソースの中に実際に動くメソッドがない型（ソースの外の親のクラスの実装を受け継ぐもの）は数えない。
+     *
+     * @param start 受け手の宣言の型がソースの型ならその FQCN（インターフェースでも default メソッドを数える）。ソースの外の型なら null
+     * @param instanceTypes 受け手になりうるソースの型（start とその子の型、または受け手の型を継承・実装するソースの型）
+     * @param overrides ソースのメソッドが、呼び出したソースの外のメソッドを上書きするか
+     * @return 本体のある呼び出し先（シグネチャの辞書順。空ならソースの中に実装はない）
+     */
+    List<MethodSignature> externalDispatchTargets(
+            String start, Collection<String> instanceTypes, Predicate<MethodUnit> overrides) {
+        Matcher matcher = (type, view) -> methodsOf(type).stream()
+                .filter(m -> m.kind() == MethodUnit.Kind.METHOD && !m.isStatic())
+                .filter(overrides)
+                .findFirst();
+        Set<MethodSignature> result = new TreeSet<>();
+        for (String type : instanceTypes) {
+            result.addAll(runsIn(type, matcher, type.equals(start)));
+        }
+        return List.copyOf(result);
+    }
+
+    /**
+     * ソースの型が親の型として書いた、ソースの外の型（JDK・依存 JAR・見つからない型。FQCN の辞書順）。
+     *
+     * @return ソースの外の親の型
+     */
+    Set<String> externalSupertypes() {
+        Set<String> result = new TreeSet<>(directSubtypes.keySet());
+        result.removeAll(types.keySet());
+        return result;
+    }
+
+    /**
+     * ソースのすべての型（FQCN の辞書順）。
+     *
+     * @return 型の FQCN
+     */
+    Set<String> allTypes() {
+        return Collections.unmodifiableSet(types.keySet());
+    }
+
+    /** 型（type）が宣言した、呼び出したメソッドを上書きする（またはそのものの）メソッド。view は型引数の当てはめを見る型。 */
+    @FunctionalInterface
+    private interface Matcher {
+        Optional<MethodUnit> own(String type, String view);
+    }
+
+    /** 型 type のインスタンスで、呼び出したメソッドを呼んだときに実際に動くメソッド。 */
+    private Set<MethodSignature> runsIn(String type, Matcher matcher, boolean isStart) {
         TypeUnit unit = types.get(type);
         if (unit == null) {
             return Set.of();
         }
-        Optional<MethodUnit> own = own(type, method, type);
+        Optional<MethodUnit> own = matcher.own(type, type);
         if (own.isPresent()) {
             return own.get().hasBody() ? Set.of(own.get().signature()) : Set.of();
         }
@@ -404,7 +458,7 @@ final class TypeHierarchy {
             Optional<String> parent = superclass(type);
             while (parent.isPresent() && seen.add(parent.get())) {
                 // 親のクラスがメソッドの型を継承していなくても、子の型から見て同じメソッドならインターフェースのメソッドを満たす
-                Optional<MethodUnit> inherited = own(parent.get(), method, type);
+                Optional<MethodUnit> inherited = matcher.own(parent.get(), type);
                 if (inherited.isPresent()) {
                     // 抽象のメソッドで止まれば、この型は抽象で、実際に動くものはない
                     return inherited.get().hasBody() ? Set.of(inherited.get().signature()) : Set.of();
@@ -413,11 +467,11 @@ final class TypeHierarchy {
                 parent = superclass(parent.get());
             }
         }
-        return defaults(chain, method);
+        return defaults(chain, matcher);
     }
 
     /** 型の並び（自分と親のクラス）が実装するインターフェースの default メソッドのうち、いちばん具体的なもの。 */
-    private Set<MethodSignature> defaults(List<String> chain, MethodSignature method) {
+    private Set<MethodSignature> defaults(List<String> chain, Matcher matcher) {
         Map<String, MethodSignature> found = new LinkedHashMap<>();
         Set<String> seen = new HashSet<>();
         Deque<String> queue = new ArrayDeque<>();
@@ -436,7 +490,7 @@ final class TypeHierarchy {
             if (!seen.add(current) || !types.containsKey(current)) {
                 continue;
             }
-            own(current, method, current).filter(MethodUnit::hasBody).ifPresent(m -> found.put(current, m.signature()));
+            matcher.own(current, current).filter(MethodUnit::hasBody).ifPresent(m -> found.put(current, m.signature()));
             for (Supertype supertype : supertypes.getOrDefault(current, List.of())) {
                 queue.addLast(supertype.fqcn());
             }

@@ -28,6 +28,7 @@ import cherry.fsa.structure.ParsedSources;
 import cherry.fsa.structure.StructureResult;
 import cherry.fsa.structure.TypeUnit;
 import com.github.javaparser.JavaToken;
+import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.EnumConstantDeclaration;
@@ -49,6 +50,7 @@ import com.github.javaparser.resolution.MethodUsage;
 import com.github.javaparser.resolution.TypeSolver;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.resolution.declarations.ResolvedConstructorDeclaration;
+import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedMethodLikeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.logic.FunctionalInterfaceLogic;
@@ -59,6 +61,7 @@ import com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -234,6 +237,9 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         private final Map<String, CallSite> callSites = new LinkedHashMap<>();
         private final Map<String, UnresolvedCall> unresolved = new LinkedHashMap<>();
         private final Map<String, Integer> unresolvedColumns = new LinkedHashMap<>();
+        private final Map<String, List<MethodSignature>> externalTargets = new HashMap<>();
+        private final Map<String, Set<String>> externalAncestors = new HashMap<>();
+        private final Map<String, List<ResolvedReferenceType>> sourceAncestors = new HashMap<>();
         private int externalCalls;
 
         Builder(
@@ -621,8 +627,204 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 unresolved(found, Reason.DYNAMIC);
                 return;
             }
-            // ソースの外（JDK・依存 JAR）と、ソースの型の暗黙のメンバー（enum の values()・record の読み出しなど）：到達には使わず数えるだけ
+            if (declaration instanceof ResolvedMethodDeclaration method && isExternalVirtualCall(found, method)) {
+                // FR3.4・BR4.1：JDK・依存 JAR の型のメソッドでも、ソースの子の型が上書きしていれば、そのすべてを呼び出し先にする
+                List<MethodSignature> targets = externalDispatchTargets(found, method);
+                if (!targets.isEmpty()) {
+                    record(found, targets);
+                    return;
+                }
+            }
+            // ソースの外（JDK・依存 JAR）と、ソースの型の暗黙のメンバー（enum の values()・record の読み出しなど）で、ソースの中に実装がないもの：到達には使わず数えるだけ
             externalCalls++;
+        }
+
+        /** BR4.2：static・private のメソッドと super.m() は広げない（ソースの外のメソッド）。 */
+        private static boolean isExternalVirtualCall(Found found, ResolvedMethodDeclaration method) {
+            if (method.isStatic() || method.accessSpecifier() == AccessSpecifier.PRIVATE) {
+                return false;
+            }
+            return switch (found.node()) {
+                case MethodCallExpr call ->
+                    call.getScope().filter(s -> s instanceof SuperExpr).isEmpty();
+                case MethodReferenceExpr reference -> !(reference.getScope() instanceof SuperExpr);
+                default -> false;
+            };
+        }
+
+        /**
+         * ソースの外の型のメソッドへの呼び出しの、ソースの中の呼び出し先（BR4.1）。受け手の宣言の型がソースの型なら、その型と子の型。ソースの外の型（受け手の型が分からなければメソッドを宣言した型）なら、その型を継承・実装する（親の型をソースの外でたどった先で当たるものを含む）ソースの型。
+         */
+        private List<MethodSignature> externalDispatchTargets(Found found, ResolvedMethodDeclaration method) {
+            try {
+                String declaring = method.declaringType().getQualifiedName();
+                Receiver receiver = receiverOfExternalCall(found);
+                String start = receiver.sourceType();
+                String external = start == null ? Objects.requireNonNullElse(receiver.externalType(), declaring) : null;
+                String key = start + "|" + external + "|" + method.getQualifiedSignature();
+                List<MethodSignature> cached = externalTargets.get(key);
+                if (cached != null) {
+                    return cached;
+                }
+                Set<String> instanceTypes = new TreeSet<>();
+                if (start != null) {
+                    instanceTypes.add(start);
+                    instanceTypes.addAll(hierarchy.subtypes(start));
+                } else {
+                    instanceTypes.addAll(sourceSubtypesOf(external));
+                }
+                List<MethodSignature> targets = instanceTypes.isEmpty()
+                        ? List.of()
+                        : hierarchy.externalDispatchTargets(
+                                start, instanceTypes, candidate -> overridesExternal(candidate, method));
+                externalTargets.put(key, targets);
+                return targets;
+            } catch (RuntimeException | StackOverflowError e) {
+                LOG.debug("dispatch of an external method failed at {}: {}", found.callSiteId(), e.toString());
+                return List.of();
+            }
+        }
+
+        /**
+         * 受け手の宣言の型。ソースの型なら sourceType（u2 の FQCN）、ソースの外の型なら externalType。分からなければ両方 null。
+         *
+         * @param sourceType ソースの型
+         * @param externalType ソースの外の型の FQCN
+         */
+        private record Receiver(String sourceType, String externalType) {}
+
+        private Receiver receiverOfExternalCall(Found found) {
+            ResolvedType type;
+            try {
+                switch (found.node()) {
+                    case MethodCallExpr call -> {
+                        Optional<Expression> scope = call.getScope();
+                        if (scope.isEmpty()
+                                || (scope.get() instanceof ThisExpr thisExpr
+                                        && thisExpr.getTypeName().isEmpty())) {
+                            return new Receiver(found.ownerType(), null);
+                        }
+                        type = facade.getType(scope.get());
+                    }
+                    case MethodReferenceExpr reference -> {
+                        Expression scope = reference.getScope();
+                        if (scope instanceof ThisExpr thisExpr
+                                && thisExpr.getTypeName().isEmpty()) {
+                            return new Receiver(found.ownerType(), null);
+                        }
+                        type = scope instanceof TypeExpr typeExpr
+                                ? facade.convertToUsage(typeExpr.getType())
+                                : facade.getType(scope);
+                    }
+                    default -> {
+                        return new Receiver(null, null);
+                    }
+                }
+            } catch (RuntimeException | StackOverflowError e) {
+                LOG.debug("receiver type unknown at {}: {}", found.callSiteId(), e.toString());
+                return new Receiver(null, null);
+            }
+            if (!type.isReferenceType()) {
+                return new Receiver(null, null); // 型変数など：メソッドを宣言した型を使う
+            }
+            Optional<ResolvedReferenceTypeDeclaration> declaration =
+                    type.asReferenceType().getTypeDeclaration();
+            if (declaration.isEmpty()) {
+                return new Receiver(null, null);
+            }
+            Optional<String> source = sourceTypeOf(declaration.get());
+            return source.isPresent()
+                    ? new Receiver(source.get(), null)
+                    : new Receiver(null, declaration.get().getQualifiedName());
+        }
+
+        /** ソースの外の型 type を継承・実装するソースの型（直接・間接。java.lang.Object ならすべての型）。 */
+        private Set<String> sourceSubtypesOf(String type) {
+            if (type.equals("java.lang.Object")) {
+                return hierarchy.allTypes();
+            }
+            Set<String> result = new TreeSet<>();
+            for (String external : hierarchy.externalSupertypes()) {
+                if (external.equals(type) || externalAncestors(external).contains(type)) {
+                    result.addAll(hierarchy.subtypes(external));
+                }
+            }
+            return result;
+        }
+
+        /** ソースの外の型の、すべての親の型の FQCN（型の解決の部品で求める。求められなければ空）。 */
+        private Set<String> externalAncestors(String type) {
+            return externalAncestors.computeIfAbsent(type, t -> {
+                try {
+                    SymbolReference<ResolvedReferenceTypeDeclaration> reference =
+                            resolution.root().tryToSolveType(t);
+                    if (!reference.isSolved()) {
+                        return Set.of();
+                    }
+                    Set<String> names = new HashSet<>();
+                    for (ResolvedReferenceType ancestor :
+                            reference.getCorrespondingDeclaration().getAllAncestors()) {
+                        names.add(ancestor.getQualifiedName());
+                    }
+                    return names;
+                } catch (RuntimeException | StackOverflowError e) {
+                    LOG.debug("ancestors of {} unknown: {}", t, e.toString());
+                    return Set.of();
+                }
+            });
+        }
+
+        /**
+         * ソースのメソッドが、ソースの外のメソッドを上書きするか：同じ名前・同じ引数の数で、各引数の型が、ソースのメソッドを宣言した型から見た（型引数を当てはめて消した）ソースの外のメソッドの引数の型と同じ。型変数のままの引数はどの型とも一致するものとする（BR4.1
+         * の判定）。
+         */
+        private boolean overridesExternal(MethodUnit candidate, ResolvedMethodDeclaration method) {
+            MethodSignature signature = candidate.signature();
+            if (!signature.name().equals(method.getName())
+                    || signature.parameterTypes().size() != method.getNumberOfParams()) {
+                return false;
+            }
+            String declaring = method.declaringType().getQualifiedName();
+            Optional<ResolvedReferenceType> view = sourceAncestors(candidate.declaringType()).stream()
+                    .filter(a -> a.getQualifiedName().equals(declaring))
+                    .findFirst();
+            for (int i = 0; i < method.getNumberOfParams(); i++) {
+                ResolvedType parameter = method.getParam(i).getType();
+                if (view.isPresent()) {
+                    parameter = view.get().useThisTypeParametersOnTheGivenType(parameter);
+                }
+                Optional<String> erased = erasedName(parameter);
+                if (erased.isPresent()
+                        && !erased.get().equals(signature.parameterTypes().get(i))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** ソースの型の、すべての親の型（型引数を当てはめたもの）。enum 定数の本体は enum のもの。 */
+        private List<ResolvedReferenceType> sourceAncestors(String type) {
+            List<ResolvedReferenceType> cached = sourceAncestors.get(type);
+            if (cached != null) {
+                return cached;
+            }
+            List<ResolvedReferenceType> ancestors = List.of();
+            Optional<TypeDeclaration<?>> declaration = parsed.typeDeclaration(type);
+            if (declaration.isPresent()) {
+                try {
+                    ancestors = List.copyOf(
+                            facade.getTypeDeclaration(declaration.get()).getAllAncestors());
+                } catch (RuntimeException | StackOverflowError e) {
+                    LOG.debug("ancestors of {} unknown: {}", type, e.toString());
+                }
+            } else {
+                Optional<String> parent = hierarchy.superclass(type);
+                if (parent.isPresent()) {
+                    ancestors = sourceAncestors(parent.get());
+                }
+            }
+            sourceAncestors.put(type, ancestors);
+            return ancestors;
         }
 
         /** ソースのメソッドが呼び出し先のとき。上書きできるものは子の型の上書きへ広げる（BR4）。 */

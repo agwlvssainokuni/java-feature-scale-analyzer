@@ -328,6 +328,75 @@ class SymbolSolverCallGraphBuilderTest {
         assertThat(graph.unresolved()).extracting(UnresolvedCall::reason).containsExactly(Reason.NO_IMPLEMENTATION);
     }
 
+    /** コードのレビューの R-02：JDK のインターフェース・親のクラスのメソッドへの呼び出しも、ソースの実装へ広げる（FR3.4・BR4.1）。 */
+    @Test
+    void callsToJdkMethodsExpandToSourceImplementations() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("p/Job.java", "package p;\npublic class Job implements Runnable {\n    public void run() {}\n}\n")
+                .add("p/Base.java", "package p;\npublic abstract class Base implements Runnable {}\n")
+                .add("p/Impl.java", """
+                        package p;
+                        public class Impl extends Base {
+                            public void run() { help(); }
+                            void help() {}
+                        }
+                        """)
+                .add("p/Op.java", """
+                        package p;
+                        import java.util.function.IntBinaryOperator;
+                        public enum Op implements IntBinaryOperator {
+                            ADD { public int applyAsInt(int a, int b) { return a + b; } };
+                        }
+                        """)
+                .add("p/Names.java", """
+                        package p;
+                        import java.util.ArrayList;
+                        public class Names extends ArrayList<String> {
+                            @Override public boolean add(String s) { return super.add(s.trim()); }
+                            public boolean add(int x) { return false; }
+                        }
+                        """)
+                .add("p/Use.java", """
+                        package p;
+                        import java.util.List;
+                        public class Use {
+                            void run(Base b, Op op, Names names, List<String> list) {
+                                Runnable r = new Job();
+                                r.run();
+                                b.run();
+                                Op.ADD.applyAsInt(1, 2);
+                                names.add("x");
+                                list.add("y");
+                                "s".length();
+                            }
+                        }
+                        """));
+
+        assertThat(graph.callSites())
+                .filteredOn(c -> c.caller().name().equals("run")
+                        && c.caller().declaringType().equals("p.Use"))
+                .extracting(c -> c.line() + " " + c.callee().text() + " " + c.dispatchTargetCount())
+                .containsExactly(
+                        "5 p.Job#<init>() 1",
+                        // Runnable の実装：受け手の型（JDK）を実装するソースの型すべて
+                        "6 p.Impl#run() 2",
+                        "6 p.Job#run() 2",
+                        // 抽象クラスは JDK のインターフェースからだけメソッドを受け継ぐ
+                        "7 p.Impl#run() 1",
+                        // enum の定数の本体が JDK のインターフェースのメソッドを実装する
+                        "8 p.Op$ADD#applyAsInt(int,int) 1",
+                        // ソースのメソッドに解決したもの（これまでどおり）
+                        "9 p.Names#add(java.lang.String) 1",
+                        // List<String> の受け手：ArrayList を継承した Names も実装の1つ。List#add(E) を上書きするのは
+                        // add(String) だけ（add(int) は上書きでない）
+                        "10 p.Names#add(java.lang.String) 1");
+        // Impl#run の先も辿れる
+        assertThat(edges(graph)).contains("run->p.Impl#help()");
+        assertThat(graph.unresolved()).isEmpty();
+        // super.add・trim・length はソースに実装がない（外部の呼び出し）
+        assertThat(graph.externalCallCount()).isEqualTo(3);
+    }
+
     @Test
     void contributedCallSitesAreAddedOrIgnored() throws IOException {
         StructureResult structure = new Sources(temp)
