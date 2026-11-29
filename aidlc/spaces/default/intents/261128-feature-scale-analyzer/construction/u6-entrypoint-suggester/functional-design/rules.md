@@ -2,7 +2,7 @@
 
 上流の成果物：`inception/units-generation/unit-of-work.md`（U6 の範囲：FR6.1）、`inception/units-generation/unit-of-work-story-map.md`、`inception/requirements-analysis/requirements.md`（FR6.1、仮定 A-04、NFR3）、`inception/domain-design/components.md`（EntrypointSuggester・EntrypointCandidate、ADR-006）、`inception/contract-design/contract-summary.md`（C6、E1 の suggest-entrypoints、E2）。回答は `functional-design-questions.md`（Q1〜Q3、すべて A）。エンティティは `entities.md`。
 
-契約 C6 のインターフェース（`EntrypointSuggester.suggest(StructureResult)`・`writeTemplate(List<EntrypointCandidate>, Path)`）は変えません。候補は u2 の StructureResult（MethodUnit のアノテーション・TypeUnit の型の情報）だけから拾い、到達解析と按分は使いません（ADR-006）。
+契約 C6 のインターフェース（`EntrypointSuggester.suggest(StructureResult)`・`writeTemplate(List<EntrypointCandidate>, Path)`）は変えません。候補は u2 の StructureResult から拾い、到達解析と按分は使いません（ADR-006）。候補かどうかは MethodUnit のアノテーションと TypeUnit の型の情報（FQCN）で決め、説明のパス（アノテーションの属性の値）だけは StructureResult の `parsed`（ParsedSources。契約 C2 で EntrypointSuggester が使ってよいとしたもの）の構文木から読みます（BR3.1）。
 
 ## Rules
 
@@ -49,7 +49,8 @@ rules:
     trigger: 型ごと
     logic: >
       型の親の型（TypeUnit.supertypes をソースの中で推移的にたどる）に org.springframework.boot.CommandLineRunner か org.springframework.boot.ApplicationRunner があり、
-      その型が抽象でなく、本体のある run(java.lang.String[])（CommandLineRunner）か run(org.springframework.boot.ApplicationArguments)（ApplicationRunner）を持つとき。
+      その型がインターフェースでなく（TypeUnit.isInterface が false）、本体のある（MethodUnit.hasBody）run(java.lang.String[])（CommandLineRunner）か run(org.springframework.boot.ApplicationArguments)（ApplicationRunner）を宣言しているとき。
+      抽象クラスの本体のある run も候補にする（子のクラスで動く run は、その宣言の行を持つため。抽象かどうかは型の情報にないので見ない）。
       親のクラスから受け継いだ run は、run を宣言したクラスの側で1回だけ候補にする。
     violation: なし
     source: FR6.1
@@ -59,7 +60,7 @@ rules:
     applies_to: EntrypointCandidate
     trigger: 候補を拾うとき
     logic: >
-      本体のないメソッド（抽象・インターフェースのメソッド）、合成のメソッド、解析できなかったファイル（UNPARSED）のメソッド。
+      本体のないメソッド（MethodUnit.hasBody が false：抽象・インターフェースのメソッド）、解析できなかったファイル（FileMeasurement.parseStatus が UNPARSED）のメソッド（そもそも MethodUnit がない）。
       テストコードは、ProjectScanner の既定のとおり列挙されない（--include-tests を付けたときだけ対象）。
     violation: なし
     source: FR6.1
@@ -109,7 +110,11 @@ rules:
     trigger: 出力するとき
     logic: >
       schemaVersion は "1.0"。features は候補のシグネチャの辞書順。各機能は featureId（BR2）、description、entrypoints（method にメソッドのシグネチャを FR1.7 の正規形で、引数つきで書く。オーバーロードを取り違えないように）。
-      description は「GET /orders/{id}」「@EventListener」「@Scheduled」「CommandLineRunner」のような入口の説明。リクエストマッピングのパスは、型とメソッドのアノテーションの value / path が文字列のリテラルのときだけ、つないで書く（読めないときは種類の名前だけ）。
+      description は「GET /orders/{id}」「@EventListener」「@Scheduled」「CommandLineRunner」のような入口の説明。
+      リクエストマッピングのパスと HTTP のメソッドは、ParsedSources の構文木から読む：MethodUnit の relativePath の構文木の中で、`ParsedSources.signatureOf` がその候補のシグネチャになるメソッドの宣言と、宣言した型の宣言（`typeDeclaration`）を見つけ、
+      それぞれのマッピングのアノテーションの value / path（文字列のリテラルか、文字列のリテラルの並びの最初）を読んで、型の分 + メソッドの分をつなぐ。HTTP のメソッドは GetMapping などの名前か、RequestMapping の method 属性の RequestMethod の名前。
+      合成アノテーションのときは、メソッドに付いた合成アノテーションの属性ではなく、その合成アノテーション型の宣言（ソースの @interface）に付いた標準のマッピングのアノテーションの value / path を読む（たどった先の最初のもの）。
+      文字列のリテラルでない（定数・式）か見つからなければ、パスを書かず種類の名前だけにする。構文木を読むのは u2 の構文解析の専用スレッドの上（`ParsedSources.onParserThread`）。説明に入れる値は DisplayText で加工する（u4）。
       先頭に、ツールの版と「機能 ID と説明は仮の値です。直してから使ってください」という YAML のコメントを書く（日時は書かない。同じ入力なら同じ出力。NFR3）。
       文字列は YAML の型の指定（タグ）を使わずに書き、必要なら引用する（u4 の安全な読み込みで読める形）。文字コードは UTF-8、改行は LF。
     violation: なし
@@ -121,7 +126,8 @@ rules:
     trigger: 出力するとき
     logic: >
       E1 のとおり終了コード 1（ファイル・理由・直し方：別の --output を指定するか、既存のファイルを消す）。出力先のディレクトリがなければ入力の誤り。
-      書くときは、同じディレクトリの一時ファイルに書いてから名前を変える（途中で止まっても壊れたファイルを残さない）。名前を変える時点で別のファイルができていれば上書きしない。
+      書くときは、同じディレクトリの一時ファイル（`Files.createTempFile(dir, "." + 出力のファイル名 + ".", ".tmp")`）に書いてから、`Files.move` で出力のファイル名に変える（`ATOMIC_MOVE` を使い、使えない OS では使わずに。どちらも `REPLACE_EXISTING` は付けない）。
+      名前を変える時点で別のファイルができていれば、上書きせず入力の誤り（終了コード 1）にする。書き込み・名前の変更が失敗したら、一時ファイルを消してから誤りを返す（finally で消す。消せなければ警告を出す）。
     violation: 入力の誤り（終了コード 1）
     source: E1
   - id: BR3.3
