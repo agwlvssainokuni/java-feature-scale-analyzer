@@ -23109,3 +23109,169 @@
 **Context**: construction > u5-allocation-output > functional-design > traceability.json
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:16:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: 347369b5
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:16:48Z
+**Event**: SENSOR_PASSED
+**Fire id**: 347369b5
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/entities.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:16:48Z
+**Event**: SENSOR_FIRED
+**Fire id**: f95b56f4
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_PASSED
+**Fire id**: f95b56f4
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 710b4d15
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_PASSED
+**Fire id**: 710b4d15
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/functional-spec.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 130a753a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_PASSED
+**Fire id**: 130a753a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/traceability.json
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6860c5a2
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6860c5a2
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/entities.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: faed0358
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/traceability.json
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-29T02:16:49Z
+**Event**: SENSOR_FAILED
+**Fire id**: faed0358
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u5-allocation-output
+**Output path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/traceability.json
+**Detail path**: aidlc/spaces/default/intents/261128-feature-scale-analyzer/.aidlc-engine/sensors/functional-design/traceability-faed0358.md
+**Findings count**: 3
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:17:00Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Context**: construction > u5-allocation-output > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:17:02Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Context**: construction > u5-allocation-output > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:17:04Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Context**: construction > u5-allocation-output > functional-design > rules.md
+
+---

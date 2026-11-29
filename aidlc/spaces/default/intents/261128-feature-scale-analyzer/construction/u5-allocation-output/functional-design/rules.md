@@ -16,7 +16,7 @@ rules:
     applies_to: AllocationShare
     trigger: メソッドごと
     logic: >
-      当てはめの意味は u4 の BR4.6（FILE / GLOB・CLASS の4種・METHOD / SIGNATURE、定義に書いた順で最初の規則だけ）。
+      当てはめの意味は u4 の基盤コード定義の規則（FILE / GLOB・CLASS の4種・METHOD / SIGNATURE、定義に書いた順で最初の規則だけ）。
       当てはまったメソッドの inMethod の行は PLATFORM（matchedRuleId に規則の id を記録）。到達（u3 の結果）は変えない。
       基盤のメソッドから先の呼び出し先は、そのメソッド自身が当てはまらなければ、到達した機能へふつうに按分する（Q1）。
     violation: なし
@@ -77,7 +77,7 @@ rules:
     category: calculation
     applies_to: AllocationShare
     trigger: ファイルごと
-    logic: u1 の BR8.4 のとおり。ただし BR1.2 のファイル単位の基盤に当てはまったファイルは PLATFORM
+    logic: u1 の枠の規則のとおり。ただし BR1.2 のファイル単位の基盤に当てはまったファイルは PLATFORM
     violation: なし
     source: FR4.5
 
@@ -87,7 +87,7 @@ rules:
     category: calculation
     applies_to: Reconciliation
     trigger: 按分の後
-    logic: u1 の BR8.5 のとおり。差（diff）は全体総量 − 合計で、行の種類ごとに持つ。NG のときは、行き先ごとの合計（sumOfTargets）も記録する
+    logic: u1 の整合の規則のとおり。差（diff）は全体総量 − 合計で、行の種類ごとに持つ。NG のときは、行き先ごとの合計（sumOfTargets）も記録する
     violation: NG（終了コード 2。BR4.3）
     source: FR4.6
   - id: BR4.2
