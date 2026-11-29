@@ -81,7 +81,7 @@
   - `gradle/libs.versions.toml`（javaparser と同じ版の参照）と `build.gradle.kts`（実行時の依存）に足す。`./gradlew dependencies --write-locks` でロックファイルを更新する
   - 増えた依存（symbol-solver-core・javassist・guava とその依存・checker-qual など）の jar の中のライセンスの表記を確かめ、`gradle/runtime-dependency-allowlist.csv` に全列を埋めた行を足す。既にある行と版が食い違えば Gradle が選んだ版に直す。Apache-2.0 と互換のないものが入れば、そこで止めて報告する
   - 確かめ：`./gradlew checkRuntimeDependencyAllowlist`
-- [ ] **Step 2：型の解決の部品の組み立て（callgraph）**（BR1.1・BR1.3、NFR5.3〜NFR5.5、`security-design.md` 1）
+- [x] **Step 2：型の解決の部品の組み立て（callgraph）**（BR1.1・BR1.3、NFR5.3〜NFR5.5、`security-design.md` 1）
   - `TypeResolution`（`CombinedTypeSolver` をソース → JDK → JAR の順に）、`SourceTypeSolver`（u2 の構文木から型を引く。同じ FQCN は呼び出し元のモジュールを選ぶ）、`JdkModulePredicate`（名前を末尾から削ってパッケージを探し、`java.`・`jdk.` のモジュールだけ通す）、`SafeJarTypeSolver`（例外を「見つからない」に）、`ClassPool.cacheOpenedJarFile = false`、`JavaParserFacade.get(...)` で解決し、終わったら `clearInstances()`
   - テスト：ソース・JDK・JAR の型、入れ子の JDK の型（`java.util.Map.Entry`）、ツール自身のクラスパスの型が混ざらない、同じ FQCN の2モジュール、壊れたクラスの JAR の後ろの正常な JAR、Class-Path を辿らない、static の初期化でファイルを作る JAR を解析してもファイルができない
 - [ ] **Step 3：依存 JAR の事前の確かめ（callgraph と cli）**（NFR9.6・NFR9.7、`security-design.md` 2）
