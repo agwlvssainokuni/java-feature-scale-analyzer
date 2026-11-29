@@ -74,6 +74,21 @@ class PomInfoTest {
     }
 
     @Test
+    fun `親をたどらないと決まらないプロパティを含む値はないものとする`() {
+        val pom = PomInfo.parse(
+            """
+            <project>
+              <name>${'$'}{project.groupId}:${'$'}{project.artifactId}</name>
+              <url>https://github.com/javaparser</url>
+              <scm><url>${'$'}{scm.base}/repo</url></scm>
+            </project>
+            """.trimIndent()
+        )
+
+        assertThat(pom).isEqualTo(PomInfo(url = "https://github.com/javaparser"))
+    }
+
+    @Test
     fun `DTD のある pom と XML でない内容は読まない`() {
         assertThatThrownBy {
             PomInfo.parse(

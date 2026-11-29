@@ -1,3 +1,4 @@
+import java.util.zip.ZipFile
 import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
@@ -91,6 +92,19 @@ configurations.runtimeClasspath {
     resolutionStrategy.activateDependencyLocking()
 }
 
+// 実行可能 JAR の根に入る Spring Boot の起動の部品（org/springframework/boot/loader/**）。
+// bootJar が JAR に写すものと同じ座標と版を解決し、NOTICE とライセンスの表記に載せる（NFR6.11、security-design 1）
+val bootLoader = configurations.create("bootLoader") {
+    description = "実行可能 JAR の根に入る Spring Boot の起動の部品（NOTICE とライセンスの表記のためだけに解決する）。"
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    resolutionStrategy.activateDependencyLocking()
+}
+
+dependencies {
+    bootLoader("${cherry.fsa.notice.Allowlist.BOOT_LOADER_MODULE}:${libs.versions.spring.boot.get()}")
+}
+
 // 同梱する依存が、許可した一覧（gradle/runtime-dependency-allowlist.csv）と一致することを確かめる（cicd-pipeline.md 4）
 val checkRuntimeDependencyAllowlist = tasks.register("checkRuntimeDependencyAllowlist") {
     group = "verification"
@@ -126,7 +140,8 @@ val checkRuntimeDependencyAllowlist = tasks.register("checkRuntimeDependencyAllo
                 row[3].isBlank() -> problems += "選んだライセンス（chosenLicense）が空です: $module"
             }
         }
-        val stale = allowed.keys - resolvedModules.map { it.first }.toSet()
+        // 起動の部品（spring-boot-loader）は runtimeClasspath に入らず、bootLoader の設定で確かめる（NFR6.11）
+        val stale = allowed.keys - resolvedModules.map { it.first }.toSet() - cherry.fsa.notice.Allowlist.BOOT_LOADER_MODULE
         if (stale.isNotEmpty()) {
             logger.warn("一覧にあるが使っていない依存: ${stale.sorted()}")
         }
@@ -138,6 +153,164 @@ val checkRuntimeDependencyAllowlist = tasks.register("checkRuntimeDependencyAllo
 
 tasks.check {
     dependsOn(checkRuntimeDependencyAllowlist)
+}
+
+// ---------------------------------------------------------------------------------------------
+// NOTICE とライセンスの表記（NFR6.1〜NFR6.5・NFR6.11、security-design 1）。
+// 組み立ての規則は buildSrc の cherry.fsa.notice の関数に置き、ここでは Gradle から情報を集めて呼ぶだけにする。
+// ---------------------------------------------------------------------------------------------
+
+/** 依存の jar から写す告知のファイル（実行可能 JAR の中のパスと中身）。 */
+data class NoticeFileCopy(val bundledPath: String, val bytes: ByteArray)
+
+/** 同梱する依存の1つ：NOTICE の組み立ての入力と、写す告知のファイル。 */
+data class BundledJar(val dependency: cherry.fsa.notice.BundledDependency, val copies: List<NoticeFileCopy>)
+
+/** jar の中の告知のファイルを、項目の名前の辞書順に読む（1つ 1 MB まで）。 */
+fun readNoticeFiles(module: String, group: String, artifact: String, jar: File): List<NoticeFileCopy> =
+    ZipFile(jar).use { zip ->
+        zip.entries().asSequence()
+            .filter { cherry.fsa.notice.NoticeFiles.isNoticeEntry(it.name, it.isDirectory) }
+            .sortedBy { it.name }
+            .map { entry ->
+                cherry.fsa.notice.NoticeFiles.checkSize(module, entry.name, entry.size)
+                val bytes = zip.getInputStream(entry).use {
+                    it.readNBytes(cherry.fsa.notice.NoticeFiles.MAX_NOTICE_FILE_BYTES.toInt() + 1)
+                }
+                cherry.fsa.notice.NoticeFiles.checkSize(module, entry.name, bytes.size.toLong())
+                NoticeFileCopy(cherry.fsa.notice.NoticeFiles.bundledPath(group, artifact, entry.name), bytes)
+            }
+            .toList()
+    }
+
+/**
+ * 解決した依存（runtimeClasspath と bootLoader）ごとに、自身の pom と jar の中の告知のファイルを集める。
+ * jar のファイルは座標の辞書順に処理する（結果が並びに左右されない）。
+ */
+fun collectBundledJars(
+    artifacts: Collection<org.gradle.api.artifacts.result.ResolvedArtifactResult>,
+    dependencyHandler: DependencyHandler,
+): List<BundledJar> {
+    val modules = artifacts
+        .mapNotNull { artifact ->
+            (artifact.id.componentIdentifier as? org.gradle.api.artifacts.component.ModuleComponentIdentifier)
+                ?.let { it to artifact.file }
+        }
+        .sortedBy { (id, _) -> "${id.group}:${id.module}" }
+    val pomQuery = dependencyHandler.createArtifactResolutionQuery()
+        .forComponents(modules.map { it.first })
+        .withArtifacts(
+            org.gradle.maven.MavenModule::class.java,
+            org.gradle.maven.MavenPomArtifact::class.java,
+        )
+        .execute()
+    val pomFiles = pomQuery.resolvedComponents.associate { component ->
+        val pom = component.getArtifacts(org.gradle.maven.MavenPomArtifact::class.java)
+            .filterIsInstance<org.gradle.api.artifacts.result.ResolvedArtifactResult>()
+            .firstOrNull()
+        component.id to pom?.file
+    }
+    return modules.map { (id, jar) ->
+        val module = "${id.group}:${id.module}"
+        val pomFile = pomFiles[id]
+            ?: throw GradleException("依存の pom を解決できません: $module:${id.version}")
+        val pom = cherry.fsa.notice.PomInfo.parse(pomFile.readText(Charsets.UTF_8))
+        val copies = readNoticeFiles(module, id.group, id.module, jar)
+        val copied = copies.map { cherry.fsa.notice.CopiedNoticeFile(it.bundledPath, String(it.bytes, Charsets.UTF_8)) }
+        BundledJar(cherry.fsa.notice.BundledDependency(id.group, id.module, id.version, pom, copied), copies)
+    }
+}
+
+val allowlistFile = layout.projectDirectory.file("gradle/runtime-dependency-allowlist.csv")
+val licenseTextsDir = layout.projectDirectory.dir("gradle/licenses")
+val generatedNoticeFile = layout.buildDirectory.file("generated/notice/NOTICE")
+val generatedLicensesDir = layout.buildDirectory.dir("generated/licenses")
+
+// NOTICE を許可した一覧と解決した依存から作る（NFR6.2・NFR6.4・NFR6.5・NFR6.11）
+val generateNotice = tasks.register("generateNotice") {
+    group = "build"
+    description = "許可した一覧と解決した依存（runtimeClasspath と spring-boot-loader）から NOTICE を作る。"
+    val runtimeArtifacts = configurations.runtimeClasspath.flatMap { it.incoming.artifacts.resolvedArtifacts }
+    val loaderArtifacts = bootLoader.incoming.artifacts.resolvedArtifacts
+    val dependencyHandler = project.dependencies
+    val springBootVersion = libs.versions.spring.boot.get()
+    inputs.file(allowlistFile)
+    inputs.files(configurations.runtimeClasspath, bootLoader)
+    outputs.file(generatedNoticeFile)
+    doLast {
+        val bundled = collectBundledJars(runtimeArtifacts.get() + loaderArtifacts.get(), dependencyHandler)
+        val input = cherry.fsa.notice.NoticeInput(
+            tool = cherry.fsa.notice.ToolNotice("Feature Scale Analyzer", "Copyright 2026 agwlvssainokuni"),
+            rows = cherry.fsa.notice.Allowlist.parse(allowlistFile.asFile.readLines(Charsets.UTF_8)),
+            dependencies = bundled.map { it.dependency },
+            requiredVersions = mapOf(cherry.fsa.notice.Allowlist.BOOT_LOADER_MODULE to springBootVersion),
+        )
+        val result = try {
+            cherry.fsa.notice.NoticeBuilder.build(input)
+        } catch (e: cherry.fsa.notice.NoticeException) {
+            throw GradleException(e.message ?: "NOTICE を組み立てられません", e)
+        }
+        result.warnings.forEach { logger.warn("警告: $it") }
+        val output = generatedNoticeFile.get().asFile
+        output.parentFile.mkdirs()
+        // UTF-8（BOM なし）・LF。OS の改行に左右されないよう、組み立てた文字列をそのまま書く
+        output.writeBytes(result.text.toByteArray(Charsets.UTF_8))
+    }
+}
+
+// 依存の jar の告知のファイルと、選んだライセンスの本文を、JAR の META-INF/licenses/ に入れる形で集める（NFR6.3・NFR6.4）
+val collectThirdPartyLicenses = tasks.register("collectThirdPartyLicenses") {
+    group = "build"
+    description = "同梱する依存の jar の告知のファイルとライセンスの本文を build/generated/licenses/META-INF/licenses/ に集める。"
+    val runtimeArtifacts = configurations.runtimeClasspath.flatMap { it.incoming.artifacts.resolvedArtifacts }
+    val loaderArtifacts = bootLoader.incoming.artifacts.resolvedArtifacts
+    val dependencyHandler = project.dependencies
+    inputs.files(configurations.runtimeClasspath, bootLoader)
+    inputs.dir(licenseTextsDir)
+    outputs.dir(generatedLicensesDir)
+    doLast {
+        val outputRoot = generatedLicensesDir.get().asFile
+        outputRoot.deleteRecursively()
+        val bundled = collectBundledJars(runtimeArtifacts.get() + loaderArtifacts.get(), dependencyHandler)
+        for (copy in bundled.flatMap { it.copies }) {
+            val target = outputRoot.resolve(copy.bundledPath)
+            target.parentFile.mkdirs()
+            target.writeBytes(copy.bytes)
+        }
+        for (license in cherry.fsa.notice.Allowlist.ALLOWED_LICENSES) {
+            val text = licenseTextsDir.file("$license.txt").asFile
+            if (!text.isFile) {
+                throw GradleException("ライセンスの本文がありません: ${text.path}")
+            }
+            val target = outputRoot.resolve(cherry.fsa.notice.NoticeFiles.licenseTextPath(license))
+            target.parentFile.mkdirs()
+            text.copyTo(target, overwrite = true)
+        }
+    }
+}
+
+// リポジトリの NOTICE が、生成した NOTICE とバイト列で一致することを確かめる（NFR6.2）
+val checkNotice = tasks.register("checkNotice") {
+    group = "verification"
+    description = "リポジトリの NOTICE と、generateNotice で作った NOTICE をバイト列で比べる。"
+    val repositoryNotice = layout.projectDirectory.file("NOTICE")
+    dependsOn(generateNotice)
+    inputs.file(generatedNoticeFile)
+    inputs.files(repositoryNotice)
+    doLast {
+        val expected = generatedNoticeFile.get().asFile.readBytes()
+        val actualFile = repositoryNotice.asFile
+        if (!actualFile.isFile || !actualFile.readBytes().contentEquals(expected)) {
+            throw GradleException(
+                "リポジトリの NOTICE が、許可した一覧から作った NOTICE と違います。" +
+                    "./gradlew generateNotice の結果（build/generated/notice/NOTICE）を NOTICE に写してください。"
+            )
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(checkNotice)
 }
 
 springBoot {

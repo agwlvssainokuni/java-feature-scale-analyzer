@@ -83,7 +83,7 @@
   - `buildSrc/settings.gradle.kts`（本体の `gradle/libs.versions.toml` を versionCatalogs で読む）、`buildSrc/build.gradle.kts`（kotlin-dsl、JUnit・AssertJ、Spotless の kotlin の licenseHeaderFile）
   - `buildSrc/src/main/kotlin/`：一覧の行の読み込み、許可したライセンス（Apache-2.0・EPL-2.0・MIT）の確かめ、NOTICE の文字列の組み立て（座標の辞書順、UTF-8・LF）、告知のファイルの一致の規則、MIT の著作権の表示（自身の pom の organization → developers → 元の配布物を参照）、pom の url・scm の取り出し（自身の pom だけ）
   - `buildSrc/src/test/kotlin/`：一覧の行を1つ変える・GPL の行・一覧にない依存・解決されない依存・告知のファイルの名前のいろいろな形・MIT の著作権の表示の3通り
-- [ ] **Step 3：NOTICE とライセンスの本文のタスク**（NFR6.1〜NFR6.5・NFR6.11、security-design 1）
+- [x] **Step 3：NOTICE とライセンスの本文のタスク**（NFR6.1〜NFR6.5・NFR6.11、security-design 1）
   - `bootLoader` の設定（`org.springframework.boot:spring-boot-loader`、Spring Boot と同じ版、ロックの対象）、`generateNotice`・`collectThirdPartyLicenses`・`checkNotice`（check に含める）。`./gradlew dependencies --write-locks` でロックファイルを更新
   - `gradle/runtime-dependency-allowlist.csv` に spring-boot-loader の行を足す（jar の中のライセンスの表記を確かめる。checkedAt 2026-11-29）。依存の確認のタスク（u1）が `BOOT-INF/lib` と比べるときは、この行を除く
   - 生成した NOTICE をリポジトリの `NOTICE` に置く

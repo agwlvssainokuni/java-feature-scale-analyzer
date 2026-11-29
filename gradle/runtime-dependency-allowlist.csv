@@ -25,6 +25,7 @@ org.slf4j:slf4j-api,2.0.20,MIT,MIT,no,NOTICE に書く,2026-11-28
 org.snakeyaml:snakeyaml-engine,3.0.1,Apache-2.0,Apache-2.0,no,,2026-11-28
 org.springframework.boot:spring-boot,4.2.0,Apache-2.0,Apache-2.0,yes（Web サーバーの起動の仕組みを持つ。Web の種類を「なし」に固定し Web のスターターを入れない）,,2026-11-28
 org.springframework.boot:spring-boot-autoconfigure,4.2.0,Apache-2.0,Apache-2.0,yes（通信する部品の自動設定を持つ。自動設定を有効にしない）,,2026-11-28
+org.springframework.boot:spring-boot-loader,4.2.0,Apache-2.0,Apache-2.0,no（実行可能 JAR の起動の部品。JAR の中のクラスと依存を読むだけ）,bootJar が JAR の根（org/springframework/boot/loader/**）に入れる。BOOT-INF/lib には入らない。版は Spring Boot と同じ,2026-11-29
 org.springframework.boot:spring-boot-starter,4.2.0,Apache-2.0,Apache-2.0,no,,2026-11-28
 org.springframework.boot:spring-boot-starter-logging,4.2.0,Apache-2.0,Apache-2.0,no,,2026-11-28
 org.springframework:spring-aop,7.1.0,Apache-2.0,Apache-2.0,no,,2026-11-28

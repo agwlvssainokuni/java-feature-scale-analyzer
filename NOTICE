@@ -1,0 +1,383 @@
+Feature Scale Analyzer
+Copyright 2026 agwlvssainokuni
+
+This product is licensed under the Apache License, Version 2.0.
+The license text is META-INF/LICENSE in the executable JAR
+(LICENSE in the source repository).
+
+This product bundles the third-party components listed below, sorted by
+their Maven coordinates (group:artifact). The text of each chosen license
+is in META-INF/licenses/<license>.txt in the executable JAR, and the license
+and notice files found in each component's original JAR are copied to
+META-INF/licenses/<group>/<artifact>/ in the executable JAR.
+
+------------------------------------------------------------------------
+ch.qos.logback:logback-classic:1.6.6
+  Name: Logback Classic Module
+  License: EPL-2.0 (chosen from: EPL-2.0 OR LGPL-2.1-only)
+  License text: META-INF/licenses/EPL-2.0.txt
+  Source: Maven Central, ch.qos.logback:logback-classic:1.6.6
+  The source code of this component is available under the EPL-2.0
+  from the source location above.
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+ch.qos.logback:logback-core:1.6.6
+  Name: Logback Core Module
+  License: EPL-2.0 (chosen from: EPL-2.0 OR LGPL-2.1-only)
+  License text: META-INF/licenses/EPL-2.0.txt
+  Source: Maven Central, ch.qos.logback:logback-core:1.6.6
+  The source code of this component is available under the EPL-2.0
+  from the source location above.
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+com.fasterxml.jackson.core:jackson-annotations:2.21
+  Name: Jackson-annotations
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/FasterXML/jackson
+  Copied files:
+    META-INF/licenses/com.fasterxml.jackson.core/jackson-annotations/LICENSE
+    META-INF/licenses/com.fasterxml.jackson.core/jackson-annotations/NOTICE
+
+------------------------------------------------------------------------
+com.github.javaparser:javaparser-core:3.28.2
+  Name: javaparser-core
+  License: Apache-2.0 (chosen from: LGPL-3.0 OR Apache-2.0)
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/javaparser
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+com.github.javaparser:javaparser-symbol-solver-core:3.28.2
+  Name: javaparser-symbol-solver-core
+  License: Apache-2.0 (chosen from: LGPL-3.0 OR Apache-2.0)
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/javaparser
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+com.google.errorprone:error_prone_annotations:2.47.0
+  Name: error-prone annotations
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: Maven Central, com.google.errorprone:error_prone_annotations:2.47.0
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+com.google.guava:failureaccess:1.0.3
+  Name: Guava InternalFutureFailureAccess and InternalFutures
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: Maven Central, com.google.guava:failureaccess:1.0.3
+  Copied files:
+    META-INF/licenses/com.google.guava/failureaccess/LICENSE
+
+------------------------------------------------------------------------
+com.google.guava:guava:33.6.0-jre
+  Name: Guava: Google Core Libraries for Java
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/google/guava
+  Copied files:
+    META-INF/licenses/com.google.guava/guava/LICENSE
+
+------------------------------------------------------------------------
+com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
+  Name: Guava ListenableFuture only
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: Maven Central, com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+com.google.j2objc:j2objc-annotations:3.1
+  Name: J2ObjC Annotations
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/google/j2objc/
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+commons-logging:commons-logging:1.4.0
+  Name: Apache Commons Logging
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://commons.apache.org/proper/commons-logging/
+  Copied files:
+    META-INF/licenses/commons-logging/commons-logging/LICENSE.txt
+    META-INF/licenses/commons-logging/commons-logging/NOTICE.txt
+
+------------------------------------------------------------------------
+info.picocli:picocli:4.7.7
+  Name: picocli
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://picocli.info
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+info.picocli:picocli-spring-boot-starter:4.7.7
+  Name: picocli-spring-boot-starter
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://picocli.info
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+io.micrometer:micrometer-commons:1.18.0
+  Name: micrometer-commons
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/micrometer-metrics/micrometer
+  Copied files:
+    META-INF/licenses/io.micrometer/micrometer-commons/LICENSE
+    META-INF/licenses/io.micrometer/micrometer-commons/NOTICE
+
+------------------------------------------------------------------------
+io.micrometer:micrometer-observation:1.18.0
+  Name: micrometer-observation
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/micrometer-metrics/micrometer
+  Copied files:
+    META-INF/licenses/io.micrometer/micrometer-observation/LICENSE
+    META-INF/licenses/io.micrometer/micrometer-observation/NOTICE
+
+------------------------------------------------------------------------
+jakarta.annotation:jakarta.annotation-api:3.0.0
+  Name: Jakarta Annotations API
+  License: EPL-2.0 (chosen from: EPL-2.0 OR GPL-2.0-with-classpath-exception)
+  License text: META-INF/licenses/EPL-2.0.txt
+  Source: https://projects.eclipse.org/projects/ee4j.ca
+  The source code of this component is available under the EPL-2.0
+  from the source location above.
+  Copied files:
+    META-INF/licenses/jakarta.annotation/jakarta.annotation-api/LICENSE.md
+    META-INF/licenses/jakarta.annotation/jakarta.annotation-api/NOTICE.md
+
+------------------------------------------------------------------------
+org.apache.logging.log4j:log4j-api:2.26.1
+  Name: Apache Log4j API
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://logging.apache.org/log4j/2.x/
+  Copied files:
+    META-INF/licenses/org.apache.logging.log4j/log4j-api/LICENSE
+    META-INF/licenses/org.apache.logging.log4j/log4j-api/NOTICE
+
+------------------------------------------------------------------------
+org.apache.logging.log4j:log4j-to-slf4j:2.26.1
+  Name: Log4j API to SLF4J Adapter
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://logging.apache.org/log4j/2.x/
+  Copied files:
+    META-INF/licenses/org.apache.logging.log4j/log4j-to-slf4j/LICENSE
+    META-INF/licenses/org.apache.logging.log4j/log4j-to-slf4j/NOTICE
+
+------------------------------------------------------------------------
+org.checkerframework:checker-qual:3.55.1
+  Name: Checker Qual
+  License: MIT
+  License text: META-INF/licenses/MIT.txt
+  Source: https://checkerframework.org/
+  Copyright: see the copied license file(s) listed below
+  Copied files:
+    META-INF/licenses/org.checkerframework/checker-qual/LICENSE.txt
+
+------------------------------------------------------------------------
+org.javassist:javassist:3.31.0-GA
+  Name: Javassist
+  License: Apache-2.0 (chosen from: MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0)
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://www.javassist.org/
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+org.jspecify:jspecify:1.0.1
+  Name: JSpecify annotations
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://jspecify.dev/
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+org.slf4j:jul-to-slf4j:2.0.20
+  Name: JUL to SLF4J bridge
+  License: MIT
+  License text: META-INF/licenses/MIT.txt
+  Source: http://www.slf4j.org
+  Copyright: see the copied license file(s) listed below
+  Copied files:
+    META-INF/licenses/org.slf4j/jul-to-slf4j/LICENSE.txt
+
+------------------------------------------------------------------------
+org.slf4j:slf4j-api:2.0.20
+  Name: SLF4J API Module
+  License: MIT
+  License text: META-INF/licenses/MIT.txt
+  Source: http://www.slf4j.org
+  Copyright: see the copied license file(s) listed below
+  Copied files:
+    META-INF/licenses/org.slf4j/slf4j-api/LICENSE.txt
+
+------------------------------------------------------------------------
+org.snakeyaml:snakeyaml-engine:3.0.1
+  Name: SnakeYAML Engine
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://bitbucket.org/snakeyaml/snakeyaml-engine
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+org.springframework.boot:spring-boot:4.2.0
+  Name: spring-boot
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://spring.io/projects/spring-boot
+  Copied files:
+    META-INF/licenses/org.springframework.boot/spring-boot/LICENSE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot/NOTICE.txt
+
+------------------------------------------------------------------------
+org.springframework.boot:spring-boot-autoconfigure:4.2.0
+  Name: spring-boot-autoconfigure
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://spring.io/projects/spring-boot
+  Copied files:
+    META-INF/licenses/org.springframework.boot/spring-boot-autoconfigure/LICENSE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot-autoconfigure/NOTICE.txt
+
+------------------------------------------------------------------------
+org.springframework.boot:spring-boot-loader:4.2.0
+  Name: spring-boot-loader
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://spring.io/projects/spring-boot
+  Copied files:
+    META-INF/licenses/org.springframework.boot/spring-boot-loader/LICENSE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot-loader/NOTICE.txt
+
+------------------------------------------------------------------------
+org.springframework.boot:spring-boot-starter:4.2.0
+  Name: spring-boot-starter
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://spring.io/projects/spring-boot
+  Copied files:
+    META-INF/licenses/org.springframework.boot/spring-boot-starter/LICENSE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot-starter/NOTICE.txt
+
+------------------------------------------------------------------------
+org.springframework.boot:spring-boot-starter-logging:4.2.0
+  Name: spring-boot-starter-logging
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://spring.io/projects/spring-boot
+  Copied files:
+    META-INF/licenses/org.springframework.boot/spring-boot-starter-logging/LICENSE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot-starter-logging/NOTICE.txt
+
+------------------------------------------------------------------------
+org.springframework:spring-aop:7.1.0
+  Name: Spring AOP
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/spring-projects/spring-framework
+  Copied files:
+    META-INF/licenses/org.springframework/spring-aop/license.txt
+    META-INF/licenses/org.springframework/spring-aop/notice.txt
+
+------------------------------------------------------------------------
+org.springframework:spring-beans:7.1.0
+  Name: Spring Beans
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/spring-projects/spring-framework
+  Copied files:
+    META-INF/licenses/org.springframework/spring-beans/license.txt
+    META-INF/licenses/org.springframework/spring-beans/notice.txt
+
+------------------------------------------------------------------------
+org.springframework:spring-context:7.1.0
+  Name: Spring Context
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/spring-projects/spring-framework
+  Copied files:
+    META-INF/licenses/org.springframework/spring-context/license.txt
+    META-INF/licenses/org.springframework/spring-context/notice.txt
+
+------------------------------------------------------------------------
+org.springframework:spring-core:7.1.0
+  Name: Spring Core
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/spring-projects/spring-framework
+  Copied files:
+    META-INF/licenses/org.springframework/spring-core/license.txt
+    META-INF/licenses/org.springframework/spring-core/notice.txt
+
+------------------------------------------------------------------------
+org.springframework:spring-expression:7.1.0
+  Name: Spring Expression Language (SpEL)
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/spring-projects/spring-framework
+  Copied files:
+    META-INF/licenses/org.springframework/spring-expression/license.txt
+    META-INF/licenses/org.springframework/spring-expression/notice.txt
+
+------------------------------------------------------------------------
+org.yaml:snakeyaml:2.7
+  Name: SnakeYAML
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://codeberg.org/snakeyaml/snakeyaml
+  Copied files: none (the original JAR contains no license or notice file)
+
+------------------------------------------------------------------------
+tools.jackson.core:jackson-core:3.1.8
+  Name: Jackson-core
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/FasterXML/jackson-core
+  Copied files:
+    META-INF/licenses/tools.jackson.core/jackson-core/FastDoubleParser-LICENSE
+    META-INF/licenses/tools.jackson.core/jackson-core/FastDoubleParser-ThirdParty-LICENSE
+    META-INF/licenses/tools.jackson.core/jackson-core/LICENSE
+    META-INF/licenses/tools.jackson.core/jackson-core/NOTICE
+    META-INF/licenses/tools.jackson.core/jackson-core/Schubfach-LICENSE
+
+------------------------------------------------------------------------
+tools.jackson.core:jackson-databind:3.1.8
+  Name: jackson-databind
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/FasterXML/jackson
+  Copied files:
+    META-INF/licenses/tools.jackson.core/jackson-databind/LICENSE
+    META-INF/licenses/tools.jackson.core/jackson-databind/NOTICE
+
+------------------------------------------------------------------------
+tools.jackson.dataformat:jackson-dataformat-csv:3.1.8
+  Name: Jackson-dataformat-CSV
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/FasterXML/jackson-dataformats-text
+  Copied files:
+    META-INF/licenses/tools.jackson.dataformat/jackson-dataformat-csv/LICENSE
+    META-INF/licenses/tools.jackson.dataformat/jackson-dataformat-csv/NOTICE
+
+------------------------------------------------------------------------
+tools.jackson.dataformat:jackson-dataformat-yaml:3.1.8
+  Name: Jackson-dataformat-YAML
+  License: Apache-2.0
+  License text: META-INF/licenses/Apache-2.0.txt
+  Source: https://github.com/FasterXML/jackson-dataformats-text
+  Copied files:
+    META-INF/licenses/tools.jackson.dataformat/jackson-dataformat-yaml/LICENSE
+    META-INF/licenses/tools.jackson.dataformat/jackson-dataformat-yaml/NOTICE

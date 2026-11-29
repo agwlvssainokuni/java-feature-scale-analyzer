@@ -28,6 +28,7 @@ org.slf4j:slf4j-api:2.0.20=runtimeClasspath
 org.snakeyaml:snakeyaml-engine:3.0.1=runtimeClasspath
 org.springframework.boot:spring-boot-autoconfigure:4.2.0=runtimeClasspath
 org.springframework.boot:spring-boot-dependencies:4.2.0=runtimeClasspath
+org.springframework.boot:spring-boot-loader:4.2.0=bootLoader
 org.springframework.boot:spring-boot-starter-logging:4.2.0=runtimeClasspath
 org.springframework.boot:spring-boot-starter:4.2.0=runtimeClasspath
 org.springframework.boot:spring-boot:4.2.0=runtimeClasspath

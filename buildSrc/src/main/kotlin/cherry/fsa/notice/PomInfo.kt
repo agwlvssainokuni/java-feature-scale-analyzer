@@ -97,11 +97,12 @@ data class PomInfo(
 
         private fun child(parent: Element, tagName: String): Element? = children(parent, tagName).firstOrNull()
 
+        // 値が空のときと、親の pom をたどらないと決まらない Maven のプロパティ（${...}）を含むときは、ないものとする
         private fun childText(parent: Element, tagName: String): String? =
             child(parent, tagName)
                 ?.textContent
                 ?.trim()
                 ?.replace(Regex("\\s+"), " ")
-                ?.takeIf { it.isNotEmpty() }
+                ?.takeIf { it.isNotEmpty() && "\${" !in it }
     }
 }
