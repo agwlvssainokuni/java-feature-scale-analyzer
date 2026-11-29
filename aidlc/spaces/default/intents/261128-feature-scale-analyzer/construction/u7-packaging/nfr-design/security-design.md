@@ -23,7 +23,9 @@
 
 - NOTICE の組み立て・許可したライセンスの確かめ・告知のファイルの一致の規則・MIT の著作権の表示の決め方は、`buildSrc/src/main/kotlin/` の Kotlin の関数（Gradle の型に依存しない純粋な関数：一覧の行と、解決した依存の情報（座標・pom の内容・jar の項目の名前）を受け取り、NOTICE の文字列や写す項目の一覧を返す）に置く。`build.gradle.kts` のタスクは、Gradle から情報を集めてこの関数を呼ぶだけにする。
 - `buildSrc/src/test/kotlin/` に JUnit のテストを置き、一覧の行を1つ変えたとき・GPL の行があるとき・一覧にない依存があるとき・告知のファイルの名前のいろいろな形（`license.txt`・`NOTICE.md`・`FastDoubleParser-LICENSE`・`META-INF/versions/9/LICENSE`・`License.class`）の結果を確かめる（buildSrc のテストはビルドのたびに動く）。
-- `verifyBootJarContents` は、`src/test/java` の JUnit のテスト（`BootJarContentsTest`）として書く。`build.gradle.kts` で `test` に `dependsOn(tasks.bootJar)` と `systemProperty("fsa.bootJar", <bootJar の出力のパス>)` を設定し、テストはそのパスの JAR を読む。`collectThirdPartyLicenses` と `generateNotice` は bootJar の入力なので、この順で動く。
+- `verifyBootJarContents` は、`src/test/java` の JUnit のテスト（`BootJarContentsTest`、タグ `bootJar`）として書き、ふだんの `test` からはタグで外す。別の `Test` のタスク `bootJarTest`（`useJUnitPlatform { includeTags("bootJar") }`、`dependsOn(tasks.bootJar)`、`systemProperty("fsa.bootJar", <bootJar の出力のパス>)`）で動かし、`check` に含める。一覧がずれて `generateNotice` が失敗しても、ふだんの `test` は動く。
+- `BOOT-INF/lib` との比べ方：許可した一覧のうち `org.springframework.boot:spring-boot-loader` の行は、`BOOT-INF/lib` ではなく JAR の根の `org/springframework/boot/loader/**` に対応させる（`BOOT-INF/lib` の一覧と比べるのは、この行を除いた残り）。loader の行は、この Unit の Code Generation で一覧に足す。
+- `buildSrc` の設定：`buildSrc/build.gradle.kts`（`kotlin-dsl` のプラグイン）。テストの依存（JUnit・AssertJ）の版は、本体の `gradle/libs.versions.toml` を `buildSrc/settings.gradle.kts` の `versionCatalogs` で読み込んで使う（版の置き場を1つに保つ）。`buildSrc` の `.kt` にも Apache-2.0 のライセンスヘッダーを付け、`buildSrc` に Spotless（`kotlin` の `licenseHeaderFile`。整形は ktlint を使わずヘッダーだけ）を設定して、抜けを `check` で見つける。
 
 ## 2. 版（NFR6.6）
 
