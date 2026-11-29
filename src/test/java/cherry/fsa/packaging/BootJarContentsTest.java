@@ -23,12 +23,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeAll;
@@ -50,6 +52,13 @@ class BootJarContentsTest {
     private static final String LOADER_ROOT = "org/springframework/boot/loader/";
 
     private static final Pattern COMMA = Pattern.compile(",");
+
+    /** BOOT-INF/lib の guava の jar の名前（例 {@code guava-33.7.2-jre.jar}）。パッチの版の数字は省かれることがある。 */
+    private static final Pattern GUAVA_JAR =
+            Pattern.compile("guava-(\\d+)\\.(\\d+)(?:\\.(\\d+))?-(?:jre|android)\\.jar");
+
+    /** 脆弱性 GHSA-xxph-c9ww-hj94 が直った最初の guava の版（33.7.2）。 */
+    private static final int[] FIRST_PATCHED_GUAVA = {33, 7, 2};
 
     private static Path bootJar;
 
@@ -110,6 +119,31 @@ class BootJarContentsTest {
                         || name.startsWith("error_prone_core-")
                         || name.startsWith("spring-boot-loader-")
                         || name.startsWith("spring-boot-jarmode-tools-"));
+    }
+
+    @Test
+    void bundledGuavaIsPatchedAgainstGhsaXxphC9wwHj94() {
+        // 既存の一覧との比べとは別に、脆弱性の対策そのもの（guava 33.7.2 以上を同梱すること）を名指しで確かめる
+        List<String> guavaJars = entryNames.stream()
+                .filter(name -> name.startsWith("BOOT-INF/lib/guava-") && !name.endsWith("/"))
+                .map(name -> name.substring("BOOT-INF/lib/".length()))
+                .toList();
+
+        assertThat(guavaJars).hasSize(1).allMatch(BootJarContentsTest::isPatchedGuavaJar);
+        assertThat(guavaJars).doesNotContain("guava-33.6.0-jre.jar");
+    }
+
+    @Test
+    void patchedGuavaCheckRejectsVulnerableVersions() {
+        assertThat(isPatchedGuavaJar("guava-33.6.0-jre.jar")).isFalse();
+        assertThat(isPatchedGuavaJar("guava-33.7.1-jre.jar")).isFalse();
+        assertThat(isPatchedGuavaJar("guava-31.1-jre.jar")).isFalse();
+        assertThat(isPatchedGuavaJar("guava-33.7.2-jre.jar")).isTrue();
+        assertThat(isPatchedGuavaJar("guava-33.8.0-jre.jar")).isTrue();
+        assertThat(isPatchedGuavaJar("guava-34.0-jre.jar")).isTrue();
+        // 名前の形が違うもの（版を読めないもの）は、直った版とみなさない
+        assertThat(isPatchedGuavaJar("guava-33.7.2-jre-sources.jar")).isFalse();
+        assertThat(isPatchedGuavaJar("failureaccess-1.0.3.jar")).isFalse();
     }
 
     @Test
@@ -176,6 +210,20 @@ class BootJarContentsTest {
         }
         // 5つの場所へ至るディレクトリの項目だけを許す
         return name.endsWith("/") && (name.equals("BOOT-INF/") || LOADER_ROOT.startsWith(name));
+    }
+
+    /** guava の jar の名前から版を読み、脆弱性が直った版（33.7.2 以上）かどうかを返す。版を読めない名前は {@code false}。 */
+    static boolean isPatchedGuavaJar(String fileName) {
+        Matcher matcher = GUAVA_JAR.matcher(fileName);
+        if (!matcher.matches()) {
+            return false;
+        }
+        int[] version = {
+            Integer.parseInt(matcher.group(1)),
+            Integer.parseInt(matcher.group(2)),
+            matcher.group(3) == null ? 0 : Integer.parseInt(matcher.group(3))
+        };
+        return Arrays.compare(version, FIRST_PATCHED_GUAVA) >= 0;
     }
 
     private static List<String[]> allowlistRows() throws IOException {
