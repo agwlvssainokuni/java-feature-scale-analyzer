@@ -99,7 +99,7 @@
 - [x] **Step 8：suggest-entrypoints コマンド**（BR4.1、E1、FR7.1、`logical-components.md`）
   - `SuggestEntrypointsCommand`（picocli。`--project-root`・`--output`（既定 `./entrypoints.yaml`）・`--config`・`--include-tests`・`--module`・`--exclude-module`・`--exclude`・`--lang`）。設定は u4 の `SettingsResolver`、流れは ProjectScanner → LineClassifier → StructureAnalyzer → EntrypointSuggester。出力先の確かめを解析の前に行う。表示（種類ごとの数、書いたファイル、解析できなかったファイルの数、候補なし）は Messages のキーで（日本語。英語は u5）。版は `ToolVersion` から取って `EntrypointSuggester.create` に渡す
   - `FsaCommand` のサブコマンドに足し、`FsaConfiguration` で部品を登録する
-- [ ] **Step 9：end-to-end のテスト**（FR6.1 の2つの受け入れ基準、NFR3・NFR4・NFR9）
+- [x] **Step 9：end-to-end のテスト**（FR6.1 の2つの受け入れ基準、NFR3・NFR4・NFR9）
   - `src/test/resources/fixtures/suggest/` の `suggest-basic`・`suggest-composed`・`suggest-edge`・`suggest-none` で `suggest-entrypoints` を動かす。`suggest-basic` のひな形を直さずに `analyze` に渡して終了コード 0。候補なしで「候補なし」・空のひな形・終了コード 0。出力先が既にあれば終了コード 1 で上書きしない。壊れたファイルを含むと、その数を表示して続ける。同じ入力で2回出力して同じバイト列
 - [ ] **Step 10：全体の確認**（NFR7）
   - 前の Unit のテストの期待値がこの Unit の変更で変わるなら、規則にもとづいて直し、理由をテストのコメントに書く
