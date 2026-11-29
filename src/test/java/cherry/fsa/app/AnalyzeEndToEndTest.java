@@ -151,13 +151,16 @@ class AnalyzeEndToEndTest {
                 .contains("総合の判定：OK");
         // 機能別の規模（validate は2機能に半分ずつ、register は ORDER_PLACE に DIRECT、メソッド外は比率で按分）
         // ヘッダーの 15 行は、OrderService ではメソッドの行数の比 6.5:11.5:4、OrderController では 6:6:4 で
-        // ORDER_CANCEL・ORDER_PLACE・UNREACHED に按分され、メソッドのない OrderLine では全行が UNREACHED に入る
+        // ORDER_CANCEL・ORDER_PLACE・UNREACHED に按分され、メソッドのない OrderLine では全行が UNREACHED に入る。
+        // u3（BR7.2・FR3.8）：呼び出し元のない OrderController の DI コンストラクタ（INJECT_CONSTRUCTOR）は、同じクラスの place・cancel
+        // に到達した2つの機能へ IMPLICIT_CLASS_FALLBACK で紐づくようになった。コンストラクタの行（code 3・blank 1）は2機能に半分ずつ入り、
+        // OrderController のヘッダーの按分の比も変わるため、u1 の期待値（ORDER_CANCEL 14.19・ORDER_PLACE 20.78・UNREACHED 11.02 など）から直した
         assertThat(report)
-                .contains("| ORDER_CANCEL | 14.19 | 12.23 | 3.51 | 4.00 | 10.19 |")
-                .contains("| ORDER_PLACE | 20.78 | 14.86 | 5.19 | 9.00 | 11.78 |");
+                .contains("| ORDER_CANCEL | 16.57 | 14.23 | 4.39 | 4.00 | 12.57 |")
+                .contains("| ORDER_PLACE | 23.16 | 16.86 | 6.07 | 9.00 | 14.16 |");
         assertThat(report)
                 .contains("| 基盤（PLATFORM） | 0.00 | 0.00 | 0.00 |")
-                .contains("| 未到達（UNREACHED） | 11.02 | 22.91 | 4.30 |")
+                .contains("| 未到達（UNREACHED） | 6.27 | 18.91 | 2.55 |")
                 .contains("| 未帰属（UNATTRIBUTED） | 0.00 | 1.00 | 0.00 |")
                 .contains("| 解析不可（UNPARSED） | 0.00 | 0.00 | 0.00 |");
         assertThat(report.indexOf("## 総量の整合")).isLessThan(report.indexOf("## 機能別の規模"));
@@ -285,13 +288,18 @@ class AnalyzeEndToEndTest {
             assertThat(s.target()).isEqualTo(AllocationTarget.feature("ORDER_PLACE"));
             assertThat(s.shareKind()).isEqualTo(ShareKind.DIRECT);
         });
-        // legacyExport・コンストラクタ・OrderLine は UNREACHED
+        // legacyExport・OrderLine は UNREACHED
         assertThat(sharesOf(result, legacy))
                 .singleElement()
                 .satisfies(s -> assertThat(s.target()).isEqualTo(AllocationTarget.bucket(Bucket.UNREACHED)));
+        // u3（BR7.2・FR3.8）：呼び出し元のない DI コンストラクタは、同じクラスに到達した2機能に IMPLICIT_CLASS_FALLBACK で紐づく
+        // （u1 では UNREACHED だった）。紐づけは EQUAL_REACH で半分ずつ
         assertThat(sharesOf(result, constructor))
-                .singleElement()
-                .satisfies(s -> assertThat(s.target()).isEqualTo(AllocationTarget.bucket(Bucket.UNREACHED)));
+                .hasSize(2)
+                .allSatisfy(s -> assertThat(s.counts())
+                        .isEqualTo(new FractionalCounts(Fraction.of(3, 2), Fraction.ZERO, Fraction.of(1, 2))))
+                .extracting(s -> s.target().featureId())
+                .containsExactlyInAnyOrder("ORDER_PLACE", "ORDER_CANCEL");
         assertThat(result.shares())
                 .filteredOn(s -> s.relativePath().endsWith("OrderLine.java"))
                 .singleElement()

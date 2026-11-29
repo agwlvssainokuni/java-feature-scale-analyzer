@@ -28,6 +28,7 @@ import cherry.fsa.definition.FeatureDefinition;
 import cherry.fsa.structure.MethodUnit;
 import cherry.fsa.structure.ParsedSources;
 import cherry.fsa.structure.StructureResult;
+import cherry.fsa.structure.TypeUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -40,13 +41,34 @@ class BreadthFirstReachabilityAnalyzerTest {
 
     private final List<MethodUnit> methods = new ArrayList<>();
     private final List<CallSite> sites = new ArrayList<>();
+    private final List<MethodSignature> synthetic = new ArrayList<>();
+    private final List<TypeUnit> types = new ArrayList<>();
     private int nextLine = 1;
 
     private MethodSignature method(String name) {
-        MethodSignature signature = new MethodSignature("a.C", name, List.of());
-        methods.add(new MethodUnit(
-                signature, "a.C", "a/C.java", 1, 1, new LineCounts(1, 0, 0), List.of(), ImplicitRole.NORMAL));
+        return method("a.C", name, ImplicitRole.NORMAL);
+    }
+
+    private MethodSignature method(String type, String name, ImplicitRole role) {
+        MethodSignature signature = new MethodSignature(type, name, List.of());
+        methods.add(new MethodUnit(signature, type, "a/C.java", 1, 1, new LineCounts(1, 0, 0), List.of(), role));
         return signature;
+    }
+
+    private MethodSignature clinit(String type) {
+        MethodSignature signature = new MethodSignature(type, "<clinit>", List.of());
+        synthetic.add(signature);
+        return signature;
+    }
+
+    private void type(String fqcn, TypeUnit.Kind kind, String... supertypes) {
+        types.add(new TypeUnit(fqcn, "a/C.java", kind, List.of(), List.of(supertypes), false, false, null));
+    }
+
+    private static List<String> path(ReachResult result, String featureId, MethodSignature signature) {
+        return reach(result, featureId, signature).orElseThrow().shortestPath().stream()
+                .map(MethodSignature::text)
+                .toList();
     }
 
     private void call(MethodSignature caller, MethodSignature callee) {
@@ -60,9 +82,8 @@ class BreadthFirstReachabilityAnalyzerTest {
     }
 
     private ReachResult analyze(FeatureDefinition... features) {
-        StructureResult structure =
-                new StructureResult(List.of(), methods, List.of(), ParsedSources.empty(), List.of());
-        return analyzer.analyze(new CallGraph(sites, List.of(), List.of()), structure, List.of(features));
+        StructureResult structure = new StructureResult(List.of(), methods, types, ParsedSources.empty(), List.of());
+        return analyzer.analyze(new CallGraph(sites, List.of(), synthetic, 0, List.of()), structure, List.of(features));
     }
 
     private static Optional<FeatureReach> reach(ReachResult result, String featureId, MethodSignature signature) {
@@ -168,5 +189,177 @@ class BreadthFirstReachabilityAnalyzerTest {
 
         assertThat(result.reaches()).isEmpty();
         assertThat(result.unreachedMethods()).hasSize(1);
+    }
+
+    @Test
+    void injectConstructorAndGetterWithoutCallersAreLinkedToTheFeature() {
+        // FR3.8 の1つめの受け入れ基準：機能 F が OrderService#place に到達し、呼び出し元のない DI コンストラクタと getter は F に紐づく
+        MethodSignature entry = method("a.Controller", "order", ImplicitRole.ENTRY_POINT);
+        MethodSignature place = method("a.OrderService", "place", ImplicitRole.NORMAL);
+        MethodSignature constructor = method("a.OrderService", "<init>", ImplicitRole.INJECT_CONSTRUCTOR);
+        MethodSignature getter = method("a.OrderService", "getName", ImplicitRole.GETTER_SETTER);
+        call(entry, place);
+
+        ReachResult result = analyze(feature("F", "a.Controller#order()"));
+
+        assertThat(reach(result, "F", constructor)).hasValueSatisfying(r -> {
+            assertThat(r.reachKind()).isEqualTo(ReachKind.IMPLICIT_CLASS_FALLBACK);
+            assertThat(r.callCount()).isZero();
+        });
+        assertThat(reach(result, "F", getter))
+                .hasValueSatisfying(r -> assertThat(r.reachKind()).isEqualTo(ReachKind.IMPLICIT_CLASS_FALLBACK));
+        assertThat(path(result, "F", getter))
+                .containsExactly("a.Controller#order()", "a.OrderService#place()", "a.OrderService#getName()");
+        assertThat(result.unreachedMethods()).isEmpty();
+    }
+
+    @Test
+    void getterOfAClassNoFeatureReachesIsUnreached() {
+        // FR3.8 の2つめの受け入れ基準
+        MethodSignature entry = method("a.Controller", "order", ImplicitRole.ENTRY_POINT);
+        MethodSignature lonely = method("a.Report", "getTitle", ImplicitRole.GETTER_SETTER);
+
+        ReachResult result = analyze(feature("F", "a.Controller#order()"));
+
+        assertThat(result.unreachedMethods()).containsExactly(lonely);
+        assertThat(reach(result, "F", entry)).isPresent();
+    }
+
+    @Test
+    void getterWithACallerIsNotLinkedButSelfRecursionDoesNotCount() {
+        MethodSignature entry = method("a.Controller", "order", ImplicitRole.ENTRY_POINT);
+        MethodSignature place = method("a.OrderService", "place", ImplicitRole.NORMAL);
+        MethodSignature called = method("a.OrderService", "getId", ImplicitRole.GETTER_SETTER);
+        MethodSignature recursive = method("a.OrderService", "getNext", ImplicitRole.GETTER_SETTER);
+        MethodSignature outsider = method("a.Batch", "run", ImplicitRole.NORMAL);
+        call(entry, place);
+        call(outsider, called);
+        call(recursive, recursive);
+
+        ReachResult result = analyze(feature("F", "a.Controller#order()"));
+
+        assertThat(reach(result, "F", called)).isEmpty();
+        assertThat(reach(result, "F", recursive))
+                .hasValueSatisfying(r -> assertThat(r.reachKind()).isEqualTo(ReachKind.IMPLICIT_CLASS_FALLBACK));
+        // 紐づけたメソッドの中の自分への呼び出しも数える
+        assertThat(reach(result, "F", recursive))
+                .hasValueSatisfying(r -> assertThat(r.callCount()).isEqualTo(1));
+    }
+
+    @Test
+    void linkedMethodsAreTraversedAndLinkingRepeatsUntilNothingIsAdded() {
+        MethodSignature entry = method("a.Controller", "order", ImplicitRole.ENTRY_POINT);
+        MethodSignature place = method("a.OrderService", "place", ImplicitRole.NORMAL);
+        MethodSignature setter = method("a.OrderService", "setRepository", ImplicitRole.GETTER_SETTER);
+        MethodSignature save = method("a.Repository", "save", ImplicitRole.NORMAL);
+        MethodSignature repositoryConstructor = method("a.Repository", "<init>", ImplicitRole.INJECT_CONSTRUCTOR);
+        call(entry, place);
+        call(setter, save);
+
+        ReachResult result = analyze(feature("F", "a.Controller#order()"));
+
+        assertThat(reach(result, "F", save))
+                .hasValueSatisfying(r -> assertThat(r.reachKind()).isEqualTo(ReachKind.DIRECT));
+        assertThat(reach(result, "F", repositoryConstructor))
+                .hasValueSatisfying(r -> assertThat(r.reachKind()).isEqualTo(ReachKind.IMPLICIT_CLASS_FALLBACK));
+        assertThat(path(result, "F", repositoryConstructor))
+                .containsExactly(
+                        "a.Controller#order()",
+                        "a.OrderService#place()",
+                        "a.OrderService#setRepository()",
+                        "a.Repository#save()",
+                        "a.Repository#<init>()");
+    }
+
+    @Test
+    void shortestPathPrefersTheLexicographicallySmallerCaller() {
+        // FR3.10：E → A → C と E → B → C なら、C の最短経路は E → A → C
+        MethodSignature e = method("e");
+        MethodSignature b = method("b");
+        MethodSignature a = method("a");
+        MethodSignature c = method("c");
+        MethodSignature d = method("d");
+        call(e, b);
+        call(e, a);
+        call(b, c);
+        call(a, c);
+        call(c, d);
+
+        ReachResult result = analyze(feature("F", "a.C#e()"));
+
+        assertThat(path(result, "F", c)).containsExactly("a.C#e()", "a.C#a()", "a.C#c()");
+        assertThat(path(result, "F", d)).containsExactly("a.C#e()", "a.C#a()", "a.C#c()", "a.C#d()");
+        assertThat(path(result, "F", e)).containsExactly("a.C#e()");
+    }
+
+    @Test
+    void entryPointThatIsAlsoCalledIsEntryPointWithAPathOfItself() {
+        // FR3.9
+        MethodSignature first = method("first");
+        MethodSignature second = method("second");
+        call(first, second);
+
+        ReachResult result = analyze(feature("F", "a.C#first()", "a.C#second()"));
+
+        assertThat(reach(result, "F", second)).hasValueSatisfying(r -> {
+            assertThat(r.reachKind()).isEqualTo(ReachKind.ENTRY_POINT);
+            assertThat(r.shortestPath()).containsExactly(second);
+        });
+    }
+
+    @Test
+    void staticInitializerIsReachedThroughTheClassMembers() {
+        // BR3.4 の例：E → X#m → X#<clinit>() → Y#n で、Y#n の距離は 3
+        MethodSignature e = method("a.E", "e", ImplicitRole.ENTRY_POINT);
+        MethodSignature m = method("a.X", "m", ImplicitRole.NORMAL);
+        MethodSignature x = clinit("a.X");
+        MethodSignature n = method("a.Y", "n", ImplicitRole.NORMAL);
+        call(e, m);
+        call(x, n);
+
+        ReachResult result = analyze(feature("F", "a.E#e()"));
+
+        assertThat(path(result, "F", n)).containsExactly("a.E#e()", "a.X#m()", "a.X#<clinit>()", "a.Y#n()");
+        assertThat(result.reaches()).extracting(FeatureReach::signature).doesNotContain(x);
+        assertThat(reach(result, "F", n))
+                .hasValueSatisfying(r -> assertThat(r.callCount()).isEqualTo(1));
+    }
+
+    @Test
+    void staticInitializerOfTheParentClassFollows() {
+        type("a.P", TypeUnit.Kind.CLASS);
+        type("a.I", TypeUnit.Kind.INTERFACE);
+        type("a.X", TypeUnit.Kind.CLASS, "a.P", "a.I");
+        MethodSignature e = method("a.E", "e", ImplicitRole.ENTRY_POINT);
+        MethodSignature m = method("a.X", "m", ImplicitRole.NORMAL);
+        clinit("a.X");
+        clinit("a.P");
+        MethodSignature interfaceInit = clinit("a.I");
+        MethodSignature k = method("a.K", "k", ImplicitRole.NORMAL);
+        MethodSignature never = method("a.K", "never", ImplicitRole.NORMAL);
+        call(new MethodSignature("a.P", "<clinit>", List.of()), k);
+        call(interfaceInit, never);
+        call(e, m);
+
+        ReachResult result = analyze(feature("F", "a.E#e()"));
+
+        assertThat(path(result, "F", k))
+                .containsExactly("a.E#e()", "a.X#m()", "a.X#<clinit>()", "a.P#<clinit>()", "a.K#k()");
+        assertThat(result.unreachedMethods()).containsExactly(never);
+    }
+
+    @Test
+    void multipleEntryPointsAreAllDistanceZero() {
+        MethodSignature one = method("one");
+        MethodSignature two = method("two");
+        MethodSignature shared = method("shared");
+        call(two, shared);
+        call(one, shared);
+
+        ReachResult result = analyze(feature("F", "a.C#one()", "a.C#two()"));
+
+        assertThat(path(result, "F", shared)).containsExactly("a.C#one()", "a.C#shared()");
+        assertThat(reach(result, "F", shared))
+                .hasValueSatisfying(r -> assertThat(r.callCount()).isEqualTo(2));
     }
 }

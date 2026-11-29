@@ -96,7 +96,7 @@
 - [x] **Step 6：解決と未解決、差し込み口、新しいグラフ作りの実装（callgraph）**（BR1.2・BR5.1・BR6・BR9.1、FR3.5・FR3.6・FR3.11）
   - `SymbolSolverCallGraphBuilder`（u1 の `SourceOnlyCallGraphBuilder` を置き換え、その自前の解決は `FallbackResolver` に残す）。ソースの外は externalCallCount、リフレクションの一覧は DYNAMIC、推測しない（RECEIVER_UNKNOWN・NOT_IN_SOURCE・AMBIGUOUS・RESOLVER_ERROR）、式ごとの例外の扱い、`CallGraphBuilder.create(List<CallEdgeContributor>)`、決まった並び。`UnresolvedCall.Reason`・`CallGraph`（syntheticMethods・externalCallCount）・`DiagnosticKind`（CONTRIBUTION_IGNORED）に値と項目を足す。expressionText は DisplayText で加工
   - テスト：FR3.1 の受け入れ基準（モジュールをまたぐ・循環）、FR3.5 の受け入れ基準（テスト用の CallEdgeContributor）、FR3.6 の受け入れ基準（リフレクションと外部ライブラリ）、FR3.11 の受け入れ基準（JAR で1つに決まり未解決が減る）、戻り値をつないだ呼び出し、制御文字と長い式、同じ入力で2回同じ結果、回数の確かめ（同じ型の名前・同じ宣言を二度求めない）
-- [ ] **Step 7：到達・暗黙の紐づけ・最短経路（reach）**（BR7・BR8・BR3.4、FR3.7〜FR3.10、NFR3）
+- [x] **Step 7：到達・暗黙の紐づけ・最短経路（reach）**（BR7・BR8・BR3.4、FR3.7〜FR3.10、NFR3）
   - `BreadthFirstReachabilityAnalyzer` を広げる：同じ距離はシグネチャの辞書順、`<clinit>` の辺（距離はメンバーの最小 + 1、親の `<clinit>` へも）、`ImplicitLinker`（自己再帰を除いて呼び出し元がないもの、手順 (1)〜(3) を増えなくなるまで）、`ShortestPaths`。`FeatureReach` に `shortestPath` を足す。合成のメソッドは FeatureReach と未到達に出さない
   - テスト：手で作ったグラフ（ADR-002）で、FR3.8 の受け入れ基準2つ、FR3.9、FR3.10（E → A → C）、`<clinit>` の経路（E → X#m → X#<clinit>() → Y#n で距離 3）、紐づけの経路、循環、起点が複数
 - [ ] **Step 8：つなぎ込み（cli・app）**（C3、FR3.11）
