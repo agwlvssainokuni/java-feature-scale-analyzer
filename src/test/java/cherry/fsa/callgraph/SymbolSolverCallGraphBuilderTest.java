@@ -184,6 +184,37 @@ class SymbolSolverCallGraphBuilderTest {
                 .hasSize(5);
     }
 
+    /** コードのレビューの R-04：受け手の型が分かるのに部品が JDK の連鎖でつまずいたときは RECEIVER_UNKNOWN にしない（BR6.1）。 */
+    @Test
+    void failuresWithAKnownReceiverAreNotReceiverUnknown() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("p/Shape.java", "package p;\npublic interface Shape {\n    double area();\n}\n")
+                .add("p/Use.java", """
+                        package p;
+                        import java.util.List;
+                        import java.util.stream.Collectors;
+                        import org.lib.Lib;
+                        public class Use {
+                            void run(List<Shape> shapes, StringBuilder text) {
+                                List<Double> areas = shapes.stream().map(Shape::area).collect(Collectors.toList());
+                                text.append(Lib.name());
+                                Lib.create().start();
+                            }
+                        }
+                        """));
+
+        assertThat(graph.unresolved())
+                .extracting(u -> u.reason() + " " + u.expressionText())
+                .containsExactly(
+                        "RESOLVER_ERROR shapes.stream().map(Shape::area).collect(Collectors.toList())",
+                        // 受け手（StringBuilder）は分かるが、引数の型がどこにもない
+                        "NOT_IN_SOURCE text.append(Lib.name())",
+                        "NOT_IN_SOURCE Lib.name()",
+                        "NOT_IN_SOURCE Lib.create()",
+                        // 受け手は見つからない型の呼び出しの戻り値で、本当に分からない
+                        "RECEIVER_UNKNOWN Lib.create().start()");
+    }
+
     @Test
     void lambdasAndMethodReferencesResolveToTheirTargets() throws IOException {
         CallGraph graph = build(new Sources(temp).add("a/Service.java", SERVICE).add("a/Batch.java", """

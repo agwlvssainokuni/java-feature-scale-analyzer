@@ -232,6 +232,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         private final SyntheticMethods synthetic;
         private final TypeResolution resolution;
         private final JavaParserFacade facade;
+        private final SolverArgumentTypes argumentTypes;
         private final FallbackResolver fallback;
         private final IdentityHashMap<Node, String> sourceTypeNames = new IdentityHashMap<>();
         private final Map<String, String> modules = new TreeMap<>();
@@ -259,7 +260,8 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                         .computeIfAbsent(method.declaringType(), k -> new ArrayList<>())
                         .add(method);
             }
-            this.fallback = new FallbackResolver(parsed, methodsByType, new SolverArgumentTypes());
+            this.argumentTypes = new SolverArgumentTypes();
+            this.fallback = new FallbackResolver(parsed, methodsByType, argumentTypes);
             for (TypeUnit unit : structure.types()) {
                 parsed.typeDeclaration(unit.fqcn()).ifPresent(d -> sourceTypeNames.put(d, unit.fqcn()));
             }
@@ -347,7 +349,50 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 sourceCallee(found, outcome.callee(), null);
                 return;
             }
-            unresolved(found, reasonOf(outcome, failure, ambiguous));
+            unresolved(found, knownReceiverReason(found, reasonOf(outcome, failure, ambiguous)));
+        }
+
+        /**
+         * BR6.1：自前の解決で受け手の型が分からなくても、型の解決の部品では受け手の型が分かる（JDK の連鎖の途中でつまずいたなど）ときは RECEIVER_UNKNOWN にしない。引数の型が見つからなければ
+         * NOT_IN_SOURCE、そうでなければ部品の失敗（RESOLVER_ERROR）。
+         */
+        private Reason knownReceiverReason(Found found, Reason reason) {
+            if (reason != Reason.RECEIVER_UNKNOWN
+                    || !(found.node() instanceof MethodCallExpr call)
+                    || call.getScope().isEmpty()) {
+                return reason;
+            }
+            if (!receiverTypeKnown(call.getScope().get())) {
+                return reason; // 受け手の型は本当に分からない
+            }
+            for (Expression argument : call.getArguments()) {
+                if (argumentTypes.typeOf(argument).missing()) {
+                    return Reason.NOT_IN_SOURCE;
+                }
+            }
+            return Reason.RESOLVER_ERROR;
+        }
+
+        /**
+         * 受け手の式の型が型の解決の部品で分かるか。式の型を求められなくても、式がメソッドの呼び出しで、その宣言が決まれば、宣言の戻り値の型（例：{@code Stream#map} の {@code
+         * Stream}）が受け手の型なので、分かるものとする（型引数の推論だけが失敗した場合）。
+         */
+        private boolean receiverTypeKnown(Expression scope) {
+            try {
+                facade.getType(scope);
+                return true;
+            } catch (RuntimeException | StackOverflowError e) {
+                LOG.debug("receiver type unknown: {}", e.toString());
+            }
+            if (!(scope instanceof MethodCallExpr inner)) {
+                return false;
+            }
+            try {
+                return facade.solve(inner).isSolved();
+            } catch (RuntimeException | StackOverflowError e) {
+                LOG.debug("receiver call unresolved: {}", e.toString());
+                return false;
+            }
         }
 
         /**
