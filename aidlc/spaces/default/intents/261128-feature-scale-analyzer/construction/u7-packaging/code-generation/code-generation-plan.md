@@ -101,7 +101,7 @@
 - [x] **Step 8：u5 の申し送りの直し（report の中間データの読み込み）**（u5 のコードのレビューの Minor）
   - files.jsonl の inMethod と、そのファイルのメソッドの inMethod の和が合わなければ、入力の誤り（ファイル・行・項目）にする（壊れた中間データが整合 NG ではなく終了コード 1 になる）。files.jsonl の1行の誤りから同じファイルの誤りが連鎖して出ないようにする
   - テスト：inMethod を書き換えた中間データで終了コード 1、totals を書き換えた中間データで誤りが1件だけ
-- [ ] **Step 9：全体の確認**（NFR7）
+- [x] **Step 9：全体の確認**（NFR7）
   - `./gradlew clean check`（buildSrc のテスト・checkNotice・bootJarTest を含む）を手元で実行し、Spotless・Error Prone・依存の確認・全テスト・行カバレッジ 80% 以上が通ることを確かめる。`java -jar build/libs/feature-scale-analyzer-0.1.0.jar --version` を手で動かす
 
 ## Assumptions
