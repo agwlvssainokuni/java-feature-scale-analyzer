@@ -18,6 +18,7 @@ package cherry.fsa.app;
 import cherry.fsa.allocation.AllocationEngine;
 import cherry.fsa.callgraph.CallGraphBuilder;
 import cherry.fsa.cli.AnalyzeCommand;
+import cherry.fsa.cli.ReportCommand;
 import cherry.fsa.cli.SuggestEntrypointsCommand;
 import cherry.fsa.cli.ToolVersion;
 import cherry.fsa.cli.VerboseLogging;
@@ -142,6 +143,19 @@ class FsaConfiguration {
                 reportWriter,
                 messages,
                 verboseLogging);
+    }
+
+    /** 1回の実行ごとに作り直すコマンド（u5。picocli がオプションの値を書き込むため）。 */
+    @Bean
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    ReportCommand reportCommand(
+            DefinitionLoader definitionLoader,
+            RunStore runStore,
+            AllocationEngine allocationEngine,
+            ReportWriter reportWriter,
+            Messages messages,
+            VerboseLogging verboseLogging) {
+        return new ReportCommand(definitionLoader, runStore, allocationEngine, reportWriter, messages, verboseLogging);
     }
 
     @Bean

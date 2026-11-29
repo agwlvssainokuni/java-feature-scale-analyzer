@@ -15,6 +15,7 @@
  */
 package cherry.fsa.cli;
 
+import cherry.fsa.core.DisplayText;
 import cherry.fsa.core.FsaInputException;
 import cherry.fsa.messages.Language;
 import cherry.fsa.messages.MessageKey;
@@ -109,7 +110,15 @@ public final class FsaCommandLine {
             line = messages.text(MessageKey.ERROR_MISSING_OPTION, language, names);
         } else if (ex instanceof CommandLine.UnmatchedArgumentException unmatched) {
             List<String> arguments = unmatched.getUnmatched();
-            line = messages.text(MessageKey.ERROR_UNKNOWN_ARGUMENT, language, String.join(" ", arguments));
+            boolean topLevel = ex.getCommandLine().getCommandSpec().userObject() instanceof FsaCommand;
+            if (topLevel && !arguments.isEmpty() && !arguments.getFirst().startsWith("-")) {
+                // BR9.2・FR7.1：知らないサブコマンドは、使えるサブコマンドの一覧を示して終了コード 1
+                line = messages.text(
+                        MessageKey.ERROR_UNKNOWN_SUBCOMMAND, language, DisplayText.quote(arguments.getFirst()));
+            } else {
+                line = messages.text(
+                        MessageKey.ERROR_UNKNOWN_ARGUMENT, language, DisplayText.quote(String.join(" ", arguments)));
+            }
         } else if (ex.getCommandLine().getCommandSpec().userObject() instanceof FsaCommand) {
             line = messages.text(MessageKey.ERROR_SUBCOMMAND_REQUIRED, language);
         } else {
@@ -132,7 +141,9 @@ public final class FsaCommandLine {
 
     private static void printInternalError(
             Exception ex, Messages messages, Language language, PrintWriter err, boolean verbose) {
-        String cause = ex.getClass().getName() + (ex.getMessage() == null ? "" : ": " + ex.getMessage());
+        // BR9.3：例外の種類と短い説明（DisplayText で加工）。スタックトレースは --verbose のときだけ
+        String cause =
+                ex.getClass().getName() + (ex.getMessage() == null ? "" : ": " + DisplayText.quote(ex.getMessage()));
         err.println(messages.text(MessageKey.ERROR_INTERNAL, language, cause));
         if (verbose) {
             // スタックトレースは --verbose のときだけ出す（NFR5.11）

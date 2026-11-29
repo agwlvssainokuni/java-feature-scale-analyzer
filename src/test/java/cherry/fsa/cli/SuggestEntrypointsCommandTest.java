@@ -83,6 +83,16 @@ class SuggestEntrypointsCommandTest {
                             EntrypointSuggester.create("0.1.0"),
                             messages));
                 }
+                if (type == ReportCommand.class) {
+                    // u5 で足したサブコマンド。picocli が組み立てのときに作る（このテストでは動かさない）
+                    return type.cast(new ReportCommand(
+                            DefinitionLoader.create(),
+                            RunStore.create(Clock.systemUTC(), new Random(1), "test"),
+                            AllocationEngine.create(),
+                            ReportWriter.create(messages),
+                            messages,
+                            () -> {}));
+                }
                 if (type == AnalyzeCommand.class) {
                     // picocli が組み立てのときに作る（このテストでは動かさない）
                     return type.cast(new AnalyzeCommand(

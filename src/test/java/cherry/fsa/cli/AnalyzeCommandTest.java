@@ -241,6 +241,16 @@ class AnalyzeCommandTest {
                 if (type == AnalyzeCommand.class) {
                     return type.cast(command());
                 }
+                if (type == ReportCommand.class) {
+                    // u5 で足したサブコマンド。picocli が組み立てのときに作る（このテストでは動かさない）
+                    return type.cast(new ReportCommand(
+                            DefinitionLoader.create(),
+                            RunStore.create(java.time.Clock.systemUTC(), new java.util.Random(1), "test"),
+                            AllocationEngine.create(),
+                            ReportWriter.create(Messages.create()),
+                            Messages.create(),
+                            () -> {}));
+                }
                 if (type == SuggestEntrypointsCommand.class) {
                     // u6 で足したサブコマンド。picocli が組み立てのときに作るため、引数のない作り方のない部品を渡す（このテストでは動かさない）
                     return type.cast(new SuggestEntrypointsCommand(
@@ -549,8 +559,9 @@ class AnalyzeCommandTest {
                     .containsEntry("projectRoot", EffectiveSettings.ValueSource.ARGUMENT)
                     .containsEntry("format", EffectiveSettings.ValueSource.CONFIG);
         });
-        // md を含まない形式の指定では、u1 の ReportWriter に渡す形式は空（jsonl などは u5）
+        // u5：形式の指定は ReportWriter にそのまま渡し、中間データも書く
         assertThat(reportsWritten).hasValue(1);
+        assertThat(intermediateWrites).hasValue(1);
     }
 
     @Test
@@ -571,5 +582,51 @@ class AnalyzeCommandTest {
                 List.of(Diagnostic.info(DiagnosticKind.SINGLE_MODULE, null, null, "no submodules")));
         assertThat(analyze()).isZero();
         assertThat(outLines().get(4)).startsWith("モジュール：ビルド定義にサブモジュールがないため");
+    }
+
+    // ---- u5：言語・中間データ・途中で失敗したとき（BR9.1・BR7.2、security-design.md 3） ----
+
+    @Test
+    void englishProgressAndSummaryWhenLangIsEn() {
+        // FR5.6：言語に英語を指定すると、進み具合の3行と要約が英語で、整合の結果は OK / NG の文字
+        int code = analyze("--lang", "en");
+
+        assertThat(code).isZero();
+        assertThat(outLines()).hasSize(4);
+        assertThat(outLines().get(0)).isEqualTo("(1) Size measurement finished (1 files, 1 methods)");
+        assertThat(outLines().get(1)).startsWith("(2) Reachability analysis finished");
+        assertThat(outLines().get(2)).isEqualTo("(3) Allocation and output finished (reconciliation OK)");
+        assertThat(outLines().get(3))
+                .startsWith("Summary: reconciliation OK, unresolved calls 1, unparsed files 0, output ");
+    }
+
+    @Test
+    void intermediateDataIsWrittenAndStageThreeDiagnosticsAreAppended() {
+        int code = analyze("--allocation", "CALL_COUNT");
+
+        assertThat(code).isZero();
+        assertThat(intermediateWrites).hasValue(1);
+        // 起点（ENTRY_POINT）は呼び出し回数 + 1 の重みなので、均等割りへの切り替えは起きない
+        assertThat(stageThreeDiagnostics).isEmpty();
+        assertThat(allocationInputs)
+                .singleElement()
+                .satisfies(input ->
+                        assertThat(input.allocationMode()).isEqualTo(cherry.fsa.core.AllocationMode.CALL_COUNT));
+    }
+
+    @Test
+    void failureAfterTheRunIsCreatedKeepsTheRunDirectoryAndExitsThree() {
+        allocationEngine = input -> {
+            throw new IllegalStateException("allocation broke");
+        };
+
+        int code = analyze();
+
+        assertThat(code).isEqualTo(3);
+        assertThat(err.toString())
+                .contains("途中まで書いた実行のディレクトリを残しました：")
+                .contains("20261128T100000Z-00000001")
+                .contains("内部エラー：java.lang.IllegalStateException: allocation broke");
+        assertThat(intermediateWrites).hasValue(1);
     }
 }

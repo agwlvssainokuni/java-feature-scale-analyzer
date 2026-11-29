@@ -20,7 +20,9 @@ import cherry.fsa.allocation.AllocationResult;
 import cherry.fsa.callgraph.CallGraph;
 import cherry.fsa.callgraph.CallGraphBuilder;
 import cherry.fsa.callgraph.ClasspathSpec;
+import cherry.fsa.callgraph.UnresolvedCall;
 import cherry.fsa.core.AllocationInput;
+import cherry.fsa.core.AllocationInput.PlatformRuleInput;
 import cherry.fsa.core.AllocationMode;
 import cherry.fsa.core.Diagnostic;
 import cherry.fsa.core.DiagnosticKind;
@@ -55,6 +57,7 @@ import cherry.fsa.structure.FileMeasurement;
 import cherry.fsa.structure.MethodUnit;
 import cherry.fsa.structure.StructureAnalyzer;
 import cherry.fsa.structure.StructureResult;
+import cherry.fsa.structure.TypeUnit;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
@@ -64,6 +67,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -77,9 +81,9 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Spec;
 
 /**
- * サブコマンド {@code analyze}（E1、BR10.1〜BR10.3）。部品をつなぐ順番（functional-spec.md WF1）はこのクラスだけが持つ（NFR8.3）。
+ * サブコマンド {@code analyze}（E1、u1 の BR10.1〜BR10.3、u5 の BR9）。部品をつなぐ順番（u1・u5 の functional-spec.md WF1）はこのクラスだけが持つ（NFR8.3）。
  *
- * <p>標準出力には進み具合3行と要約だけを出し、ログの仕組みを通さない（observability-design.md 1）。
+ * <p>標準出力には進み具合3行と要約だけを --lang の言語で出し、ログの仕組みを通さない（observability-design.md 1）。書く順は、実行のディレクトリ → 中間データ（run.json を最後に） → ③の診断の追記 → 結果（reconciliation.json を最後に）（security-design.md 3）。
  */
 @Command(
         name = "analyze",
@@ -224,7 +228,6 @@ public final class AnalyzeCommand implements Callable<Integer> {
         }
         PrintWriter out = spec.commandLine().getOut();
         PrintWriter err = spec.commandLine().getErr();
-        Language language = Language.JA;
 
         // 入力の確かめは 設定 → 定義ファイル → モジュール の順に行い、すべて通ってから実行のディレクトリを作る（BR6.2、NFR10.8）。
         // それぞれの段階の誤りは FsaInputException（最大 20 件）として FsaCommandLine が標準エラーに書き、終了コード 1 にする
@@ -233,11 +236,12 @@ public final class AnalyzeCommand implements Callable<Integer> {
         SettingsResolver.Result resolved = SettingsResolver.resolve(
                 EffectiveSettings.Command.ANALYZE, arguments(), Path.of("").toAbsolutePath());
         EffectiveSettings settings = resolved.settings();
+        Language language = Language.of(settings.reportLanguage());
+        SummaryPrinter printer = new SummaryPrinter(messages, language, out);
         LOG.debug("effective settings: {}", settings);
 
         // WF1 4：エントリポイント定義と基盤コード定義を読む。2つのファイルの誤りを合わせて数える（BR6.1）
         Definitions definitions = loadDefinitions(settings);
-        List<FeatureDefinition> features = definitions.features();
 
         // WF1 5：モジュールを検出して選び、対象ファイルを列挙する
         ScanResult scan = projectScanner.scan(new ScanRequest(
@@ -247,12 +251,35 @@ public final class AnalyzeCommand implements Callable<Integer> {
                 settings.exclude(),
                 settings.includeTests()));
 
-        // WF1 6：入力の確かめが終わったので実行を作る
+        // u5 の WF1 1：入力の確かめが終わったので実行のディレクトリを作る（BR7.1）
         Run run = runStore.createRun(settings);
-        List<Diagnostic> diagnostics = new ArrayList<>(resolved.diagnostics());
+        try {
+            return analyze(run, settings, definitions, scan, resolved.diagnostics(), printer, err, language);
+        } catch (RuntimeException e) {
+            // 途中で失敗しても実行のディレクトリは消さずに残し、そのパスを示す（security-design.md 3）
+            err.println(messages.text(
+                    MessageKey.ERROR_RUN_DIRECTORY_KEPT,
+                    language,
+                    run.runDirectory().toString()));
+            err.flush();
+            throw e;
+        }
+    }
+
+    private int analyze(
+            Run run,
+            EffectiveSettings settings,
+            Definitions definitions,
+            ScanResult scan,
+            List<Diagnostic> settingDiagnostics,
+            SummaryPrinter printer,
+            PrintWriter err,
+            Language language) {
+        List<FeatureDefinition> features = definitions.features();
+        List<Diagnostic> diagnostics = new ArrayList<>(settingDiagnostics);
         diagnostics.addAll(scan.diagnostics());
 
-        // WF1 5：①規模計測
+        // ①規模計測
         Map<String, FileLineProfile> profiles = new HashMap<>();
         for (SourceFile file : scan.sourceFiles()) {
             FileLineProfile profile = classify(lineClassifier, file);
@@ -265,14 +292,9 @@ public final class AnalyzeCommand implements Callable<Integer> {
         }
         StructureResult structure = structureAnalyzer.analyze(scan.sourceFiles(), profiles, selectors);
         diagnostics.addAll(structure.diagnostics());
-        out.println(messages.text(
-                MessageKey.PROGRESS_MEASURE,
-                language,
-                structure.files().size(),
-                structure.methods().size()));
-        out.flush();
+        printer.measured(structure.files().size(), structure.methods().size());
 
-        // WF1 6：②到達解析
+        // ②到達解析
         // 依存 JAR は --classpath を展開したもの（FR3.11）。グラフ作り（構文木の走査と型の解決）は、構文解析の専用スレッドの上で呼ぶ（u3、NFR9.8）
         ClasspathSpec classpath = new ClasspathSpec(settings.classpath());
         CallGraph callGraph = structure.parsed().onParserThread(() -> callGraphBuilder.build(structure, classpath));
@@ -298,49 +320,55 @@ public final class AnalyzeCommand implements Callable<Integer> {
                 }
             }
         }
-        out.println(messages.text(
-                MessageKey.PROGRESS_REACH,
-                language,
-                features.size(),
-                callGraph.callSites().size()));
-        out.flush();
+        printer.reached(features.size(), callGraph.callSites().size());
 
-        // WF1 7・8：③按分
-        // 基盤コード定義は AllocationInput.platformRules に渡す（当てはめは u5 の AllocationEngine）
-        AllocationResult result = allocationEngine.allocate(
-                allocationInput(run, settings.allocationMode(), definitions, profiles, structure, reach));
+        // u5 の WF1 2：①②の後で中間データを書く（run.json を最後に。BR7.2）
+        List<PlatformRuleInput> platformRules =
+                definitions.platformRules().stream().map(PlatformRule::toInput).toList();
+        runStore.writeIntermediate(run, scan, structure, callGraph, reach, features, platformRules, diagnostics);
+
+        // u5 の WF1 3：按分（BR1〜BR5）。③の段階の診断は diagnostics.jsonl に足す
+        AllocationResult result = allocationEngine.allocate(allocationInput(
+                run, settings.allocationMode(), definitions, platformRules, profiles, structure, reach));
+        runStore.writeDiagnostics(run, result.diagnostics());
         diagnostics.addAll(result.diagnostics());
-
-        // WF1 9：md を書く
-        Map<DiagnosticKind, Integer> counts = new EnumMap<>(DiagnosticKind.class);
         for (Diagnostic diagnostic : diagnostics) {
-            counts.merge(diagnostic.kind(), 1, Integer::sum);
             LOG.debug("diagnostic: {}", diagnostic);
         }
-        // 出力の形式は EffectiveSettings に記録し、u1 の ReportWriter が書ける md だけを渡す（jsonl・json・csv は u5）
-        Set<Format> formats = settings.formats().contains("md") ? Set.of(Format.MD) : Set.of();
-        reportWriter.write(
-                new ReportModel(run.runId(), run.rulesetVersion(), run.toolVersion(), run.startedAt(), result, counts),
-                formats,
-                language,
-                run.runDirectory());
-        String status = result.reconciliation().status().name();
-        out.println(messages.text(MessageKey.PROGRESS_ALLOCATE, language, status));
 
-        // WF1 10・11：要約と終了コード
-        long unparsed = structure.files().stream()
-                .filter(f -> f.parseStatus() == ParseStatus.UNPARSED)
-                .count();
-        out.println(messages.text(
-                MessageKey.SUMMARY,
-                language,
-                status,
-                callGraph.unresolved().size(),
-                unparsed,
-                run.runDirectory().toString()));
-        singleModuleLine(scan).ifPresent(key -> out.println(messages.text(key, language)));
-        out.flush();
+        // u5 の WF1 4：選んだ形式で書く（reconciliation.json は必ず。BR8.1）
+        Map<UnresolvedCall.Reason, Integer> unresolvedCounts = new EnumMap<>(UnresolvedCall.Reason.class);
+        List<UnresolvedCall> samples = ReportModels.samples(callGraph.unresolved(), unresolvedCounts);
+        List<ReportModel.UnparsedFile> unparsed = new ArrayList<>();
+        for (FileMeasurement file : structure.files()) {
+            if (file.parseStatus() == ParseStatus.UNPARSED) {
+                unparsed.add(new ReportModel.UnparsedFile(
+                        file.relativePath(), file.parseFailureReason() == null ? "" : file.parseFailureReason()));
+            }
+        }
+        ReportModel model = ReportModels.of(run, result, diagnostics, unresolvedCounts, samples, unparsed);
+        reportWriter.write(model, formats(settings), language, run.runDirectory());
+        printer.allocated(result);
+
+        // u5 の WF1 5：要約と終了コード（整合が NG なら 2。BR4.3）
+        printer.summary(result, callGraph.unresolved().size(), unparsed.size(), run.runDirectory());
+        singleModuleLine(scan).ifPresent(printer::line);
+        runStore.writeDiagnostics(run, SummaryPrinter.fallbackDiagnostics(messages));
         return result.reconciliation().isOk() ? EXIT_OK : EXIT_RECONCILIATION_NG;
+    }
+
+    /**
+     * 設定の形式の名前を、出力の形式にする（書かれた順）。
+     *
+     * @param settings 設定
+     * @return 出力の形式
+     */
+    static Set<Format> formats(EffectiveSettings settings) {
+        Set<Format> formats = new LinkedHashSet<>();
+        for (String name : settings.formats()) {
+            formats.add(Format.valueOf(name.toUpperCase(Locale.ROOT)));
+        }
+        return formats;
     }
 
     /**
@@ -443,11 +471,12 @@ public final class AnalyzeCommand implements Callable<Integer> {
         return lineClassifier.classify(file, content);
     }
 
-    /** ①②の結果から按分の入力を組み立てる（C1。platformRules は空）。 */
+    /** ①②の結果から按分の入力を組み立てる（C1。基盤コード定義と型のアノテーションも渡す。u5）。 */
     private static AllocationInput allocationInput(
             Run run,
             AllocationMode allocationMode,
             Definitions definitions,
+            List<PlatformRuleInput> platformRules,
             Map<String, FileLineProfile> profiles,
             StructureResult structure,
             ReachResult reach) {
@@ -482,14 +511,11 @@ public final class AnalyzeCommand implements Callable<Integer> {
         for (FeatureReach r : reach.reaches()) {
             reaches.add(new AllocationInput.ReachInput(r.featureId(), r.signature(), r.reachKind(), r.callCount()));
         }
+        List<AllocationInput.TypeAnnotationInput> types = new ArrayList<>();
+        for (TypeUnit type : structure.types()) {
+            types.add(new AllocationInput.TypeAnnotationInput(type.fqcn(), type.relativePath(), type.annotations()));
+        }
         return new AllocationInput(
-                run.runId(),
-                allocationMode,
-                featureInputs,
-                files,
-                methods,
-                reaches,
-                definitions.platformRules().stream().map(PlatformRule::toInput).toList(),
-                List.of());
+                run.runId(), allocationMode, featureInputs, files, methods, reaches, platformRules, types);
     }
 }

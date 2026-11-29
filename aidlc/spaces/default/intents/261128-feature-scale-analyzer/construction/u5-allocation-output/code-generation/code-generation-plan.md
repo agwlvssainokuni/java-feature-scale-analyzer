@@ -101,7 +101,7 @@
 - [x] **Step 8：英語の文言（Messages）**（BR10.1、FR5.5・FR5.6）
   - `EnglishMessages`（すべての MessageKey。u6 の SUGGEST_* を含む）、`DefaultMessages`（欠けたら日本語に戻して MESSAGE_FALLBACK を1回）
   - テスト：すべての鍵に日本語と英語がある、欠けたときの戻し方
-- [ ] **Step 9：コマンド（Cli）**（BR6・BR9、FR4.9・FR5.6・FR7.1・FR7.2、E1）
+- [x] **Step 9：コマンド（Cli）**（BR6・BR9、FR4.9・FR5.6・FR7.1・FR7.2、E1）
   - `ReportCommand`（--run-dir・--entrypoints・--platform・--config・--output-dir・--format・--allocation・--ruleset-version・--lang。元の実行の値を既定に（sourceRun）、digest の比べ方、新しい実行に中間データを書く）、`AnalyzeCommand`（CALL_COUNT・形式・言語・基盤コード定義を最後までつなぐ、書く順）、`SummaryPrinter`（進み具合と要約、OK / NG、--lang）、`FsaCommand`（3つのサブコマンド、知らないサブコマンドで一覧と終了コード 1）、内部エラーの表示（終了コード 3）。`suggest-entrypoints` の表示も --lang に従わせる
   - `EffectiveSettings` の値の出どころに sourceRun を足す
   - テスト：FR4.9 の受け入れ基準2つ、FR5.6 の受け入れ基準、FR7.1・FR7.2 の受け入れ基準

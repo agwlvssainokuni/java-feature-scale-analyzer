@@ -134,14 +134,14 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         PrintWriter out = spec.commandLine().getOut();
-        // --lang en の文言は u5 で足す。u6 は日本語の文言を Messages の鍵として用意する
-        Language language = Language.JA;
         Path workingDirectory = Path.of("").toAbsolutePath();
 
         // WF1 1：設定を決める（u4 の SettingsResolver。誤りは最大 20 件を FsaCommandLine が表示して終了コード 1）
         EffectiveSettings settings = SettingsResolver.resolve(
                         EffectiveSettings.Command.SUGGEST_ENTRYPOINTS, arguments(), workingDirectory)
                 .settings();
+        // u5（BR9.1）：表示は --lang に従う
+        Language language = Language.of(settings.reportLanguage());
 
         // WF1 2：出力先を解析の前に確かめる（BR3.2。書くときにも上書きしない書き方で改めて確かめる）
         Path outputPath = outputPath(workingDirectory);
