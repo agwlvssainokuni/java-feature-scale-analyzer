@@ -82,7 +82,7 @@
 - [x] **Step 2：アノテーションの対応表と候補の拾い方**（BR1.1〜BR1.6、FR6.1、Q3）
   - `AnnotationCatalog`（標準の FQCN と、ソースの合成アノテーションを推移的に。循環しても終わる）、`CandidateFinder`（Controller のマッピング・イベントリスナー・定期実行・Runner の run、除外、種類の順）
   - テスト：5 種類、合成と合成の合成、`@TransactionalEventListener`・`@Schedules`、Controller でないクラスのマッピング、型にだけ付いた RequestMapping、本体のないメソッド、抽象クラスの run、受け継いだ run を1回だけ、1 メソッドに複数の種類
-- [ ] **Step 3：機能 ID**（BR2.1〜BR2.3、Q1・Q2）
+- [x] **Step 3：機能 ID**（BR2.1〜BR2.3、Q1・Q2）
   - `FeatureIdNamer`（単語の区切り、英数字以外を _、<init> を INIT、64 文字の切り詰め、シグネチャの辞書順で _2・_3、付けた ID の重なりも避ける）
   - テスト：`OrderController#place`、`HTTPClientController`、64 文字を超える名前、オーバーロード、別のパッケージの同じ単純名、`_2` がほかの ID と重なる場合
 - [ ] **Step 4：説明のパスと HTTP のメソッド**（BR3.1）
