@@ -105,3 +105,28 @@ jobs:
             build/reports/jacoco/
           retention-days: 14
           if-no-files-found: warn
+
+  # Gradle の依存の一覧を GitHub の依存グラフに送り、既知の脆弱性の警告（Dependabot alerts）を受け取る
+  # （CI Pipeline の Q1）。送るのはビルドの依存の一覧だけで、解析対象のコードや解析結果は送らない。
+  # 書き込みの権限が要るので、main への push のときだけ、このジョブにだけ与える。
+  dependency-submission:
+    name: dependency-submission
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: ソースを取得する
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Java 25（Temurin）を入れる
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: 依存の一覧を依存グラフに送る
+        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1

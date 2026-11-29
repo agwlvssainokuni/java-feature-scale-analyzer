@@ -1,0 +1,19 @@
+# 依存の版の更新を週1回の pull request で知らせる（CI Pipeline の Q1）。
+# 取り込むかどうかはご本人が決める。配布物に含めるライブラリを上げるときは、
+# 採用の前にライセンスを確かめ、gradle/runtime-dependency-allowlist.csv と NOTICE を同じコミットで直す。
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "依存の更新"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "Actions の更新"
