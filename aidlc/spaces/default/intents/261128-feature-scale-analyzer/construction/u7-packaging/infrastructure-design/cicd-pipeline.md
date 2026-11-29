@@ -14,12 +14,15 @@
 
 ## 2. `release.yml`（新規。NFR6.8〜NFR6.10）
 
-| ジョブ | 動く場所 | 権限 | 中身 | 止まる条件 |
-|---|---|---|---|---|
-| verify | ubuntu-24.04 | `contents: read` | `actions/checkout`（`fetch-depth: 0`）、タグのコミットが `origin/main` の履歴の上にある、`${GITHUB_REF_NAME#v}` = `printVersion` | どちらかが違う |
-| check | 3 OS の行列 | `contents: read` | ci.yml と同じ手順（`./gradlew check` と JAR の起動の確かめ） | 失敗 |
-| build | ubuntu-24.04 | `contents: read` | `./gradlew bootJar`、`sha256sum`、`actions/upload-artifact`（JAR と `.sha256`） | 失敗 |
-| draft | ubuntu-24.04 | `contents: write` | チェックアウトしない。`actions/download-artifact`、`gh api --paginate repos/$GH_REPO/releases` で同じタグの Release（下書きを含む）がないことを確かめ、`gh release create --draft --verify-tag` | 同じタグの Release がある、gh の失敗 |
+| ジョブ | needs | 動く場所 | 権限 | 中身 | 止まる条件 |
+|---|---|---|---|---|---|
+| verify | — | ubuntu-24.04 | `contents: read` | `actions/checkout`（`fetch-depth: 0`、`persist-credentials: false`）・`actions/setup-java`（Temurin 25）・`gradle/actions/setup-gradle`（ci.yml と同じ SHA）、タグのコミットが `origin/main` の履歴の上にある、`${GITHUB_REF_NAME#v}` = `./gradlew -q printVersion \| tr -d '\r'` | どちらかが違う |
+| check | verify | 3 OS の行列 | `contents: read` | ci.yml と同じ手順（`./gradlew check` と JAR の起動の確かめ） | 失敗 |
+| build | check | ubuntu-24.04 | `contents: read` | `./gradlew bootJar`、`sha256sum`、`actions/upload-artifact`（JAR と `.sha256`） | 失敗 |
+| draft | build | ubuntu-24.04 | `contents: write` | チェックアウトしない。`actions/download-artifact`（upload-artifact と同じ v7 系の版をコミットの SHA で固定）、`gh api --paginate repos/$GH_REPO/releases` で同じタグの Release（下書きを含む）がないことを確かめ、`gh release create --draft --verify-tag` | 同じタグの Release がある、gh の失敗 |
+
+- `needs` で verify → check → build → draft の順につなぎ、前のジョブが失敗したら後ろのジョブは動かない（3 OS の check が通らなければ下書きを作らない。NFR6.8）。
+- `printVersion` は、この Unit の Code Generation で `build.gradle.kts` に足す。
 
 - `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+']`。ワークフローの既定の権限は `contents: read`、draft のジョブだけ `contents: write`。
 - 環境変数：draft のジョブに `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}`・`GH_REPO: ${{ github.repository }}`。ほかの秘密の値は使わない。
