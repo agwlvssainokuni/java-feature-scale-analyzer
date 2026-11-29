@@ -91,7 +91,7 @@
   - `bootJar` の設定（名前 `feature-scale-analyzer-<版>.jar`、`META-INF/LICENSE`・`NOTICE`・`licenses/` を入れる）、素の `jar` を無効に
   - `src/test/java/cherry/fsa/packaging/BootJarContentsTest`（タグ `bootJar`）と、`bootJarTest` のタスク（`dependsOn(bootJar)`・`systemProperty("fsa.bootJar", ...)`、check に含める）。ふだんの `test` からタグで外す
   - テスト：JAR の項目が5つの場所だけ、`BOOT-INF/lib` が一覧（loader の行を除く）と一致、loader のクラスが根にある、`META-INF/LICENSE`・`NOTICE`・`licenses/Apache-2.0.txt`・`EPL-2.0.txt`・`MIT.txt`、spring-core の `notice.txt` の写し、`--version` が版を出す（JAR を `java -jar` で動かす）
-- [ ] **Step 5：ci.yml に JAR の起動の確かめを足す**（NFR6.6、cicd-pipeline.md 1）
+- [x] **Step 5：ci.yml に JAR の起動の確かめを足す**（NFR6.6、cicd-pipeline.md 1）
   - 各 OS のジョブの check の後に、`shell: bash` で bootJar・`printVersion | tr -d '\r'`・`--version` の版の比べ・`--help` の終了コード 0
 - [ ] **Step 6：release.yml**（NFR6.8〜NFR6.10、cicd-pipeline.md 2）
   - verify（checkout `fetch-depth: 0`・`persist-credentials: false`、setup-java・setup-gradle、main の履歴とタグの版）→ check（3 OS）→ build（ubuntu、bootJar と sha256sum、upload-artifact）→ draft（`contents: write`、チェックアウトしない、download-artifact、`gh api --paginate` で同じタグの Release がないこと、`gh release create --draft --verify-tag`、`GH_TOKEN`・`GH_REPO`、`bash -euo pipefail`）を `needs` でつなぐ。Actions はコミットの SHA で固定（download-artifact は upload-artifact v7.0.2 と同じ系列の版の SHA を、公式のリリースで確かめて書く）
