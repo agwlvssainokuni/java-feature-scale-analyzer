@@ -22988,3 +22988,124 @@
 **Context**: construction > u5-allocation-output > functional-design > functional-design-questions.md
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-11-29T02:14:22Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 当てはまったメソッドだけ (Recommended)","A. 集計＋明細を別ファイルで (Recommended)","A. 理由ごとに 50 件まで (Recommended)","A. 危ない先頭のときだけ ' を付ける (Recommended)"]
+**Message Id**: 44024275
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c, 074eaf8d
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/functional-design-questions.md","entries":{"Q1":"ffa244baef0af5b6","Q2":"7d6094a1067792a6","Q3":"d7dcd3290a808427","Q4":"3823ab5e0331acb7"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T02:14:22Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. 基盤コードのメソッド（例：OrderUtil.format）が呼ぶ、基盤に当てはまらないメソッドは、どう扱いますか？
+**Reply**: A. 当てはまったメソッドだけ (Recommended)
+**Options**: ["A. 当てはまったメソッドだけ (Recommended)","B. 基盤からだけ届くものも PLATFORM","C. 基盤で到達を止める"]
+**Recommended**: ["A. 当てはまったメソッドだけ"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T02:14:22Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q2. 出力に、按分の明細（どのメソッドの行が、どの機能・枠へ何行入ったか）を含めますか？
+**Reply**: A. 集計＋明細を別ファイルで (Recommended)
+**Options**: ["A. 集計＋明細を別ファイルで (Recommended)","B. 集計だけ","C. 明細は jsonl・json だけ"]
+**Recommended**: ["A. 集計＋明細を別ファイルで"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T02:14:22Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q3. Markdown レポートの「要確認」の節に、未解決の呼び出しを何件まで一覧にしますか？（大きなリポジトリでは数千件になることがあります）
+**Reply**: A. 理由ごとに 50 件まで (Recommended)
+**Options**: ["A. 理由ごとに 50 件まで (Recommended)","B. 全件","C. 件数だけ"]
+**Recommended**: ["A. 理由ごとに 50 件まで"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T02:14:22Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q4. csv を表計算ソフトで開いたときに、値が式として動くのを防ぎますか？（値は解析対象のソースから来たシグネチャ・パス・説明などです）
+**Reply**: A. 危ない先頭のときだけ ' を付ける (Recommended)
+**Options**: ["A. 危ない先頭のときだけ ' を付ける (Recommended)","B. 何もしない","C. すべての文字列に ' を付ける"]
+**Recommended**: ["A. 危ない先頭のときだけ ' を付ける"]
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T02:14:23Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T02:14:33Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/functional-design-questions.md
+**Context**: construction > u5-allocation-output > functional-design > functional-design-questions.md
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T02:14:37Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1〜Q4: すべて A（当てはまったメソッドだけ PLATFORM・集計＋明細を別ファイル・理由ごとに 50 件まで・危ない先頭だけ ' を付ける）
+**Unit**: u5-allocation-output
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:15:58Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/rules.md
+**Context**: construction > u5-allocation-output > functional-design > rules.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:16:14Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/entities.md
+**Context**: construction > u5-allocation-output > functional-design > entities.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:16:37Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/functional-spec.md
+**Context**: construction > u5-allocation-output > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T02:16:43Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u5-allocation-output/functional-design/traceability.json
+**Context**: construction > u5-allocation-output > functional-design > traceability.json
+
+---

@@ -1,93 +1,24 @@
 {
   "stage": "functional-design",
   "unit": "u5-allocation-output",
-  "upstream_ids": [
-    "FR4.1",
-    "FR4.2",
-    "FR4.3",
-    "FR4.4",
-    "FR4.5",
-    "FR4.6",
-    "FR4.7",
-    "FR4.8",
-    "FR4.9",
-    "FR5.1",
-    "FR5.2",
-    "FR5.3",
-    "FR5.4",
-    "FR5.5",
-    "FR5.6",
-    "FR7.1",
-    "FR7.2"
-  ],
+  "upstream_ids": ["FR4.1","FR4.2","FR4.3","FR4.4","FR4.5","FR4.6","FR4.7","FR4.8","FR4.9","FR5.1","FR5.2","FR5.3","FR5.4","FR5.5","FR5.6","FR7.1","FR7.2"],
   "coverage": [
-    {
-      "id": "FR4.1",
-      "status": "GAP"
-    },
-    {
-      "id": "FR4.2",
-      "status": "GAP"
-    },
-    {
-      "id": "FR4.3",
-      "status": "GAP"
-    },
-    {
-      "id": "FR4.4",
-      "status": "GAP"
-    },
-    {
-      "id": "FR4.5",
-      "status": "GAP"
-    },
-    {
-      "id": "FR4.6",
-      "status": "GAP"
-    },
-    {
-      "id": "FR4.7",
-      "status": "GAP"
-    },
-    {
-      "id": "FR4.8",
-      "status": "GAP"
-    },
-    {
-      "id": "FR4.9",
-      "status": "GAP"
-    },
-    {
-      "id": "FR5.1",
-      "status": "GAP"
-    },
-    {
-      "id": "FR5.2",
-      "status": "GAP"
-    },
-    {
-      "id": "FR5.3",
-      "status": "GAP"
-    },
-    {
-      "id": "FR5.4",
-      "status": "GAP"
-    },
-    {
-      "id": "FR5.5",
-      "status": "GAP"
-    },
-    {
-      "id": "FR5.6",
-      "status": "GAP"
-    },
-    {
-      "id": "FR7.1",
-      "status": "GAP"
-    },
-    {
-      "id": "FR7.2",
-      "status": "GAP"
-    }
+    { "id": "FR4.1", "status": "OK", "target": "rules.md BR1.1・BR1.2" },
+    { "id": "FR4.2", "status": "OK", "target": "rules.md BR2.1" },
+    { "id": "FR4.3", "status": "OK", "target": "rules.md BR2.2" },
+    { "id": "FR4.4", "status": "OK", "target": "rules.md BR3.1" },
+    { "id": "FR4.5", "status": "OK", "target": "rules.md BR2.3・BR3.2" },
+    { "id": "FR4.6", "status": "OK", "target": "rules.md BR4.1・BR4.2" },
+    { "id": "FR4.7", "status": "OK", "target": "rules.md BR5.1" },
+    { "id": "FR4.8", "status": "OK", "target": "rules.md BR4.3" },
+    { "id": "FR4.9", "status": "OK", "target": "rules.md BR6.1・BR6.2・BR6.3" },
+    { "id": "FR5.1", "status": "OK", "target": "rules.md BR7.1" },
+    { "id": "FR5.2", "status": "OK", "target": "rules.md BR8.1" },
+    { "id": "FR5.3", "status": "OK", "target": "rules.md BR7.2" },
+    { "id": "FR5.4", "status": "OK", "target": "rules.md BR8.2" },
+    { "id": "FR5.5", "status": "OK", "target": "rules.md BR8.3・BR10.1" },
+    { "id": "FR5.6", "status": "OK", "target": "rules.md BR9.1・BR10.1" },
+    { "id": "FR7.1", "status": "OK", "target": "rules.md BR9.2" },
+    { "id": "FR7.2", "status": "OK", "target": "rules.md BR9.3" }
   ]
 }

@@ -13,7 +13,7 @@ B. 基盤のメソッドからしか到達しないメソッドも PLATFORM 枠�
 C. 基盤のメソッドを到達の途中で止める（その先は、ほかの経路で到達しなければ未到達）
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q2. [開発] 出力に含める按分の明細（FR5.2・FR5.4、「根拠を求める側」）
 
@@ -22,7 +22,7 @@ B. 集計（機能別・枠別）だけを出す（明細は中間データか�
 C. 明細は jsonl と json にだけ出し、csv は集計だけにする
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q3. [開発] Markdown レポートの「要確認」の一覧の長さ（FR5.5）
 
@@ -33,7 +33,7 @@ B. 未解決の呼び出しも解析不可のファイルも全件を出す
 C. 件数だけを出し、一覧は出さない
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q4. [セキュリティ] csv を表計算ソフトで開いたときの式の実行を防ぐか（FR5.4）
 
@@ -44,4 +44,4 @@ B. 何もしない（値をそのまま出す）
 C. すべての文字列の値の先頭に `'` を付ける
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
