@@ -12,7 +12,7 @@ This chapter specifies the rules that decide, per feature, which methods are rea
 - As reach information, fsa outputs both the "caller → callee" pairs per call site (with file and line; the call sites of chapter 9; used to count and verify the `CALL_COUNT` weights) and one shortest path to each method (used to explain the reasons for differences). Not every path is output.
   - Alternatives rejected: outputting every path (the number of paths explodes and cannot coexist with the performance targets); outputting only shortest paths (call sites cannot be counted); outputting only edges (why a method was reached cannot be explained).
 - Reachability analysis runs on the main thread (it does not use syntax trees).
-- The maps "caller → list of call sites" and "caller → list of successors" are built only once and reused for all features. The candidates of the implicit class fallback are also decided only once for the whole graph (10.5). The breadth-first traversal of each feature takes time proportional to the methods that feature reaches and their edges.
+- The maps "caller → list of call sites" and "caller → list of successors" are built only once and reused for all features. The candidates of the implicit link are also decided only once for the whole graph (10.5). The breadth-first traversal of each feature takes time proportional to the methods that feature reaches and their edges.
 
 Input and output (`ReachabilityAnalyzer#analyze(CallGraph, StructureResult, List<FeatureDefinition>)` → `ReachResult`):
 
@@ -41,7 +41,7 @@ The following is done for each feature (`BreadthFirstReachabilityAnalyzer`).
    - The callees (including synthetic methods) of the call sites whose caller is m.
    - If m is not a `<clinit>` and m's declaring type has an `X#<clinit>()` (a synthetic method), that method. Using a member of a class (including synthetic ones) runs the static initialisation of that class.
    - If m is an `X#<clinit>()`, the `<clinit>()` of its superclass in the source. Class initialisation runs from the parent. The superclass is taken into account only when `X` is a class or an enum constant body and the first entry of `supertypes` of its type record (the `extends` type) is a source class (neither an interface nor an annotation type). The `<clinit>()` of interfaces is not included in this edge.
-3. When the queue is empty, the methods to add by the implicit class fallback (10.5) are decided at once, added and queued, and step 2 continues. This repeats until nothing more is added.
+3. When the queue is empty, the methods to add by the implicit link (10.5) are decided at once, added and queued, and step 2 continues. This repeats until nothing more is added.
 
 The two kinds of edges to `<clinit>()` are length-1 edges that are only followed, without creating call sites (they are not counted in `callCount`). Synthetic methods are also followed, so a shortest path may contain synthetic methods along the way.
 
@@ -50,12 +50,12 @@ Because methods at the same distance are processed in lexicographic order of sig
 ```mermaid
 flowchart LR
   S[Put the entry points in the queue at distance 0] --> T[Traverse breadth-first until the queue is empty]
-  T --> L{Anything to add by the implicit class fallback?}
+  T --> L{Anything to add by the implicit link?}
   L -- yes --> A[Add them at once and queue them] --> T
   L -- no --> R[Build the records]
 ```
 
-Text description: put the entry points in the queue → traverse until the queue is empty → if the implicit class fallback has anything to add, add it at once and continue the traversal → when nothing is left, build the reach records.
+Text description: put the entry points in the queue → traverse until the queue is empty → if the implicit link has anything to add, add it at once and continue the traversal → when nothing is left, build the reach records.
 
 ## 10.4 Reach records
 
@@ -65,7 +65,7 @@ For each source method (excluding synthetic ones) reached by a feature, one reco
 |---|---|
 | `featureId` | The feature ID |
 | `signature` | The signature of the reached method |
-| `reachKind` | The kind when first added: `ENTRY_POINT` (entry point), `DIRECT` (via a call site or a `<clinit>()` edge), `IMPLICIT_CLASS_FALLBACK` (added by the implicit class fallback) |
+| `reachKind` | The kind when first added: `ENTRY_POINT` (entry point), `DIRECT` (via a call site or a `<clinit>()` edge), `IMPLICIT_CLASS_FALLBACK` (added by the implicit link) |
 | `callCount` | The number of call-site records whose caller was reached by the feature (including synthetic methods and linked methods) and whose callee is this method (0 or more) |
 | `shortestPath` | The signatures from the entry point to this method (the predecessors followed back to the entry point, in reverse). It starts with the entry point and ends with this method. For an entry point itself, it is just that method. It may contain synthetic methods along the way |
 
@@ -94,7 +94,7 @@ entry points: one and two
 
 - The path of `shared` is `one` → `shared` (`one` is smaller in lexicographic order of signature), and `callCount` is 2.
 
-## 10.5 Implicit class fallback (IMPLICIT_CLASS_FALLBACK)
+## 10.5 Implicit link (IMPLICIT_CLASS_FALLBACK)
 
 Getters, setters and DI constructors that have no caller in the source because frameworks call them are linked to the features that use the same class (`ImplicitLinker`).
 

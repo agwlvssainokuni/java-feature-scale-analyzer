@@ -43,7 +43,7 @@ The libraries in the distribution (the executable JAR) are those in the followin
 | Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-csv`) | 3.1.8 (BOM) | Reading the CSV platform definition, writing the result csv | Apache-2.0 | Same as above |
 | guava | 33.7.2-jre | Transitive dependency of the symbol solver | Apache-2.0 | Instead of 33.6.0-jre required by the JavaParser pom, a version with vulnerability GHSA-xxph-c9ww-hj94 fixed is used through constraints (18.5, 18.7) |
 
-The following are also bundled as transitive dependencies (versions locked by `gradle.lockfile`; 18.6).
+The following are also bundled as transitive dependencies (versions locked by `gradle.lockfile`; 18.5).
 
 | Library | Version | Why it is included | Chosen license |
 |---|---|---|---|

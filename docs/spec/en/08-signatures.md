@@ -155,13 +155,13 @@ GETTER_SETTER is decided strictly, by the name and the shape of the body.
   - The body is exactly one statement, `this.x = p;` or `x = p;` (simple assignment `=`), where x is a field of the declaring type and p is the parameter. The form `x = p;` where x has the same name as the parameter (an assignment to the parameter) does not apply.
 - The following are `NORMAL`: fluent setters (containing `return this;`), setters that convert the argument before storing it, methods containing other statements such as logging, `is*` methods returning something other than boolean, and `static` methods.
 
-Implicit roles are used by the "implicit class fallback" of reachability ([chapter 10](10-reach.md)).
+Implicit roles are used by the "implicit link" of reachability ([chapter 10](10-reach.md)).
 
 ### Alternatives rejected
 
 | Decision | Alternatives rejected | Reason |
 |---|---|---|
-| GETTER_SETTER is decided strictly | Deciding by the name only / checking the body shape loosely | Treating a method that does processing as a simple accessor changes where its lines go through the implicit class fallback. A missed accessor only stays NORMAL, which is safe |
+| GETTER_SETTER is decided strictly | Deciding by the name only / checking the body shape loosely | Treating a method that does processing as a simple accessor changes where its lines go through the implicit link. A missed accessor only stays NORMAL, which is safe |
 | Spring marks extend transitively to composed annotations in the source | Looking only at the standard marks | INJECT_CONSTRUCTOR can be recognised without dependency JARs even in projects that use their own stereotypes |
 
 ## 8.9 Synthetic methods

@@ -43,7 +43,7 @@
 | Jackson 3（`tools.jackson.dataformat:jackson-dataformat-csv`） | 3.1.8（BOM） | 基盤コード定義の CSV の読み込み、結果の csv の書き出し | Apache-2.0 | 同上 |
 | guava | 33.7.2-jre | symbol solver の推移的な依存 | Apache-2.0 | JavaParser の pom が求める 33.6.0-jre ではなく、脆弱性 GHSA-xxph-c9ww-hj94 が直った版を constraints で使う（18.5・18.7） |
 
-推移的な依存として、次のものも同梱する（版は `gradle.lockfile` で固定する。18.6）。
+推移的な依存として、次のものも同梱する（版は `gradle.lockfile` で固定する。18.5）。
 
 | ライブラリ | 版 | 入る理由 | 選んだライセンス |
 |---|---|---|---|
