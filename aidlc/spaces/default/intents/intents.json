@@ -38,5 +38,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "5b9fd755"
+  },
+  {
+    "uuid": "01a22758-84fd-7bdb-9df4-11b82e8947f9",
+    "slug": "implicit-close-abstract",
+    "dirName": "261129-implicit-close-abstract",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "afbf1773"
   }
 ]

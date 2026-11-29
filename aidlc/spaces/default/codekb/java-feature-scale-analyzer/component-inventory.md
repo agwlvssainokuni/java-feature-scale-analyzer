@@ -7,11 +7,11 @@
 - 依存：全部品、Spring Boot、picocli-spring-boot-starter。
 
 ### cherry.fsa.cli
-- 責務：`fsa`・`analyze`・`report`・`suggest-entrypoints` のコマンド、処理の順番（`AnalyzeCommand` だけが持つ。グラフ作りは `structure.parsed().onParserThread(...)` の中で呼ぶ）、設定の解決（`SettingsResolver`・`ConfigFileReader`）、依存 JAR の展開（`ClasspathExpander`）、誤りと要約の表示、版（`ToolVersion`）。
+- 責務：`fsa`・`analyze`・`report`・`suggest-entrypoints` のコマンド、処理の順番（`AnalyzeCommand` だけが持つ。グラフ作りは `structure.parsed().onParserThread(...)` の中で呼ぶ）、設定の解決（`SettingsResolver`・`ConfigFileReader`。設定ファイルは YAML と JSON を読む）、依存 JAR の展開（`ClasspathExpander`）、誤りと要約の表示（`FsaCommandLine` が入力の誤り・引数の誤り・内部エラーの言語を日本語に固定する、63 行）、版（`ToolVersion`）、`--verbose` の切り替えの契約（`VerboseLogging`。実装は `app.FsaConfiguration` のラムダ）。
 - 依存：全部品、picocli、SLF4J。
 
 ### cherry.fsa.core
-- 責務：共通のモデル（`Fraction`・`LineCounts`・`MethodSignature`・`MethodSelector`・`AllocationInput`・`AllocationTarget`・`Diagnostic` など）、例外（`FsaInputException`・`FsaInternalException`・`FsaSchemaMismatchException`）、信頼できない入力の唯一の入口（`InputText`）、`Glob`、`DisplayText`。
+- 責務：共通のモデル（`Fraction`・`LineCounts`・`MethodSignature`・`MethodSelector`・`AllocationInput`・`AllocationTarget`・`Diagnostic` など。enum の `Bucket`・`ShareKind`・`ReachKind`・`ImplicitRole`・`AllocationMode` の Javadoc に「u1 では〜」の古い記述がある）、例外（`FsaInputException`・`FsaInternalException`・`FsaSchemaMismatchException`）、信頼できない入力の唯一の入口（`InputText`）、`Glob`、`DisplayText`。
 - 依存：JDK だけ。
 
 ### cherry.fsa.scan
@@ -28,16 +28,16 @@
 - 依存：core、scan、linecount、JavaParser core。
 
 ### cherry.fsa.callgraph
-- 責務：呼び出し箇所の収集（`CallSiteCollector`）と呼び出し先の解決（`SymbolSolverCallGraphBuilder`：ソース → JDK → 依存 JAR、決まらなければ `FallbackResolver`）、型の階層と上書きの判定（`TypeHierarchy`）、合成のメソッド（`SyntheticMethods`）、依存 JAR の事前の確かめ（`JarInspector`）。型の解決の部品は `TypeResolution` が 1 回の実行に 1 つ組み立て（`CombinedTypeSolver` に `SourceTypeSolver`・`ReflectionTypeSolver`＋`JdkModulePredicate`・`SafeJarTypeSolver`）、`JavaParserFacade.get(root)` を直接使い、0.1.1 からグラフ作りのあいだだけ構文木に同じ根の `JavaSymbolSolver` を付けて `close()` で外す。解決した宣言は、ソースの節があればそのシグネチャ、なければ合成のコンストラクタか record の compact constructor（0.1.2）へ対応づけ、どちらもないソースの型のコンストラクタは未解決、それ以外は外部の呼び出しとして数える（`resolved`）。`this(...)` は record の中では部品を使わず自前の解決に任せる（0.1.2）が、enum の中では部品を使うため、クラスの中の enum の `this(...)` が外側のクラスのコンストラクタに解決される（`code-quality-assessment.md` の「既知の不具合」。intent enum-ctor-cleanup）。
+- 責務：呼び出し箇所の収集（`CallSiteCollector`）と呼び出し先の解決（`SymbolSolverCallGraphBuilder`：ソース → JDK → 依存 JAR、決まらなければ `FallbackResolver`）、型の階層と上書きの判定（`TypeHierarchy`）、合成のメソッド（`SyntheticMethods`）、依存 JAR の事前の確かめ（`JarInspector`）。型の解決の部品は `TypeResolution` が 1 回の実行に 1 つ組み立て（`CombinedTypeSolver` に `SourceTypeSolver`・`ReflectionTypeSolver`＋`JdkModulePredicate`・`SafeJarTypeSolver`）、`JavaParserFacade.get(root)` を直接使い、0.1.1 からグラフ作りのあいだだけ構文木に同じ根の `JavaSymbolSolver` を付けて `close()` で外す。解決した宣言は、ソースの節があればそのシグネチャ、なければ合成のコンストラクタか record の compact constructor（0.1.2）へ対応づけ、どちらもないソースの型のコンストラクタは未解決、それ以外は外部の呼び出しとして数える（`resolved`）。`this(...)` は record・enum の中では部品を使わず自前の解決に任せる（0.1.2・0.1.3）。上書きできるソースのメソッドへの呼び出しは、`TypeHierarchy#dispatchTargets` の本体のある実装だけへ辺を作り、抽象の宣言そのものへは作らない。実装がなく、ラムダ・無名クラスで実装されうる型なら何も記録せず、そうでなければ `NO_IMPLEMENTATION`（`sourceCallee`）。try-with-resources の暗黙の `close()` は呼び出しの式として集めない（`CallSiteCollector`）。この 2 つが intent implicit-close-abstract の不具合（`code-quality-assessment.md`）。
 - 未解決の理由：部品の例外のうち `UnsolvedSymbolException` 以外と深い再帰は `RESOLVER_ERROR`（`reasonOf`・`knownReceiverReason`）。
 - 依存：core、structure、JavaParser symbol-solver-core（推移的に guava・javassist）、javassist（`TypeResolution` が直接 import）。ArchUnit により symbol-solver を使えるのはこのパッケージだけ。
 
 ### cherry.fsa.reach
-- 責務：幅優先の到達（`BreadthFirstReachabilityAnalyzer`：距離とシグネチャの辞書順の待ち行列、`<clinit>` への辺）、暗黙の紐づけ（`ImplicitLinker`：呼び出し元のない GETTER_SETTER と INJECT_CONSTRUCTOR）、最短の経路（`ShortestPaths`）。グラフにない辺（未解決の呼び出し）の先は到達しない。
+- 責務：幅優先の到達（`BreadthFirstReachabilityAnalyzer`：距離とシグネチャの辞書順の待ち行列、`<clinit>` への辺）、暗黙の紐づけ（`ImplicitLinker`：呼び出し元のない GETTER_SETTER と INJECT_CONSTRUCTOR）、最短の経路（`ShortestPaths`）。グラフにない辺（未解決の呼び出し、抽象の宣言、暗黙の `close()`）の先は到達しない。型の階層は知らず、辺だけをたどる（不具合①②は `callgraph` の側で直す）。
 - 依存：core、callgraph、structure、definition。
 
 ### cherry.fsa.definition
-- 責務：エントリポイント定義と基盤コード定義の安全な読み込みと確かめ（`SafeDocuments`・`TreeChecks`・`EntrypointDefinitionReader`・`PlatformRuleReader`）。
+- 責務：エントリポイント定義と基盤コード定義の安全な読み込みと確かめ（`SafeDocuments`・`TreeChecks`・`EntrypointDefinitionReader`・`PlatformRuleReader`）。形式は拡張子で決める（`SafeDocuments.Format#of`：`.yaml`・`.yml`・`.json`・`.csv`）。位置つきの木 `DocumentNode` は sealed interface で、record（`ObjectNode`・`ArrayNode`・`ScalarNode`）の暗黙の読み出しが `line()`・`column()` を実装する（`node.line()` の 4 か所が `NO_IMPLEMENTATION` になる理由）。
 - 依存：core、Jackson（databind・dataformat-yaml・dataformat-csv）。
 
 ### cherry.fsa.allocation
@@ -59,6 +59,10 @@
 ### cherry.fsa.suggest
 - 責務：アノテーションの対応表、エントリポイントの候補の抽出、仮の機能 ID、説明（`MappingDescriber` は `ParsedSources` の構文木を読むが、型の解決は使わない）、上書きしないひな形の書き出し。
 - 依存：core、structure、scan、JavaParser core。
+
+### docs
+- 責務：利用者向けの仕様書（`docs/specification.md`・`.en.md`）と出力の読み方（`docs/report-guide.md`・`.en.md`）。0.1.3 のソースの振る舞いを書き、README から案内する。
+- 依存：`src/main/java/cherry/fsa/` の振る舞い（振る舞いを変えるときは同じ変更で直す）。
 
 ### buildSrc cherry.fsa.notice
 - 責務：許可した一覧の読み込み（`Allowlist`、選べるライセンスは Apache-2.0・EPL-2.0・MIT）、NOTICE の組み立て（`NoticeBuilder`）、告知のファイルの選び方と写す先（`NoticeFiles`）、pom の安全な読み込み（`PomInfo`、DTD なし）、MIT の著作権の表示の決め方（`MitCopyright`）。配布物には含まれない。

@@ -68,19 +68,22 @@ flowchart LR
 - **型の解決の順番**：ソース（`SourceTypeSolver`）→ 実行中の JDK のシステムのモジュール（`JdkModulePredicate`）→ 依存 JAR（`SafeJarTypeSolver`、javassist でバイト列を読むだけ）。決まらなければ自前の `FallbackResolver`。
 - **構文木は 1 回だけ作り、型の解決の部品はグラフ作りのあいだだけ付ける**：CompilationUnit を作るのは `JavaParserStructureAnalyzer` の 1 か所だけ（`ParserConfiguration` は言語の水準 JAVA_25 だけを設定し、SymbolResolver を持たない）。0.1.1（intent symbol-resolver-fix）から、`callgraph.TypeResolution` が組み立てから `close()` までのあいだだけ、すべての構文木に同じ根の部品を使う `JavaSymbolSolver` を `Node.SYMBOL_RESOLVER_KEY` の data として付け、`close()` で外す。式の解決そのものは今も `JavaParserFacade.get(root)` を直接使う。以前の「差し込まない」判断が record などの解決の失敗の原因だった（`code-quality-assessment.md` の「修正済み」の節）。
 - **record の正準コンストラクタの表し方**：構造の解析は compact constructor を `X#<init>(成分の型)`（種類 `COMPACT_CONSTRUCTOR`）として記録し、書かれていなければ `callgraph.SyntheticMethods` が同じ形の合成のコンストラクタを置く。JavaParser の解決の部品は compact constructor を持たず `CanonicalRecordConstructor` を返すため、0.1.2（intent record-ctor-edges）から `resolved` がその record の compact constructor へ対応づけ、結び付けられないソースの型のコンストラクタは外部の呼び出しにせず未解決にする（`code-quality-assessment.md` の「修正済み・0.1.2」）。
-- **`this(...)` で型の解決の部品を信じる範囲**：JavaParser の `JavaParserFacade#solve(ExplicitConstructorInvocationStmt)` は、いちばん近い `ClassOrInterfaceDeclaration` のコンストラクタから選ぶ。0.1.2 から record の中では部品を使わず自前の解決に任せるが、enum の中では部品を使うため、クラスの中の enum の `this(...)` が外側のクラスのコンストラクタに解決される（`code-quality-assessment.md` の「既知の不具合」。intent enum-ctor-cleanup）。
+- **`this(...)` で型の解決の部品を信じる範囲**：JavaParser の `JavaParserFacade#solve(ExplicitConstructorInvocationStmt)` は、いちばん近い `ClassOrInterfaceDeclaration` のコンストラクタから選ぶ。0.1.3（intent enum-ctor-cleanup）から、`this(...)` をいちばん近くで囲む型がクラスでない（record か enum）ときは部品を使わず自前の解決に任せる（`SymbolSolverCallGraphBuilder.java:660-661`、`insideClass` 670〜674 行）。
+- **呼び出しの辺は「ソースに書かれた呼び出しの式」だけから作る**：`CallSiteCollector` が集める式は、メソッドの呼び出し・`new`・`this(...)`／`super(...)`・メソッド参照と、enum 定数の作成・書かれていない `super()` だけ。try-with-resources が暗黙に呼ぶ `close()` は集めない（intent implicit-close-abstract の不具合①）。
+- **上書きへの広げは「実際に動く本体」だけを呼び出し先にする**：`TypeHierarchy#dispatchTargets` は本体のあるメソッドだけを返し、`sourceCallee` はその結果だけを辺にするので、静的に決まった抽象の宣言には辺がない。実装が見つからず、ラムダで実装されうる型（`mayBeImplementedAnonymously`）なら何も記録しない（不具合②）。到達（`reach`）は辺だけをたどるので、宣言は未到達になる。原因と直し方の候補は `code-quality-assessment.md`。
 - **正確な計算**：按分は `core.Fraction`（BigInteger の分数）で行い、丸めは表示だけ。
 - **信頼できない入力**：入力のファイルは `core.InputText`（上限つき）だけから読む（ArchUnit で強制）。構文解析・構文木の走査・型の解決は、スタック 64 MB の専用のスレッド（`ParserThread`）で行う。
 - **同梱物の管理**：同梱する依存は許可した一覧に限り、lockfile で版を固定し、NOTICE を一覧と解決した依存から生成してリポジトリの NOTICE とバイト列で比べる（`dependencies.md`）。
 
 ### Improvement Opportunities
 
-- enum の中の `this(...)` も record と同じく自前の解決に任せる（いちばん近くで囲む型が `ClassOrInterfaceDeclaration` でなければ部品を使わない）。直し方の候補は `code-quality-assessment.md`。
-- 本体から呼ばれない互換のコンストラクタ・作り方の補助・使われないメソッドを片付ける（一覧は `code-quality-assessment.md` の「技術的な負債」）。契約 C5 の 7 引数の `RunStore#writeIntermediate` も含む。
+- try-with-resources の資源ごとに暗黙の `close()` の呼び出しを集め、明示の `r.close()` と同じ規則（上書き・外部・未解決）で解決する（不具合①）。
+- 仮想の呼び出しで、静的な呼び出し先が本体のないソースのメソッドなら、その宣言も呼び出し先に入れる（不具合②）。`dispatchTargetCount` と `NO_IMPLEMENTATION` の意味の変更を伴う。直し方の候補は `code-quality-assessment.md`。
+- （済み・0.1.3）enum の中の `this(...)` も record と同じく自前の解決に任せるようにした。本体から呼ばれない互換のコンストラクタ・作り方の補助・使われないメソッド 16 件を片付けた（契約 C5 の 7 引数の `RunStore#writeIntermediate` を含む）。
 - （済み・0.1.2）compact constructor を持つ record の `new` を compact constructor へ対応づけ、ソースの型のコンストラクタを黙って「外部の呼び出し」に数えないようにした。
 - （済み・0.1.1）構文木に SymbolResolver がないことで失敗する解決の経路を塞いだ。
 - 依存のロックを runtimeClasspath 以外（テスト・ビルドの道具）へ広げるかを決める。
-- 大きなクラス（`SymbolSolverCallGraphBuilder` 1,222 行）の分割。
+- 大きなクラス（`SymbolSolverCallGraphBuilder` 1,225 行。0.1.3）の分割。
 - （済み）推移的に同梱される guava の版は、intent guava-cve-fix で Version Catalog と constraints で明示して管理するようにした。
 
 ## Interaction Diagrams
@@ -131,13 +134,13 @@ sequenceDiagram
     ST->>PS: CompilationUnit を渡す
     B->>TR: create（CombinedTypeSolver：ソース → JDK → 依存 JAR）
     TR->>PS: すべての構文木に JavaSymbolSolver を付ける（0.1.1）
-    alt record の中の this(...)（0.1.2）
+    alt record・enum の中の this(...)（0.1.2・0.1.3）
         B->>B: 部品を使わない（未解決として扱う）
-    else それ以外（enum の中の this(...) を含む）
+    else それ以外
         B->>F: solve(式)
     end
     alt 解決できて toAst がソースの宣言
-        F-->>B: 宣言 → ParsedSources のシグネチャで辺（enum の中の this(...) は外側のクラスのコンストラクタになりうる）
+        F-->>B: 宣言 → ParsedSources のシグネチャ。上書きできれば TypeHierarchy で本体のある実装へ広げて辺（抽象の宣言そのものへの辺は作らない）
     else 解決できて toAst が空（CanonicalRecordConstructor など）
         F-->>B: 宣言 → 合成のコンストラクタか compact constructor（0.1.2）へ辺。どちらもないソースの型のコンストラクタは未解決
     else 未解決か例外
@@ -148,7 +151,26 @@ sequenceDiagram
     B->>TR: close（構文木から外す）
 ```
 
-テキストの代わり：構造の解析が SymbolResolver のない構成で構文木を作り、`ParsedSources` で渡す。グラフ作りは `TypeResolution` が `CombinedTypeSolver` を組み立て、そのあいだだけ構文木に同じ根の `JavaSymbolSolver` を付ける。record の中の `this(...)` は部品を使わずに自前の解決へ進む（0.1.2）。ほかの式は `JavaParserFacade` で解決し、宣言がソースの節を持てばそのシグネチャへの辺にする。enum の中の `this(...)` は部品が外側のクラスのコンストラクタを選びうる（`code-quality-assessment.md` の「既知の不具合」）。節を持たない宣言は、合成のコンストラクタか compact constructor へ辺を作り、どちらもないソースの型のコンストラクタは未解決にする（0.1.2）。未解決か例外なら自前の解決へ進み、それでも決まらなければ未解決の理由を付ける。最後に `close` で構文木から外す。
+テキストの代わり：構造の解析が SymbolResolver のない構成で構文木を作り、`ParsedSources` で渡す。グラフ作りは `TypeResolution` が `CombinedTypeSolver` を組み立て、そのあいだだけ構文木に同じ根の `JavaSymbolSolver` を付ける。record・enum の中の `this(...)` は部品を使わずに自前の解決へ進む（0.1.2・0.1.3）。ほかの式は `JavaParserFacade` で解決し、宣言がソースの節を持てばそのシグネチャにし、上書きできる呼び出しなら本体のある実装へ広げて辺にする（抽象の宣言そのものへの辺はない。`code-quality-assessment.md` の不具合②）。節を持たない宣言は、合成のコンストラクタか compact constructor へ辺を作り、どちらもないソースの型のコンストラクタは未解決にする（0.1.2）。未解決か例外なら自前の解決へ進み、それでも決まらなければ未解決の理由を付ける。最後に `close` で構文木から外す。
+
+### 上書きできる呼び出しの記録と到達（0.1.3。intent implicit-close-abstract）
+
+```mermaid
+flowchart TD
+    walk["CallSiteCollector.walk<br/>呼び出し・new・this/super・メソッド参照"] --> solve[解決：ソースのメソッド callee]
+    tryres[try-with-resources の資源] -. 集めない（不具合①） .-> walk
+    solve --> virt{上書きできる呼び出しか}
+    virt -- いいえ --> edge1[callee への辺]
+    virt -- はい --> dt["TypeHierarchy.dispatchTargets<br/>本体のある実装だけ"]
+    dt -- 1 つ以上 --> edgeN[実装への辺（宣言への辺はない：不具合②）]
+    dt -- 0 --> anon{mayBeImplementedAnonymously}
+    anon -- 真 --> drop[何も記録しない（不具合②）]
+    anon -- 偽 --> noimpl[未解決 NO_IMPLEMENTATION]
+    edge1 --> reach[reach：辺だけをたどる]
+    edgeN --> reach
+```
+
+テキストの代わり：`CallSiteCollector#walk` が書かれた呼び出しの式を集める（try-with-resources の暗黙の `close()` は集めない）。解決した呼び出し先がソースのメソッドで、上書きできる呼び出しでなければその宣言へ辺を作る。上書きできる呼び出しなら `TypeHierarchy#dispatchTargets` の本体のある実装だけへ辺を作り、抽象の宣言そのものへの辺は作らない。実装が 0 なら、ラムダ・無名クラスで実装されうる型は何も記録せず、そうでなければ `NO_IMPLEMENTATION` の未解決にする。到達は辺だけをたどる。
 
 ### 配布物を作るときの同梱物の確かめ（ビルド）
 

@@ -4,7 +4,7 @@
 
 | パス | 分類 | 内容 |
 |---|---|---|
-| `build.gradle.kts`・`settings.gradle.kts` | Configuration | ビルドの定義（プロジェクト名 `feature-scale-analyzer`、版 0.1.0） |
+| `build.gradle.kts`・`settings.gradle.kts` | Configuration | ビルドの定義（プロジェクト名 `feature-scale-analyzer`、`version = "0.1.3"`（26 行）。intent implicit-close-abstract で 0.1.4 にする） |
 | `gradle/libs.versions.toml` | Configuration | Version Catalog（版の置き場） |
 | `gradle.lockfile`・`settings-gradle.lockfile` | Configuration | 依存のロック（runtimeClasspath と bootLoader） |
 | `gradle/runtime-dependency-allowlist.csv` | Configuration | 同梱を許可した依存の一覧 |
@@ -19,6 +19,8 @@
 | `src/test/resources/cloc/` | Test | cloc 2.12 の期待値と既知の差 |
 | `.github/` | Configuration | CI・リリースのワークフロー、Dependabot |
 | `NOTICE`・`LICENSE`・`README.md`・`README.en.md` | Static/Asset | 告知・ライセンス・説明 |
+| `docs/` | Static/Asset（文書） | `specification.md`・`specification.en.md`（0.1.3 の振る舞いの仕様、各 1,362 行）、`report-guide.md`・`report-guide.en.md`（出力の読み方、各 718 行）。README から案内する |
+| `samples/self-analysis/` | Static/Asset（サンプル） | 自己計測の設定・定義ファイルと、0.1.3 の出力 `output/20261129T104629Z-c28cc609/` |
 | `.editorconfig`・`.gitattributes`・`.gitignore` | Configuration | UTF-8・LF の固定（NOTICE も LF）、除外 |
 | `.idea/` | Configuration（IDE） | IntelliJ IDEA の共有の設定（コミットする約束） |
 
@@ -34,8 +36,8 @@
 | `scan` | 1,255 | Service、Model |
 | `linecount` | 438 | Service（状態機械） |
 | `structure` | 1,950 | Service、Model |
-| `callgraph` | 3,928 | Service（型の解決）、Model |
-| `reach` | 591 | Service、Model |
+| `callgraph` | 4,013（0.1.3） | Service（型の解決）、Model |
+| `reach` | 579（0.1.3） | Service、Model |
 | `definition` | 1,677 | Service（安全な読み込み）、Model |
 | `allocation` | 1,177 | Service、Model |
 | `run` | 2,903 | Repository/DAO（ファイルシステムの実行のディレクトリと中間データ） |
@@ -51,22 +53,24 @@
 | `structure/ParsedSources.java` | 154 | Model | 構文木の受け渡し（相対パス → CompilationUnit、宣言 → シグネチャ、FQCN → 型の宣言、`onParserThread`） |
 | `structure/ParserThread.java` | 88 | Utility | スタック 64 MB の 1 本のスレッド。同じスレッドからの呼び出しはそのまま動かす（入れ子にしてよい） |
 | `structure/TypeNameResolver.java`・`TypeCollector.java`・`MethodCollector.java`・`ImplicitRoles.java`・`NestingDepth.java` | 277・160・210・201・104 | Utility | 自前の名前の解決、型とメソッドの収集（compact constructor は `X#<init>(成分の型)`、種類 `COMPACT_CONSTRUCTOR`。`MethodCollector` 147〜158 行）、暗黙の役割、括弧の入れ子の事前の確かめ |
-| `callgraph/SymbolSolverCallGraphBuilder.java` | 1,222（0.1.2） | Service | グラフ作りの本体。式ごとに `JavaParserFacade.solve`（`solve`、649〜664 行。record の中の `this(...)` は部品を使わない）→ 宣言をソースのシグネチャ・合成のコンストラクタ・compact constructor へ対応づける（`resolved`、738〜792 行。ソースの型のコンストラクタで結び付けられなければ未解決、それ以外は外部の呼び出しとして数える）→ 未解決・失敗なら自前の解決 → 未解決の理由。intent enum-ctor-cleanup で 200〜815 行を読み直した |
+| `callgraph/SymbolSolverCallGraphBuilder.java` | 1,225（0.1.3） | Service | グラフ作りの本体。式ごとに `JavaParserFacade.solve`（`solve`、650〜667 行。record・enum の中の `this(...)` は部品を使わない、0.1.3）→ 宣言をソースのシグネチャ・合成のコンストラクタ・compact constructor へ対応づける（`resolved`、741〜795 行。ソースの型のコンストラクタで結び付けられなければ未解決、それ以外は外部の呼び出しとして数える）→ 上書きできるソースのメソッドは `sourceCallee`（1045〜1066 行）で `TypeHierarchy#dispatchTargets` の実装へ広げる（抽象の宣言への辺は作らず、実装がなくラムダで実装されうる型なら何も記録しない）→ 未解決・失敗なら自前の解決 → 未解決の理由。intent implicit-close-abstract で全体を読み直した |
 | `callgraph/TypeResolution.java` | 283 | Configuration | `CombinedTypeSolver`（ソース → JDK → JAR）と `JavaParserFacade` の組み立て、すべての構文木への `JavaSymbolSolver` の付け外し（0.1.1）、`close()` で `clearInstances` |
 | `callgraph/SourceTypeSolver.java` | 231 | Service | 構文木から型を引く TypeSolver。同じ FQCN は呼び出し元のモジュールで選ぶ |
 | `callgraph/SafeJarTypeSolver.java`・`JarInspector.java`・`JdkModulePredicate.java` | 109・148・61 | Service | 依存 JAR の包みと事前の確かめ、JDK のシステムのモジュールだけを通す述語 |
 | `callgraph/FallbackResolver.java` | 465 | Service | 自前の解決（受け手と引数の型が決まる候補が 1 つのときだけ） |
-| `callgraph/TypeHierarchy.java`・`SyntheticMethods.java`・`ResolutionCache.java` | 638・158・97 | Service | 型の階層と上書き、合成のメソッド（既定のコンストラクタ・`<clinit>`）、結果の表 |
-| `callgraph/CallSiteCollector.java` | 313 | Service | 呼び出しの式の収集 |
+| `callgraph/TypeHierarchy.java`・`SyntheticMethods.java`・`ResolutionCache.java` | 638・147・97 | Service | 型の階層と上書き（`dispatchTargets` 376〜387 行・`runsIn` 431〜461 行は本体のあるメソッドだけを返す。`mayBeImplementedAnonymously` 335〜347 行）、合成のメソッド（既定のコンストラクタ・`<clinit>`）、結果の表 |
+| `callgraph/CallSiteCollector.java` | 313 | Service | 呼び出しの式の収集（種類 `Kind`：METHOD_CALL・OBJECT_CREATION・EXPLICIT_CONSTRUCTOR・METHOD_REFERENCE・ENUM_CONSTANT・IMPLICIT_SUPER。`walk` 291〜312 行。try-with-resources の資源は集めない） |
+| `reach/BreadthFirstReachabilityAnalyzer.java`・`ImplicitLinker.java`・`ShortestPaths.java` | 220・122・105 | Service | 呼び出し箇所の辺と `<clinit>` の辺だけをたどる幅優先（`Graph#next` 200〜218 行）、暗黙の紐づけ、最短経路 |
 | `callgraph/CallGraph.java`・`CallSite.java`・`UnresolvedCall.java`・`ClasspathSpec.java`・`CallGraphBuilder.java`・`CallEdgeContributor.java` | — | Model／契約 | 公開する型 |
 
-テストは `src/test/java/cherry/fsa/callgraph/`（13 ファイル、2,724 行。`SymbolSolverCallGraphBuilderTest` 727 行、0.1.1 で増えた `RecordAndLambdaResolutionTest` 242 行と失敗する型の解決の部品の偽物 `BrokenTypeSolver`、0.1.2 で増えた `RecordConstructorEdgesTest` 292 行と `UnmappedConstructorTypeSolver`・`CountingTypeSolver`。フィクスチャは `src/test/resources/fixtures/callgraph/records/`・`record-constructors/` など）と `src/test/java/cherry/fsa/structure/`（3 ファイル、1,018 行）。テストの構文木は本番と同じ `StructureAnalyzer.create()` で作る（`callgraph/Sources.java`）。
+テストは `src/test/java/cherry/fsa/callgraph/`（0.1.3 の時点で 14 ファイル、2,896 行。0.1.3 で `EnumConstructorEdgesTest` が増えた。以下は 0.1.2 の時点の内訳：13 ファイル、2,724 行。`SymbolSolverCallGraphBuilderTest` 727 行、0.1.1 で増えた `RecordAndLambdaResolutionTest` 242 行と失敗する型の解決の部品の偽物 `BrokenTypeSolver`、0.1.2 で増えた `RecordConstructorEdgesTest` 292 行と `UnmappedConstructorTypeSolver`・`CountingTypeSolver`。フィクスチャは `src/test/resources/fixtures/callgraph/records/`・`record-constructors/` など）と `src/test/java/cherry/fsa/structure/`（3 ファイル、1,018 行）。テストの構文木は本番と同じ `StructureAnalyzer.create()` で作る（`callgraph/Sources.java`）。
 
 ## コードの型
 
 - **契約と実装の分離**：各部品は `public interface`（例：`CallGraphBuilder`）と `public record`（結果の型）だけを公開し、実装は package-private の `final class`（例：`SymbolSolverCallGraphBuilder`）。ArchUnit の `componentsExposeOnlyContractTypes` が強制する。
 - **不変のデータ**：結果やモデルは `record` で表す（本体の record の宣言は約 99、そのうち compact constructor を持つものが 68）。compact constructor で成分を確かめる書き方を多く使うことが、0.1.1 までの compact constructor の呼び出しが消える不具合の影響を大きくしていた（0.1.2 で修正。`code-quality-assessment.md`）。
-- **互換のコンストラクタ**：項目を足した record に、前の Unit の形（Javadoc に「u1 の形」「u1 との互換」と書く）のコンストラクタを残し、足した項目に既定値を入れて正準の形へ委ねる書き方がある（`EffectiveSettings`・`MethodUnit`・`AllocationResult`・`ReportModel`・`FileLineProfile`・`Module`・`FeatureReach`・`CallGraph`）。どれも本体からは呼ばれず、テストだけが使う（`code-quality-assessment.md` の「技術的な負債」）。
+- **互換のコンストラクタ**：項目を足した record に、前の Unit の形（Javadoc に「u1 の形」「u1 との互換」と書く）のコンストラクタを残す書き方があった（`EffectiveSettings`・`MethodUnit`・`AllocationResult`・`ReportModel`・`FileLineProfile`・`Module`・`FeatureReach`・`CallGraph`）。0.1.3 で消した。
+- **Unit の途中の時点の記述**：`core` の enum などの Javadoc に「u1 では常に 0」「u1 が付けるのは〜だけ」のような、作る途中の時点の振る舞いが今の説明として残る（一覧は `code-quality-assessment.md` の「誤記・古い記述」）。「u3 で追加」「C7 への互換のある追加」のような経緯の記述は、今の振る舞いと食い違わない。
 - **Spring を部品に入れない**：アノテーションと登録は `app.FsaConfiguration` だけ。
 - **例外の分類**：`FsaInputException`（終了コード 1）、`FsaSchemaMismatchException`（1）、`FsaInternalException`（3）。続けられる問題は `Diagnostic` として記録する。
 - **Javadoc**：日本語で、要件・業務規則の ID（`BR*`・`NFR*`・`FR*`）を引く。

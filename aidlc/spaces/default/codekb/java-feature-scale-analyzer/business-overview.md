@@ -2,7 +2,7 @@
 
 ## 目的
 
-Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.2）は、Java のプロジェクトのソースコードを読み、**機能ごとのコードの規模**（code・comment・blank の行数）を計測するコマンドラインのツールです。機能の起点（エントリポイント）から呼び出しをたどり、各メソッドの行を機能へ按分して、次の整合が成り立つことを確かめて出力します。
+Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.3。intent implicit-close-abstract で 0.1.4 にする予定）は、Java のプロジェクトのソースコードを読み、**機能ごとのコードの規模**（code・comment・blank の行数）を計測するコマンドラインのツールです。機能の起点（エントリポイント）から呼び出しをたどり、各メソッドの行を機能へ按分して、次の整合が成り立つことを確かめて出力します。
 
 > 各機能の合計 ＋ 基盤・共通枠 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量
 
@@ -29,21 +29,24 @@ Feature Scale Analyzer（コマンド名 `fsa`、版 0.1.2）は、Java のプ�
 - 解析対象のコードを読み込んだり動かしたりしない（依存 JAR はクラスファイルのバイト列として読むだけ）。
 - Apache License 2.0 で公開し、同梱するライブラリは Apache-2.0 と互換のライセンス（Apache-2.0・EPL-2.0・MIT）に限る。同梱物の一覧・ライセンス・告知は、許可した一覧と NOTICE で管理する（`dependencies.md` 参照）。
 
-## 結果の信頼性に関わる既知の不具合と限界（intent enum-ctor-cleanup）
+## 結果の信頼性に関わる既知の不具合と限界（intent implicit-close-abstract、0.1.3 の時点）
 
-- **入れ子の enum のコンストラクタの `this(...)`**：クラスの中に入れ子になった enum で、コンストラクタが `this(...)` で別のコンストラクタに委ねると、外側のクラスに引数の合うコンストラクタがある場合に、委ねる先が外側のクラスのコンストラクタと記録されます。その結果、外側のクラスのコンストラクタが機能に入り、enum の委ねる先のコンストラクタは「未到達」になります。未解決の件数には表れません。最上位の enum、record・interface・enum の中の enum、enum 定数の作成は正しく扱われます。
-- **ローカルの enum**：メソッドの中で enum を宣言したファイルは、構文を解析できず、ファイル全体が「解析不可」の枠に入ります（使っている JavaParser 3.28.2 の限界）。利用者向けの説明（README の「既知の限界」）にはまだ書かれていません。
+- **try-with-resources が暗黙に呼ぶ `close()`**：`try (Res r = ...) { ... }` の終わりに言語の決まりで呼ばれる `close()` は、ソースに呼び出しの式がないため、呼び出しとして記録されません。その `close()` と、その中からだけ呼ばれるメソッドは「未到達」に入ります。未解決にも診断にも出ません。自己計測では 3 つの `close()`（code 25 行）が当たります。
+- **インタフェース・抽象クラスの抽象メソッドの宣言**：呼び出しは本体のある実装へだけつなぐため、呼ばれている抽象メソッドの宣言そのものは「未到達」に入ります。さらに、抽象メソッドが 1 つのインタフェースで、ソースのどこかにラムダかメソッド参照があると、実装が見つからない呼び出しを、辺にも未解決にもせずに黙って捨てます（例：`VerboseLogging#enable()` はラムダで実装され、`AnalyzeCommand` から呼ばれているのに、何も記録されない）。自己計測では 30 メソッド・39 行が当たり、`cli/VerboseLogging.java`・`callgraph/CallEdgeContributor.java` はファイルごと「未到達」です。
+- **文書と文の誤記**：設定ファイルは `.json` も読むのに、拡張子の誤りの文と `--config` の説明・README は YAML だけを書いている。README の出力の表に「`reconciliation.json` と `intermediate/` は `--format` によらず必ず書く」がない。`core` の enum などの Javadoc に、作る途中の「u1 では〜」という古い記述が残る。
+- **ローカルの enum**：メソッドの中で enum を宣言したファイルは、構文を解析できず、ファイル全体が「解析不可」の枠に入ります（使っている JavaParser 3.28.2 の限界）。0.1.3 で README の「既知の限界」に書かれました。
 
-原因と直し方の候補は `code-quality-assessment.md` に一度だけまとめています。
+原因・直し方の候補・誤記の一覧は `code-quality-assessment.md` に一度だけまとめています。
 
-前の 2 つの不具合は直りました（同じファイルの「修正済み」の節）：compact constructor を持つ record の `new` が呼び出しとして記録されず約 930 の code の行が「未到達」に入っていたもの（0.1.2、intent record-ctor-edges）と、型の解決の部品がなく record などの解決が系統的に失敗していたもの（0.1.1、intent symbol-resolver-fix）。
+前の 3 つの不具合は直りました（同じファイルの「修正済み」の節）：クラスの中に入れ子になった enum の `this(...)` が外側のクラスのコンストラクタへの辺になっていたもの（0.1.3、intent enum-ctor-cleanup）、compact constructor を持つ record の `new` が呼び出しとして記録されず約 930 の code の行が「未到達」に入っていたもの（0.1.2、intent record-ctor-edges）と、型の解決の部品がなく record などの解決が系統的に失敗していたもの（0.1.1、intent symbol-resolver-fix）。
 
-## ツール自身のコードの後片付けの候補（intent enum-ctor-cleanup）
+## ツール自身のコードの後片付け（intent enum-ctor-cleanup、0.1.3 で済み）
 
-ツール自身を計測すると（`samples/self-analysis/`）、「未到達」に、本体からは呼ばれずテストだけが使う古い形のコンストラクタや作り方の補助、どこからも使われない小さなメソッドが残っています。利用者から見た振る舞いには関係しませんが、自己計測の「未到達」を大きく見せます。一覧と、消してよいかの判断は `code-quality-assessment.md` の「技術的な負債」にあります。
+ツール自身を計測すると（`samples/self-analysis/`）、「未到達」に、本体からは呼ばれずテストだけが使う古い形のコンストラクタや作り方の補助が残っていました。0.1.3 でそのうち 16 件を消し、自己計測の「未到達」は code 452.46 行から 216.20 行（1.5%）になりました。残る「未到達」の多くは、上の暗黙の `close()` と抽象メソッドの宣言です（`code-quality-assessment.md` の「技術的な負債」）。
 
 ## この記録を作った作業との関係
 
 - 最初の全体の記録は intent `guava-cve-fix`（scope `security-patch`）の Reverse Engineering で作りました。同梱している guava の脆弱性（GHSA-xxph-c9ww-hj94）への対策で、依存の解決と同梱物の管理の仕組みが中心でした（`dependencies.md`）。その対策は済んでいます（guava 33.7.2-jre）。
 - intent `symbol-resolver-fix`（scope `bugfix`）と intent `record-ctor-edges`（scope `bugfix`）の焦点の走査で、構造の解析（`cherry.fsa.structure`）と呼び出しの解決（`cherry.fsa.callgraph`）を読み直して足しました。どちらの不具合も直っています（0.1.1・0.1.2）。
 - この版は intent `enum-ctor-cleanup`（scope `bugfix`）の焦点の走査で、0.1.2 の時点の呼び出しの解決の `this(...)` の扱いと、使われない互換のコードを読み、enum の不具合・ローカルの enum の限界・後片付けの候補を足しました。そのほかの部分は前回までの記録を引き継いでいます（`reverse-engineering-timestamp.md` の範囲を参照）。
+- この版は intent `implicit-close-abstract`（scope `bugfix`）の焦点の走査で、0.1.3 の時点の `callgraph`・`reach`・`core`・`cli`・`definition` と README・`docs/` を読み、暗黙の `close()`・抽象メソッドの宣言の 2 つの不具合と、文書と文の誤記の一覧を足しました。enum の `this(...)` の不具合と互換のコードは 0.1.3 で直ったことを反映しました。

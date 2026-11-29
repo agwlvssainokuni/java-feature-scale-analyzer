@@ -6,7 +6,9 @@
 - 種類：パッケージごとの単体テスト、フィクスチャに対して CLI を実行する end-to-end テスト（`app/AnalyzeEndToEndTest`・`AllocationEndToEndTest`・`CallGraphEndToEndTest`・`InputsEndToEndTest`・`SuggestEndToEndTest`）、性能（`AllocationPerformanceTest`）、資源の使い方（`callgraph/ResourceUsageTest`）、Java 25 の構文の確かめ（`structure/JavaParserJava25ProbeTest`）、cloc との比較（`cloc/ClocComparisonTest`。CI の Linux では `FSA_REQUIRE_CLOC=true`）、JAR の中身（`packaging/BootJarContentsTest`、`bootJarTest` だけで動く）。
 - callgraph のテストは 13 ファイル、2,724 行（intent symbol-resolver-fix で `RecordAndLambdaResolutionTest`・`BrokenTypeSolver`、intent record-ctor-edges（0.1.2）で `RecordConstructorEdgesTest`（292 行）・`UnmappedConstructorTypeSolver`・`CountingTypeSolver` とフィクスチャ `fixtures/callgraph/record-constructors` が増えた）。structure のテストは 3 ファイル、1,018 行。テストの構文木は本番と同じ `StructureAnalyzer.create()` で作る（`callgraph/Sources.java`）。
 - record のコンストラクタへの呼び出しは、0.1.2 から `RecordConstructorEdgesTest` が確かめる（compact constructor を持つ record の `new`、委ねる書かれた形との両方、成分の型の名前、合成の正準コンストラクタ、クラス・record・enum の中の入れ子の record とローカルの record の `this(...)` と `new`、`externalCallCount` を等号で、結び付けられないソースのコンストラクタは未解決になること）。
-- **enum のコンストラクタの `this(...)` を確かめるテストはない**（`thisAndNewOfARecordNestedInAnEnumResolveToTheRecord` は「enum の中の record」で、「クラスの中の enum」ではない）。下の既知の不具合はここで見逃された。
+- enum のコンストラクタの `this(...)` は、0.1.3 から `EnumConstructorEdgesTest` が確かめる（0.1.2 まではテストがなく、その不具合が見逃されていた）。
+- 上書きへの広げは `SymbolSolverCallGraphBuilderTest#interfaceCallsExpandToImplementationsOrNoImplementation`（421〜447 行）・`#typeNamesAndOverrideListsAreResolvedOnlyOnce`（648〜675 行）・`CallGraphEndToEndTest#interfaceAndParentCallsReachAllImplementations`（239〜268 行）が、**抽象の宣言への辺がないこと（今の不具合②の振る舞い）を前提に**、呼び出し箇所の数と `dispatchTargetCount` を等号で確かめている。②を直すと書き換えが要る。
+- try-with-resources の暗黙の `close()` を確かめるテストはない。テストのフィクスチャ（`src/test/resources/fixtures/`）とテストが作るソースに、ソースの `AutoCloseable` を資源にする try-with-resources は 1 つもない。`fixtures/walking-skeleton`・`allocation`・`inputs` にはインタフェース・抽象メソッドもないので、①②を直しても按分の end-to-end の期待値は変わらない見込み。
 - カバレッジ：JaCoCo 0.8.16、行カバレッジ 80% を下回ると `./gradlew check` が失敗。
 - 文字コード：テストの JVM に `stdout.encoding`・`stderr.encoding`・`file.encoding` を UTF-8 で渡す（Windows の CI のため）。
 
@@ -25,22 +27,101 @@
 
 ## 文書
 
-- `README.md`（日本語）・`README.en.md`：使い方、定義ファイル、出力、終了コード、既知の限界、リリースの手順、ライセンス。**ローカルの enum を含むファイルが解析できない（UNPARSED になる）ことは、「既知の限界」に書かれていない**（下の「既知の限界」）。
-- 本体のクラスは日本語の Javadoc で、要件の ID を引く。
-- `samples/self-analysis/`：このリポジトリ自身を解析するサンプル（intent symbol-resolver-fix で追加。最新の出力は 0.1.2 で計測し直した `output/20261129T095921Z-998c33e9/`）。
+- `README.md`（日本語）・`README.en.md`：使い方、定義ファイル、出力、終了コード、既知の限界、リリースの手順、ライセンス。ローカルの enum の限界は 0.1.3 で「既知の限界」に書かれた。設定ファイルの形式・出力の表の条件・言語の限界の文に食い違いがある（下の「誤記・古い記述」E3・E5・E6）。
+- `docs/specification.md`・`docs/report-guide.md`（と英語版）：0.1.3 で足した仕様書と出力の読み方。ソースの振る舞いだけを根拠に書かれ、不具合①②の今の振る舞いもそのまま書いている（E19）。
+- 本体のクラスは日本語の Javadoc で、要件の ID を引く。ただし `core` の enum などに Unit の途中の時点の古い記述が残る（E7〜E17）。
+- `samples/self-analysis/`：このリポジトリ自身を解析するサンプル（intent symbol-resolver-fix で追加。最新の出力は 0.1.3 で計測し直した `output/20261129T104629Z-c28cc609/`）。
 
 ## 評価（3 段階）
 
 | 観点 | 評価 | 根拠 |
 |---|---|---|
 | 命名の明快さ | good | 部品・役割が名前に表れる（`SafeJarTypeSolver`・`BoundedLineReader` など） |
-| 関数の大きさ | fair | ほとんどは小さいが、`SymbolSolverCallGraphBuilder`（1,222 行）・`TypeHierarchy`（638 行）が大きい |
-| 誤りの扱い | fair | 入力の誤り・整合の NG・内部エラーを終了コードで分け、続けられる問題は診断に残す。0.1.2 で、ソースの型のコンストラクタに結び付けられない解決を黙って外部の呼び出しにせず、診断つきの未解決にした（`SymbolSolverCallGraphBuilder.java:772-774`）。ただし下の enum の不具合は「解決できた」の形で誤った辺を作るので、未解決にも診断にも出ない |
-| テストの存在 | fair | 全部品に単体テスト、end-to-end、設計の規則、JAR の中身。record のコンストラクタは 0.1.2 で厚くなったが、enum のコンストラクタの `this(...)` のテストがない |
+| 関数の大きさ | fair | ほとんどは小さいが、`SymbolSolverCallGraphBuilder`（1,225 行）・`TypeHierarchy`（638 行）が大きい |
+| 誤りの扱い | fair | 入力の誤り・整合の NG・内部エラーを終了コードで分け、続けられる問題は診断に残す。0.1.2 で、ソースの型のコンストラクタに結び付けられない解決を黙って外部の呼び出しにせず、診断つきの未解決にした（`SymbolSolverCallGraphBuilder.java:775-777`）。ただし、ラムダで実装されうる型への実装のない呼び出しは、辺にも未解決にもせずに黙って捨てる（1059〜1063 行。下の不具合②） |
+| テストの存在 | fair | 全部品に単体テスト、end-to-end、設計の規則、JAR の中身。enum のコンストラクタの `this(...)` は 0.1.3 で足した。try-with-resources の `close()` のテストはなく、上書きへの広げのテストは抽象の宣言に辺がないことを前提にしている |
 | 重複 | good | jsonl・json・csv が同じ行（`ReportRows`）から書く |
-| 使われないコード | fair | TODO / FIXME / HACK は 0 件。ただし本体から呼ばれない互換のコンストラクタ・作り方の補助・本当に使われないメソッドが残る（下の「技術的な負債」） |
+| 使われないコード | good | TODO / FIXME / HACK は 0 件。本体から呼ばれない互換のコンストラクタなど 16 件は 0.1.3 で消した。`DocumentNode#column()` はどこからも呼ばれていない |
+| 文書の正しさ | fair | 仕様書と読み方の文書はソースの振る舞いに合わせて書かれているが、設定ファイルの形式・出力の表の条件・Javadoc の古い記述に食い違いがある（下の「誤記・古い記述」） |
 
-## 既知の不具合：入れ子の enum の `this(...)` が、外側のクラスのコンストラクタへの辺になる（intent enum-ctor-cleanup）
+## 既知の不具合①：try-with-resources が暗黙に呼ぶ `close()` への辺がない（intent implicit-close-abstract）
+
+### 症状
+
+0.1.3 の JAR で確かめた（`build/close-abstract-probe/`。`build/` の下の確かめ用で、リポジトリには入っていない）。`try (Res r = new Res()) { ... }`（`Res implements AutoCloseable`）と `try (existing) { ... }` のどちらでも、`Res#close()` への呼び出し箇所はなく、`Res#close()` とその中からだけ呼ばれるメソッドが未到達になる。未解決にも診断にも出ない。自己計測では `TypeResolution#close()`（`SymbolSolverCallGraphBuilder.java:163` の資源）、`CsvReportWriter$Csv#close()`（`CsvReportWriter.java:75`・`:81`・`:88`）、`IntermediateRecordWriter$JsonLines#close()`（`FileSystemRunStore.java:257`・`:338`・`:366`・`:377`）の 3 つ（code 25 行）が UNREACHED。`src/main` の try-with-resources 30 か所のうち、ほかの 22 か所は資源が JDK・依存 JAR の型。
+
+### 原因
+
+1. 呼び出しの式を集めるのは `CallSiteCollector#walk`（`CallSiteCollector.java:291-312`）で、拾う節は `MethodCallExpr`・`ObjectCreationExpr`・`ExplicitConstructorInvocationStmt`・`MethodReferenceExpr` だけ（296〜302 行）。種類 `Kind`（67〜80 行）に暗黙の `close()` にあたるものがない。
+2. `TryStmt#getResources()` の資源は、中の `new` などが拾われるだけで、資源そのものは呼び出しとして扱われない。`Builder#handle`（`SymbolSolverCallGraphBuilder.java:288-294`）も集めた式しか解決しない。
+
+### 直し方の候補（選ぶのは要件の段階）
+
+1. **（推奨）種類 `IMPLICIT_CLOSE` を足し（`Kind` の最後。並び順を変えない）、`walk` で `TryStmt` の資源ごとに式を作る。`Builder` で資源の静的な型（宣言の型、`var`・`try (r)` は式の型）を型の解決の部品で求め、引数のない `close` を解決して、明示の `r.close()` と同じ経路（`resolved`→`sourceCallee`／`externalDispatchTargets`／外部の呼び出し）へ渡す。** 呼び出し元は資源の式を囲むメソッド（ラムダ・無名クラスの中なら囲むメソッド）、位置は資源の式の始まり（資源ごとに別の ID）。受け手を見る `isVirtualCall`・`receiverTypeOf`・`isExternalVirtualCall`・`receiverOfExternalCall` は今 `MethodCallExpr`・`MethodReferenceExpr` だけを見るので、新しい種類の分岐が要る。
+2. 資源の宣言の型の名前を自前で FQCN にし（`ParsedSources#resolveType`）、`TypeHierarchy` で `close()` を探す。単純だが、`var`・`try (r)`、JDK の型を受け手にしたソースの上書きを取りこぼす。
+3. `CallEdgeContributor` で後から足す：本番では登録しない約束で、型の解決の部品が閉じた後に動くので型を決められない。採らない。
+
+決めること：型が見つからない資源（依存 JAR を渡さないときのライブラリの型）を `NOT_IN_SOURCE` の未解決にするか、何も記録しないか。JDK の型の資源は外部の呼び出しの数（`--verbose` のログだけ）を増やす。
+
+## 既知の不具合②：抽象メソッドの宣言が、呼ばれていても到達にならない（intent implicit-close-abstract）
+
+### 症状
+
+- インタフェース・抽象クラスの抽象メソッドへの呼び出しは、本体のある実装へだけ辺を作る。宣言そのものへの辺はないので、宣言（多くは code 1 行と Javadoc）は UNREACHED に入る。
+- 実装が見つからず、その型が「ラムダ・無名クラスで実装されうる」と判定されると、**辺も未解決も記録しない**。0.1.3 の JAR で、抽象メソッドが 1 つのインタフェースをフィールドのラムダだけで実装した `hook.fire()` は、`callsites.jsonl` にも `unresolved.jsonl` にも出なかった（`build/close-abstract-probe/`）。
+- 自己計測では、UNREACHED の枠に抽象メソッドの宣言が 30（code 39 行）。`VerboseLogging#enable()`（`FsaConfiguration.java:111` のラムダで実装、`AnalyzeCommand.java:227`・`ReportCommand.java:144` から呼ばれる）、`CallEdgeContributor#contribute(...)`（本体に実装なし、`SymbolSolverCallGraphBuilder.java:199` から呼ばれる）、`TypeHierarchy$Matcher#own(...)`（ラムダだけ、`TypeHierarchy.java:436`・`:451`・`:483`）は「何も記録しない」に当たる。`cli/VerboseLogging.java`・`callgraph/CallEdgeContributor.java` はファイルごと UNREACHED。基盤の枠の中では `Messages#text(...)` も到達しない。
+
+### 原因
+
+1. `Builder#sourceCallee`（`SymbolSolverCallGraphBuilder.java:1045-1066`）は、上書きできる呼び出しで `hierarchy.dispatchTargets(start, callee)` の結果だけを呼び出し先にする（1054〜1058 行）。
+2. `TypeHierarchy#dispatchTargets`（`TypeHierarchy.java:376-387`）→ `runsIn`（431〜461 行）は本体のあるメソッドだけを返す（438 行・454 行で抽象を落とし、始まりの型でないインタフェースは 441〜443 行で数えない）。
+3. 結果が空のとき、`mayBeImplementedAnonymously`（`TypeHierarchy.java:335-347`）が真なら何も記録せずに戻り（`SymbolSolverCallGraphBuilder.java:1059-1063`）、偽なら `NO_IMPLEMENTATION`（1065 行）。この判定は、無名クラス・ローカルクラスが継承・実装した型に加えて、**ソースのどこかにラムダかメソッド参照が 1 つでもあれば**（`hasLambdas`、245〜248 行）抽象メソッドが 1 つのソースのインタフェースすべてを真にする。
+4. `reach` は辺だけをたどる（`BreadthFirstReachabilityAnalyzer$Graph#next`、200〜218 行）。
+
+抽象のクラスの抽象メソッドも同じ。default メソッドは本体があり、受け手の型がそのインタフェースなら始まりの型の default として今も到達する。メソッド参照で抽象のメソッドに解決されたものも `sourceCallee` を通るので同じ。
+
+### 直し方の候補（選ぶのは要件の段階）
+
+1. **（推奨）`sourceCallee` で、仮想の呼び出しの静的な呼び出し先 `callee` が本体のないソースのメソッドなら、`dispatchTargets` の結果に `callee` を足して記録する。** 実装がない・ラムダだけのときも宣言への辺はできる（「何も記録しない」はなくなる）。`dispatchTargetCount` は宣言を含む呼び出し先の数にする（同じ `callSiteId` の行の数と値が合う）。`NO_IMPLEMENTATION` は、(a) 宣言への辺を作ったうえで実装がないときは今までどおり未解決にも残す（推奨。record の暗黙の読み出しで実装されるものが見えたまま。同じ `callSiteId` が `callsites.jsonl` と `unresolved.jsonl` の両方に出るが、それを禁じる確かめはない）か、(b) 出さない。宣言は DIRECT で到達し、その行が機能へ按分され、メソッド外の行の比率（BR3.1）も機能へ寄る。
+2. 到達の側で、実装に届いたら上書きされた宣言も到達にする：別の経路で実装に届いたときも宣言が入り、`reach` に型の階層の知識が要る。採らない。
+3. 按分の側で抽象の宣言を寄せる：呼び出しの規則でなくなる。採らない。
+
+### 直すときに気をつけること
+
+- 書き換えの要るテスト：上の「テスト」の 3 つ（呼び出し箇所の数 150 → 200、`containsExactly("p.Bank#pay() 2", "p.Card#pay() 2")` と `(2, 2)` に宣言が加わる）。`TypeHierarchyTest` は直しを `Builder` に置けば変わらない。
+- 書き換えの要る文書：下の誤記の一覧の E19（仕様 7.1・7.4・7.8・15 章、読み方の 4・7・8 章）と、サンプルの README の「残る未到達」の説明。
+- 自己計測の見込み：①で 3 メソッド（code 25）、②で 29 メソッド（code 38。`DocumentNode#column()` はどこからも呼ばれないので残る）が到達になり、抽象メソッドだけのインタフェースのファイルのメソッド外の行も機能へ移る。UNREACHED の code は 216.20 から、おおよそ 110〜125 行になる見込み（直した JAR で計測し直して決める）。呼び出し箇所は 2,490 から増え、未解決の 91 件は (a) なら変わらない。
+
+## 誤記・古い記述（intent implicit-close-abstract で洗い出した）
+
+| # | file:line | 今の文 | 正しい内容 | 根拠のコード |
+|---|---|---|---|---|
+| E1 | `cli/ConfigFileReader.java:125` | 「設定ファイルは YAML で書き、拡張子 .yaml か .yml を付けてください。」 | YAML（.yaml・.yml）か JSON（.json）で書く、と書く（`DefaultDefinitionLoader.java:51-52` と同じ形） | `ConfigFileReader.java:121-122`、`SafeDocuments.java:119-131` |
+| E2 | `cli/AnalyzeCommand.java:124`・`ReportCommand.java:88`・`SuggestEntrypointsCommand.java:85` | `--config` の説明「設定ファイル（YAML）」 | 「設定ファイル（YAML / JSON）」 | 同上 |
+| E3 | `README.md:138`・`README.en.md:150` | 見出し「設定ファイル（YAML）」 | 「（YAML / JSON）」 | 同上 |
+| E4 | `docs/specification.md:360`（`.en` も） | 「`.yaml`・`.yml` を想定。コードは `.json` も読む」 | `.yaml`・`.yml`・`.json` を読む、`.csv` と知らない拡張子は誤り、と言い切る | 同上 |
+| E5 | `README.md:172`・`:174`（`README.en.md:186`・`:188`） | `result/reconciliation.json`・`intermediate/` に書く条件がない | 「`--format` によらず必ず書く」 | `report/ReportWriter.java:24`、`cli/AnalyzeCommand.java:339`、`docs/report-guide.md:530-538` |
+| E6 | `README.md:208`・`README.en.md:249` | 「`--help` の文と、入力の誤りの文は日本語だけ」 | 入力の誤り・引数の誤り・内部エラーの文も日本語だけ（仕様 15 章と同じ） | `cli/FsaCommandLine.java:63` |
+| E7 | `core/Bucket.java:20` | `PLATFORM`「基盤（u1 では常に 0）。」 | 基盤コード定義の規則に当てはまった行 | `allocation/DefaultAllocationEngine.java:231`・`:279` |
+| E8 | `core/ShareKind.java:18` | 「u1 が付けるのは DIRECT と ALLOCATED だけ（BR8.6）。」 | 削る（IMPLICIT も付ける） | `allocation/DefaultAllocationEngine.java:303` |
+| E9 | `core/ShareKind.java:24` | `IMPLICIT`「暗黙の紐づけ（u3）。」 | 暗黙の紐づけ（IMPLICIT_CLASS_FALLBACK のメソッドの行） | 同上 |
+| E10 | `core/ReachKind.java:18` | 「u1 が付けるのは ENTRY_POINT と DIRECT だけ（BR7.2）。」 | 削る（3 つとも付ける） | `reach/BreadthFirstReachabilityAnalyzer.java:96` |
+| E11 | `core/ImplicitRole.java:18`（23・25 行の「（u2）」も） | 「u1 が付けるのは ENTRY_POINT と NORMAL だけ（BR4.5）。」 | 削る（4 つとも付ける） | `structure/ImplicitRoles.java:73`・`:76`・`:82` |
+| E12 | `core/AllocationMode.java:18`・`:23` | 「u1 が使うのは EQUAL_REACH だけ（BR8.1）。」、`CALL_COUNT`「（u5）」 | 2 つとも使う（--allocation） | `allocation/DefaultAllocationEngine.java:325-326` |
+| E13 | `callgraph/CallSite.java:30` | 「呼び出し先の実装の数（u1 では常に 1）」 | その式の呼び出し先の数（広げなければ 1） | `SymbolSolverCallGraphBuilder.java:1119-1133` |
+| E14 | `callgraph/UnresolvedCall.java:43` | `NOT_SUPPORTED_YET`「まだ扱わない書き方（u3 の後に残るものは 0 件を目指す）。」 | 自前の解決の途中の値で、最終の理由としては出ない | `SymbolSolverCallGraphBuilder.java:643-647` |
+| E15 | `callgraph/ClasspathSpec.java:22` | 「u1 では常に空。中身は u3 が決める。」 | --classpath を展開した依存 JAR の並び | `cli/ClasspathExpander.java` |
+| E16 | `core/AllocationInput.java:30`・`:31`・`:137`・`:181` | 「u1 では常に空」「u1 では使わない」 | 削る（今は使う） | `cli/AnalyzeCommand.java:327`、`allocation/DefaultAllocationEngine.java:93` |
+| E17 | `core/FsaSchemaMismatchException.java:21` | 「u1 では型だけを定義し、投げるのは u5（report コマンド）。」 | report が中間データを読み直すときに投げる | `run/IntermediateDataReader.java:178` |
+| E18 | `callgraph/CallEdgeContributor.java:23-26` | 「初版の本番の構成では1つも登録しない。」 | 誤りではない（0.1.3 も登録しない）。直さない | `app/FsaConfiguration.java:90` |
+| E19 | `docs/report-guide.md:297-298`・`:304`・`:405-408`・`:465-480`・`:625`・`:679`・`:693-694`、`docs/specification.md` 7.1・7.4・7.8・15（英語版も） | 不具合①②の今の振る舞い | 直した後の振る舞い | 上の①② |
+| E20 | 版の 0.1.3（`build.gradle.kts:26`、README のコマンドの例、`samples/self-analysis/README.md` のコマンド、`docs/*` の冒頭と版の章） | 0.1.3 | 0.1.4（過去の計測の記録の「0.1.3 で…」は残す） | — |
+
+番号は developer-scan と同じ。各行の細かい行番号と正しい文の案は `aidlc/spaces/default/intents/261129-implicit-close-abstract/inception/reverse-engineering/developer-scan.md` にある。
+
+## （修正済み・0.1.3）入れ子の enum の `this(...)` が、外側のクラスのコンストラクタへの辺になる（intent enum-ctor-cleanup）
+
+0.1.3 で、`this(...)` をいちばん近くで囲む型がクラスでない（record か enum）ときは型の解決の部品を使わず自前の解決に任せるようにした（`SymbolSolverCallGraphBuilder.java:660-661`、`insideClass` 670〜674 行）。回帰のテストは `EnumConstructorEdgesTest`。以下は 0.1.2 の時点の記録。
 
 ### 症状
 
@@ -97,9 +178,9 @@
 
 ## 技術的な負債と注意
 
-### 本体から呼ばれない互換のコードと補助のメソッド（intent enum-ctor-cleanup で洗い出した）
+### 本体から呼ばれない互換のコードと補助のメソッド（intent enum-ctor-cleanup で洗い出した。0.1.3 で「消せる」としたもの 16 件を消した）
 
-サンプルの UNREACHED のメソッドのうち、本体（`src/main`）から呼ばれないもの。呼び出し元は、0.1.2 の JAR を `--include-tests` で動かした解決済みの呼び出し箇所と `grep` で数えた（候補の型の `new X(...)` に未解決のものはなく、`X::new`・リフレクション・Jackson の databind による組み立て・picocli・Spring の経路もない）。テストの呼び出し元の行の一覧は、intent enum-ctor-cleanup の `inception/reverse-engineering/developer-scan.md` の表にある。
+以下は 0.1.2 の時点の記録。サンプルの UNREACHED のメソッドのうち、本体（`src/main`）から呼ばれないもの。呼び出し元は、0.1.2 の JAR を `--include-tests` で動かした解決済みの呼び出し箇所と `grep` で数えた（候補の型の `new X(...)` に未解決のものはなく、`X::new`・リフレクション・Jackson の databind による組み立て・picocli・Spring の経路もない）。テストの呼び出し元の行の一覧は、intent enum-ctor-cleanup の `inception/reverse-engineering/developer-scan.md` の表にある。
 
 | 候補 | テストの呼び出し元 | 契約か | 判断 |
 |---|---|---|---|
@@ -112,13 +193,16 @@
 | `PlatformMatcher#packageOf`・`simpleName` | — | — | 本体から使われている（`PlatformMatcher.java:106`・`:109`）。switch の枝で返すラムダの中の呼び出しを、ツールが `RESOLVER_ERROR` の未解決にしているので UNREACHED に見える |
 | `IntermediateData$UnparsedFile` のコンストラクタ | — | — | 本体から使われている（`IntermediateDataReader.java:392`）。サンプルでは `NOT_IN_SOURCE` の未解決 |
 
-ツールが見えないだけで負債ではないもの：抽象メソッドの宣言（契約のインターフェースの 20 余り。呼び出しは実装へ向かう）、インスタンスを作らせない private の引数なしのコンストラクタ 25、try-with-resources の暗黙の `close()` 3 つ、`TreeMap` が呼ぶ `compareTo` 1 つ。
+ツールが見えないだけで負債ではないもの：インスタンスを作らせない private の引数なしのコンストラクタ、`TreeMap` などライブラリが呼ぶ `compareTo`。intent enum-ctor-cleanup の時点でここに入れていた「抽象メソッドの宣言」と「try-with-resources の暗黙の `close()`」は、intent implicit-close-abstract でツールの不具合①②として扱うことになった（上の節）。
+
+0.1.3 の自己計測（`output/20261129T104629Z-c28cc609/`）の UNREACHED の枠は code 216.20 行（メソッドの中 122、外 94.20）、UNREACHED のメソッドは 68。内訳の主なもの：抽象メソッドの宣言 30（code 39）、暗黙の `close()` 3（code 25）、private の引数なしのコンストラクタ 25（各 code 1）、未解決の呼び出しの先（`PlatformMatcher#packageOf`・`simpleName`、`IntermediateData$UnparsedFile#<init>`）、テストの計器（`ResolutionCache#subtypeComputations`・`targetComputations`、`ParserThread#isParserThread`）と `ClasspathSpec#empty`・`ScanRequest#of`・`ParsedSources#empty`、`DefaultAllocationEngine$RatioKey#compareTo`、メソッドのない enum（`report/Format.java`・`suggest/TriggerKind.java`、各 7 行）。
 
 ### そのほか
 
 - `@SuppressWarnings` が本体に 5 件（`unchecked` 3、`serial` 2）。intent record-ctor-edges の時点の数で、数え直していない。
 - `SymbolSolverCallGraphBuilder.Builder#resolved` の最後の `externalCalls++`（791 行）は、0.1.2 からソースの型のコンストラクタを受けない（772〜774 行で未解決にする）。メソッドは今も、ソースに実装のないもの（enum の `values()`・record の読み出しなど）として数える。
-- `this(...)` の扱いが、record（部品を飛ばす）・enum（部品へ行く）・ローカルの型（辺を作らない）で分かれ、どの型で部品を信じてよいかが 1 か所にまとまっていない（上の enum の不具合の背景）。
+- `this(...)` の扱いは 0.1.3 で「クラスの中だけ部品を使う」（`insideClass`）にまとまった。ローカルの型（辺を作らない）は別の分岐のまま。
+- 「ラムダで実装されうる」の判定（`TypeHierarchy#mayBeImplementedAnonymously`）は、ソースにラムダかメソッド参照が 1 つでもあれば、抽象メソッドが 1 つのすべてのインタフェースに当たる。実際にそのインタフェースへのラムダがあるかは見ていない（不具合②の背景）。
 - 範囲の外の取りこぼし（メモだけ。確かめていない）：switch の枝でラムダを返す形（`PlatformMatcher.java:101-117`）のラムダの引数の型が決まらず、中の呼び出しが `RESOLVER_ERROR`・`RECEIVER_UNKNOWN` になる。ラムダの中の `new IntermediateData.UnparsedFile(...)`（修飾した入れ子の型の名前）が `NOT_IN_SOURCE` になる。クラスの中の record の中の enum の定数への呼び出し（`ClassRecordEnum.R.E.A.toString()`）が `RESOLVER_ERROR` になる（`build/enum-probe2/`）。
 - （済み）推移的に同梱される guava の版は、intent guava-cve-fix で Version Catalog と constraints により明示した（`dependencies.md`）。
 - 依存のロックは runtimeClasspath と bootLoader だけで、ビルドの道具・テスト・buildSrc の版は解決のたびに決まる。
