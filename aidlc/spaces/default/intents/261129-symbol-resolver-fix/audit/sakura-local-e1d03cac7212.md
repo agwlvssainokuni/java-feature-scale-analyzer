@@ -2826,3 +2826,80 @@
 **Agent**: aidlc-pipeline-deploy-agent
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T07:46:19Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Context**: operation > deployment-pipeline > deployment-pipeline-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T07:47:37Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. AI がタグと確かめ、公開は本人","B. そのまま残す"]
+**Message Id**: 28c14ad1
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T07:47:37Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. 次の Deployment Execution で、v0.1.1 のタグの push と下書きの確かめを誰が行いますか？
+**Reply**: A. AI がタグと確かめ、公開は本人
+**Options**: ["A. AI がタグと確かめ、公開は本人","B. すべて自分で行う","C. タグを付けない"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T07:47:38Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q2. 型の解決の不具合を含む v0.1.0 の下書き（未公開）はどうしますか？
+**Reply**: B. そのまま残す
+**Options**: ["A. 下書きだけ消し、タグは残す","B. そのまま残す","C. v0.1.0 も公開する"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T07:48:02Z
+**Event**: QUESTION_ANSWERED
+**Stage**: deployment-pipeline
+**Details**: Q1: A, Q2: B
+**Message Id**: 28c14ad1
+**Person Reply**: A. AI がタグと確かめ、公開は本人\nB. そのまま残す
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T07:48:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-pipeline/cd-config.md
+**Context**: operation > deployment-pipeline > cd-config.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T07:48:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-pipeline/deployment-strategy.md
+**Context**: operation > deployment-pipeline > deployment-strategy.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T07:48:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/operation/deployment-pipeline/rollback-runbook.md
+**Context**: operation > deployment-pipeline > rollback-runbook.md
+
+---
