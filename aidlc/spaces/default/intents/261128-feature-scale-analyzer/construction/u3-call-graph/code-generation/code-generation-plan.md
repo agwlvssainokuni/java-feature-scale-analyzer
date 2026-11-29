@@ -107,7 +107,7 @@
   - u4：入力の誤りの表示で、項目・理由・直し方のすべてを `DisplayText.quote` に通す（ディレクトリ名から来た値。NFR10.7）。`GradleSettingsReader` がセミコロンで区切った `include 'a'; include 'b'` を読み、`includeFlat` を拾えない書き方として警告にする
   - u2：`FSA_REQUIRE_CLOC=true` のとき、cloc の版が `expected.csv` の版と違えば失敗にする
   - テスト：それぞれの再現のテスト
-- [ ] **Step 11：end-to-end と開いたファイルの数のテスト**（FR3.1〜FR3.11、NFR1.2・NFR3.1、cicd-pipeline.md 1・3）
+- [x] **Step 11：end-to-end と開いたファイルの数のテスト**（FR3.1〜FR3.11、NFR1.2・NFR3.1、cicd-pipeline.md 1・3）
   - `src/test/resources/fixtures/callgraph/` の `multi-module`・`dispatch`・`implicit`・`paths` などで analyze を動かし、到達・未到達・最短経路を確かめる。同じ入力を2回で同じ
   - 300 本の小さな JAR で型を解決し、Linux と macOS では開いたファイルの数の増え方が 20 以内（`UnixOperatingSystemMXBean`）。Windows は解決が通ることだけ
   - 回数で見る小さな性能の確かめ（数千行の生成したソースで、内側の解決の部品と上書きの一覧の呼び出しの回数が、型と宣言の数を超えない）

@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+features:
+  - featureId: ORDER
+    description: 受注
+    entrypoints:
+      - method: com.example.web.OrderController#order()

@@ -1,0 +1,9 @@
+schemaVersion: "1.0"
+features:
+  - featureId: PATHS
+    entrypoints:
+      - method: com.example.paths.Entry#e()
+  - featureId: BOTH
+    entrypoints:
+      - method: com.example.paths.Entry#e()
+      - method: com.example.paths.C#c()

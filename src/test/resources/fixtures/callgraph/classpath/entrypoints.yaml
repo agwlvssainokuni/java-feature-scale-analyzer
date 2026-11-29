@@ -1,0 +1,5 @@
+schemaVersion: "1.0"
+features:
+  - featureId: CLOSE
+    entrypoints:
+      - method: com.example.ledger.Ledger#close()

@@ -129,17 +129,25 @@ final class FallbackResolver {
     }
 
     /**
-     * {@code this(...)} を解決する（{@code super(...)} は親のクラスの型が要るので決めない）。
+     * {@code this(...)}・{@code super(...)} を解決する（{@code super(...)} は、書かれた型の extends の型を親のクラスとする）。
      *
      * @param invocation 文
      * @param ownerType 文を持つ型
      * @return 結果
      */
     Outcome explicitConstructor(ExplicitConstructorInvocationStmt invocation, String ownerType) {
+        String target = ownerType;
         if (!invocation.isThis()) {
-            return Outcome.unresolved(Reason.NOT_SUPPORTED_YET, false);
+            Optional<String> parent = parsed.typeDeclaration(ownerType)
+                    .filter(t -> t instanceof ClassOrInterfaceDeclaration)
+                    .map(t -> (ClassOrInterfaceDeclaration) t)
+                    .flatMap(c -> c.getExtendedTypes().getFirst().map(e -> parsed.resolveType(c, e)));
+            if (parent.isEmpty()) {
+                return Outcome.unresolved(Reason.NOT_IN_SOURCE, true); // 親は Object
+            }
+            target = parent.get();
         }
-        return resolve(ownerType, MethodSignature.CONSTRUCTOR_NAME, invocation.getArguments(), true, ownerType);
+        return resolve(target, MethodSignature.CONSTRUCTOR_NAME, invocation.getArguments(), true, ownerType);
     }
 
     private Receiver receiverOf(MethodCallExpr call, String ownerType) {

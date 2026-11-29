@@ -1,0 +1,5 @@
+schemaVersion: "1.0"
+features:
+  - featureId: DYN
+    entrypoints:
+      - method: com.example.unresolved.Dyn#run()
