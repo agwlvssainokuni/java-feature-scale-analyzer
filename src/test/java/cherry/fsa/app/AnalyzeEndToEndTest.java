@@ -171,13 +171,15 @@ class AnalyzeEndToEndTest {
         List<String> lines = output.getOut().lines().toList();
         Path run = onlyRunDirectory();
         // u4：walking-skeleton のフィクスチャにはビルド定義がないので、ルート直下を1つのモジュールとして扱った旨を要約の次の行に出す
-        // （FR1.1 の2つめの受け入れ基準、BR1.4）
+        // （FR1.1 の2つめの受け入れ基準、BR1.4）。
+        // u3：呼び出し箇所は new OrderLine(...)（合成の正準コンストラクタ。BR3.4）が増えて 4 件、JDK の呼び出しは外部の呼び出しとして数えるので
+        // 未解決は 0 件（BR1.2。u1 では JDK の呼び出し 5 件と new OrderLine の 1 件が NOT_IN_SOURCE だった）
         assertThat(lines)
                 .containsExactly(
                         "①規模計測が終わりました（ファイル 3 件、メソッド 6 件）",
-                        "②到達解析が終わりました（機能 2 件、呼び出し箇所 3 件）",
+                        "②到達解析が終わりました（機能 2 件、呼び出し箇所 4 件）",
                         "③按分と出力が終わりました（総量の整合 OK）",
-                        "要約：総量の整合 OK、未解決の呼び出し 6 件、解析不可のファイル 0 件、出力先 " + run,
+                        "要約：総量の整合 OK、未解決の呼び出し 0 件、解析不可のファイル 0 件、出力先 " + run,
                         "モジュール：ビルド定義（pom.xml・settings.gradle(.kts)）がないため、ルート直下を1つのモジュールとして扱いました。");
     }
 
@@ -308,7 +310,10 @@ class AnalyzeEndToEndTest {
                 });
         assertThat(result.buckets().get(Bucket.PLATFORM).isZero()).isTrue();
         assertThat(result.buckets().get(Bucket.UNPARSED).isZero()).isTrue();
-        assertThat(graph.unresolved()).isNotEmpty();
+        // u3（BR1.2）：JDK のメソッドへの呼び出し（Objects.requireNonNull・List.add など）は未解決でなく外部の呼び出しとして数え、
+        // new OrderLine(...) は record の合成の正準コンストラクタへの呼び出しになったので、このフィクスチャの未解決は 0 件
+        assertThat(graph.unresolved()).isEmpty();
+        assertThat(graph.externalCallCount()).isPositive();
         assertThat(result.reconciliation().isOk()).isTrue();
     }
 

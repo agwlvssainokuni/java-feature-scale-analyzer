@@ -93,7 +93,7 @@
 - [x] **Step 5：呼び出しの式の収集と呼び出し元（callgraph）**（BR2・BR3、FR3.2・FR3.3、NFR9.8）
   - `CallSiteCollector`（`Node.walk(TreeTraversal.PREORDER)` で再帰を使わずに走査、u2 の専用スレッドの上で）、`SyntheticMethods`（`<init>()`・`<clinit>()`）。ラムダ・無名・ローカルクラスは囲むメソッド、初期化は各コンストラクタ（this(...) へ渡すものを除く）、static の初期化は `<clinit>()`、暗黙の super()（親がソースにないときは記録しない）、メソッド参照。CallSite は (callSiteId, caller, callee)、UnresolvedCall は (callSiteId, caller) で一意
   - テスト：FR3.2 の受け入れ基準（2か所・行つき）、FR3.3 の受け入れ基準2つ、初期化と複数のコンストラクタ、`<clinit>`、Q3 の暗黙の super() と Object、30,000 項の連結式で止まらない
-- [ ] **Step 6：解決と未解決、差し込み口、新しいグラフ作りの実装（callgraph）**（BR1.2・BR5.1・BR6・BR9.1、FR3.5・FR3.6・FR3.11）
+- [x] **Step 6：解決と未解決、差し込み口、新しいグラフ作りの実装（callgraph）**（BR1.2・BR5.1・BR6・BR9.1、FR3.5・FR3.6・FR3.11）
   - `SymbolSolverCallGraphBuilder`（u1 の `SourceOnlyCallGraphBuilder` を置き換え、その自前の解決は `FallbackResolver` に残す）。ソースの外は externalCallCount、リフレクションの一覧は DYNAMIC、推測しない（RECEIVER_UNKNOWN・NOT_IN_SOURCE・AMBIGUOUS・RESOLVER_ERROR）、式ごとの例外の扱い、`CallGraphBuilder.create(List<CallEdgeContributor>)`、決まった並び。`UnresolvedCall.Reason`・`CallGraph`（syntheticMethods・externalCallCount）・`DiagnosticKind`（CONTRIBUTION_IGNORED）に値と項目を足す。expressionText は DisplayText で加工
   - テスト：FR3.1 の受け入れ基準（モジュールをまたぐ・循環）、FR3.5 の受け入れ基準（テスト用の CallEdgeContributor）、FR3.6 の受け入れ基準（リフレクションと外部ライブラリ）、FR3.11 の受け入れ基準（JAR で1つに決まり未解決が減る）、戻り値をつないだ呼び出し、制御文字と長い式、同じ入力で2回同じ結果、回数の確かめ（同じ型の名前・同じ宣言を二度求めない）
 - [ ] **Step 7：到達・暗黙の紐づけ・最短経路（reach）**（BR7・BR8・BR3.4、FR3.7〜FR3.10、NFR3）

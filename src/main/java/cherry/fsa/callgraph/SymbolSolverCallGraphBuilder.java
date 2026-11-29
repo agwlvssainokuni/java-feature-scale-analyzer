@@ -1,0 +1,578 @@
+/*
+ * Copyright 2026 agwlvssainokuni
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package cherry.fsa.callgraph;
+
+import cherry.fsa.callgraph.CallSiteCollector.Found;
+import cherry.fsa.callgraph.CallSiteCollector.Kind;
+import cherry.fsa.callgraph.FallbackResolver.Outcome;
+import cherry.fsa.callgraph.UnresolvedCall.Reason;
+import cherry.fsa.core.Diagnostic;
+import cherry.fsa.core.DiagnosticKind;
+import cherry.fsa.core.DisplayText;
+import cherry.fsa.core.MethodSignature;
+import cherry.fsa.structure.MethodUnit;
+import cherry.fsa.structure.ParsedSources;
+import cherry.fsa.structure.StructureResult;
+import cherry.fsa.structure.TypeUnit;
+import com.github.javaparser.JavaToken;
+import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.body.BodyDeclaration;
+import com.github.javaparser.ast.body.EnumConstantDeclaration;
+import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.expr.Expression;
+import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.MethodReferenceExpr;
+import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.expr.ObjectCreationExpr;
+import com.github.javaparser.ast.expr.SuperExpr;
+import com.github.javaparser.ast.expr.ThisExpr;
+import com.github.javaparser.ast.expr.TypeExpr;
+import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
+import com.github.javaparser.resolution.TypeSolver;
+import com.github.javaparser.resolution.UnsolvedSymbolException;
+import com.github.javaparser.resolution.declarations.ResolvedConstructorDeclaration;
+import com.github.javaparser.resolution.declarations.ResolvedMethodLikeDeclaration;
+import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
+import com.github.javaparser.resolution.model.SymbolReference;
+import com.github.javaparser.resolution.types.ResolvedType;
+import com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * 型の解決の部品（ソース → JDK → 依存 JAR）で呼び出し先を決める C3 の実装（BR1〜BR6・BR9・BR10、functional-spec.md WF1・ST1）。
+ *
+ * <p>u1 の {@code SourceOnlyCallGraphBuilder} を置き換える（その自前の解決は {@link FallbackResolver} に残す）。グラフ作り（構文木の走査・型の解決・上書きの判定）は、すべて
+ * u2 の構文解析の専用スレッド（スタック 64 MB）の上で行う。各呼び出しの式は1回だけ解決する。名前と引数の数だけで推測して当てることはしない（Q4）。
+ */
+final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SymbolSolverCallGraphBuilder.class);
+
+    /** ソースの外に解決できても未解決（DYNAMIC）にする呼び出し（BR6.2。ルールのバージョンとともに固定する）。 */
+    static final Set<String> DYNAMIC_METHODS = Set.of(
+            "java.lang.reflect.Method#invoke",
+            "java.lang.reflect.Constructor#newInstance",
+            "java.lang.Class#newInstance",
+            "java.lang.Class#forName",
+            "java.lang.invoke.MethodHandle#invoke",
+            "java.lang.invoke.MethodHandle#invokeExact",
+            "java.lang.invoke.MethodHandle#invokeWithArguments");
+
+    /** 未解決の式の文として、構文木の字句から作る長さの目安（DisplayText がさらに 200 文字で切る）。 */
+    private static final int EXPRESSION_TEXT_LIMIT = 1000;
+
+    private final List<CallEdgeContributor> contributors;
+    private final JarInspector inspector;
+    private final UnaryOperator<TypeSolver> innerSolvers;
+    private final Supplier<ResolutionCache> caches;
+
+    /**
+     * 本番の構成で作る。
+     *
+     * @param contributors 呼び出しを補う差し込み口（登録した順に呼ぶ）
+     */
+    SymbolSolverCallGraphBuilder(List<CallEdgeContributor> contributors) {
+        this(contributors, new JarInspector(), UnaryOperator.identity(), ResolutionCache::new);
+    }
+
+    /**
+     * 部品を指定して作る（テストで、内側の型の解決の部品を数える包みと、結果を貯める表を差し替える）。
+     *
+     * @param contributors 呼び出しを補う差し込み口
+     * @param inspector 依存 JAR の事前の確かめ
+     * @param innerSolvers 内側の型の解決の部品を包む関数
+     * @param caches 結果を貯める表を作る関数
+     */
+    SymbolSolverCallGraphBuilder(
+            List<CallEdgeContributor> contributors,
+            JarInspector inspector,
+            UnaryOperator<TypeSolver> innerSolvers,
+            Supplier<ResolutionCache> caches) {
+        this.contributors = List.copyOf(contributors);
+        this.inspector = Objects.requireNonNull(inspector, "inspector");
+        this.innerSolvers = Objects.requireNonNull(innerSolvers, "innerSolvers");
+        this.caches = Objects.requireNonNull(caches, "caches");
+    }
+
+    @Override
+    public CallGraph build(StructureResult structure, ClasspathSpec classpath) {
+        // NFR9.8：構文木の走査と型の解決は、深い式でも止まらないよう専用のスレッドの上で行う
+        return structure.parsed().onParserThread(() -> buildOnParserThread(structure, classpath));
+    }
+
+    private CallGraph buildOnParserThread(StructureResult structure, ClasspathSpec classpath) {
+        List<Diagnostic> diagnostics = new ArrayList<>();
+        List<Path> jars = inspector.select(classpath.entries(), diagnostics);
+        ResolutionCache cache = caches.get();
+        TypeHierarchy hierarchy = TypeHierarchy.of(structure, cache);
+        SyntheticMethods synthetic = SyntheticMethods.of(structure, hierarchy);
+        List<Found> expressions = CallSiteCollector.collect(structure, hierarchy, synthetic);
+        Builder builder;
+        try (TypeResolution resolution = TypeResolution.create(structure, jars, innerSolvers)) {
+            builder = new Builder(structure, hierarchy, synthetic, resolution);
+            for (Found found : expressions) {
+                builder.handle(found);
+            }
+            diagnostics.addAll(resolution.diagnostics());
+        }
+        CallGraph graph = builder.graph(diagnostics);
+        graph = contribute(structure, graph, synthetic);
+        LOG.debug(
+                "call graph: {} expressions, {} call sites, {} unresolved, {} external calls, {} synthetic methods",
+                expressions.size(),
+                graph.callSites().size(),
+                graph.unresolved().size(),
+                graph.externalCallCount(),
+                graph.syntheticMethods().size());
+        return graph;
+    }
+
+    /** BR5.1：差し込んだ部品の呼び出し箇所を、登録した順に足す。 */
+    private CallGraph contribute(StructureResult structure, CallGraph graph, SyntheticMethods synthetic) {
+        if (contributors.isEmpty()) {
+            return graph;
+        }
+        Set<MethodSignature> known = new HashSet<>(synthetic.all());
+        for (MethodUnit method : structure.methods()) {
+            known.add(method.signature());
+        }
+        CallGraph current = graph;
+        for (CallEdgeContributor contributor : contributors) {
+            List<CallSite> sites = new ArrayList<>(current.callSites());
+            Set<String> keys = new HashSet<>();
+            for (CallSite site : sites) {
+                keys.add(keyOf(site));
+            }
+            List<Diagnostic> diagnostics = new ArrayList<>(current.diagnostics());
+            for (CallSite site : contributor.contribute(structure, current)) {
+                String problem = null;
+                if (!known.contains(site.caller())) {
+                    problem = "caller is not a source method";
+                } else if (!known.contains(site.callee())) {
+                    problem = "callee is not a source method";
+                } else if (!keys.add(keyOf(site))) {
+                    problem = "call site already exists";
+                }
+                if (problem == null) {
+                    sites.add(site);
+                } else {
+                    diagnostics.add(Diagnostic.info(
+                            DiagnosticKind.CONTRIBUTION_IGNORED,
+                            site.relativePath(),
+                            site.line(),
+                            "contributed call " + DisplayText.quote(site.callSiteId()) + " "
+                                    + DisplayText.quote(site.caller().text()) + " -> "
+                                    + DisplayText.quote(site.callee().text()) + " was ignored: " + problem));
+                }
+            }
+            sites.sort(CALL_SITE_ORDER);
+            current = new CallGraph(
+                    sites, current.unresolved(), current.syntheticMethods(), current.externalCallCount(), diagnostics);
+        }
+        return current;
+    }
+
+    private static String keyOf(CallSite site) {
+        return site.callSiteId() + "|" + site.caller().text() + "|"
+                + site.callee().text();
+    }
+
+    /** BR9.1：CallSite は relativePath・line・column・callee（同じなら caller）の順。 */
+    static final Comparator<CallSite> CALL_SITE_ORDER = Comparator.comparing(CallSite::relativePath)
+            .thenComparingInt(CallSite::line)
+            .thenComparingInt(CallSite::column)
+            .thenComparing(CallSite::callee)
+            .thenComparing(CallSite::caller);
+
+    /** 1回のグラフ作りの途中の状態。 */
+    private static final class Builder {
+
+        private final ParsedSources parsed;
+        private final TypeHierarchy hierarchy;
+        private final SyntheticMethods synthetic;
+        private final TypeResolution resolution;
+        private final JavaParserFacade facade;
+        private final FallbackResolver fallback;
+        private final IdentityHashMap<Node, String> sourceTypeNames = new IdentityHashMap<>();
+        private final Map<String, String> modules = new TreeMap<>();
+        private final Map<String, CallSite> callSites = new LinkedHashMap<>();
+        private final Map<String, UnresolvedCall> unresolved = new LinkedHashMap<>();
+        private final Map<String, Integer> unresolvedColumns = new LinkedHashMap<>();
+        private int externalCalls;
+
+        Builder(
+                StructureResult structure,
+                TypeHierarchy hierarchy,
+                SyntheticMethods synthetic,
+                TypeResolution resolution) {
+            this.parsed = structure.parsed();
+            this.hierarchy = hierarchy;
+            this.synthetic = synthetic;
+            this.resolution = resolution;
+            this.facade = resolution.facade();
+            Map<String, List<MethodUnit>> methodsByType = new TreeMap<>();
+            for (MethodUnit method : structure.methods()) {
+                methodsByType
+                        .computeIfAbsent(method.declaringType(), k -> new ArrayList<>())
+                        .add(method);
+            }
+            this.fallback = new FallbackResolver(parsed, methodsByType);
+            for (TypeUnit unit : structure.types()) {
+                parsed.typeDeclaration(unit.fqcn()).ifPresent(d -> sourceTypeNames.put(d, unit.fqcn()));
+            }
+        }
+
+        /** 1つの呼び出しの式を扱う（functional-spec.md ST1）。 */
+        void handle(Found found) {
+            switch (found.kind()) {
+                case IMPLICIT_SUPER -> record(found, List.of(found.callee()));
+                case ENUM_CONSTANT -> enumConstant(found);
+                default -> resolveExpression(found);
+            }
+        }
+
+        /** enum 定数の作成：引数の数が合う enum のコンストラクタが1つなら、それを呼ぶ（書かれていなければ合成の既定のコンストラクタ）。 */
+        private void enumConstant(Found found) {
+            EnumConstantDeclaration constant = (EnumConstantDeclaration) found.node();
+            int arguments = constant.getArguments().size();
+            List<MethodSignature> constructors = hierarchy.methodsOf(found.ownerType()).stream()
+                    .filter(m -> m.kind() == MethodUnit.Kind.CONSTRUCTOR)
+                    .map(MethodUnit::signature)
+                    .toList();
+            if (constructors.isEmpty()) {
+                Optional<MethodSignature> implicit = synthetic.defaultConstructor(found.ownerType());
+                if (implicit.isPresent() && arguments == 0) {
+                    record(found, List.of(implicit.get()));
+                }
+                return;
+            }
+            List<MethodSignature> matching = constructors.stream()
+                    .filter(c -> c.parameterTypes().size() == arguments)
+                    .toList();
+            if (matching.size() == 1) {
+                record(found, matching);
+            } else {
+                unresolved(found, Reason.AMBIGUOUS);
+            }
+        }
+
+        private void resolveExpression(Found found) {
+            resolution.sourceTypes().beginExpression(moduleOf(found.relativePath()));
+            Optional<? extends ResolvedMethodLikeDeclaration> declaration;
+            RuntimeException failure = null;
+            try {
+                declaration = solve(found.node());
+            } catch (StackOverflowError e) {
+                // BR6.1：部品の中の深い再帰は、その式を RESOLVER_ERROR にして続ける（OutOfMemoryError などは捕まえない）
+                LOG.debug("stack overflow while resolving {}", found.callSiteId());
+                unresolved(found, Reason.RESOLVER_ERROR);
+                return;
+            } catch (RuntimeException e) {
+                // UnsolvedSymbolException・UnsupportedOperationException・IllegalStateException など。式ごとに自前の解決へ進む
+                LOG.debug("type resolution failed at {}: {}", found.callSiteId(), e.toString());
+                declaration = Optional.empty();
+                failure = e;
+            }
+            if (declaration.isPresent()) {
+                resolved(found, declaration.get());
+                return;
+            }
+            boolean ambiguous = resolution.sourceTypes().ambiguousHit();
+            if (found.kind() == Kind.METHOD_REFERENCE) {
+                // BR3.2：メソッド参照は受け取る関数型から1つに決める。決まらなければ未解決（名前だけで推測しない）
+                unresolved(
+                        found, ambiguous || referenceReceiverKnown(found) ? Reason.AMBIGUOUS : Reason.RECEIVER_UNKNOWN);
+                return;
+            }
+            if (ambiguous) {
+                // BR1.3：同じ FQCN の型を呼び出し元のモジュールで1つに決められなかった。自前の解決は FQCN だけで引くので使わない
+                unresolved(found, Reason.AMBIGUOUS);
+                return;
+            }
+            Optional<MethodSignature> implicit = implicitConstructor(found);
+            if (implicit.isPresent()) {
+                record(found, List.of(implicit.get()));
+                return;
+            }
+            Outcome outcome = fallback(found);
+            if (outcome.callee() != null) {
+                sourceCallee(found, outcome.callee(), null);
+                return;
+            }
+            unresolved(found, reasonOf(outcome, failure, ambiguous));
+        }
+
+        /**
+         * {@code new X(...)} で、X がソースの型で、書かれていない既定のコンストラクタ（record の正準コンストラクタを含む）と引数の数が合い、同じ数の引数の書かれたコンストラクタがないとき、その合成のコンストラクタ（BR3.4・BR3.5）。
+         */
+        private Optional<MethodSignature> implicitConstructor(Found found) {
+            if (!(found.node() instanceof ObjectCreationExpr creation)) {
+                return Optional.empty();
+            }
+            String type = parsed.resolveType(creation, creation.getType());
+            int arguments = creation.getArguments().size();
+            return synthetic
+                    .defaultConstructor(type)
+                    .filter(c -> c.parameterTypes().size() == arguments)
+                    .filter(c -> hierarchy.methodsOf(type).stream()
+                            .noneMatch(m -> m.signature().isConstructor()
+                                    && m.signature().parameterTypes().size() == arguments));
+        }
+
+        private static Reason reasonOf(Outcome outcome, RuntimeException failure, boolean ambiguous) {
+            if (ambiguous) {
+                return Reason.AMBIGUOUS;
+            }
+            if (failure != null && !(failure instanceof UnsolvedSymbolException)) {
+                return Reason.RESOLVER_ERROR;
+            }
+            return switch (outcome.reason()) {
+                case NOT_SUPPORTED_YET -> outcome.receiverKnown() ? Reason.NOT_IN_SOURCE : Reason.RECEIVER_UNKNOWN;
+                case null -> Reason.RECEIVER_UNKNOWN;
+                default -> outcome.reason();
+            };
+        }
+
+        private Optional<? extends ResolvedMethodLikeDeclaration> solve(Node node) {
+            SymbolReference<? extends ResolvedMethodLikeDeclaration> reference = switch (node) {
+                case MethodCallExpr call -> facade.solve(call);
+                case ObjectCreationExpr creation -> facade.solve(creation);
+                case ExplicitConstructorInvocationStmt invocation -> facade.solve(invocation);
+                case MethodReferenceExpr reference2 -> facade.solve(reference2);
+                default -> throw new IllegalArgumentException("not a call expression: " + node.getClass());
+            };
+            return reference.isSolved() ? Optional.of(reference.getCorrespondingDeclaration()) : Optional.empty();
+        }
+
+        private Outcome fallback(Found found) {
+            return switch (found.node()) {
+                case MethodCallExpr call -> fallback.methodCall(call, found.ownerType());
+                case ObjectCreationExpr creation -> fallback.creation(creation, found.ownerType());
+                case ExplicitConstructorInvocationStmt invocation ->
+                    fallback.explicitConstructor(invocation, found.ownerType());
+                default -> Outcome.unresolved(Reason.RECEIVER_UNKNOWN, false);
+            };
+        }
+
+        private boolean referenceReceiverKnown(Found found) {
+            MethodReferenceExpr reference = (MethodReferenceExpr) found.node();
+            Expression scope = reference.getScope();
+            if (scope instanceof ThisExpr || scope instanceof SuperExpr || scope instanceof TypeExpr) {
+                return true;
+            }
+            return scope instanceof NameExpr name
+                    && parsed.resolveTypeName(reference, name.getNameAsString())
+                            .filter(parsed::isSourceType)
+                            .isPresent();
+        }
+
+        /** 型の解決の部品で呼び出し先が決まったとき（BR1.2・BR6.2）。 */
+        private void resolved(Found found, ResolvedMethodLikeDeclaration declaration) {
+            Optional<Node> ast = declaration.toAst();
+            if (ast.isPresent() && ast.get() instanceof BodyDeclaration<?> body) {
+                Optional<MethodSignature> signature = parsed.signatureOf(body);
+                if (signature.isPresent()) {
+                    sourceCallee(found, signature.get(), receiverTypeOf(found));
+                } else {
+                    // 無名クラス・ローカルクラスのメソッド：その行と呼び出しは、囲むメソッドのものとしてすでに辿られる（BR3.1）
+                    LOG.debug("call to a local or anonymous class member ignored at {}", found.callSiteId());
+                }
+                return;
+            }
+            Optional<String> sourceType = sourceTypeOf(declaration.declaringType());
+            if (sourceType.isPresent() && declaration instanceof ResolvedConstructorDeclaration) {
+                // 書かれていない既定のコンストラクタ（BR3.4）
+                Optional<MethodSignature> implicit = synthetic.defaultConstructor(sourceType.get());
+                if (implicit.isPresent()) {
+                    record(found, List.of(implicit.get()));
+                    return;
+                }
+            }
+            String qualified = declaration.declaringType().getQualifiedName() + "#" + declaration.getName();
+            if (DYNAMIC_METHODS.contains(qualified)) {
+                unresolved(found, Reason.DYNAMIC);
+                return;
+            }
+            // ソースの外（JDK・依存 JAR）と、ソースの型の暗黙のメンバー（enum の values()・record の読み出しなど）：到達には使わず数えるだけ
+            externalCalls++;
+        }
+
+        /** ソースのメソッドが呼び出し先のとき。上書きできるものは子の型の上書きへ広げる（BR4）。 */
+        private void sourceCallee(Found found, MethodSignature callee, String receiverType) {
+            if (!isVirtualCall(found, callee)) {
+                record(found, List.of(callee));
+                return;
+            }
+            String start = receiverType;
+            if (start == null || !hierarchy.allBindings(start).containsKey(callee.declaringType())) {
+                start = callee.declaringType();
+            }
+            List<MethodSignature> targets = hierarchy.dispatchTargets(start, callee);
+            if (!targets.isEmpty()) {
+                record(found, targets);
+                return;
+            }
+            if (hierarchy.mayBeImplementedAnonymously(start)
+                    || hierarchy.mayBeImplementedAnonymously(callee.declaringType())) {
+                // BR4.3 のただし書き：実装がラムダ・無名クラス・ローカルクラスだけなら、作った場所の囲むメソッドから辿られるので記録しない
+                LOG.debug("only anonymous implementations for {} at {}", callee, found.callSiteId());
+                return;
+            }
+            unresolved(found, Reason.NO_IMPLEMENTATION);
+        }
+
+        /** BR4.2：static・private・final・final のクラス・コンストラクタ・super.m() は広げない。 */
+        private boolean isVirtualCall(Found found, MethodSignature callee) {
+            if (hierarchy.isNonVirtual(callee)) {
+                return false;
+            }
+            if (found.node() instanceof MethodCallExpr call) {
+                return call.getScope().filter(s -> s instanceof SuperExpr).isEmpty();
+            }
+            if (found.node() instanceof MethodReferenceExpr reference) {
+                return !(reference.getScope() instanceof SuperExpr);
+            }
+            return false;
+        }
+
+        /** 受け手の宣言の型（ソースの型なら u2 の FQCN）。 */
+        private String receiverTypeOf(Found found) {
+            if (!(found.node() instanceof MethodCallExpr call)) {
+                return null;
+            }
+            Optional<Expression> scope = call.getScope();
+            if (scope.isEmpty() || scope.get() instanceof ThisExpr) {
+                return found.ownerType();
+            }
+            try {
+                ResolvedType type = facade.getType(scope.get());
+                if (type.isReferenceType()) {
+                    return type.asReferenceType()
+                            .getTypeDeclaration()
+                            .flatMap(this::sourceTypeOf)
+                            .orElse(null);
+                }
+            } catch (RuntimeException e) {
+                LOG.debug("receiver type unknown at {}: {}", found.callSiteId(), e.toString());
+            }
+            return null;
+        }
+
+        private Optional<String> sourceTypeOf(ResolvedReferenceTypeDeclaration type) {
+            return type.toAst().filter(n -> n instanceof TypeDeclaration<?>).map(sourceTypeNames::get);
+        }
+
+        private String moduleOf(String relativePath) {
+            return modules.computeIfAbsent(relativePath, path -> {
+                String packageName = parsed.compilationUnit(path)
+                        .flatMap(u -> u.getPackageDeclaration())
+                        .map(p -> p.getNameAsString())
+                        .orElse("");
+                return SourceTypeSolver.moduleOf(path, packageName);
+            });
+        }
+
+        private void record(Found found, List<MethodSignature> callees) {
+            for (MethodSignature caller : found.callers()) {
+                for (MethodSignature callee : callees) {
+                    CallSite site = new CallSite(
+                            found.callSiteId(),
+                            caller,
+                            callee,
+                            found.relativePath(),
+                            found.line(),
+                            found.column(),
+                            callees.size());
+                    callSites.putIfAbsent(keyOf(site), site);
+                }
+            }
+        }
+
+        private void unresolved(Found found, Reason reason) {
+            String text = DisplayText.quote(expressionText(found.node()));
+            for (MethodSignature caller : found.callers()) {
+                String key = found.callSiteId() + "|" + caller.text();
+                if (!unresolved.containsKey(key)) {
+                    unresolved.put(
+                            key,
+                            new UnresolvedCall(
+                                    found.callSiteId(), caller, text, reason, found.relativePath(), found.line()));
+                    unresolvedColumns.put(key, found.column());
+                }
+            }
+        }
+
+        /** 式の文（構文木の字句から作る。深い式でも再帰の印字を使わない。空白は1つにまとめる）。 */
+        private static String expressionText(Node node) {
+            StringBuilder text = new StringBuilder();
+            Optional<com.github.javaparser.TokenRange> range = node.getTokenRange();
+            if (range.isEmpty()) {
+                return node.getClass().getSimpleName();
+            }
+            for (JavaToken token : range.get()) {
+                String part = token.getCategory().isWhitespaceOrComment() ? " " : token.getText();
+                if (part.equals(" ") && (text.isEmpty() || text.charAt(text.length() - 1) == ' ')) {
+                    continue;
+                }
+                text.append(part);
+                if (text.length() > EXPRESSION_TEXT_LIMIT) {
+                    break;
+                }
+            }
+            return text.toString().strip();
+        }
+
+        CallGraph graph(List<Diagnostic> diagnostics) {
+            List<CallSite> sites = new ArrayList<>(callSites.values());
+            sites.sort(CALL_SITE_ORDER);
+            List<String> keys = new ArrayList<>(unresolved.keySet());
+            keys.sort(Comparator.comparing((String k) -> unresolved.get(k).relativePath())
+                    .thenComparingInt(k -> unresolved.get(k).line())
+                    .thenComparingInt(unresolvedColumns::get)
+                    .thenComparing(k -> unresolved.get(k).caller()));
+            List<UnresolvedCall> calls = new ArrayList<>();
+            List<Diagnostic> all = new ArrayList<>(diagnostics);
+            for (String key : keys) {
+                UnresolvedCall call = unresolved.get(key);
+                calls.add(call);
+                // 式はソースの断片（信頼できない入力）で、記録の時点で DisplayText で加工してある（NFR10.7）
+                String message = call.reason() + ": " + call.expressionText();
+                all.add(
+                        call.reason() == Reason.NOT_IN_SOURCE
+                                ? Diagnostic.info(
+                                        DiagnosticKind.CALL_UNRESOLVED, call.relativePath(), call.line(), message)
+                                : Diagnostic.warning(
+                                        DiagnosticKind.CALL_UNRESOLVED, call.relativePath(), call.line(), message));
+            }
+            return new CallGraph(sites, calls, synthetic.all(), externalCalls, all);
+        }
+    }
+}

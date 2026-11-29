@@ -43,6 +43,8 @@ public enum DiagnosticKind {
     EXCLUDED_BY_DEFAULT,
     /** 依存 JAR の場所に指定したディレクトリに JAR が1つもない（u4、BR5.5。C7 への互換のある追加）。 */
     CLASSPATH_EMPTY_DIRECTORY,
-    /** 依存 JAR のディレクトリの直下の記号リンクが、指定したディレクトリの外を指すため読まなかった（u4、NFR4.3。C7 への互換のある追加）。 */
-    CLASSPATH_ENTRY_SKIPPED
+    /** 依存 JAR のディレクトリの直下の記号リンクが、指定したディレクトリの外を指すため読まなかった（u4、NFR4.3。C7 への互換のある追加）。u3 では、上限を超える・読めない依存 JAR と、読めないクラスファイルにも使う（NFR9.6・NFR9.7）。 */
+    CLASSPATH_ENTRY_SKIPPED,
+    /** 差し込んだ CallEdgeContributor が返した呼び出し箇所を、ソースのメソッドでない・重なるなどの理由で捨てた（u3、BR5.1。C7 への互換のある追加）。 */
+    CONTRIBUTION_IGNORED
 }

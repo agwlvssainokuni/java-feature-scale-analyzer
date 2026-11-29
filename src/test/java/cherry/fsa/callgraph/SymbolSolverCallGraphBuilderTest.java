@@ -1,0 +1,418 @@
+/*
+ * Copyright 2026 agwlvssainokuni
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package cherry.fsa.callgraph;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import cherry.fsa.callgraph.UnresolvedCall.Reason;
+import cherry.fsa.core.DiagnosticKind;
+import cherry.fsa.core.MethodSignature;
+import cherry.fsa.structure.StructureResult;
+import cherry.fsa.testing.TestJars;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** 型の解決の部品による呼び出し先の決定（Step 6、BR1・BR4〜BR6・BR9、FR3.1・FR3.5・FR3.6・FR3.11）。 */
+class SymbolSolverCallGraphBuilderTest {
+
+    @TempDir
+    Path temp;
+
+    private CallGraph build(Sources sources) {
+        return build(sources.analyze(), ClasspathSpec.empty());
+    }
+
+    private static CallGraph build(StructureResult structure, ClasspathSpec classpath) {
+        return CallGraphBuilder.create().build(structure, classpath);
+    }
+
+    /** {@code 呼び出し元の名前->呼び出し先} の並び。 */
+    private static List<String> edges(CallGraph graph) {
+        return graph.callSites().stream()
+                .map(c -> c.caller().name() + "->" + c.callee().text())
+                .toList();
+    }
+
+    private static final String SERVICE = """
+            package a;
+            public class Service {
+                public void validate(String id) {}
+                public String normalize(String id) { return id; }
+                public Service self() { return this; }
+                public void go() {}
+            }
+            """;
+
+    @Test
+    void callOnFieldReceiverIsResolvedWithItsPosition() throws IOException {
+        CallGraph graph = build(new Sources(temp).add("a/Service.java", SERVICE).add("a/Controller.java", """
+                package a;
+                public class Controller {
+                    private final Service service = new Service();
+                    public void place(String id) {
+                        service.validate(id);
+                    }
+                }
+                """));
+
+        assertThat(edges(graph))
+                .containsExactly("<init>->a.Service#<init>()", "place->a.Service#validate(java.lang.String)");
+        CallSite site = graph.callSites().get(1);
+        assertThat(site.dispatchTargetCount()).isEqualTo(1);
+        assertThat(site.callSiteId()).isEqualTo("a/Controller.java:5:17");
+        assertThat(graph.syntheticMethods())
+                .extracting(MethodSignature::text)
+                .containsExactly("a.Controller#<init>()", "a.Service#<init>()");
+        assertThat(graph.unresolved()).isEmpty();
+    }
+
+    @Test
+    void callsAcrossModulesAndCyclesAreResolved() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("web/src/main/java/com/example/web/OrderController.java", """
+                        package com.example.web;
+                        import com.example.core.OrderService;
+                        public class OrderController {
+                            private final OrderService service;
+                            public OrderController(OrderService service) { this.service = service; }
+                            public void order() { service.place(); }
+                        }
+                        """)
+                .add("core/src/main/java/com/example/core/OrderService.java", """
+                        package com.example.core;
+                        public class OrderService {
+                            public void place() { ping(3); }
+                            void ping(int n) { if (n > 0) pong(n - 1); }
+                            void pong(int n) { if (n > 0) ping(n - 1); }
+                        }
+                        """));
+
+        assertThat(edges(graph))
+                .containsExactly(
+                        "place->com.example.core.OrderService#ping(int)",
+                        "ping->com.example.core.OrderService#pong(int)",
+                        "pong->com.example.core.OrderService#ping(int)",
+                        "order->com.example.core.OrderService#place()");
+    }
+
+    @Test
+    void chainedCallsOnReturnValuesAreResolved() throws IOException {
+        CallGraph graph = build(new Sources(temp).add("a/Service.java", SERVICE).add("a/Chain.java", """
+                package a;
+                public class Chain {
+                    private Service service;
+                    public void run(String id) {
+                        service.self().self().validate(service.normalize(id));
+                    }
+                }
+                """));
+
+        assertThat(edges(graph))
+                .containsExactly(
+                        "run->a.Service#self()",
+                        "run->a.Service#self()",
+                        "run->a.Service#validate(java.lang.String)",
+                        "run->a.Service#normalize(java.lang.String)");
+        assertThat(graph.callSites()).extracting(CallSite::callSiteId).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void jdkCallsAreCountedAsExternalAndNotUnresolved() throws IOException {
+        CallGraph graph = build(new Sources(temp).add("a/Util.java", """
+                package a;
+                import java.util.List;
+                import java.util.Objects;
+                public class Util {
+                    private List<String> items;
+                    public void add(Object input) {
+                        Objects.requireNonNull(input);
+                        items.add("x");
+                        "s".length();
+                    }
+                }
+                """));
+
+        assertThat(graph.callSites()).isEmpty();
+        assertThat(graph.unresolved()).isEmpty();
+        assertThat(graph.externalCallCount()).isEqualTo(3);
+    }
+
+    @Test
+    void reflectionExternalLibrariesAndUnknownReceiversAreUnresolved() throws IOException {
+        CallGraph graph = build(new Sources(temp).add("a/Dyn.java", """
+                package a;
+                import org.external.Client;
+                import org.external.Factory;
+                public class Dyn {
+                    private Client client;
+                    public void run() throws Exception {
+                        Class<?> type = Class.forName("a.Dyn");
+                        type.getMethod("run").invoke(this);
+                        client.send();
+                        Factory.create().start();
+                    }
+                }
+                """));
+
+        assertThat(graph.unresolved())
+                .extracting(u -> u.reason() + " " + u.expressionText())
+                .containsExactly(
+                        "DYNAMIC Class.forName(\"a.Dyn\")",
+                        "DYNAMIC type.getMethod(\"run\").invoke(this)",
+                        "NOT_IN_SOURCE client.send()",
+                        "NOT_IN_SOURCE Factory.create()",
+                        "RECEIVER_UNKNOWN Factory.create().start()");
+        assertThat(graph.diagnostics())
+                .filteredOn(d -> d.kind() == DiagnosticKind.CALL_UNRESOLVED)
+                .hasSize(5);
+    }
+
+    @Test
+    void lambdasAndMethodReferencesResolveToTheirTargets() throws IOException {
+        CallGraph graph = build(new Sources(temp).add("a/Service.java", SERVICE).add("a/Batch.java", """
+                package a;
+                import java.util.List;
+                public class Batch {
+                    private Service service;
+                    public void run(List<String> ids) {
+                        ids.forEach(id -> service.validate(id));
+                        ids.forEach(this::process);
+                    }
+                    void process(String id) {}
+                }
+                """));
+
+        assertThat(edges(graph))
+                .containsExactly("run->a.Service#validate(java.lang.String)", "run->a.Batch#process(java.lang.String)");
+        assertThat(graph.externalCallCount()).isEqualTo(2);
+    }
+
+    @Test
+    void overloadsAreResolvedByArgumentTypes() throws IOException {
+        CallGraph graph = build(new Sources(temp).add("a/Over.java", """
+                package a;
+                public class Over {
+                    void put(String s) {}
+                    void put(int i) {}
+                    public void call(Object unknown) {
+                        put("text");
+                        put(1);
+                        put(unknown.hashCode() > 0 ? 1 : 2);
+                    }
+                }
+                """));
+
+        assertThat(edges(graph))
+                .containsExactly(
+                        "call->a.Over#put(java.lang.String)", "call->a.Over#put(int)", "call->a.Over#put(int)");
+        assertThat(graph.unresolved()).isEmpty();
+    }
+
+    @Test
+    void interfaceCallsExpandToImplementationsOrNoImplementation() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("p/PaymentService.java", "package p;\npublic interface PaymentService { void pay(); }\n")
+                .add(
+                        "p/Card.java",
+                        "package p;\npublic class Card implements PaymentService { public void pay() {} }\n")
+                .add(
+                        "p/Bank.java",
+                        "package p;\npublic class Bank implements PaymentService { public void pay() {} }\n")
+                .add("p/Gateway.java", "package p;\npublic interface Gateway { void send(); void close(); }\n")
+                .add("p/Checkout.java", """
+                        package p;
+                        public class Checkout {
+                            private PaymentService payment;
+                            private Gateway gateway;
+                            public void run() {
+                                payment.pay();
+                                gateway.send();
+                            }
+                        }
+                        """));
+
+        assertThat(graph.callSites())
+                .extracting(c -> c.callee().text() + " " + c.dispatchTargetCount())
+                .containsExactly("p.Bank#pay() 2", "p.Card#pay() 2");
+        assertThat(graph.unresolved()).extracting(UnresolvedCall::reason).containsExactly(Reason.NO_IMPLEMENTATION);
+    }
+
+    @Test
+    void contributedCallSitesAreAddedOrIgnored() throws IOException {
+        StructureResult structure = new Sources(temp)
+                .add("p/A.java", "package p;\npublic class A {\n    public void a() {}\n    public void b() {}\n}\n")
+                .analyze();
+        MethodSignature a = new MethodSignature("p.A", "a", List.of());
+        MethodSignature b = new MethodSignature("p.A", "b", List.of());
+        MethodSignature outside = new MethodSignature("java.lang.String", "length", List.of());
+        CallEdgeContributor contributor = (s, g) -> List.of(
+                new CallSite(CallSite.idOf("p/A.java", 3, 5), a, b, "p/A.java", 3, 5, 1),
+                new CallSite(CallSite.idOf("p/A.java", 3, 5), a, b, "p/A.java", 3, 5, 1),
+                new CallSite(CallSite.idOf("p/A.java", 3, 5), a, outside, "p/A.java", 3, 5, 1));
+
+        CallGraph graph = CallGraphBuilder.create(List.of(contributor)).build(structure, ClasspathSpec.empty());
+
+        assertThat(edges(graph)).containsExactly("a->p.A#b()");
+        assertThat(graph.diagnostics())
+                .filteredOn(d -> d.kind() == DiagnosticKind.CONTRIBUTION_IGNORED)
+                .extracting(d -> d.message().substring(d.message().indexOf("ignored: ") + 9))
+                .containsExactly("call site already exists", "callee is not a source method");
+    }
+
+    @Test
+    void dependencyJarsResolveOverloadsAndReduceUnresolvedCalls() throws IOException {
+        Path jar = TestJars.compileToJar(
+                temp.resolve("w"),
+                temp.resolve("lib.jar"),
+                Map.of(
+                        "org/lib/Money.java", "package org.lib;\npublic class Money {}\n",
+                        "org/lib/Bank.java",
+                                "package org.lib;\npublic class Bank { public Money withdraw() { return new Money(); } }\n"));
+        StructureResult structure =
+                new Sources(temp.resolve("p")).add("a/Ledger.java", """
+                        package a;
+                        import org.lib.Bank;
+                        import org.lib.Money;
+                        public class Ledger {
+                            private Bank bank;
+                            void record(Money money) {}
+                            void record(String text) {}
+                            public void close() {
+                                record(bank.withdraw());
+                            }
+                        }
+                        """).analyze();
+
+        CallGraph without = build(structure, ClasspathSpec.empty());
+        CallGraph with = build(structure, new ClasspathSpec(List.of(jar)));
+
+        assertThat(edges(without)).isEmpty();
+        assertThat(without.unresolved())
+                .extracting(UnresolvedCall::reason)
+                // 列の順：record(...) が先、引数の bank.withdraw() が後
+                .containsExactly(Reason.AMBIGUOUS, Reason.NOT_IN_SOURCE);
+        assertThat(edges(with)).containsExactly("close->a.Ledger#record(org.lib.Money)");
+        assertThat(with.unresolved()).isEmpty();
+        assertThat(with.externalCallCount()).isEqualTo(1);
+    }
+
+    @Test
+    void controlCharactersAndLongExpressionsAreQuoted() throws IOException {
+        String longArgument = "x".repeat(300);
+        CallGraph graph = build(new Sources(temp).add("a/Odd.java", """
+                package a;
+                import org.external.Client;
+                public class Odd {
+                    private Client client;
+                    public void run() {
+                        client.send("\u001b[31m");
+                        client.send("%s");
+                    }
+                }
+                """.formatted(longArgument)));
+
+        assertThat(graph.unresolved()).hasSize(2);
+        assertThat(graph.unresolved().get(0).expressionText())
+                .doesNotContain("\u001b")
+                .contains("\\u001B");
+        assertThat(graph.unresolved().get(1).expressionText()).hasSize(201).endsWith("…");
+    }
+
+    @Test
+    void typeNamesAndOverrideListsAreResolvedOnlyOnce() throws IOException {
+        StringBuilder calls = new StringBuilder();
+        for (int i = 0; i < 50; i++) {
+            calls.append("        payment.pay(); java.util.List.of(\"a\").size(); new Other().go();\n");
+        }
+        StructureResult structure = new Sources(temp)
+                .add("p/PaymentService.java", "package p;\npublic interface PaymentService { void pay(); }\n")
+                .add(
+                        "p/Card.java",
+                        "package p;\npublic class Card implements PaymentService { public void pay() {} }\n")
+                .add("p/Other.java", "package p;\npublic class Other { public void go() {} }\n")
+                .add(
+                        "p/Many.java",
+                        "package p;\npublic class Many {\n    private PaymentService payment;\n    void run() {\n"
+                                + calls + "    }\n}\n")
+                .analyze();
+        CountingTypeSolver.Counts counts = new CountingTypeSolver.Counts();
+        ResolutionCache cache = new ResolutionCache();
+        SymbolSolverCallGraphBuilder builder = new SymbolSolverCallGraphBuilder(
+                List.of(), new JarInspector(), inner -> new CountingTypeSolver(inner, counts), () -> cache);
+
+        CallGraph graph = builder.build(structure, ClasspathSpec.empty());
+
+        // 1 行に pay()・合成の Other#<init>()・go() の 3 件
+        assertThat(graph.callSites()).hasSize(150);
+        assertThat(graph.externalCallCount()).isEqualTo(100);
+        assertThat(counts.maxPerSolverAndName()).isEqualTo(1);
+        // 上書きの一覧は、宣言ごとに1回（PaymentService#pay() と Other#go() の 2 つ。呼び出しは 100 回）
+        assertThat(cache.targetComputations()).isEqualTo(2);
+    }
+
+    @Test
+    void recordCanonicalConstructorIsSynthetic() throws IOException {
+        CallGraph graph = build(new Sources(temp)
+                .add("p/Line.java", "package p;\npublic record Line(String id, int quantity) {}\n")
+                .add(
+                        "p/Use.java",
+                        "package p;\npublic class Use {\n    Line make() { return new Line(\"a\", 1); }\n}\n"));
+
+        assertThat(edges(graph)).containsExactly("make->p.Line#<init>(java.lang.String,int)");
+        assertThat(graph.syntheticMethods())
+                .extracting(MethodSignature::text)
+                .contains("p.Line#<init>(java.lang.String,int)");
+    }
+
+    @Test
+    void sameFqcnInTwoModulesUsesTheCallersModuleOrIsAmbiguous() throws IOException {
+        String same = "package dup;\npublic class Same {\n    public Same() {}\n    public void hello() {}\n}\n";
+        CallGraph graph = build(new Sources(temp)
+                .add("m1/src/main/java/dup/Same.java", same)
+                .add("m2/src/main/java/dup/Same.java", same)
+                .add(
+                        "m2/src/main/java/app/Two.java",
+                        "package app;\nclass Two {\n    void run(dup.Same s) { s.hello(); }\n}\n")
+                .add(
+                        "m3/src/main/java/app/Three.java",
+                        "package app;\nclass Three {\n    void run(dup.Same s) { s.hello(); }\n}\n"));
+
+        assertThat(graph.callSites())
+                .extracting(c -> c.relativePath() + " " + c.callee().text())
+                .containsExactly("m2/src/main/java/app/Two.java dup.Same@m2/src/main/java/dup/Same.java:2#hello()");
+        assertThat(graph.unresolved())
+                .extracting(u -> u.relativePath() + " " + u.reason())
+                .containsExactly("m3/src/main/java/app/Three.java AMBIGUOUS");
+    }
+
+    @Test
+    void sameInputGivesTheSameGraph() throws IOException {
+        Sources sources = new Sources(temp).add("a/Service.java", SERVICE).add("a/Controller.java", """
+                package a;
+                public class Controller {
+                    private final Service service = new Service();
+                    public void place(String id) { service.validate(service.normalize(id)); service.go(); }
+                }
+                """);
+        StructureResult structure = sources.analyze();
+
+        assertThat(build(structure, ClasspathSpec.empty())).isEqualTo(build(structure, ClasspathSpec.empty()));
+    }
+}
