@@ -1,13 +1,8 @@
 {
   "stage": "nfr-requirements",
   "unit": "u7-packaging",
-  "upstream_ids": [
-    "NFR6"
-  ],
+  "upstream_ids": ["NFR6"],
   "coverage": [
-    {
-      "id": "NFR6",
-      "status": "GAP"
-    }
+    { "id": "NFR6", "status": "OK", "target": "security-requirements.md 1〜3（NFR6.1〜NFR6.10）、tech-stack-decisions.md の NOTICE とライセンスの本文・実行可能 JAR・リリース" }
   ]
 }

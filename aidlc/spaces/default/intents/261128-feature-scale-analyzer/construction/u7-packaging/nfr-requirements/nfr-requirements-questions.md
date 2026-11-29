@@ -13,7 +13,7 @@ B. `NOTICE` を手で書いて維持する（依存を足すたびに手で直�
 C. ライセンスを集める Gradle のプラグイン（外部のもの）を使う
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q2. [配布] 使い方の説明（README）
 
@@ -22,7 +22,7 @@ B. 日本語の `README.md` だけ
 C. 英語の `README.md` と、日本語の `README.ja.md`
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
 
 ## Q3. [配布] リリースの成果物の公開のしかた
 
@@ -31,4 +31,4 @@ B. すべて手で行う（手元で JAR を作り、Releases に手で添付す
 C. タグを push したら、Releases に自動で公開まで行う
 X. Other (please specify)
 
-[Answer]: 
+[Answer]: A
