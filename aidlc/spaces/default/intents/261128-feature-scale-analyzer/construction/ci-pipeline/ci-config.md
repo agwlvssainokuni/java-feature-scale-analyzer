@@ -21,6 +21,11 @@ Actions はすべてコミットの SHA で固定する（`actions/checkout` v7.
 - 直接の push はこれまでどおりできる。CI が通らないと取り込めない形の保護（必須の確かめ）は、直接 push する進め方では使えないため置かない。代わりに「`main` のコミットは 3 OS の CI が通っていること」をご本人が確かめる（team.md、push のたびに CI の結果を見る）。
 - 戻し方：GitHub の Settings → Rules → Rulesets で無効にするか消す（`gh api -X DELETE repos/{owner}/{repo}/rulesets/28321484`）。
 
+## 2a. リポジトリの設定（GitHub の設定）
+
+- Dependabot alerts を有効にした（`gh api -X PUT repos/{owner}/{repo}/vulnerability-alerts`）。最初の push（1c47dbf）では依存グラフが無効だったため `dependency-submission` が「The Dependency graph is disabled for this repository」で失敗し、有効にしてからそのジョブだけを再実行して成功した（実行 46227789543、3 OS の check も成功）。
+- 戻し方：`gh api -X DELETE repos/{owner}/{repo}/vulnerability-alerts`、または Settings → Code security。
+
 ## 3. 秘密の値と通信
 
 - 秘密の値は GitHub が渡す `GITHUB_TOKEN` だけ。書き込みの権限は `dependency-submission` と `release.yml` の `draft` のジョブだけ。
