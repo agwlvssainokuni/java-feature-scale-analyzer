@@ -129,7 +129,7 @@ class ReportCommandTest {
         runStore.writeIntermediate(
                 source,
                 new ScanResult(
-                        List.of(new Module(".", Module.BuildSystem.NONE)),
+                        List.of(new Module(".", Module.BuildSystem.NONE, java.util.Set.of(), false)),
                         List.of(new SourceFile("a/Ctl.java", ".", false, temp.resolve("Ctl.java"))),
                         List.of()),
                 new StructureResult(
@@ -148,7 +148,10 @@ class ReportCommandTest {
                                         9,
                                         new LineCounts(9, 0, 0),
                                         List.of(),
-                                        ImplicitRole.ENTRY_POINT),
+                                        ImplicitRole.ENTRY_POINT,
+                                        MethodUnit.Kind.METHOD,
+                                        true,
+                                        false),
                                 new MethodUnit(
                                         CHECK,
                                         "a.Ctl",
@@ -157,7 +160,10 @@ class ReportCommandTest {
                                         11,
                                         new LineCounts(2, 0, 0),
                                         List.of(),
-                                        ImplicitRole.ENTRY_POINT)),
+                                        ImplicitRole.ENTRY_POINT,
+                                        MethodUnit.Kind.METHOD,
+                                        true,
+                                        false)),
                         List.of(),
                         ParsedSources.empty(),
                         List.of()),
@@ -170,12 +176,14 @@ class ReportCommandTest {
                                 UnresolvedCall.Reason.NOT_IN_SOURCE,
                                 "a/Ctl.java",
                                 3)),
+                        List.of(),
+                        0,
                         List.of()),
                 new ReachResult(
                         List.of(
-                                new FeatureReach("A", PLACE, ReachKind.DIRECT, 2),
-                                new FeatureReach("B", PLACE, ReachKind.DIRECT, 1),
-                                new FeatureReach("B", CHECK, ReachKind.ENTRY_POINT, 0)),
+                                new FeatureReach("A", PLACE, ReachKind.DIRECT, 2, List.of(PLACE)),
+                                new FeatureReach("B", PLACE, ReachKind.DIRECT, 1, List.of(PLACE)),
+                                new FeatureReach("B", CHECK, ReachKind.ENTRY_POINT, 0, List.of(CHECK))),
                         List.of(),
                         List.of()),
                 FEATURES,
@@ -368,7 +376,8 @@ class ReportCommandTest {
                     ok.grandTotals(),
                     Reconciliation.of(FractionalCounts.of(new LineCounts(1, 0, 0))),
                     List.of(),
-                    List.of());
+                    List.of(),
+                    Map.of());
         };
 
         int code = run("report", "--run-dir", source.runDirectory().toString());
@@ -482,7 +491,15 @@ class ReportCommandTest {
                         "outputDir",
                         EffectiveSettings.ValueSource.DEFAULT,
                         "projectRoot",
-                        EffectiveSettings.ValueSource.CONFIG));
+                        EffectiveSettings.ValueSource.CONFIG),
+                null,
+                null,
+                EffectiveSettings.DEFAULT_FORMATS,
+                false,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of());
 
         EffectiveSettings merged = ReportCommand.merge(requested, source.settings(), source.runDirectory());
 

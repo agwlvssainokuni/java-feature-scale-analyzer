@@ -70,7 +70,15 @@ class FileSystemRunStoreTest {
                 AllocationMode.EQUAL_REACH,
                 "1.0",
                 "ja",
-                Map.of("outputDir", EffectiveSettings.ValueSource.ARGUMENT));
+                Map.of("outputDir", EffectiveSettings.ValueSource.ARGUMENT),
+                null,
+                null,
+                EffectiveSettings.DEFAULT_FORMATS,
+                false,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of());
     }
 
     @Test

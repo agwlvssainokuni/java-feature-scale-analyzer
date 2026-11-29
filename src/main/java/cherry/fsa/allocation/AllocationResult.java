@@ -75,42 +75,6 @@ public record AllocationResult(
     }
 
     /**
-     * u1 との互換の形で作る（規則ごとの行数は空）。テストの細工などに使う。
-     *
-     * @param runId 実行 ID
-     * @param allocationMode 按分方式
-     * @param shares 按分の明細
-     * @param perFeature 機能ごとの規模
-     * @param buckets 枠ごとの行数
-     * @param grandTotals 全体総量
-     * @param reconciliation 総量の整合
-     * @param equalSplitFallbacks 均等割りに切り替えたメソッド
-     * @param diagnostics 按分の段階の診断
-     */
-    public AllocationResult(
-            String runId,
-            AllocationMode allocationMode,
-            List<AllocationShare> shares,
-            Map<String, FeatureTotals> perFeature,
-            Map<Bucket, FractionalCounts> buckets,
-            LineCounts grandTotals,
-            Reconciliation reconciliation,
-            List<MethodSignature> equalSplitFallbacks,
-            List<Diagnostic> diagnostics) {
-        this(
-                runId,
-                allocationMode,
-                shares,
-                perFeature,
-                buckets,
-                grandTotals,
-                reconciliation,
-                equalSplitFallbacks,
-                diagnostics,
-                Map.of());
-    }
-
-    /**
      * 行き先の合計（各機能の合計 ＋ 4つの枠）。全体総量 − 差 と等しい。
      *
      * @return 行き先の合計

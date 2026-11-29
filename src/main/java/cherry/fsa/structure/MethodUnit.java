@@ -73,39 +73,4 @@ public record MethodUnit(
         Objects.requireNonNull(implicitRole, "implicitRole");
         Objects.requireNonNull(kind, "kind");
     }
-
-    /**
-     * u1 の形（種類・本体・static なし）で作る。テストの偽物などに使う。種類はシグネチャから決め、本体あり・static でないとする。
-     *
-     * @param signature シグネチャ
-     * @param declaringType 宣言した型
-     * @param relativePath 宣言したファイル
-     * @param startLine 範囲の最初の行
-     * @param endLine 範囲の最後の行
-     * @param inMethod メソッド内の行数
-     * @param annotations アノテーションの FQCN
-     * @param implicitRole 暗黙の役割
-     */
-    public MethodUnit(
-            MethodSignature signature,
-            String declaringType,
-            String relativePath,
-            int startLine,
-            int endLine,
-            LineCounts inMethod,
-            List<String> annotations,
-            ImplicitRole implicitRole) {
-        this(
-                signature,
-                declaringType,
-                relativePath,
-                startLine,
-                endLine,
-                inMethod,
-                annotations,
-                implicitRole,
-                signature.isConstructor() ? Kind.CONSTRUCTOR : Kind.METHOD,
-                true,
-                false);
-    }
 }

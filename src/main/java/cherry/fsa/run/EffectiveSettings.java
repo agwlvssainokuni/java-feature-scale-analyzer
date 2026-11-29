@@ -104,44 +104,4 @@ public record EffectiveSettings(
         exclude = List.copyOf(exclude);
         classpath = List.copyOf(classpath);
     }
-
-    /**
-     * u1 との互換の形で作る（u4 で足した項目は既定値）。
-     *
-     * @param command サブコマンド
-     * @param projectRoot 対象ルート
-     * @param entrypointsPath エントリポイント定義
-     * @param outputDir 出力先
-     * @param allocationMode 按分方式
-     * @param rulesetVersion ルールのバージョン
-     * @param reportLanguage レポートの言語
-     * @param sourceOfEachValue 各値の出どころ
-     */
-    public EffectiveSettings(
-            Command command,
-            Path projectRoot,
-            Path entrypointsPath,
-            Path outputDir,
-            AllocationMode allocationMode,
-            String rulesetVersion,
-            String reportLanguage,
-            Map<String, ValueSource> sourceOfEachValue) {
-        this(
-                command,
-                projectRoot,
-                entrypointsPath,
-                outputDir,
-                allocationMode,
-                rulesetVersion,
-                reportLanguage,
-                sourceOfEachValue,
-                null,
-                null,
-                DEFAULT_FORMATS,
-                false,
-                List.of(),
-                List.of(),
-                List.of(),
-                List.of());
-    }
 }

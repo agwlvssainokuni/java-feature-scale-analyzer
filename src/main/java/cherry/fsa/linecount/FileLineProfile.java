@@ -71,19 +71,6 @@ public record FileLineProfile(
     }
 
     /**
-     * u1 の形（本文と改行の情報なし）で作る。テストの偽物などに使う。
-     *
-     * @param relativePath 対象ルートからの相対パス
-     * @param lineClasses 物理行ごとの分類
-     * @param totals code / comment / blank の合計
-     * @param diagnostics 診断
-     */
-    public FileLineProfile(
-            String relativePath, List<LineClass> lineClasses, LineCounts totals, List<Diagnostic> diagnostics) {
-        this(relativePath, lineClasses, totals, false, Set.of(), "", diagnostics, null);
-    }
-
-    /**
      * 読めなかったファイルの、行のない分類を作る（BR5.2）。
      *
      * @param relativePath 対象ルートからの相対パス

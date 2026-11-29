@@ -70,6 +70,8 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
@@ -131,7 +133,17 @@ class AnalyzeCommandTest {
                         ParseStatus.PARSED,
                         null)),
                 List.of(new MethodUnit(
-                        RUN, "a.A", "A.java", 1, 3, new LineCounts(3, 0, 0), List.of(), ImplicitRole.ENTRY_POINT)),
+                        RUN,
+                        "a.A",
+                        "A.java",
+                        1,
+                        3,
+                        new LineCounts(3, 0, 0),
+                        List.of(),
+                        ImplicitRole.ENTRY_POINT,
+                        MethodUnit.Kind.METHOD,
+                        true,
+                        false)),
                 List.of(),
                 ParsedSources.empty(),
                 List.of());
@@ -139,10 +151,12 @@ class AnalyzeCommandTest {
                 List.of(),
                 List.of(new UnresolvedCall(
                         "A.java:2:1", RUN, "x.y()", UnresolvedCall.Reason.NOT_IN_SOURCE, "A.java", 2)),
+                List.of(),
+                0,
                 List.of());
         allocationEngine = AllocationEngine.create();
         projectScanner = request -> new ScanResult(
-                List.of(new Module(".", Module.BuildSystem.NONE)),
+                List.of(new Module(".", Module.BuildSystem.NONE, Set.of(), false)),
                 List.of(new SourceFile("A.java", ".", false, sourcePath)),
                 List.of());
     }
@@ -153,9 +167,13 @@ class AnalyzeCommandTest {
                 file.relativePath(),
                 List.of(LineClass.CODE, LineClass.CODE, LineClass.CODE),
                 new LineCounts(3, 0, 0),
-                List.of());
-        ReachabilityAnalyzer reach = (graph, structure, features) ->
-                new ReachResult(List.of(new FeatureReach("F1", RUN, ReachKind.ENTRY_POINT, 0)), List.of(), List.of());
+                false,
+                Set.of(),
+                "",
+                List.of(),
+                null);
+        ReachabilityAnalyzer reach = (graph, structure, features) -> new ReachResult(
+                List.of(new FeatureReach("F1", RUN, ReachKind.ENTRY_POINT, 0, List.of(RUN))), List.of(), List.of());
         // u5：RunStore に中間データの書き出し（C5）を足したので、ラムダでなく偽物のクラスにした
         RunStore runStore = new RunStore() {
             @Override
@@ -349,7 +367,8 @@ class AnalyzeCommandTest {
                     ok.grandTotals(),
                     Reconciliation.of(diff),
                     List.of(),
-                    List.of());
+                    List.of(),
+                    Map.of());
         };
 
         int code = analyze();
@@ -567,7 +586,7 @@ class AnalyzeCommandTest {
     @Test
     void singleModuleIsShownAfterTheSummary() {
         projectScanner = request -> new ScanResult(
-                List.of(new Module(".", Module.BuildSystem.NONE)),
+                List.of(new Module(".", Module.BuildSystem.NONE, Set.of(), false)),
                 List.of(new SourceFile("A.java", ".", false, sourcePath)),
                 List.of(Diagnostic.info(DiagnosticKind.SINGLE_MODULE, null, null, "no build definition")));
 

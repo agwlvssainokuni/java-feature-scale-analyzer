@@ -58,16 +58,6 @@ public record Module(String modulePath, BuildSystem buildSystem, Set<BuildSystem
     }
 
     /**
-     * u1 との互換の形で作る（除外していないモジュール）。
-     *
-     * @param modulePath モジュールのパス
-     * @param buildSystem ビルドの仕組み（NONE なら buildSystems は空）
-     */
-    public Module(String modulePath, BuildSystem buildSystem) {
-        this(modulePath, buildSystem, buildSystem == BuildSystem.NONE ? Set.of() : Set.of(buildSystem), false);
-    }
-
-    /**
      * 見つけたビルドの仕組みから作る。
      *
      * @param modulePath モジュールのパス

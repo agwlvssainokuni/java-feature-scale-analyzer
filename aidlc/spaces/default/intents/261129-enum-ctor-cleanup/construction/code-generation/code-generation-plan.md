@@ -87,7 +87,7 @@
 - [x] **Step 3：enum の `this(...)` を直す**（FR1.1〜FR1.3、NFR3）
   - `SymbolSolverCallGraphBuilder#solve`（657〜671 行付近）で、`this(...)` をいちばん近くで囲む型の宣言が `ClassOrInterfaceDeclaration` でない（record か enum）ときは、型の解決の部品を使わず「解決できない」とし、自前の解決（`FallbackResolver#explicitConstructor`）に任せる。ローカルの型の扱い（`isLocal`）はいまのまま
   - Step 2 のテストと既存のテストが通ることを確かめる。Step 2・3 を 1 つのコミットにする
-- [ ] **Step 4：互換のコンストラクタを消し、テストを書き換える**（FR4.1・FR4.2・FR4.4）
+- [x] **Step 4：互換のコンストラクタを消し、テストを書き換える**（FR4.1・FR4.2・FR4.4）
   - 消す前に、対象ごとに `src/main` から呼ばれていないことを grep で確かめる
   - `EffectiveSettings`（8 引数）・`MethodUnit`（8 引数）・`AllocationResult`（9 引数）・`ReportModel`（6 引数）・`FileLineProfile`（4 引数）・`Module`（2 引数）・`FeatureReach`（4 引数）・`CallGraph`（3 引数）のコンストラクタを消し、それを使うテストを正準の形に書き換える（足りない引数は、消したコンストラクタが渡していた既定の値と同じものを明示する。期待値は変えない）
   - `./gradlew test` が通ることを確かめてコミットする

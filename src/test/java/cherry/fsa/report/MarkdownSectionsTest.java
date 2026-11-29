@@ -137,8 +137,19 @@ class MarkdownSectionsTest {
 
     @Test
     void reviewSaysNoneWhenThereIsNothingToCheck() {
-        ReportModel model =
-                new ReportModel("r", "1.0", "0.1.0", Instant.parse("2026-11-28T10:00:00Z"), allocate(0), Map.of());
+        ReportModel model = new ReportModel(
+                "r",
+                "1.0",
+                "0.1.0",
+                Instant.parse("2026-11-28T10:00:00Z"),
+                allocate(0),
+                Map.of(),
+                null,
+                List.of(),
+                Map.of(),
+                List.of(),
+                List.of(),
+                false);
 
         String content = writer.render(model, Language.JA);
 

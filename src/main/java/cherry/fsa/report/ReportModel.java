@@ -122,38 +122,6 @@ public record ReportModel(
     }
 
     /**
-     * u1 との互換の形で作る（u5 で足した項目は空）。
-     *
-     * @param runId 実行 ID
-     * @param rulesetVersion ルールのバージョン
-     * @param toolVersion ツールの版
-     * @param startedAt 開始時刻（UTC）
-     * @param allocation 按分の結果
-     * @param diagnosticCounts 診断の種類ごとの件数
-     */
-    public ReportModel(
-            String runId,
-            String rulesetVersion,
-            String toolVersion,
-            Instant startedAt,
-            AllocationResult allocation,
-            Map<DiagnosticKind, Integer> diagnosticCounts) {
-        this(
-                runId,
-                rulesetVersion,
-                toolVersion,
-                startedAt,
-                allocation,
-                diagnosticCounts,
-                null,
-                List.of(),
-                Map.of(),
-                List.of(),
-                List.of(),
-                false);
-    }
-
-    /**
      * 診断の件数。
      *
      * @param kind 種類

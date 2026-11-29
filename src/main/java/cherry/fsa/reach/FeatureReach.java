@@ -48,16 +48,4 @@ public record FeatureReach(
             throw new IllegalArgumentException("shortestPath must end with the signature: " + signature);
         }
     }
-
-    /**
-     * u1 の形（最短経路はそのメソッド1つ）で作る。テストの偽物などに使う。
-     *
-     * @param featureId 機能の ID
-     * @param signature 到達したメソッド
-     * @param reachKind 到達の種別
-     * @param callCount 呼び出しの回数
-     */
-    public FeatureReach(String featureId, MethodSignature signature, ReachKind reachKind, int callCount) {
-        this(featureId, signature, reachKind, callCount, List.of(signature));
-    }
 }

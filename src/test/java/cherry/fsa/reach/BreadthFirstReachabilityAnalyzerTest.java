@@ -51,7 +51,18 @@ class BreadthFirstReachabilityAnalyzerTest {
 
     private MethodSignature method(String type, String name, ImplicitRole role) {
         MethodSignature signature = new MethodSignature(type, name, List.of());
-        methods.add(new MethodUnit(signature, type, "a/C.java", 1, 1, new LineCounts(1, 0, 0), List.of(), role));
+        methods.add(new MethodUnit(
+                signature,
+                type,
+                "a/C.java",
+                1,
+                1,
+                new LineCounts(1, 0, 0),
+                List.of(),
+                role,
+                signature.isConstructor() ? MethodUnit.Kind.CONSTRUCTOR : MethodUnit.Kind.METHOD,
+                true,
+                false));
         return signature;
     }
 

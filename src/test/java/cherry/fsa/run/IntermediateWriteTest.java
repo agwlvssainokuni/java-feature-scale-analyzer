@@ -100,7 +100,15 @@ class IntermediateWriteTest {
                         "allocation",
                         EffectiveSettings.ValueSource.ARGUMENT,
                         "lang",
-                        EffectiveSettings.ValueSource.CONFIG));
+                        EffectiveSettings.ValueSource.CONFIG),
+                null,
+                null,
+                EffectiveSettings.DEFAULT_FORMATS,
+                false,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of());
     }
 
     private Run newRun() {
@@ -117,7 +125,7 @@ class IntermediateWriteTest {
         store.writeIntermediate(
                 run,
                 new ScanResult(
-                        List.of(new Module(".", Module.BuildSystem.NONE)),
+                        List.of(new Module(".", Module.BuildSystem.NONE, java.util.Set.of(), false)),
                         List.of(new SourceFile(relativePath, "web", false, temp.resolve("A.java"))),
                         List.of()),
                 new StructureResult(
@@ -136,7 +144,10 @@ class IntermediateWriteTest {
                                         22,
                                         new LineCounts(3, 1, 0),
                                         List.of("org.example.Post"),
-                                        ImplicitRole.ENTRY_POINT),
+                                        ImplicitRole.ENTRY_POINT,
+                                        MethodUnit.Kind.METHOD,
+                                        true,
+                                        false),
                                 new MethodUnit(
                                         HELPER,
                                         "a.B",
@@ -145,7 +156,10 @@ class IntermediateWriteTest {
                                         24,
                                         new LineCounts(1, 0, 0),
                                         List.of(),
-                                        ImplicitRole.NORMAL)),
+                                        ImplicitRole.NORMAL,
+                                        MethodUnit.Kind.METHOD,
+                                        true,
+                                        false)),
                         List.of(new TypeUnit(
                                 "a.A",
                                 relativePath,
@@ -166,10 +180,12 @@ class IntermediateWriteTest {
                                 UnresolvedCall.Reason.NOT_IN_SOURCE,
                                 relativePath,
                                 21)),
+                        List.of(),
+                        0,
                         List.of()),
                 new ReachResult(
                         List.of(
-                                new FeatureReach("ORDER_PLACE", PLACE, ReachKind.ENTRY_POINT, 0),
+                                new FeatureReach("ORDER_PLACE", PLACE, ReachKind.ENTRY_POINT, 0, List.of(PLACE)),
                                 new FeatureReach("ORDER_PLACE", HELPER, ReachKind.DIRECT, 1, List.of(PLACE, HELPER))),
                         List.of(),
                         List.of()),

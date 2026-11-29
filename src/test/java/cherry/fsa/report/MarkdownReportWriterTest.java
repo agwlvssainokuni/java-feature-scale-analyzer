@@ -76,7 +76,13 @@ class MarkdownReportWriterTest {
                 "0.1.0",
                 Instant.parse("2026-11-28T10:00:00Z"),
                 result,
-                Map.of(DiagnosticKind.CALL_UNRESOLVED, 3));
+                Map.of(DiagnosticKind.CALL_UNRESOLVED, 3),
+                null,
+                List.of(),
+                Map.of(),
+                List.of(),
+                List.of(),
+                false);
     }
 
     private String render(AllocationInput input) {

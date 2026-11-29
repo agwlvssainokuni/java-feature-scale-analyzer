@@ -105,7 +105,7 @@ class DefaultProjectScannerTest {
         ScanResult result = scanner.scan(ScanRequest.of(root));
 
         assertThat(paths(result)).containsExactly("src/main/java/a/A.java");
-        assertThat(result.modules()).containsExactly(new Module(".", Module.BuildSystem.NONE));
+        assertThat(result.modules()).containsExactly(new Module(".", Module.BuildSystem.NONE, Set.of(), false));
         assertThat(result.sourceFiles().getFirst().absolutePath()).isAbsolute().exists();
         // u4：sub はモジュールではないので、sub/target は「モジュールの直下のビルドの出力」ではなく、EXCLUDED_BY_DEFAULT を残す
         assertThat(result.diagnostics())
@@ -287,7 +287,7 @@ class DefaultProjectScannerTest {
     void plainDirectoryIsOneModuleWithSingleModuleInfo() throws IOException {
         ScanResult result = scanner.scan(ScanRequest.of(fixture("plain")));
 
-        assertThat(result.modules()).containsExactly(new Module(".", BuildSystem.NONE));
+        assertThat(result.modules()).containsExactly(new Module(".", BuildSystem.NONE, Set.of(), false));
         assertThat(result.diagnostics()).singleElement().satisfies(d -> {
             assertThat(d.kind()).isEqualTo(DiagnosticKind.SINGLE_MODULE);
             assertThat(d.message()).contains("no build definition");

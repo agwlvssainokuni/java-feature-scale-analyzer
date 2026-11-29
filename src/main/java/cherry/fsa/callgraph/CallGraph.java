@@ -44,15 +44,4 @@ public record CallGraph(
         }
         diagnostics = List.copyOf(diagnostics);
     }
-
-    /**
-     * u1 の形（合成のメソッドなし、外部の呼び出し 0）で作る。テストの偽物などに使う。
-     *
-     * @param callSites 呼び出し箇所
-     * @param unresolved 未解決の呼び出し
-     * @param diagnostics 診断
-     */
-    public CallGraph(List<CallSite> callSites, List<UnresolvedCall> unresolved, List<Diagnostic> diagnostics) {
-        this(callSites, unresolved, List.of(), 0, diagnostics);
-    }
 }

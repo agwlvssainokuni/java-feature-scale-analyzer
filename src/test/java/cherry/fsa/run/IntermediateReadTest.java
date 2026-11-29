@@ -107,7 +107,15 @@ class IntermediateReadTest {
                 AllocationMode.EQUAL_REACH,
                 "1.0",
                 "ja",
-                Map.of("outputDir", EffectiveSettings.ValueSource.ARGUMENT));
+                Map.of("outputDir", EffectiveSettings.ValueSource.ARGUMENT),
+                null,
+                null,
+                EffectiveSettings.DEFAULT_FORMATS,
+                false,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of());
     }
 
     private static final List<FeatureDefinition> FEATURES = List.of(
@@ -146,7 +154,10 @@ class IntermediateReadTest {
                             24,
                             new LineCounts(4, 1, 1),
                             List.of(),
-                            ImplicitRole.ENTRY_POINT),
+                            ImplicitRole.ENTRY_POINT,
+                            MethodUnit.Kind.METHOD,
+                            true,
+                            false),
                     new MethodUnit(
                             LEGACY,
                             "a.web.Ctl",
@@ -155,7 +166,10 @@ class IntermediateReadTest {
                             27,
                             new LineCounts(2, 0, 0),
                             List.of(),
-                            ImplicitRole.NORMAL),
+                            ImplicitRole.NORMAL,
+                            MethodUnit.Kind.METHOD,
+                            true,
+                            false),
                     new MethodUnit(
                             FORMAT,
                             "a.web.TextUtil",
@@ -164,7 +178,10 @@ class IntermediateReadTest {
                             19,
                             new LineCounts(2, 0, 0),
                             List.of(),
-                            ImplicitRole.NORMAL)),
+                            ImplicitRole.NORMAL,
+                            MethodUnit.Kind.METHOD,
+                            true,
+                            false)),
             List.of(
                     new TypeUnit(
                             "a.web.Ctl",
@@ -199,13 +216,15 @@ class IntermediateReadTest {
                             22),
                     new UnresolvedCall(
                             "web/Ctl.java:23:9", PLACE, "c.d()", UnresolvedCall.Reason.DYNAMIC, "web/Ctl.java", 23)),
+            List.of(),
+            0,
             List.of());
 
     private static final ReachResult REACH = new ReachResult(
             List.of(
-                    new FeatureReach("PLACE", PLACE, ReachKind.ENTRY_POINT, 0),
+                    new FeatureReach("PLACE", PLACE, ReachKind.ENTRY_POINT, 0, List.of(PLACE)),
                     new FeatureReach("PLACE", FORMAT, ReachKind.DIRECT, 1, List.of(PLACE, FORMAT)),
-                    new FeatureReach("ADMIN", LEGACY, ReachKind.ENTRY_POINT, 0)),
+                    new FeatureReach("ADMIN", LEGACY, ReachKind.ENTRY_POINT, 0, List.of(LEGACY))),
             List.of(),
             List.of());
 
@@ -216,7 +235,7 @@ class IntermediateReadTest {
         store.writeIntermediate(
                 source,
                 new ScanResult(
-                        List.of(new Module(".", Module.BuildSystem.NONE)),
+                        List.of(new Module(".", Module.BuildSystem.NONE, java.util.Set.of(), false)),
                         List.of(new SourceFile("web/Ctl.java", "web", false, temp.resolve("Ctl.java"))),
                         List.of()),
                 STRUCTURE,
@@ -634,7 +653,15 @@ class IntermediateReadTest {
                 AllocationMode.CALL_COUNT,
                 "2.0",
                 "ja",
-                Map.of("allocation", EffectiveSettings.ValueSource.ARGUMENT));
+                Map.of("allocation", EffectiveSettings.ValueSource.ARGUMENT),
+                null,
+                null,
+                EffectiveSettings.DEFAULT_FORMATS,
+                false,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of());
         Run report = store.createRun(reportSettings, source.runId());
 
         store.writeIntermediateFrom(report, data, List.of());

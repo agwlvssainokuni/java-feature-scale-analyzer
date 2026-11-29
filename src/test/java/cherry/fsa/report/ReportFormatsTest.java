@@ -121,7 +121,19 @@ class ReportFormatsTest {
                 List.of(),
                 List.of());
         AllocationResult result = AllocationEngine.create().allocate(input);
-        return new ReportModel(RUN_ID, "1.0", "0.1.0", Instant.parse("2026-11-28T10:00:00Z"), result, Map.of());
+        return new ReportModel(
+                RUN_ID,
+                "1.0",
+                "0.1.0",
+                Instant.parse("2026-11-28T10:00:00Z"),
+                result,
+                Map.of(),
+                null,
+                List.of(),
+                Map.of(),
+                List.of(),
+                List.of(),
+                false);
     }
 
     private static List<Map<String, String>> readCsv(Path file) throws IOException {
