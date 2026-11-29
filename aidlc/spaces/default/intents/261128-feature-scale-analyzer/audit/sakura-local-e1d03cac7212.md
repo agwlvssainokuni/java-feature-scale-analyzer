@@ -20338,3 +20338,142 @@
 **Context**: construction > u3-call-graph > functional-design > rules.md
 
 ---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-29T01:02:51Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T01:02:52Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: code-generation
+**Tool**: Agent
+**Details**: dispatch of aidlc-developer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:03:04Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a809d63b3748388ce
+**Message**: 続けて
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-29T01:17:41Z
+**Event**: HOST_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-29T01:17:41Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: a9417f64a824d1aa8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T01:22:45Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["広げず外部の呼び出しに (Recommended)"]
+**Message Id**: 6d684671
+**Open Questions**: 2e7a697f, 8596e7e1, 427788c1, 45d50014, bf0c8433, 32712d0c, c30841c4, 29e8f243, b16705ca, 4a97db02, 5c43ac09, 6489a81c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/code-generation/code-generation-questions.md","entries":{"Plan Approval":"a3bfb8684a58f0a4"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T01:22:46Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: 受け手の型が Object（範囲のない型変数も同じ）の呼び出しは、ソースの上書きへ広げますか？
+**Reply**: 広げず外部の呼び出しに (Recommended)
+**Options**: ["広げず外部の呼び出しに (Recommended)","今のまま広げる","equals・hashCode・toString だけ広げない"]
+**Recommended**: ["広げず外部の呼び出しに"]
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-29T01:22:52Z
+**Event**: DECISION_RECORDED
+**Stage**: code-generation
+**Decision**: 受け手の型が Object（範囲のない型変数を含む）の呼び出しは、ソースの上書きへ広げるか
+**Options**: 広げず外部の呼び出しに | 今のまま広げる | equals・hashCode・toString だけ広げない
+**Unit**: u3-call-graph
+**Message Id**: 6d684671
+**Question Id**: 074eaf8d
+**Question Type**: stage-question
+**Question Chat**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question Shows**: sha256:eea14ab039915470f9a185f54ce026c2f386d14bc21a1daa41371fa4dda4bce2
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T01:22:58Z
+**Event**: QUESTION_ANSWERED
+**Stage**: code-generation
+**Details**: 広げず外部の呼び出しに
+**Unit**: u3-call-graph
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T01:23:05Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:23:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-29T01:23:09Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: review-freeze
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: functional-design
+**Tool**: Edit
+**Details**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-29T01:23:09Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261128-feature-scale-analyzer/construction/u3-call-graph/functional-design/rules.md
+**Context**: construction > u3-call-graph > functional-design > rules.md
+
+---
