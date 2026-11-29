@@ -33,6 +33,7 @@ import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.EnumConstantDeclaration;
+import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.CastExpr;
@@ -100,6 +101,11 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
 
     /** すべての型の親の型。受け手の宣言の型がこれなら、ソースの上書きへ広げない（BR1.2）。 */
     private static final String JAVA_LANG_OBJECT = "java.lang.Object";
+
+    /**
+     * ソースの型のコンストラクタに解決されたのに、ソースのシグネチャ（合成のものを含む）に結び付けられない呼び出しの、診断のメッセージの括弧の中の印（後ろに型の FQCN が続く。record-ctor-edges FR2.1）。
+     */
+    static final String UNMAPPED_SOURCE_CONSTRUCTOR = "unmapped source constructor ";
 
     /** 未解決の式の文として、構文木の字句から作る長さの目安（DisplayText がさらに 200 文字で切る）。 */
     private static final int EXPRESSION_TEXT_LIMIT = 1000;
@@ -242,8 +248,10 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         private final Map<String, CallSite> callSites = new LinkedHashMap<>();
         private final Map<String, UnresolvedCall> unresolved = new LinkedHashMap<>();
         private final Map<String, Integer> unresolvedColumns = new LinkedHashMap<>();
-        /** RESOLVER_ERROR の原因になった例外のクラスの単純名（診断のメッセージにだけ出す。出力の項目は増やさない）。 */
-        private final Map<String, String> unresolvedCauses = new HashMap<>();
+        /**
+         * 診断のメッセージで理由の後ろに括弧で付ける文（RESOLVER_ERROR の原因になった例外のクラスの単純名と、結び付けられないソースのコンストラクタの印。診断のメッセージにだけ出す。出力の項目は増やさない）。
+         */
+        private final Map<String, String> unresolvedDetails = new HashMap<>();
 
         private final Map<String, List<MethodSignature>> externalTargets = new HashMap<>();
         private final Map<String, Set<String>> externalAncestors = new HashMap<>();
@@ -630,11 +638,29 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             SymbolReference<? extends ResolvedMethodLikeDeclaration> reference = switch (node) {
                 case MethodCallExpr call -> facade.solve(call);
                 case ObjectCreationExpr creation -> facade.solve(creation);
+                // record-ctor-edges FR3.1：JavaParser は this(...) の呼び出し先を、囲むクラス（ClassOrInterfaceDeclaration）の
+                // コンストラクタから探すため、クラスの中に入れ子になった record の this(...) を外側のクラスのコンストラクタに解決してしまう。
+                // record の中では部品を使わず、自前の解決（その record のコンストラクタ）に任せる。
+                // 入れ子でない record では、部品は今までも「解決できない」を返し、自前の解決に進んでいた
+                case ExplicitConstructorInvocationStmt invocation
+                when insideRecord(invocation) -> SymbolReference.unsolved();
                 case ExplicitConstructorInvocationStmt invocation -> facade.solve(invocation);
                 case MethodReferenceExpr reference2 -> facade.solve(reference2);
                 default -> throw new IllegalArgumentException("not a call expression: " + node.getClass());
             };
             return reference.isSolved() ? Optional.of(reference.getCorrespondingDeclaration()) : Optional.empty();
+        }
+
+        /** 文をいちばん近くで囲む型の宣言が record か。 */
+        private static boolean insideRecord(Node node) {
+            Optional<Node> parent = node.getParentNode();
+            while (parent.isPresent()) {
+                if (parent.get() instanceof TypeDeclaration<?> type) {
+                    return type instanceof RecordDeclaration;
+                }
+                parent = parent.get().getParentNode();
+            }
+            return false;
         }
 
         private Outcome fallback(Found found) {
@@ -680,6 +706,17 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                     record(found, List.of(implicit.get()));
                     return;
                 }
+                // record-ctor-edges FR1.1・FR1.2：JavaParser は compact constructor をコンストラクタとして持たず、宣言の位置のない正準コンストラクタ
+                // （CanonicalRecordConstructor）を返す。その record の compact constructor（構造の解析と同じシグネチャ）を呼び出し先にする（仮想の呼び出しではない）
+                Optional<MethodSignature> compact = compactConstructor(sourceType.get())
+                        .filter(c -> c.parameterTypes().size() == declaration.getNumberOfParams());
+                if (compact.isPresent()) {
+                    record(found, List.of(compact.get()));
+                    return;
+                }
+                // record-ctor-edges FR2.1：ソースの型のコンストラクタなのに、ソースのシグネチャに結び付けられない。外部の呼び出しに数えず、見える形で残す
+                unresolved(found, Reason.NOT_IN_SOURCE, UNMAPPED_SOURCE_CONSTRUCTOR + sourceType.get());
+                return;
             }
             String qualified = declaration.declaringType().getQualifiedName() + "#" + declaration.getName();
             if (DYNAMIC_METHODS.contains(qualified)) {
@@ -694,8 +731,18 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                     return;
                 }
             }
-            // ソースの外（JDK・依存 JAR）と、ソースの型の暗黙のメンバー（enum の values()・record の読み出しなど）で、ソースの中に実装がないもの：到達には使わず数えるだけ
+            // ソースの外（JDK・依存 JAR）と、ソースの型の暗黙のメンバー（enum の values()・record の読み出しなど）で、ソースの中に実装がないもの：到達には使わず数えるだけ。
+            // ソースの型のコンストラクタはここに来ない（上で辺か未解決にする。record-ctor-edges FR2.1）
             externalCalls++;
+        }
+
+        /** ソースの record の compact constructor のシグネチャ（構造の解析が記録した名前。record でないか、compact constructor がなければ空）。 */
+        private Optional<MethodSignature> compactConstructor(String type) {
+            return parsed.typeDeclaration(type)
+                    .filter(d -> d instanceof RecordDeclaration)
+                    .flatMap(d -> ((RecordDeclaration) d)
+                            .getCompactConstructors().stream().findFirst())
+                    .flatMap(parsed::signatureOf);
         }
 
         /** BR4.2：static・private のメソッドと super.m() は広げない（ソースの外のメソッド）。 */
@@ -1028,7 +1075,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         }
 
         private void unresolved(Found found, Reason reason) {
-            unresolved(found, reason, null);
+            unresolved(found, reason, (String) null);
         }
 
         /**
@@ -1036,6 +1083,16 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
          * の形で出す（レビューの指摘 R-01：部品の失敗と、このツールの不具合による例外を見分けられるようにする。終了コードは変えない）。
          */
         private void unresolved(Found found, Reason reason, Throwable cause) {
+            unresolved(found, reason, reason == Reason.RESOLVER_ERROR && cause != null ? causeName(cause) : null);
+        }
+
+        /**
+         * 未解決の呼び出しを記録する。detail があれば、診断のメッセージで理由の後ろに括弧で付ける（{@code 理由(detail): 式}。出力の項目は増やさない）。
+         *
+         * @param detail 括弧に入れる文（なければ null）。RESOLVER_ERROR の原因の例外のクラスの単純名（R-01）か、結び付けられないソースのコンストラクタの印
+         *     （{@link #UNMAPPED_SOURCE_CONSTRUCTOR} と型の FQCN。record-ctor-edges FR2.1）
+         */
+        private void unresolved(Found found, Reason reason, String detail) {
             String text = DisplayText.quote(expressionText(found.node()));
             for (MethodSignature caller : found.callers()) {
                 String key = found.callSiteId() + "|" + caller.text();
@@ -1045,8 +1102,8 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                             new UnresolvedCall(
                                     found.callSiteId(), caller, text, reason, found.relativePath(), found.line()));
                     unresolvedColumns.put(key, found.column());
-                    if (reason == Reason.RESOLVER_ERROR && cause != null) {
-                        unresolvedCauses.put(key, causeName(cause));
+                    if (detail != null) {
+                        unresolvedDetails.put(key, detail);
                     }
                 }
             }
@@ -1092,10 +1149,11 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                 UnresolvedCall call = unresolved.get(key);
                 calls.add(call);
                 // 式はソースの断片（信頼できない入力）で、記録の時点で DisplayText で加工してある（NFR10.7）
-                // RESOLVER_ERROR で原因の例外が分かるときは、理由の後ろにそのクラスの単純名を括弧で付ける（R-01。項目は増やさない）
-                String cause = unresolvedCauses.get(key);
+                // RESOLVER_ERROR で原因の例外が分かるときは、理由の後ろにそのクラスの単純名を括弧で付ける（R-01。項目は増やさない）。
+                // 結び付けられないソースのコンストラクタは NOT_IN_SOURCE(unmapped source constructor 型の FQCN) にする（record-ctor-edges FR2.1）
+                String detail = unresolvedDetails.get(key);
                 String message =
-                        call.reason() + (cause == null ? "" : "(" + cause + ")") + ": " + call.expressionText();
+                        call.reason() + (detail == null ? "" : "(" + detail + ")") + ": " + call.expressionText();
                 all.add(
                         call.reason() == Reason.NOT_IN_SOURCE
                                 ? Diagnostic.info(

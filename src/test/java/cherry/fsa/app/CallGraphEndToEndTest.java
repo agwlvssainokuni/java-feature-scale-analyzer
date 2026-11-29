@@ -290,6 +290,39 @@ class CallGraphEndToEndTest {
     }
 
     @Test
+    void compactConstructorsOfRecordsBelongToTheFeature() throws Exception {
+        Path project = copy("record-constructors");
+
+        Analysis analysis = analyze(project, List.of());
+
+        String p = "com.example.recctor.";
+        // record-ctor-edges FR4.4：new から compact constructor へ辿り、compact constructor とその中から呼ぶメソッドの行が機能に入る
+        for (String method : List.of(
+                p + "Money#<init>(java.lang.String,long)",
+                p + "Validate#nonNegative(long)",
+                p + "Unit#<init>(java.lang.String,int,boolean)",
+                p + "Validate#notBlank(java.lang.String)",
+                p + "Bag#<init>(java.util.List,java.lang.Object," + p + "Holder$Tag,int[],java.lang.String[])",
+                p + "Validate#notEmpty(java.util.List)",
+                p + "Outer$Inner#<init>(java.lang.String,int)",
+                p + "Validate#notBlankInner(java.lang.String)")) {
+            assertThat(analysis.reach("MAKE", method))
+                    .as(method)
+                    .hasValueSatisfying(r -> assertThat(r.reachKind()).isEqualTo(ReachKind.DIRECT));
+        }
+        assertThat(analysis.path("MAKE", p + "Validate#nonNegative(long)"))
+                .containsExactly(
+                        p + "Factory#make()",
+                        p + "Factory#money()",
+                        p + "Money#<init>(java.lang.String,long)",
+                        p + "Validate#nonNegative(long)");
+        assertThat(analysis.unreached())
+                .doesNotContain(p + "Money#<init>(java.lang.String,long)", p + "Validate#nonNegative(long)");
+        assertThat(analysis.graph().unresolved()).isEmpty();
+        assertThat(cli(project)).isZero();
+    }
+
+    @Test
     void unresolvedCallsAreRecordedWithReasons(CapturedOutput output) throws Exception {
         Path project = copy("unresolved");
 

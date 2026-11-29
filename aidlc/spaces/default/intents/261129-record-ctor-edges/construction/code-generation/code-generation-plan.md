@@ -81,17 +81,17 @@
   - 変える前に `./gradlew check` が通ることを確かめる
   - 直す前の自己計測の数字（`samples/self-analysis/output/20261129T081210Z-9ba47b4e/`：機能別の code、UNREACHED、未解決の理由ごとの件数、`externalCallCount`、`new` から compact constructor への辺の数＝0）を code-summary 用に控える
   - `src/test/resources/fixtures/callgraph/` の下に、次を含む小さなフィクスチャを新しく作る（ライセンスヘッダーを付ける）：compact constructor を持つ record とその `new`、compact constructor と `this(...)` で委ねる別の形のコンストラクタを持つ record（`MethodUnit` の形）とその 2 つの形の `new`、ジェネリクスの型・可変長引数・配列・入れ子の型を部品に持つ compact constructor の record とその `new`、コンストラクタを書いていない record とその `new`、クラスの中に入れ子になった record の `new` と `this(...)`
-- [ ] **Step 2：再発を防ぐテストを書き、直す前のコードで失敗することを確かめる**（FR3.1・FR4.1〜FR4.8）
+- [x] **Step 2：再発を防ぐテストを書き、直す前のコードで失敗することを確かめる**（FR3.1・FR4.1〜FR4.8）
   - `src/test/java/cherry/fsa/callgraph/` に、Step 1 のフィクスチャで次を確かめるテストを書く：compact constructor への辺（FR4.1）、2 つの形の `new` がそれぞれ正しいコンストラクタへの辺（FR4.2）、`externalCallCount` を等号で確かめる（FR4.3）、部品の型がジェネリクス・可変長引数・配列・入れ子の型のときの辺（FR4.6）、コンストラクタを書いていない record は合成のコンストラクタへの辺のままで未解決にならない（FR4.7）、入れ子の record の `this(...)` と `new` の解決先（FR3.1）
   - テスト用の型の解決の部品で、ソースの型の、ソースの位置のないコンストラクタを返す解決をわざと起こし、外部の呼び出しに数えられず、`NOT_IN_SOURCE(unmapped source constructor <型の FQCN>): 式` の未解決が 1 件記録されることを確かめるテストを書く（FR4.8）
   - 到達の end-to-end で、compact constructor の行が機能に入ることを確かめるテストを書く（FR4.4。既存の end-to-end のフィクスチャに compact constructor の record を足すか、新しいフィクスチャで）
   - `./gradlew test --tests 'cherry.fsa.callgraph.*'`（と end-to-end のテスト）で、新しいテストのうち FR4.1〜FR4.4・FR4.6・FR4.8 が失敗することを確かめ、失敗の内容を code-summary に書く（FR4.7 と、外れていれば FR3.1 は直す前から通りうる。その結果も書く）。このステップだけではコミットしない
-- [ ] **Step 3：compact constructor への結び付けと、取りこぼしの未解決を直す**（FR1.1〜FR1.3・FR2.1・FR3.1、NFR3）
+- [x] **Step 3：compact constructor への結び付けと、取りこぼしの未解決を直す**（FR1.1〜FR1.3・FR2.1・FR3.1、NFR3）
   - `SymbolSolverCallGraphBuilder` の `Builder#resolved`（663〜699 行）で、宣言した型がソースの record で、`toAst()` が空のコンストラクタのとき、合成のコンストラクタがなければ、その record の compact constructor の節（`RecordDeclaration#getCompactConstructors()`）を `parsed.signatureOf` で引いてシグネチャを得て、その辺を記録する。仮想の呼び出しとしては扱わない
   - ソースの型のコンストラクタなのに、ソースのシグネチャ（合成を含む）に結び付けられなかったときは、`externalCalls++` に進まず、`NOT_IN_SOURCE` の未解決として、メッセージ `NOT_IN_SOURCE(unmapped source constructor <型の FQCN>): 式` で記録する（出力の項目は増やさない）
   - Step 2 の FR3.1 のテストで入れ子の record の `this(...)` が外側のクラスのコンストラクタに解決されていたら、その record のコンストラクタに解決されるよう直す（外れていなければ直さない）
   - Step 2 のテストが通ることを確かめる
-- [ ] **Step 4：既存のテストの期待値を直す**（FR5）
+- [x] **Step 4：既存のテストの期待値を直す**（FR5）
   - `./gradlew test` を動かし、落ちたテストを1つずつ見る。不具合の症状を期待値にしていたもの（`externalCallCount`、辺の数、到達、end-to-end の結果）だけを正しい値に直し、テストのコメントに理由を書く。それ以外の理由で落ちたら、止まって原因を調べる
   - Step 2〜4 を「再発を防ぐテストと修正」として 1 つのコミットにする
 - [ ] **Step 5：版を 0.1.2 にする**（FR6）
