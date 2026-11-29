@@ -12,7 +12,7 @@
     { "id": "NFR5.3", "status": "OK", "target": "src/test/java/cherry/fsa/app/AnalyzeEndToEndTest.java" },
     { "id": "NFR8.1", "status": "OK", "target": "src/test/java/cherry/fsa/ArchitectureRulesTest.java" },
     { "id": "NFR5.4", "status": "OK", "target": "src/main/resources/logback-spring.xml" },
-    { "id": "NFR5.5", "status": "OK", "target": "src/main/java/cherry/fsa/definition/YamlDefinitionLoader.java" },
+    { "id": "NFR5.5", "status": "OK", "target": "src/main/java/cherry/fsa/definition/SafeDocuments.java" },
     { "id": "NFR5.6", "status": "OK", "target": "src/main/java/cherry/fsa/scan/DefaultProjectScanner.java" },
     { "id": "NFR5.7", "status": "OK", "target": "src/main/java/cherry/fsa/run/FileSystemRunStore.java" },
     { "id": "NFR8.2", "status": "OK", "target": "src/test/java/cherry/fsa/ArchitectureRulesTest.java" },
