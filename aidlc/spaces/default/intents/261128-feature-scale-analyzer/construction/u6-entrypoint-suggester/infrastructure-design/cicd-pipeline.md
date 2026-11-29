@@ -19,7 +19,8 @@
 
 - 3 OS の行列（u1）で、ひな形のバイト列が同じになることを確かめる（LF・UTF-8。NFR3・NFR4）。
 - 記号リンクのテストは、記号リンクを作れない Windows の環境だけ、理由を残して飛ばす。Linux と macOS では飛ばさない。権限のテストは POSIX の OS だけ（Windows では飛ばす）。
-- ハードリンクは 3 OS の CI のファイルシステム（ext4・APFS・NTFS）でどれも作れる。`CREATE_NEW` の直接書きは、`createLink` の失敗をテストで差し込んで確かめる。
+- ハードリンクは 3 OS の CI のファイルシステム（ext4・APFS・NTFS）でどれも作れる、という前提で、実際に作れたことをテストで確かめる（正常に書いたときに、ハードリンクの経路を通ったことを `TemplateFileWriter` の結果（どちらの経路で書いたか）で確かめる。作れない環境でも `CREATE_NEW` に回るので上書きしない安全は保たれる）。
+- `CREATE_NEW` の直接書きと書き込みの失敗の分岐は、`TemplateFileWriter` が受け取るファイル操作の小さな口（`FileOps`：`createFile`・`write`・`createLink`・`newOutputStream`・`delete`。本番は `java.nio.file.Files` をそのまま呼ぶ実装）をテストで差し替えて通す（package-private。Code Generation の計画に入れる）。
 
 ## 3. 変えないもの
 
