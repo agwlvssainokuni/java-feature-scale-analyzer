@@ -494,3 +494,81 @@
 **Stage**: reverse-engineering
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T06:53:02Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-29T06:54:46Z
+**Event**: HUMAN_TURN
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 構文木に解決の仕組みを付ける","A. 症状を固定したものだけ直す","2 + README"]
+**Message Id**: d2196774
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T06:54:46Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q1. 型の解決の不具合をどう直しますか？
+**Reply**: A. 構文木に解決の仕組みを付ける
+**Options**: ["A. 構文木に解決の仕組みを付ける","B. 構文を読む側の設定に付ける","C. record だけ自前で扱う"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T06:54:46Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q2. 直すと、既存のテストの期待値（未解決の件数・辺の数・end-to-end の結果）が変わります。どう扱いますか？
+**Reply**: A. 症状を固定したものだけ直す
+**Options**: ["A. 症状を固定したものだけ直す","B. 期待値は一切変えない"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-29T06:54:46Z
+**Event**: QUESTION_REPLIED
+**Session**: 93414702-f43c-463d-9a83-a91d256de8c6
+**Question**: Q3. サンプル（samples/self-analysis/）に何を入れますか？（出力は 1 回で約 4.9 MB、大部分は中間データ）
+**Reply**: 2 + README
+**Options**: ["A. 定義・設定・説明と、結果だけ","B. 出力をすべて入れる","C. 定義・設定・説明だけ"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-29T06:54:53Z
+**Event**: QUESTION_ANSWERED
+**Stage**: requirements-analysis
+**Details**: Q1: A, Q2: A, Q3: 出力をすべて（中間データを含む）＋ README
+**Message Id**: d2196774
+**Person Reply**: A. 構文木に解決の仕組みを付ける\nA. 症状を固定したものだけ直す\n2 + README
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T06:55:27Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/inception/requirements-analysis/requirements.md
+**Context**: inception > requirements-analysis > requirements.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-29T06:55:31Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-symbol-resolver-fix/inception/requirements-analysis/traceability.json
+**Context**: inception > requirements-analysis > traceability.json
+
+---
