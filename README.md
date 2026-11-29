@@ -161,6 +161,7 @@ classpath: []
 `analyze` と `report` は、実行のたびに出力先の下へ新しい **実行のディレクトリ** `<出力先>/<実行ID>/`（例：`fsa-out/20261128T100000Z-1a2b3c4d/`）を作ります。既にあるディレクトリは上書きしません。
 
 規模の算出方法・按分の方法・各枠と未解決の呼び出しの理由などの詳しい読み方は、[`docs/report-guide.md`](docs/report-guide.md) にあります。
+コマンド・入力の形式・解析と按分の規則・出力の全項目の細かい仕様は、[`docs/specification.md`](docs/specification.md) にあります。
 
 | ファイル | 中身 |
 |---|---|

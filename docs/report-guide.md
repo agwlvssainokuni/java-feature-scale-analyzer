@@ -8,6 +8,7 @@ Feature Scale Analyzer（fsa）0.1.3 の出力を読むための説明書です�
 - 例の多くは、このツール自身を計測したサンプル [`samples/self-analysis/output/20261129T104629Z-c28cc609/`](../samples/self-analysis/output/20261129T104629Z-c28cc609/) から取っています（以下「サンプル」）。
 - 小さな例（[計算の例](#37-計算の例)・[理由ごとの例](#73-理由ごとの例)）は、0.1.3 の JAR で実際に解析して値を確かめています。
 - オプション・定義ファイルの書き方・出力ファイルの一覧は [README の「出力の読み方」](../README.md#出力の読み方) にもあります。
+- すべての規則・項目を細かく書いた仕様書は [`specification.md`](specification.md) です。
 
 ## 目次
 

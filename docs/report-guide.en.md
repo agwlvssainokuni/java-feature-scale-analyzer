@@ -8,6 +8,7 @@ This guide explains how to read the output of Feature Scale Analyzer (fsa) 0.1.3
 - Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261129T104629Z-c28cc609/`](../samples/self-analysis/output/20261129T104629Z-c28cc609/) (called "the sample" below).
 - The small examples (the [worked example](#37-worked-example) and the [examples per reason](#73-examples-per-reason)) were checked by running the 0.1.3 JAR on them.
 - The options, the definition files and the list of output files are also described in [Reading the output in the README](../README.en.md#reading-the-output).
+- The full specification of every rule and field is in [`specification.en.md`](specification.en.md).
 
 ## Contents
 

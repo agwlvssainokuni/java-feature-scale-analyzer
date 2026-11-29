@@ -175,6 +175,7 @@ Each run of `analyze` and `report` creates a new **run directory** `<output dire
 (for example `fsa-out/20261128T100000Z-1a2b3c4d/`). An existing directory is never overwritten.
 
 For a detailed guide (how sizes are computed and allocated, and what each bucket and unresolved-call reason means), see [`docs/report-guide.en.md`](docs/report-guide.en.md).
+The detailed specification (commands, input formats, analysis and allocation rules, and every output field) is in [`docs/specification.en.md`](docs/specification.en.md).
 
 | File | Contents |
 |---|---|
