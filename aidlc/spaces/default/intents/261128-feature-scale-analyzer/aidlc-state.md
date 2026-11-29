@@ -131,9 +131,12 @@
 
 
 
+
+
+
 - **Active Unit**: u6-entrypoint-suggester
 
-- **Unit Stage**: nfr-requirements
+- **Unit Stage**: nfr-design
 
 - **Unit State**: in-progress
 
@@ -197,7 +200,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-29T01:34:24Z
+- **Last Updated**: 2026-11-29T01:37:31Z
 
 - **Construction Autonomy Mode**: autonomous
 

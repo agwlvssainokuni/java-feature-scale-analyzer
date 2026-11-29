@@ -1,0 +1,11 @@
+{
+  "stage": "nfr-design",
+  "unit": "u6-entrypoint-suggester",
+  "upstream_ids": ["NFR11.1","NFR11.2","NFR11.3","NFR11.4"],
+  "coverage": [
+    { "id": "NFR11.1", "status": "OK", "target": "security-design.md 1：木から書く、MINIMIZE_QUOTES 無効、DisplayText、読み戻しのテスト" },
+    { "id": "NFR11.2", "status": "OK", "target": "security-design.md 2：NOFOLLOW_LINKS の確かめ、ハードリンク、CREATE_NEW" },
+    { "id": "NFR11.3", "status": "OK", "target": "security-design.md 2：一時ファイル、失敗時に消す" },
+    { "id": "NFR11.4", "status": "OK", "target": "security-design.md 2：Files.createFile の既定の権限" }
+  ]
+}
