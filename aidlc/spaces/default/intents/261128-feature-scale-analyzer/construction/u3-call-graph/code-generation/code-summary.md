@@ -54,9 +54,18 @@ guava は一覧で networkCapable を yes にした（`com.google.common.io.Reso
 - Step 6：JDK の呼び出しが外部の呼び出しになり、`new OrderLine(...)` が合成の正準コンストラクタへの呼び出しになったため、未解決 6 → 0 件、呼び出し箇所 3 → 4 件。
 - Step 7：呼び出し元のない OrderController の DI コンストラクタが2つの機能へ IMPLICIT_CLASS_FALLBACK で紐づき、機能別の値が変わった（ORDER_CANCEL code 14.19 → 16.57、ORDER_PLACE 20.78 → 23.16、UNREACHED 11.02 → 6.27）。総量の整合は OK のまま。
 
+## レビュー（1回目）の後の直し
+
+- 3dde059：`Type::new` を `Type#<init>(...)` への呼び出しにする（関数型の引数で選ぶ。JDK の型は外部、`T[]::new` は呼び出しにしない）。
+- ca2cb25：JDK・依存 JAR の上書きできるメソッドに解決された呼び出しも、ソースの実装へ広げる（実装がないときだけ外部）。
+- bd94e8a：自前の解決は、すべての引数の型が分かり型が合うときだけ採用する（名前と引数の数だけで決めない）。依存 JAR なしの `record(bank.withdraw())` の理由を AMBIGUOUS から NOT_IN_SOURCE に（期待値の変更）。
+- 8df7838：受け手の型が分かるときは RECEIVER_UNKNOWN にしない（RESOLVER_ERROR か NOT_IN_SOURCE）。
+- 258a3ab：受け手の宣言の型が `java.lang.Object`（範囲のない型変数を含む）なら上書きへ広げず外部の呼び出しに（ご本人の判断）。範囲のある型変数は、範囲の型を受け手として広げる。
+- 規則（rules.md の BR1.1・BR1.2・BR2.1）を上の動きに合わせて改めた。
+- 残る限界：自前の解決は基本の型を広げる変換（int → long）を扱わず AMBIGUOUS にする。`Type::new` は可変長の引数のコンストラクタを選ばない。
+
 ## 残っている課題
 
 - enum 定数の本体の型から enum の `<clinit>` への辺は張っていない。`<clinit>` は static の初期化のコードがある型にだけ置く。
-- JDK のインターフェース（`Runnable#run` など）への呼び出しは外部の呼び出しとして数え、ソースの実装へは広げない（BR1.2 のとおり）。
 - `InputErrorPrinter` で理由も 200 文字で切るので、長いパスを含む理由は末尾が欠けることがある。
 - 3 OS の CI は push していないため未確認。約10万行での性能は Build and Test で測る。
