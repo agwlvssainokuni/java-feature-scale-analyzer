@@ -101,3 +101,50 @@ NFR1 の 3 つの基準：
 - NFR4 の性能（mall＋apollo の analyze の時間とヒープ）。Build and Test で測る。このリポジトリ自身の計測は 4.13 秒・最大 RSS 約 610 MB だった（直す前の同じ計測の時間は控えていない）。
 - Windows・Linux での自己計測と置き換え（macOS だけで実行した）。
 - 直す前の自己計測の呼び出し箇所の数（前の出力は計画どおり消しており、report.md に呼び出し箇所の数がないため）。
+
+## レビューの指摘の直し（承認の後のご本人の依頼）
+
+コードレビュー（READY）で出た Minor の指摘 3 件のうち、ご本人の依頼（message 4d5a570e）と追加の指示（message b40cf229）に従い、R-01 と R-03 を直した。R-02 は直していない。
+
+### R-01：RESOLVER_ERROR の原因の例外を見えるようにする（コミット a405ef5）
+
+- `SymbolSolverCallGraphBuilder` で RESOLVER_ERROR にするところ（呼び出し先が決まる前の失敗・決まった後の失敗・自前の解決でも決まらないとき・`Type::new` の型の解決の失敗・深い再帰）で、原因の例外を記録の関数に渡し、診断のメッセージを `RESOLVER_ERROR(IllegalStateException): 式` の形にした。原因の例外がない RESOLVER_ERROR と、ほかの理由のメッセージは今までの形（`理由: 式`）のまま。
+- 出力の項目（`unresolved.jsonl` の列・`diagnostics.jsonl` の項目・csv の列）は変えていない。変わるのは `diagnostics.jsonl` の `message` の文だけ。終了コードも変えていない（部品の失敗は今までどおり RESOLVER_ERROR で、内部エラーにしない）。
+- テスト（`RecordAndLambdaResolutionTest`）を 2 件足し、1 件に確認を足した。
+  - `resolverErrorsOnTheRegressionFixtureAreNotCausedByMissingResolverOrNulls`：再発を防ぐフィクスチャ `fixtures/callgraph/records/` で、`IllegalStateException`・`NullPointerException` による RESOLVER_ERROR がなく、`Symbol resolution not configured` を含む診断もないこと。
+  - `otherReasonsKeepThePlainMessage`：RESOLVER_ERROR 以外の理由のメッセージに括弧の原因を付けないこと。
+  - `failuresInsideResolutionAreResolverErrorsNotInternalErrors`：今までの期待値はそのままで、診断のメッセージが `RESOLVER_ERROR(IllegalStateException): broken.call()` になることの確認を足した。
+- 既存のテストの期待値で、メッセージの文のために変えたものはない（メッセージの文を確かめている既存のテストがなかった）。
+- このプロジェクト自身の計測のサンプルを作り直した（実行ID `20261129T072919Z-33e18138`。前の `20261129T071344Z-85f8e481` は消した）。ツールのソースが増えたため、数は次のとおり少し変わった：全体総量（code）14,735 → 14,748、メソッド 925 → 927、ANALYZE 5,996.64 → 6,009.64、未到達 1,859.06 → 1,859.05、呼び出し箇所 2,337 → 2,339。未解決の呼び出しは 91 件で、理由ごとの件数（RESOLVER_ERROR 36・NOT_IN_SOURCE 20・RECEIVER_UNKNOWN 16・AMBIGUOUS 15・NO_IMPLEMENTATION 4）は変わらない。総量の整合は code・comment・blank のすべてで OK。`samples/self-analysis/README.md` の数を合わせた。
+- 絶対パスの置き換えは前と同じく `report.md`（7 か所）と `intermediate/run.json`（41 か所）。`samples/` の中の `/Users/`・`/home/`・`C:\Users`・OS のユーザー名・`/private/`・`/var/folders` は 0 件。
+
+RESOLVER_ERROR 36 件の原因の内訳（例外のクラス別。サンプルの README の「直した後も残る未解決の呼び出し」にも書いた）：
+
+| 原因 | 件数 |
+|---|---:|
+| 例外なし（部品が例外を投げずに「解決できない」と返し、受け手の型は分かるもの） | 12 |
+| `UnsupportedOperationException` | 11 |
+| `UnsolvedSymbolException` | 9 |
+| `MethodAmbiguityException` | 3 |
+| `IllegalStateException` | 1 |
+| `NullPointerException` | 0 |
+
+`IllegalStateException` の 1 件は `callgraph/TypeHierarchy.java:628`（条件演算子を引数にする呼び出し）で、`--verbose` のログでは `Resolved type is null for node: …`（JavaParser の部品が条件演算子の型を求められない）だった。SymbolResolver の付け忘れ（`Symbol resolution not configured`）ではない。
+
+### R-02：README の次の開発版の例（直していない）
+
+R-02 はご本人の判断で直さない（まだリリースしていないため 0.1.1 のまま）。`README.md`・`README.en.md` の版の例（`0.1.1-SNAPSHOT`）は変えていない。
+
+### R-03：サンプルの計測のし直し方に Windows の手順を足す（コミット c331a5c）
+
+- `samples/self-analysis/README.md` の「計測のし直し方」を「macOS・Linux」「Windows（PowerShell）」「入れ直すとき」に分けた。
+- Windows の手順は `Remove-Item -Recurse -Force`・`jar --extract --file … --dir … BOOT-INF/lib/`・`Move-Item` で依存 JAR を `build\self-analysis-cp\` に取り出し、`java -jar build\libs\feature-scale-analyzer-0.1.1.jar analyze --config samples\self-analysis\fsa.yaml` で計測する。`Expand-Archive` を使う別のやり方（JAR を `.zip` の名前で写してから展開）も書いた。
+- 確かめたこと：macOS の手順（`./gradlew bootJar`・`unzip`・`java -jar … analyze`）と、`jar --extract … BOOT-INF/lib/` が 36 個の JAR だけを取り出すこと（macOS で実行）。確かめていないこと：Windows での手順のすべて（Windows の環境がないため）と Linux での実行。README にもそう書いた。
+- 入れ直すときの絶対パスの `<repo>` への置き換えと、手元の PC のパスが残っていないことの確かめ方を書いた。
+
+### 全体の確認（`./gradlew clean check`、直した後）
+
+- BUILD SUCCESSFUL（Spotless・Error Prone・JaCoCo の下限・NOTICE と同梱ライブラリの確認を含む）。
+- テスト：`test` 589 件（失敗 0・スキップ 0。直す前の 587 件に R-01 の 2 件を足した）、`bootJarTest` 10 件（失敗 0）。
+- 行カバレッジ：92.7%（7,580 / 8,178 行。下限 80%）。分岐 82.3%（3,131 / 3,805）。品質の目標は何も下げていない。
+- 新しい同梱ライブラリはない。実行時にネットワークへ接続する処理もない。3 つの OS の CI は確かめていない（push していない）。
