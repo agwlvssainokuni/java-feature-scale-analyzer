@@ -1,0 +1,18 @@
+{
+  "stage": "code-generation",
+  "unit": "u7-packaging",
+  "upstream_ids": ["NFR6.1","NFR6.2","NFR6.3","NFR6.4","NFR6.11","NFR6.5","NFR6.6","NFR6.7","NFR6.8","NFR6.9","NFR6.10"],
+  "coverage": [
+    { "id": "NFR6.1", "status": "OK", "target": "build.gradle.kts" },
+    { "id": "NFR6.2", "status": "OK", "target": "buildSrc/src/main/kotlin/cherry/fsa/notice/NoticeBuilder.kt" },
+    { "id": "NFR6.3", "status": "OK", "target": "buildSrc/src/main/kotlin/cherry/fsa/notice/NoticeFiles.kt" },
+    { "id": "NFR6.4", "status": "OK", "target": "buildSrc/src/main/kotlin/cherry/fsa/notice/MitCopyright.kt" },
+    { "id": "NFR6.5", "status": "OK", "target": "buildSrc/src/main/kotlin/cherry/fsa/notice/Allowlist.kt" },
+    { "id": "NFR6.6", "status": "OK", "target": ".github/workflows/ci.yml" },
+    { "id": "NFR6.7", "status": "OK", "target": "src/test/java/cherry/fsa/packaging/BootJarContentsTest.java" },
+    { "id": "NFR6.8", "status": "OK", "target": ".github/workflows/release.yml" },
+    { "id": "NFR6.9", "status": "OK", "target": ".github/workflows/release.yml" },
+    { "id": "NFR6.10", "status": "OK", "target": ".github/workflows/release.yml" },
+    { "id": "NFR6.11", "status": "OK", "target": "src/test/java/cherry/fsa/packaging/BootJarContentsTest.java" }
+  ]
+}

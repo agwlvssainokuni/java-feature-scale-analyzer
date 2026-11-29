@@ -1,0 +1,25 @@
+{
+  "stage": "code-generation",
+  "unit": "u7-packaging",
+  "version": 1,
+  "writes": [
+    { "path": "buildSrc/" },
+    { "path": "gradle/licenses/" },
+    { "path": "gradle/runtime-dependency-allowlist.csv" },
+    { "path": "gradle.lockfile" },
+    { "path": "build.gradle.kts" },
+    { "path": "NOTICE" },
+    { "path": "README.md" },
+    { "path": "README.en.md" },
+    { "path": ".gitattributes" },
+    { "path": ".github/workflows/ci.yml" },
+    { "path": ".github/workflows/release.yml" },
+    { "path": "src/test/java/cherry/fsa/packaging/" },
+    { "path": "src/main/java/cherry/fsa/run/IntermediateDataReader.java" },
+    { "path": "src/test/java/cherry/fsa/run/IntermediateReadTest.java" },
+    { "path": "src/test/java/cherry/fsa/cli/ReportCommandTest.java" },
+    { "path": ".idea/kotlinc.xml" },
+    { "path": ".idea/compiler.xml" },
+    { "path": ".idea/gradle.xml" }
+  ]
+}
