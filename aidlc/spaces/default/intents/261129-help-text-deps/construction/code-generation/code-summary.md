@@ -70,6 +70,15 @@
   - 8.5 節の分母が大きい分数の例：サンプルの ANALYZE の code の値に直した。
 - 「0.1.4 の JAR で確かめた」（9 行目・415 行目、英語版も）は、確かめたときの記録として残した（R-02 はそのまま）。
 
+## Windows の CI の失敗への対応（Step 13）
+
+push の後の CI（run 46435331893）で、Windows だけ `ReportCommandTest#helpDescribesTheDefaultOutputDirAsTheParentOfTheRunDir` が失敗した（`--output-dir` の行が見つからない）。ご本人の判断で Code Generation に戻って直した（コミット `340e469`、計画の印は `c90ac75`）。
+
+- **原因**：`FsaCommandLine` は ANSI の設定をしていないため、picocli は既定の `Ansi.AUTO` で動く。色付けが有効になると、オプションの行は字下げの後が ESC で始まり（`<ESC>[33m--output-dir<ESC>[39m…`）、テストの `startsWith("--output-dir")` で見つからない。手元で `picocli.ansi=true` を一時的に設定して再現した（この一時的なテストはコミットしていない）。Windows の CI が色付けありと判断されたと考えられる。
+- **直し方**：テストの `optionDescription` だけを直した。ヘルプの出力から ANSI のエスケープ（`ESC [` … 英字）を取り除いてから行を分け、字下げを除いた後に（短い名前 `-x, ` が前に付いてもよい）オプション名で始まる行を探す。見つからないときは失敗の文にヘルプの出力を入れる。テストの 3 つの条件とツール本体は変えていない。
+- **確かめ**：ANSI の有無と表示幅（55・80・120）の組み合わせで、説明が正しく読めることを手元で確かめた。`./gradlew test --tests 'cherry.fsa.cli.ReportCommandTest'`（13 件）と `./gradlew check`（test 631 件・bootJarTest 10 件、失敗 0、行カバレッジ 92.87%）が通った。説明を元の文に戻すと直したテストが失敗することも一度確かめ、元に戻した。
+- **まだ確かめていないこと**：Windows で通ること。push の後の CI で確かめる（Deployment Execution。計画の Step 13 の 3 つ目の項目）。
+
 ## 計画からのずれ
 
 - `unit-test-instructions.md` の Step 12 の確かめは「`git grep -n 20261129T134614Z-7ed5aec3 -- ':!aidlc'` が何も見つけない」としていたが、`samples/self-analysis/README.md` の 2 か所（102 行目・113 行目、前の版のサンプルとの比べ）に古い実行 ID が残る。どちらもリンクではなく、前の版の実行を名指しする記録なので、直すと誤りになるため残した。利用者が踏むリンクは 0 件になった。
