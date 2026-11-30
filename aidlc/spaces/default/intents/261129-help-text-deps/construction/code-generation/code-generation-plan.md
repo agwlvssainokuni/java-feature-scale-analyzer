@@ -130,10 +130,10 @@
 
 作業の場所は `build/compare-v014/` の下だけ（`build/` は git の対象外）。作業ツリーのファイルは変えない。
 
-- [ ] `git archive v0.1.4` でタグ `v0.1.4` のソースを `build/compare-v014/src/` に取り出し、その中で `./gradlew bootJar` を実行して 0.1.4 の JAR を作る。
-- [ ] 0.1.4 の JAR の `BOOT-INF/lib` を `build/compare-v014/src/build/self-analysis-cp/` に取り出す（両方の実行で同じクラスパスを使う）。
-- [ ] 取り出したソースの `samples/self-analysis/fsa.yaml` を使い、0.1.4 の JAR と 0.1.5 の JAR で、それぞれ別の出力先（`--output-dir build/compare-v014/out-0.1.4`・`build/compare-v014/out-0.1.5`）へ `analyze` を実行する。
-- [ ] 2 つの実行の `result/` と `intermediate/` を比べる。実行 ID・時刻・ツールの版など、設計書 12.10 で実行ごとに違ってよいとした項目のほかが一致することを確かめ、比べた方法と結果を `code-summary.md` に書く。違いがあれば止めて原因を調べる。
+- [x] `git archive v0.1.4` でタグ `v0.1.4` のソースを `build/compare-v014/src/` に取り出し、その中で `./gradlew bootJar` を実行して 0.1.4 の JAR を作る。
+- [x] 0.1.4 の JAR の `BOOT-INF/lib` を `build/compare-v014/src/build/self-analysis-cp/` に取り出す（両方の実行で同じクラスパスを使う）。
+- [x] 取り出したソースの `samples/self-analysis/fsa.yaml` を使い、0.1.4 の JAR と 0.1.5 の JAR で、それぞれ別の出力先（`--output-dir build/compare-v014/out-0.1.4`・`build/compare-v014/out-0.1.5`）へ `analyze` を実行する。
+- [x] 2 つの実行の `result/` と `intermediate/` を比べる。実行 ID・時刻・ツールの版など、設計書 12.10 で実行ごとに違ってよいとした項目のほかが一致することを確かめ、比べた方法と結果を `code-summary.md` に書く。違いがあれば止めて原因を調べる。
 
 ### Step 10. 自己計測のサンプルを計測し直す（FR6.3・FR3.6）
 
