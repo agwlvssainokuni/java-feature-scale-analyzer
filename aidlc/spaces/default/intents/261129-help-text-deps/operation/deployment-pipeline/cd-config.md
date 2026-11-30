@@ -24,6 +24,11 @@ flowchart LR
 1. `main` を push し、そのコミットで 3 OS の CI が通ることを確かめる。
 2. CI が通ったら、PR #3（guava）と PR #4（commons-lang3）に、`main` で取り込んだコミット（`7d80485`・`860b085`）を示すコメントを付けて閉じる（FR7.1）。CI が失敗したら閉じず、`main` で直して CI が通ってから閉じる（FR7.2）。
 
+### 1 回目の push の結果と、2 回目の push
+
+- 1 回目の push（`6ca094f`、CI run 46435331893）では、Windows だけ回帰のテストが失敗した（色付けの制御文字で行が見つからなかった）。決まり（`rollback-runbook.md` の 1）どおり、PR #3・#4 は閉じていない。
+- Code Generation に戻ってテストを直した（コミット `340e469`）。Deployment Execution で `main` をもう一度 push し、そのコミットで 3 OS の CI が通ってから、PR #3・#4 を閉じる。
+
 ## あとでリリースするとき
 
 1. `main` の最新のコミットで 3 OS の CI が通っていることを確かめる。

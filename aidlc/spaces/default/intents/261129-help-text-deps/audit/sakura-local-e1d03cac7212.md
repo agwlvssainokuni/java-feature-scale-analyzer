@@ -4403,3 +4403,69 @@
 **Answer Mode**: guide (reused from requirements-analysis)
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-11-30T14:34:52Z
+**Event**: DECISION_RECORDED
+**Stage**: deployment-pipeline
+**Decision**: Deployment Pipeline の既存の成果物をどうするか
+**Options**: Modify (Recommended),Keep,Redo from scratch
+**Recommended**: Modify
+**Question Id**: d8c0a2b4
+**Question Type**: stage-question
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:922e421e466e1ac8dd38493aa3515ab99f793da11a2e0b8f1cc0824d4983ef6e
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-30T14:35:26Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["Modify (Recommended)"]
+**Message Id**: c1d8e38d
+**Open Questions**: ec4eca44, d8c0a2b4
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"40de88bf9661082a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-30T14:35:26Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: Deployment Pipeline の前回の成果物（Q1 の回答 C：タグを付けない。cd-config.md・deployment-strategy.md・rollback-runbook.md）が残っています。どうしますか？（おすすめ：Modify。流れと決めはそのままでよく、1 回目の push が Windows で失敗して直したことと、2 回目の push の後に CI を確かめてから PR を閉じることだけを cd-config.md に書き足すのが合うためです）
+**Reply**: Modify (Recommended)
+**Options**: ["Modify (Recommended)","Keep","Redo from scratch"]
+**Recommended**: ["Modify"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-30T14:35:29Z
+**Event**: QUESTION_ANSWERED
+**Stage**: deployment-pipeline
+**Details**: Modify (Recommended)
+**Person Reply**: Modify (Recommended)
+**Message Id**: c1d8e38d
+
+---
+
+## Artifact Reused
+**Timestamp**: 2026-11-30T14:35:29Z
+**Event**: ARTIFACT_REUSED
+**Stage**: deployment-pipeline
+**Decision**: modify
+**Artifacts**: cd-config.md,deployment-strategy.md,rollback-runbook.md,deployment-pipeline-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T14:35:34Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+**Context**: operation > deployment-pipeline > cd-config.md
+
+---
