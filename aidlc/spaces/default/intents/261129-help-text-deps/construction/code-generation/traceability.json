@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1","FR1.2","FR1.3","FR2.1","FR3.1","FR3.2","FR3.3","FR3.4","FR3.5","FR3.6","FR4.1","FR4.2","FR4.3","FR5.1","FR5.2","FR5.3","FR5.4","FR6.1","FR6.2","FR6.3","FR7.1","FR7.2","NFR1","NFR2","NFR3","NFR4"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "src/main/java/cherry/fsa/cli/ReportCommand.java" },
+    { "id": "FR1.2", "status": "OK", "target": "src/test/java/cherry/fsa/cli/ReportCommandTest.java" },
+    { "id": "FR1.3", "status": "OK", "target": "src/test/java/cherry/fsa/cli/ReportCommandTest.java" },
+    { "id": "FR2.1", "status": "OK", "target": "docs/report-guide.md" },
+    { "id": "FR3.1", "status": "OK", "target": "gradle/libs.versions.toml" },
+    { "id": "FR3.2", "status": "OK", "target": "gradle.lockfile" },
+    { "id": "FR3.3", "status": "OK", "target": "gradle/runtime-dependency-allowlist.csv" },
+    { "id": "FR3.4", "status": "OK", "target": "NOTICE" },
+    { "id": "FR3.5", "status": "N/A", "target": "テストのコードではなく手順で確かめた：タグ v0.1.4 のソースを 0.1.4 と 0.1.5 の JAR で解析し、実行ごとに違ってよい項目のほかは 19 ファイルが一致（code-summary.md の固定した入力での比べ）" },
+    { "id": "FR3.6", "status": "OK", "target": "samples/self-analysis/README.md" },
+    { "id": "FR4.1", "status": "OK", "target": "gradle/libs.versions.toml" },
+    { "id": "FR4.2", "status": "OK", "target": "gradle/libs.versions.toml" },
+    { "id": "FR4.3", "status": "OK", "target": "src/test/java/cherry/fsa/packaging/BootJarContentsTest.java" },
+    { "id": "FR5.1", "status": "OK", "target": "docs/spec/ja/18-tech-stack.md" },
+    { "id": "FR5.2", "status": "OK", "target": "docs/spec/ja/19-development.md" },
+    { "id": "FR5.3", "status": "OK", "target": "docs/spec/en/18-tech-stack.md" },
+    { "id": "FR5.4", "status": "OK", "target": "docs/spec/ja/18-tech-stack.md" },
+    { "id": "FR6.1", "status": "OK", "target": "build.gradle.kts" },
+    { "id": "FR6.2", "status": "OK", "target": "README.md" },
+    { "id": "FR6.3", "status": "OK", "target": "samples/self-analysis/README.md" },
+    { "id": "FR7.1", "status": "Deferred", "target": "push と 3 つの OS の CI の結果を待つため、Deployment Execution の段階で PR #3・#4 を閉じる（計画の「この段階で扱わないもの」）" },
+    { "id": "FR7.2", "status": "Deferred", "target": "CI が失敗したときの扱いは、PR を閉じる Deployment Execution の段階で行う（計画の「この段階で扱わないもの」）" },
+    { "id": "NFR1", "status": "OK", "target": "gradle/runtime-dependency-allowlist.csv" },
+    { "id": "NFR2", "status": "OK", "target": "src/test/java/cherry/fsa/ArchitectureRulesTest.java" },
+    { "id": "NFR3", "status": "N/A", "target": "FR3.5 と同じ手順で確かめた（固定した入力での 0.1.4 と 0.1.5 の出力が一致。code-summary.md）" },
+    { "id": "NFR4", "status": "OK", "target": "build.gradle.kts" }
+  ]
+}

@@ -143,7 +143,7 @@
 ### Step 11. 全体の確かめ
 
 - [x] `./gradlew check` を実行し、Step 1 の基準と比べる（テストが 1 件増え、ほかは通り、行カバレッジが 80% 以上）。
-- [ ] `code-summary.md` と `traceability.json` を書く。
+- [x] `code-summary.md` と `traceability.json` を書く。
 
 ## この段階で扱わないもの
 
