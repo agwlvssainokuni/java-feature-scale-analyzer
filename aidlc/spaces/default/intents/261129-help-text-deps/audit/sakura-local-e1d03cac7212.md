@@ -3012,3 +3012,94 @@
 **Answer Mode**: guide (reused from requirements-analysis)
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-30T13:34:34Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Context**: operation > deployment-pipeline > deployment-pipeline-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-30T13:34:37Z
+**Event**: DECISION_RECORDED
+**Stage**: deployment-pipeline
+**Decision**: Q1
+**Options**: A. AI が push・CI 確認・PR を閉じる・タグ・下書き確認と本文、公開はご本人,B. AI は PR を閉じるまで、タグ以降はご本人,C. この作業ではタグを付けない
+**Question Id**: 763e1391
+**Question Type**: stage-question
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:904211ec8fb2a3f4285bd6ab46b06f014c42c3eea07d2a9808995853c23526c5
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-30T14:01:32Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["C. タグを付けない"]
+**Message Id**: f40958f8
+**Open Questions**: 763e1391
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"40de88bf9661082a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-30T14:01:32Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: [リリース担当] Q1. 次の Deployment Execution で、push・タグ・下書きの確かめ・PR #3・#4 を閉じる作業を誰が行いますか？（おすすめ：A。これまでの版と同じ手順で確かめと記録を残せ、取り消しにくい公開だけをご本人に残すためです）
+**Reply**: C. タグを付けない
+**Options**: ["A. AI が公開の前まで","B. AI は PR を閉じるまで","C. タグを付けない"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-30T14:01:37Z
+**Event**: QUESTION_ANSWERED
+**Stage**: deployment-pipeline
+**Details**: Q1: C. タグを付けない
+**Person Reply**: C. タグを付けない
+**Message Id**: f40958f8
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T14:02:49Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Context**: operation > deployment-pipeline > deployment-pipeline-questions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-30T14:02:57Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+**Context**: operation > deployment-pipeline > cd-config.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-30T14:03:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-strategy.md
+**Context**: operation > deployment-pipeline > deployment-strategy.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-30T14:03:10Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/rollback-runbook.md
+**Context**: operation > deployment-pipeline > rollback-runbook.md
+
+---
