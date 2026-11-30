@@ -14,6 +14,21 @@ Deployment Pipeline の Q1（C）どおり、タグは付けず、release.yml �
 | 14:36〜14:39 | CI run 46440839483（`027de12`） | 成功：check（ubuntu-24.04・macos-15・windows-2025）と dependency-submission がすべて成功 |
 | — | PR #3・#4 にコメント | 取り込んだコミット（`7d80485`・`860b085`）と、CI の成功（run 46440839483）を書いた。どちらも閉じたまま |
 
+## 追記：v0.1.5 のリリース（この作業の承認の後）
+
+Deployment Execution の承認（`d1e5d6d`）の後に、ご本人の指示（「v0.1.5 のタグを付けてリリース」）で、Deployment Pipeline の Q1 の C を改めてリリースした。手順は `cd-config.md` の「あとでリリースするとき」のとおり。
+
+| 時刻（UTC、2026-11-30） | 出来事 | 結果 |
+|---|---|---|
+| 14:40 | タグ `v0.1.5` を `d1e5d6d` に付けて push（`main` の 3 OS の CI は run 46440839483 で成功済み） | — |
+| 14:44〜14:48 | release.yml の run 46442247947 | 成功：verify・check（ubuntu-24.04・macos-15・windows-2025）・build・draft がすべて成功 |
+| 14:48〜14:49 | 下書きの確かめ（`smoke-test-results.md` の追記） | SHA-256・`--version`・`report --help`・同梱の guava がすべて期待どおり |
+| 14:49 | 日英のリリースノートを付けて公開 | v0.1.5 が Latest。Assets は `feature-scale-analyzer-0.1.5.jar` と `.sha256` |
+
+- 公開先：https://github.com/agwlvssainokuni/java-feature-scale-analyzer/releases/tag/v0.1.5
+- 公開したリリースノート（日英）：`release-notes-v0.1.5.md`
+- 戻し方：`rollback-runbook.md` のとおり、利用者は 0.1.4 の JAR を使えば戻せる。公開済みのタグと版の番号は使い回さない。
+
 ## 要件 FR7 との関係
 
 - FR7.1（CI が通った後に、取り込んだコミットを示すコメントを付けて閉じる）：PR は、1 回目の push の直後に Dependabot が自動で閉じた。CI が通る前に閉じた点は要件の順番と違う。ただしこれはこちらの操作ではなく、Dependabot の決まった振る舞い（取り込まれた更新の PR を閉じる）による。CI が通った後に、要件どおりのコメントを付けた。

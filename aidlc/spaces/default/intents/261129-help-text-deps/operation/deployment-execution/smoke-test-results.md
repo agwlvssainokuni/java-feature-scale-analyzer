@@ -13,3 +13,15 @@
 | 配布する JAR の中身 | 手元の `bootJarTest`（CI の check にも含まれる） | 通過。guava は `guava-33.8.0-jre.jar`、commons-lang3 は入っていない |
 
 リリースするときは、`cd-config.md` の「あとでリリースするとき」の手順で、下書きの JAR の SHA-256 と `--version` を確かめる。
+
+## 追記：v0.1.5 のリリースの確かめ
+
+承認の後にタグ `v0.1.5` を付けてリリースした（`deployment-log.md` の追記）。公開の前に、Releases の下書きから JAR と `.sha256` を落として次を確かめた。
+
+| 確かめ | 方法 | 結果 |
+|---|---|---|
+| リリースのワークフロー | release.yml の run 46442247947 | verify・3 OS の check・build・draft がすべて成功 |
+| SHA-256 | `shasum -a 256 -c feature-scale-analyzer-0.1.5.jar.sha256` | 一致（`a2fe014f7aa1c5f6dd0cec71ffe0d1145b198824add08f9b592deecf63b8f3cf`） |
+| 版 | `java -jar feature-scale-analyzer-0.1.5.jar --version` | `fsa 0.1.5` |
+| 説明の文 | `java -jar feature-scale-analyzer-0.1.5.jar report --help` | `--output-dir` の説明は「出力先（既定：--run-dir の親のディレクトリ）」 |
+| 同梱のライブラリ | JAR の一覧 | `BOOT-INF/lib/guava-33.8.0-jre.jar` が入っている |
