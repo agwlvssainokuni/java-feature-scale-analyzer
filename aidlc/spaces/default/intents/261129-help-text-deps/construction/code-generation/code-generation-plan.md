@@ -80,8 +80,8 @@
 
 ### Step 1. テストの道具と基準の確かめ（変更の前）
 
-- [ ] 既存のテストの道具（JUnit Jupiter・AssertJ、`./gradlew test`）をそのまま使うことを確かめ、この作業の範囲のテストの命令（`unit-test-instructions.md`）を記録する。
-- [ ] 変更の前に `./gradlew check` を実行し、通ることと、テストの件数・行カバレッジを記録する（変更の後と比べる基準）。
+- [x] 既存のテストの道具（JUnit Jupiter・AssertJ、`./gradlew test`）をそのまま使うことを確かめ、この作業の範囲のテストの命令（`unit-test-instructions.md`）を記録する。
+- [x] 変更の前に `./gradlew check` を実行し、通ることと、テストの件数・行カバレッジを記録する（変更の後と比べる基準）。
 
 ### Step 2. `report --help` の回帰のテストを先に書く（FR1.3）
 
