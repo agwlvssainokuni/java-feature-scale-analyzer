@@ -15,6 +15,11 @@
 - 診断：Code Generation で足した回帰のテストが、`report --help` の出力から `--output-dir` で**始まる**行を探している。Windows では `--output-dir` の行が見つからなかった。同じ出力に `--output-dir` という文字列があることを確かめる既存のテスト（`helpListsEveryOptionOfReport`）は Windows でも通っているので、行の頭に何かが付いている可能性が高い。最も疑わしいのは、picocli が Windows で色付けの制御文字（ANSI のエスケープ）を出力に入れていることだが、CI の記録にはヘルプの出力が残っておらず、確かめられていない。ツール本体の振る舞い（説明の文）は正しい（macOS・Linux で通り、手元の JAR でも確かめた）。
 - 決まり（`rollback-runbook.md` の 1）：PR #3・#4 は閉じない。`main` で直して 3 OS で通ってから閉じる。
 
+## Q1 の後（記録）
+
+- Q1 の回答 A どおり、Code Generation に戻ってテストを直し（Step 13）、Build and Test・Deployment Pipeline をもう一度通した。
+- 2 回目の push（`027de12`）の CI（run 46440839483）は 3 OS すべてで成功した。結果は `deployment-log.md`。
+
 ## Q1. [開発者] Windows で失敗した回帰のテストを、どう直しますか？
 
 候補の直し方：テストの側で、ヘルプの出力から色付けの制御文字を取り除いてから行を探し、行の頭の判定を「`--output-dir` を含むオプションの行」に緩める。見つからなかったときは、失敗の文にヘルプの出力そのものを入れて、次に原因が分かるようにする。ツール本体は変えない。
