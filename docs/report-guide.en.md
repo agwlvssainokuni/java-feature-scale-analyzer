@@ -2,9 +2,9 @@
 
 [日本語](report-guide.md)
 
-This guide explains how to read the output of Feature Scale Analyzer (fsa) 0.1.4: how the size of each feature is counted and split, and when lines go to each bucket (PLATFORM, UNREACHED, UNATTRIBUTED, UNPARSED) and when a call is unresolved for each reason (NOT_IN_SOURCE and so on).
+This guide explains how to read the output of Feature Scale Analyzer (fsa) 0.1.5: how the size of each feature is counted and split, and when lines go to each bucket (PLATFORM, UNREACHED, UNATTRIBUTED, UNPARSED) and when a call is unresolved for each reason (NOT_IN_SOURCE and so on).
 
-- The rules here follow the behavior of the 0.1.4 sources (`src/main/java/cherry/fsa/`).
+- The rules here follow the behavior of the 0.1.5 sources (`src/main/java/cherry/fsa/`).
 - Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261129T134614Z-7ed5aec3/`](../samples/self-analysis/output/20261129T134614Z-7ed5aec3/) (called "the sample" below).
 - The small examples (the [worked example](#37-worked-example) and the [examples per reason](#73-examples-per-reason)) were checked by running the 0.1.4 JAR on them.
 - The options, the definition files and the list of output files are also described in [Reading the output in the README](../README.en.md#reading-the-output).
@@ -422,7 +422,7 @@ These are the values of `reason` in `unresolved.jsonl`. Examples not marked as f
 | `NO_IMPLEMENTATION` | After expansion to overrides, no callee has a body (the edge to the abstract declaration exists separately) | WARNING |
 | `RESOLVER_ERROR` | The type solver threw an exception or failed, and the tool's own resolution could not decide either | WARNING |
 | `DYNAMIC` | A dynamic call such as reflection | WARNING |
-| `NOT_SUPPORTED_YET` | A form not handled yet. Nothing in 0.1.4 assigns this reason (the value only remains in the format) | — |
+| `NOT_SUPPORTED_YET` | A form not handled yet. Nothing in 0.1.5 assigns this reason (the value only remains in the format) | — |
 
 #### NOT_IN_SOURCE
 

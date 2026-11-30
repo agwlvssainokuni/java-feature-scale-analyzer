@@ -121,10 +121,10 @@
 
 ### Step 8. 版を 0.1.5 に上げる（FR6.1・FR6.2）
 
-- [ ] `build.gradle.kts` の `version` を `0.1.5` にする。
-- [ ] `README.md`・`README.en.md` のインストールの例の版を `0.1.5` にする。
-- [ ] `docs/report-guide.md`・`docs/report-guide.en.md` の冒頭など、今の版として 0.1.4 と書いているところを `0.1.5` にする（「0.1.4 から」のように変わった版を示す記述は残す）。
-- [ ] `./gradlew bootJar` の後、`java -jar build/libs/feature-scale-analyzer-0.1.5.jar --version` が `fsa 0.1.5` を出すことを確かめる。
+- [x] `build.gradle.kts` の `version` を `0.1.5` にする。
+- [x] `README.md`・`README.en.md` のインストールの例の版を `0.1.5` にする。
+- [x] `docs/report-guide.md`・`docs/report-guide.en.md` の冒頭など、今の版として 0.1.4 と書いているところを `0.1.5` にする（「0.1.4 から」のように変わった版を示す記述は残す）。
+- [x] `./gradlew bootJar` の後、`java -jar build/libs/feature-scale-analyzer-0.1.5.jar --version` が `fsa 0.1.5` を出すことを確かめる。
 
 ### Step 9. 固定した入力で 0.1.4 と 0.1.5 を比べる（FR3.5・NFR3）
 
