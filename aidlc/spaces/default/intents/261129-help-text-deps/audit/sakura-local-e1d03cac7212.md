@@ -3390,3 +3390,58 @@
 **Answer Mode**: guide (reused from requirements-analysis)
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-11-30T14:10:50Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-execution/deployment-execution-questions.md
+**Context**: operation > deployment-execution > deployment-execution-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-30T14:10:52Z
+**Event**: DECISION_RECORDED
+**Stage**: deployment-execution
+**Decision**: Q1: Windows の CI で失敗した回帰のテストをどう直すか
+**Options**: A. Code Generation に戻って直す,B. この段階のまま main で直して push,C. 直さずに失敗として記録する
+**Question Id**: ec4eca44
+**Question Type**: stage-question
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:aea0aa1669cebaa3787d7dadb44e9a121de19983bb6cde51b69262234cb151d7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-30T14:12:02Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. Code Generation に戻る"]
+**Message Id**: b54f402d
+**Open Questions**: ec4eca44
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-execution/deployment-execution-questions.md","entries":{"配布の前の確かめ（記録）":"e39e9a2098de4452","Q1":"991a5a9d8e6ef8a7"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-30T14:12:02Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: [開発者] Q1. push の後の CI で、Windows だけが失敗しました（Linux・macOS は成功）。失敗したのは今回足した回帰のテストで、`report --help` の出力から `--output-dir` で始まる行を見つけられませんでした。Windows で picocli が色付けの制御文字を入れている可能性が高いですが、確かめられていません。ツール本体の説明の文は正しいです。直し方の候補は、テストの側で制御文字を取り除いてから行を探し、見つからないときは失敗の文にヘルプの出力を入れることです（手間は小、費用なし、危険は小）。PR #3・#4 は、決まりどおりまだ閉じていません。どう直しますか？（おすすめ：A。テストのコードの変更なので、計画と確認を通して記録を残す方が、これまでの進め方と合うためです）
+**Reply**: A. Code Generation に戻る
+**Options**: ["A. Code Generation に戻る","B. この段階で直す","C. 直さない"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-30T14:12:05Z
+**Event**: QUESTION_ANSWERED
+**Stage**: deployment-execution
+**Details**: Q1: A. Code Generation に戻る
+**Person Reply**: A. Code Generation に戻る
+**Message Id**: b54f402d
+
+---
