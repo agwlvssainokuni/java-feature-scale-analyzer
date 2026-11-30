@@ -2285,3 +2285,189 @@
 **Details**: git add aidlc/ && git commit -q -m "Code Generation（help text と依存の更新）: 手順 12 の完了をまとめに足し、計画の済んだ手順の印をそろえる\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T13:28:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: f1dcf04d
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T13:28:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: f1dcf04d
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-plan.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T13:28:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: e9d9d56b
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T13:28:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: e9d9d56b
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/unit-test-instructions.md
+**Duration ms**: 87
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T13:28:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: aedd198f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T13:28:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: aedd198f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-summary.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T13:28:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 57f4d707
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T13:28:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: 57f4d707
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/traceability.json
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T13:28:45Z
+**Event**: SENSOR_FIRED
+**Fire id**: 63cdc895
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T13:28:45Z
+**Event**: SENSOR_PASSED
+**Fire id**: 63cdc895
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/traceability.json
+**Duration ms**: 78
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-30T13:28:46Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:de672a8cef6bcaddcaac12f3e89417aa89a95faa72cf7afec33f6223f07ffae4
+**Request Id**: review:1564cab86e362c50eb465e20ee0aab85
+**Source Fingerprint**: 60a26fee9fd9149d2600a828f0db06d05cb118439395def0b974b80f96c6bc78
+**Review File**: .aidlc-engine/reviews/code-generation/stage/ec39fce9f510a9da/1.1564cab86e362c50eb465e20ee0aab85.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-30T13:29:09Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-30T13:29:23Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/.aidlc-engine/reviews/code-generation/stage/ec39fce9f510a9da/1.1564cab86e362c50eb465e20ee0aab85.review.md
+**Context**: .aidlc-engine > reviews > code-generation > stage > ec39fce9f510a9da > 1.1564cab86e362c50eb465e20ee0aab85.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-30T13:29:26Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a9a4863ed04834777
+**Review File Digest**: .aidlc-engine/reviews/code-generation/stage/ec39fce9f510a9da/1.1564cab86e362c50eb465e20ee0aab85.review.md=6d75d712dcb1fb371960f45f43f0171bcb11dec23e4cab49f480fad76bcbe941
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-30T13:29:26Z
+**Event**: HOST_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-30T13:29:30Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:de672a8cef6bcaddcaac12f3e89417aa89a95faa72cf7afec33f6223f07ffae4
+**Artifact Fingerprint**: sha256:de672a8cef6bcaddcaac12f3e89417aa89a95faa72cf7afec33f6223f07ffae4
+**Request Id**: review:1564cab86e362c50eb465e20ee0aab85
+**Request Source Fingerprint**: 60a26fee9fd9149d2600a828f0db06d05cb118439395def0b974b80f96c6bc78
+**Source Fingerprint**: 60a26fee9fd9149d2600a828f0db06d05cb118439395def0b974b80f96c6bc78
+**Source Listing**: sha256:c87f38d35f3b156c26130ac615d79d5e5382df00c67ef42aa4d422d6fa9f54db
+**Review Record**: .aidlc-engine/reviews/code-generation/stage/ec39fce9f510a9da/1.json
+**Review Record Digest**: sha256:6a3a9684e12075d92bc642140779ae518f54ea1abbf30c3e24cae97d63d0cc0e
+**Testing Contract**: sha256:32aebfa9c92408872e9dd8074ef6dafcf686159a7d6c4e0a5ecae4f4330c90e5
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-11-30T13:29:37Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: instruction
+**Grant**: none
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: git add aidlc/ && git commit -q -m "Code Generation（help text と依存の更新）: 直した後の確認の記録を残す\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; aidlc engine orc
+
+---
