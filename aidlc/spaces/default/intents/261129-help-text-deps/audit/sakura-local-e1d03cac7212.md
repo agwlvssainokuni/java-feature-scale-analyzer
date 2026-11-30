@@ -3103,3 +3103,290 @@
 **Context**: operation > deployment-pipeline > rollback-runbook.md
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:14Z
+**Event**: SENSOR_FIRED
+**Fire id**: 32846edc
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: 32846edc
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 950b928e
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-strategy.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: 950b928e
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-strategy.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 90a67661
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/rollback-runbook.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: 90a67661
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/rollback-runbook.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: 95a21c3e
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: 95a21c3e
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_FIRED
+**Fire id**: b5673c1a
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:15Z
+**Event**: SENSOR_PASSED
+**Fire id**: b5673c1a
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: bc200b12
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: bc200b12
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: bb2774ae
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-strategy.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: bb2774ae
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-strategy.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: 04a4a017
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/rollback-runbook.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: 04a4a017
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/rollback-runbook.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:16Z
+**Event**: SENSOR_FIRED
+**Fire id**: e13388b9
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:16Z
+**Event**: SENSOR_PASSED
+**Fire id**: e13388b9
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Duration ms**: 97
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-30T14:03:17Z
+**Event**: SENSOR_FIRED
+**Fire id**: 067cd515
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-30T14:03:17Z
+**Event**: SENSOR_PASSED
+**Fire id**: 067cd515
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md
+**Duration ms**: 85
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-30T14:03:17Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: deployment-pipeline
+**Next Stage**: deployment-execution
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md=passed; required-sections@aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-strategy.md=passed; required-sections@aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/rollback-runbook.md=passed; required-sections@aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md=passed
+**Open Decisions**: 0
+**Question Id**: 27fff8c0
+**Question Type**: gate
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:56f8c9c5ba167be8d95061a80bc5f6e099f9dc2e9dfc51f69b615a4da302e030
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-30T14:04:20Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 6bcf5143
+**Open Questions**: 763e1391, 27fff8c0
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"40de88bf9661082a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-30T14:04:20Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: Deployment Pipeline complete. How would you like to proceed?（おすすめ：Approve。Q1 の回答どおり、タグを付けずに push・CI の確かめ・PR を閉じるところまでを行う手順になっているためです）
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-11-30T14:04:23Z
+**Event**: GATE_APPROVED
+**Stage**: deployment-pipeline
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: 6bcf5143
+**Brief Digest**: none
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-30T14:04:23Z
+**Event**: STAGE_COMPLETED
+**Stage**: deployment-pipeline
+**Validation Basis**: {"graphContract":"sha256:df6962deab365ec2f79f186c672b0f382b3fff1ebf396ae0771425695c8f11eb","inputs":[{"artifact":"ci-config","contentHash":"sha256:f8a8b0e3c6f757c2137f856449c6c9556f80a1098c20e0f09c5bc3e5e6c5d385","instanceCount":1,"presentCount":0,"producer":"ci-pipeline","required":true,"structureHash":"sha256:b29e86afd72715be58bcb97dcd0efbc851f0aad736723f4818cefe25a8a47b66"},{"artifact":"cicd-pipeline","contentHash":"sha256:3643599548224127988aaf1992a641b7b8e284cdd1d6cc3f67ff46e740cd1546","instanceCount":1,"presentCount":0,"producer":"infrastructure-design","required":true,"structureHash":"sha256:ae5bd99f259cc6b1089d5eab826bd038bb0d721ea7769a209f1ca3c0ef5aed37"},{"artifact":"infrastructure-specification","contentHash":"sha256:77e1b0b838fb1e5d3bf9b014310003cc3984524e28c985675b03b339c42b5ed7","instanceCount":1,"presentCount":0,"producer":"infrastructure-design","required":true,"structureHash":"sha256:8dc120993505f8874fddd8048d37897af26646bacad90ffdc8a9c9817c77eddb"},{"artifact":"quality-gates","contentHash":"sha256:0a2ea9386be3d9cfea5d18f64c0045df5fecbf65e55cf5a264e14ae9e43abd54","instanceCount":1,"presentCount":0,"producer":"ci-pipeline","required":true,"structureHash":"sha256:c9d6ace490d726ba5283aa8cc96833019e4110648e54cdb554608b21d9004791"}],"outputs":[{"artifact":"cd-config","contentHash":"sha256:b3e50a10729250413632dc61a73b805885c028df32badfb20a9935a649190721","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:e042a527456edc8ca199d5dad290f37016a442542f8907a783a43f527c4108f0"},{"artifact":"deployment-pipeline-questions","contentHash":"sha256:92d6780668ba652360ed69b380cf904601c14797befec5e564675a782bdf8b94","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:64c3fa9a9758a313ab9611f994f8c9c846f31246dfb75b66bf81f275db2ca016"},{"artifact":"deployment-strategy","contentHash":"sha256:cb49420916d2f086b39bbb9a308705e1c19769798449ba43f9d9f5fbf34df7f1","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:c898cb16e4a526be39c69a3ff8048c49b221991f78afab19b8e75dd75d299cf0"},{"artifact":"rollback-runbook","contentHash":"sha256:60f27975598832ee2e43aaa980c945ebacb4cad38e43aa634ec81fc0a4e7fb91","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:aebb6fecd4207a96302f317332496dec80869c095b22a114b9d001159be386c7"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Deployment Pipeline approved by gate
+**Tokens In**: 26
+**Tokens Out**: 8067
+**Cache Read**: 8053293
+**Cache Write**: 46627
+**Cost USD**: 2.15
+**By Model**: opus-5-5=2.15
+**By Agent**: main=2.15
+**Tokens By Model**: opus-5-5=26/8.1k/8.1M/46.6k
+**Tokens By Agent**: main=26/8.1k/8.1M/46.6k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-30T14:04:23Z
+**Event**: STAGE_STARTED
+**Stage**: deployment-execution
+**Agent**: aidlc-pipeline-deploy-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+
+---
