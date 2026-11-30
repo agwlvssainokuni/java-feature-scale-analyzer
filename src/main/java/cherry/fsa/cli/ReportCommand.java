@@ -88,7 +88,7 @@ public final class ReportCommand implements Callable<Integer> {
     @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML / JSON）。引数が優先する")
     private String config;
 
-    @Option(names = "--output-dir", paramLabel = "<path>", description = "出力先（既定：元の実行と同じ出力先）")
+    @Option(names = "--output-dir", paramLabel = "<path>", description = "出力先（既定：--run-dir の親のディレクトリ）")
     private String outputDir;
 
     @Option(names = "--format", paramLabel = "<formats>", description = "出力の形式。jsonl・json・csv・md のカンマ区切り（既定：元の実行の値）")

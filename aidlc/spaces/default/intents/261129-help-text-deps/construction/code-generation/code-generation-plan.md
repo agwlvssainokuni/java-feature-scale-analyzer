@@ -90,8 +90,8 @@
 
 ### Step 3. `--output-dir` の説明を直す（FR1.1・FR1.2）
 
-- [ ] `src/main/java/cherry/fsa/cli/ReportCommand.java` の `--output-dir` の `description` を、設計書 5 章の report の表とそろえて、既定が `--run-dir` の親のディレクトリであることを示す文にする（例：「出力先（既定：--run-dir の親のディレクトリ）」）。出力先の決め方（`merge`）は変えない。
-- [ ] Step 2 のテストと `ReportCommandTest` の全体を実行し、通ることを確かめる。
+- [x] `src/main/java/cherry/fsa/cli/ReportCommand.java` の `--output-dir` の `description` を、設計書 5 章の report の表とそろえて、既定が `--run-dir` の親のディレクトリであることを示す文にする（例：「出力先（既定：--run-dir の親のディレクトリ）」）。出力先の決め方（`merge`）は変えない。
+- [x] Step 2 のテストと `ReportCommandTest` の全体を実行し、通ることを確かめる。
 
 ### Step 4. 読み方ガイドの同じ誤りを直す（FR2.1）
 
