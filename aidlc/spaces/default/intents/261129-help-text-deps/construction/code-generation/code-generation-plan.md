@@ -99,12 +99,12 @@
 
 ### Step 5. guava を 33.8.0-jre に上げる（FR3.1〜FR3.4。この手順の変更は 1 つのコミットにまとめる）
 
-- [ ] `gradle/libs.versions.toml` の `guava` を `33.8.0-jre` にし、上のコメントを今の事情（JavaParser の pom が求める版ではなく、脆弱性が直った版以上を constraints で使う）に合わせる。
-- [ ] `./gradlew dependencies --write-locks` で `gradle.lockfile`（と必要なら `settings-gradle.lockfile`）を作り直し、差分を記録する。guava と error_prone_annotations のほかに版が変わった依存があれば、以降の作業に含める。
-- [ ] 版が変わった同梱のライブラリごとに、jar の `META-INF` と pom の `<licenses>` でライセンスを確かめる。Apache License 2.0 と互換でなければ、ここで止めて相談する。guava については、ネットワークの API（`com.google.common.io.Resources`・`com.google.common.net`）が残っているかを確かめ、`networkCapable` の記録を合わせる。
-- [ ] `gradle/runtime-dependency-allowlist.csv` の該当の行の版・ライセンス・`networkCapable`・`checkedAt`（2026-11-30）を直す。
-- [ ] `./gradlew generateNotice` を実行し、`build/generated/notice/NOTICE` をそのまま `NOTICE` に写す（手で書かない）。
-- [ ] `./gradlew checkRuntimeDependencyAllowlist checkNotice bootJarTest` を実行し、通ることを確かめる。`BOOT-INF/lib` の guava が `guava-33.8.0-jre.jar` の 1 つだけであることを確かめる。
+- [x] `gradle/libs.versions.toml` の `guava` を `33.8.0-jre` にし、上のコメントを今の事情（JavaParser の pom が求める版ではなく、脆弱性が直った版以上を constraints で使う）に合わせる。
+- [x] `./gradlew dependencies --write-locks` で `gradle.lockfile`（と必要なら `settings-gradle.lockfile`）を作り直し、差分を記録する。guava と error_prone_annotations のほかに版が変わった依存があれば、以降の作業に含める。
+- [x] 版が変わった同梱のライブラリごとに、jar の `META-INF` と pom の `<licenses>` でライセンスを確かめる。Apache License 2.0 と互換でなければ、ここで止めて相談する。guava については、ネットワークの API（`com.google.common.io.Resources`・`com.google.common.net`）が残っているかを確かめ、`networkCapable` の記録を合わせる。
+- [x] `gradle/runtime-dependency-allowlist.csv` の該当の行の版・ライセンス・`networkCapable`・`checkedAt`（2026-11-30）を直す。
+- [x] `./gradlew generateNotice` を実行し、`build/generated/notice/NOTICE` をそのまま `NOTICE` に写す（手で書かない）。
+- [x] `./gradlew checkRuntimeDependencyAllowlist checkNotice bootJarTest` を実行し、通ることを確かめる。`BOOT-INF/lib` の guava が `guava-33.8.0-jre.jar` の 1 つだけであることを確かめる。
 
 ### Step 6. commons-lang3 を 3.22.0 に上げる（FR4.1〜FR4.3）
 
