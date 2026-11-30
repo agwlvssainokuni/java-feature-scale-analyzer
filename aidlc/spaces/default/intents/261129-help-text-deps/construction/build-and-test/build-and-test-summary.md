@@ -19,7 +19,7 @@
 | Target ID | Source | Expected | Actual | Evidence | Owning Stage | Verdict |
 |---|---|---|---|---|---|---|
 | T-01 | `code-generation-plan.md` の Testing Contract（team.md の Testing Posture：JaCoCo の行カバレッジ） | 行カバレッジ 80% 以上 | 92.87%（7668 / 8257） | `./gradlew check` の `jacocoTestCoverageVerification` と `build/reports/jacoco/test/jacocoTestReport.xml` | build-and-test | Met |
-| T-02 | Testing Contract の scope_floor（bugfix：狙いを絞った回帰のテスト） | 直した不具合ごとに再発を防ぐテストがあり、直す前に失敗し直した後に通る | `helpDescribesTheDefaultOutputDirAsTheParentOfTheRunDir` が直す前に失敗、直した後に通過 | `code-summary.md` のテストの結果、`./gradlew test --tests 'cherry.fsa.cli.ReportCommandTest'`（13 件通過） | build-and-test | Met |
+| T-02 | Testing Contract の scope_floor（bugfix：狙いを絞った回帰のテスト） | 直した不具合ごとに再発を防ぐテストがあり、直す前に失敗し直した後に通る | `helpDescribesTheDefaultOutputDirAsTheParentOfTheRunDir` が直す前に失敗、直した後に通過（Step 13 の後も、説明を元に戻すと失敗することを確かめた） | `code-summary.md` のテストの結果、`./gradlew test --tests 'cherry.fsa.cli.ReportCommandTest'`（13 件通過） | build-and-test | Met |
 | T-03 | Testing Contract の scope_floor（既存のテストが通ったまま） | 既存のテストがすべて通る | test 631 件（変更の前 630 件 + 1）・bootJarTest 10 件、失敗 0 | `./gradlew check` | build-and-test | Met |
 | T-04 | team.md の Testing Posture（3 つの OS の CI で通ってから取り込む） | macOS・Windows・Linux の CI で `./gradlew check` が通る | — | — | ci-pipeline | N/A（the plan runs no CI Pipeline。この bugfix の計画には CI Pipeline の段階がない。既存の GitHub Actions の CI は push の後に動き、その結果は Deployment の段階で確かめる） |
 | T-05 | `requirements.md` NFR1（同梱するライブラリのライセンス） | 版を上げた同梱のライブラリが Apache License 2.0 と互換で、許可した一覧・NOTICE・JAR の中身が一致 | guava 33.8.0-jre・error_prone_annotations 2.52.0 はどちらも Apache-2.0。一覧・NOTICE・JAR が一致 | `checkRuntimeDependencyAllowlist`・`checkNotice`・`bootJarTest`（`--rerun-tasks` で再実行し通過）、`code-summary.md` のライセンスの確かめ | build-and-test | Met |
@@ -32,6 +32,10 @@
 - ビルドの準備：できている（macOS で `./gradlew check` と `bootJar` が通る）。
 - テストの準備：できている。
 - 配布の準備：手元の確かめは済んでいる。push の後に 3 つの OS の CI が通ることを、Deployment の段階で確かめてからタグを付ける。
+
+## Windows の CI の失敗への対応
+
+1 回目の push の後の CI で、Windows だけ回帰のテストが失敗した（色付けの制御文字で行が見つからなかった。`test-results.md`）。Code Generation に戻ってテストを直し（Step 13）、手元で `./gradlew check --rerun-tasks` を実行し直して通った。上の行列の値は、2 回目の実行でも変わらない。T-04（3 つの OS の CI）は、この計画では対象外（N/A）のままとし、2 回目の push の後の CI の結果は Deployment Execution で確かめる。
 
 ## 残っている事項
 

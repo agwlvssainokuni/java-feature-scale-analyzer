@@ -1,12 +1,21 @@
 # Test Results — report --help の説明の修正と依存の更新（v0.1.5）
 
-実行：2026-11-30、macOS（Apple M2）、JDK 25、コミット `e9942fe`（`main`、Code Generation の承認の後）。
+実行：2026-11-30、macOS（Apple M2）、JDK 25。
+
+- 1 回目：コミット `e9942fe`（`main`、Code Generation の 1 回目の承認の後）。下の表の値は、2 回目でも同じだった。
+- 2 回目：コミット `d94cdd8`（Windows の CI の失敗を受けて Code Generation に戻り、回帰のテストを直した後）。`./gradlew check --rerun-tasks` で、すべてのタスクを実行し直した。
+
+## Windows の CI の失敗（1 回目の push の後）
+
+- 1 回目の push（`6ca094f`）の CI（run 46435331893）で、Windows だけ `ReportCommandTest#helpDescribesTheDefaultOutputDirAsTheParentOfTheRunDir` が失敗した。macOS・Linux は成功した。
+- 原因：picocli が Windows で色付け（ANSI）を有効にし、オプションの行が制御文字で始まったため、テストが `--output-dir` の行を見つけられなかった。ツール本体の説明の文は正しかった。
+- 対応：ご本人の判断で Code Generation に戻り、テストの側で制御文字を取り除いてから行を探すように直した（Step 13、コミット `340e469`）。Windows で通るかは、2 回目の push の後の CI で確かめる（Deployment Execution）。
 
 ## ビルド
 
 | 命令 | 結果 |
 |---|---|
-| `./gradlew check` | 成功（終了コード 0）。`BUILD SUCCESSFUL`。コンパイル（Error Prone）、`spotlessCheck`、`test`、`jacocoTestCoverageVerification`、`checkRuntimeDependencyAllowlist`、`checkNotice`、`bootJarTest` を含む |
+| `./gradlew check`（2 回目は `--rerun-tasks`） | 成功（終了コード 0）。`BUILD SUCCESSFUL`。コンパイル（Error Prone）、`spotlessCheck`、`test`、`jacocoTestCoverageVerification`、`checkRuntimeDependencyAllowlist`、`checkNotice`、`bootJarTest` を含む |
 | `./gradlew bootJar` | 成功（`check` に含まれる）。`build/libs/feature-scale-analyzer-0.1.5.jar` |
 
 ## テスト
@@ -18,7 +27,7 @@
 | `./gradlew test --tests 'cherry.fsa.cli.ReportCommandTest'`（この作業の範囲） | 13 | 13 | 0 | 0 |
 | `./gradlew checkRuntimeDependencyAllowlist checkNotice bootJarTest --rerun-tasks`（依存の更新の確かめ） | — | 成功（終了コード 0） | — | — |
 
-- 回帰のテスト `ReportCommandTest#helpDescribesTheDefaultOutputDirAsTheParentOfTheRunDir` は、直す前のコードで失敗し（Code Generation の Step 2 で記録）、直した後に通った。
+- 回帰のテスト `ReportCommandTest#helpDescribesTheDefaultOutputDirAsTheParentOfTheRunDir` は、直す前のコードで失敗し（Code Generation の Step 2 で記録）、直した後に通った。Step 13 で行の探し方を直した後も、説明の文を元に戻すと失敗することを確かめた。色付けを有効にした出力でも説明を読めることを、手元で確かめた（`code-summary.md`）。
 - 変更の前の `./gradlew check` は test 630 件（Code Generation の Step 1）。1 件増えて、ほかは通ったまま。
 
 ## カバレッジ
