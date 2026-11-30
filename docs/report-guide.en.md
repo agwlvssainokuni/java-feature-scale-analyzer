@@ -639,7 +639,7 @@ To see where the UNREACHED value comes from, look at the lines of `shares.*` wit
 
 `fsa report --run-dir <run directory>` redoes only the allocation and the output from that intermediate data and writes them to a new run directory (the sources are not read again). The new `run.json` (`sourceRunId`) and `report.md` show the source run ID.
 
-- What can change: `--allocation`, `--platform`, `--format`, `--lang`, `--ruleset-version` and `--output-dir`. Anything not given takes the value of the source run.
+- What can change: `--allocation`, `--platform`, `--format`, `--lang`, `--ruleset-version` and `--output-dir`. When not given, `--output-dir` defaults to the parent directory of `--run-dir`, and the others take the value of the source run.
 - What cannot change: the entry point definition (it needs the reachability analysis again). If you pass `--entrypoints`, its content must be the same as the definition used for the analysis; otherwise it is an input error (exit code 1). After changing entry points, run `analyze` again.
 - The analyzed files, `--classpath`, `--include-tests` and so on can also be changed only with `analyze`.
 

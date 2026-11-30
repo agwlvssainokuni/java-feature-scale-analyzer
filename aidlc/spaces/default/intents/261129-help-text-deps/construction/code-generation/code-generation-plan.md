@@ -95,7 +95,7 @@
 
 ### Step 4. 読み方ガイドの同じ誤りを直す（FR2.1）
 
-- [ ] `docs/report-guide.md` と `docs/report-guide.en.md` の 8.7 節（report のやり直し）で、`--output-dir` の既定を `--run-dir` の親と書き分ける。ほかのオプション（元の実行の値を引き継ぐもの）の説明は変えない。
+- [x] `docs/report-guide.md` と `docs/report-guide.en.md` の 8.7 節（report のやり直し）で、`--output-dir` の既定を `--run-dir` の親と書き分ける。ほかのオプション（元の実行の値を引き継ぐもの）の説明は変えない。
 
 ### Step 5. guava を 33.8.0-jre に上げる（FR3.1〜FR3.4。この手順の変更は 1 つのコミットにまとめる）
 

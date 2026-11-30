@@ -639,7 +639,7 @@ csv は UTF-8（BOM なし）・LF・RFC 4180 の引用です。表計算ソフ�
 
 `fsa report --run-dir <実行のディレクトリ>` は、その中間データから按分と出力だけをやり直し、新しい実行のディレクトリに書きます（ソースは読み直しません）。新しい `run.json` の `sourceRunId` と `report.md` に、元の実行 ID が出ます。
 
-- 変えられるもの：`--allocation`・`--platform`・`--format`・`--lang`・`--ruleset-version`・`--output-dir`。指定しなければ元の実行の値を使います。
+- 変えられるもの：`--allocation`・`--platform`・`--format`・`--lang`・`--ruleset-version`・`--output-dir`。指定しなければ、`--output-dir` は `--run-dir` の親のディレクトリを、ほかは元の実行の値を使います。
 - 変えられないもの：エントリポイント定義（到達解析のやり直しが要るため）。`--entrypoints` を渡すときは、解析したときの定義と中身が同じでなければならず、違えば入力の誤り（終了コード 1）になります。起点を変えたときは `analyze` を実行し直してください。
 - 対象のファイル・`--classpath`・`--include-tests` なども、`analyze` でしか変えられません。
 
