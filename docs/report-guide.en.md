@@ -5,7 +5,7 @@
 This guide explains how to read the output of Feature Scale Analyzer (fsa) 0.1.5: how the size of each feature is counted and split, and when lines go to each bucket (PLATFORM, UNREACHED, UNATTRIBUTED, UNPARSED) and when a call is unresolved for each reason (NOT_IN_SOURCE and so on).
 
 - The rules here follow the behavior of the 0.1.5 sources (`src/main/java/cherry/fsa/`).
-- Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261129T134614Z-7ed5aec3/`](../samples/self-analysis/output/20261129T134614Z-7ed5aec3/) (called "the sample" below).
+- Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261130T130149Z-f318c259/`](../samples/self-analysis/output/20261130T130149Z-f318c259/) (called "the sample" below).
 - The small examples (the [worked example](#37-worked-example) and the [examples per reason](#73-examples-per-reason)) were checked by running the 0.1.4 JAR on them.
 - The options, the definition files and the list of output files are also described in [Reading the output in the README](../README.en.md#reading-the-output).
 - The full design document, covering every rule and field, is in [`spec/en/`](spec/en/00-README.md).
@@ -165,12 +165,12 @@ lines outside methods that target T receives (line class c)
 - Display values (`codeDisplay` and so on, and the numbers in `report.md`) are rounded half up (HALF_UP; 0.005 becomes 0.01) to two decimal places.
 - The sum of rounded values can differ from the grand total by about 0.01. Then the "Reconciliation" section of `report.md` adds a note, and `displayRoundingNotes` in `reconciliation.json` holds the line class, the displayed sum, the grand total and the difference. This does not affect the check with exact values.
 
-The note in the sample `report.md`, as written with `--lang en`:
+In the sample the displayed sums match the grand totals, so there is no note (`displayRoundingNotes` in `reconciliation.json` is empty). When they differ, the note in `report.md` looks like this with `--lang en` (the numbers are an example):
 
 ```text
 Note: values are shown rounded half up to two decimal places. Because of rounding, the displayed sum differs from the total as follows (the reconciliation with exact values is not affected).
-- code: displayed sum 14678.01, total 14678, difference -0.01 (due to rounding; the exact values match)
-- blank: displayed sum 1655.01, total 1655, difference -0.01 (due to rounding; the exact values match)
+- code: displayed sum 1000.01, total 1000, difference -0.01 (due to rounding; the exact values match)
+- blank: displayed sum 200.01, total 200, difference -0.01 (due to rounding; the exact values match)
 ```
 
 ### 3.7 Worked example
@@ -612,7 +612,7 @@ Signatures are `<type FQCN>#<name>(<comma-separated FQCNs of the parameter types
 ### 8.5 Reading the fractions
 
 - `"3/2"` is 1.5 lines and `"50/11"` is about 4.545 lines. Integers are written without a denominator, such as `"2"`. Fractions are always reduced.
-- Values with a large denominator (such as `"935615986868562781424012190106819207/147166558638034282341190118722800"`) are sums of ratios from many files. Read the display values such as `codeDisplay` instead.
+- Values with a large denominator (such as `"959252219764019986394781732181673707/147166558638034282341190118722800"`) are sums of ratios from many files. Read the display values such as `codeDisplay` instead.
 - Adding the fractions gives exactly the grand total. Adding the display values can be off by about 0.01 ([3.6](#36-exact-fractions-and-display-rounding)).
 
 ### 8.6 Tracing a number
