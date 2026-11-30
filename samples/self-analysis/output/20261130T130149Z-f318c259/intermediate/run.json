@@ -1,9 +1,9 @@
 {
   "schemaVersion" : "1.0",
-  "runId" : "20261129T134614Z-7ed5aec3",
+  "runId" : "20261130T130149Z-f318c259",
   "rulesetVersion" : "1.0",
-  "toolVersion" : "0.1.4",
-  "startedAt" : "2026-11-29T13:46:14Z",
+  "toolVersion" : "0.1.5",
+  "startedAt" : "2026-11-30T13:01:49Z",
   "sourceRunId" : null,
   "settings" : {
     "command" : "analyze",
@@ -31,9 +31,9 @@
     "classpath" : [
       "<repo>/build/self-analysis-cp/checker-qual-3.55.1.jar",
       "<repo>/build/self-analysis-cp/commons-logging-1.4.0.jar",
-      "<repo>/build/self-analysis-cp/error_prone_annotations-2.50.0.jar",
+      "<repo>/build/self-analysis-cp/error_prone_annotations-2.52.0.jar",
       "<repo>/build/self-analysis-cp/failureaccess-1.0.3.jar",
-      "<repo>/build/self-analysis-cp/guava-33.7.2-jre.jar",
+      "<repo>/build/self-analysis-cp/guava-33.8.0-jre.jar",
       "<repo>/build/self-analysis-cp/j2objc-annotations-3.1.jar",
       "<repo>/build/self-analysis-cp/jackson-annotations-2.21.jar",
       "<repo>/build/self-analysis-cp/jackson-core-3.1.8.jar",

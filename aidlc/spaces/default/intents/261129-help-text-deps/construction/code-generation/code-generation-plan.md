@@ -137,8 +137,8 @@
 
 ### Step 10. 自己計測のサンプルを計測し直す（FR6.3・FR3.6）
 
-- [ ] `samples/self-analysis/README.md` の手順どおりに、0.1.5 の JAR でこのリポジトリ自身を計測し、`samples/self-analysis/output/` を新しい実行に置き換える（前の実行の出力は削除する）。
-- [ ] `samples/self-analysis/README.md` の版・実行 ID・数値と、前の版との比べを更新する。値の違いは、ソースが変わったこと（Step 2・3 などの変更）によるものとして説明する。
+- [x] `samples/self-analysis/README.md` の手順どおりに、0.1.5 の JAR でこのリポジトリ自身を計測し、`samples/self-analysis/output/` を新しい実行に置き換える（前の実行の出力は削除する）。
+- [x] `samples/self-analysis/README.md` の版・実行 ID・数値と、前の版との比べを更新する。値の違いは、ソースが変わったこと（Step 2・3 などの変更）によるものとして説明する。
 
 ### Step 11. 全体の確かめ
 
