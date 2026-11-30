@@ -50,7 +50,7 @@ This chapter defines the repository layout used when building fsa, the build and
 | Test JVM | JUnit Platform. `stdout.encoding`, `stderr.encoding` and `file.encoding` are `UTF-8` (so that Japanese on standard output and standard error is read the same way on every OS). The heap stays at the Gradle default; large inputs are created inside tests only as large as needed |
 | Version embedding | `processResources` embeds `version` into `fsa-version.properties`. The `printVersion` task prints only the version on one line (used by the CI and release workflows) |
 | Distribution | `bootJar` makes the executable JAR, and the plain `jar` is disabled (chapter 20) |
-| Build-time-only classpath | `commons-lang3` brought in by the Spring Boot Gradle plugin is raised to a version with the vulnerability fixed (3.21.0) by a `buildscript` constraint. It is not in the distribution |
+| Build-time-only classpath | `commons-lang3` brought in by the Spring Boot Gradle plugin is raised to a version at or above the one with the vulnerability fixed (3.22.0) by a `buildscript` constraint. It is not in the distribution |
 
 The build needs no environment variables, configuration files or resident services. The only environment variables used, and only by tests, are the two of 19.10, `FSA_REQUIRE_CLOC` and `FSA_CLOC_LIVE`.
 

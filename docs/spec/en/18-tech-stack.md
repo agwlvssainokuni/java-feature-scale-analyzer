@@ -41,7 +41,7 @@ The libraries in the distribution (the executable JAR) are those in the followin
 | Jackson 3 (`tools.jackson.core:jackson-databind`) | 3.1.8 (Spring Boot BOM) | Reading JSON, writing json and jsonl | Apache-2.0 | Same API as the YAML and CSV extensions |
 | Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-yaml`) | 3.1.8 (BOM) | Reading and writing YAML | Apache-2.0 | Same as above |
 | Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-csv`) | 3.1.8 (BOM) | Reading the CSV platform definition, writing the result csv | Apache-2.0 | Same as above |
-| guava | 33.7.2-jre | Transitive dependency of the symbol solver | Apache-2.0 | Instead of 33.6.0-jre required by the JavaParser pom, a version with vulnerability GHSA-xxph-c9ww-hj94 fixed is used through constraints (18.5, 18.7) |
+| guava | 33.8.0-jre | Transitive dependency of the symbol solver | Apache-2.0 | Instead of 33.6.0-jre required by the JavaParser pom, a version at or above the one with vulnerability GHSA-xxph-c9ww-hj94 fixed is used through constraints (18.5, 18.7) |
 
 The following are also bundled as transitive dependencies (versions locked by `gradle.lockfile`; 18.5).
 
@@ -63,9 +63,9 @@ The following are also bundled as transitive dependencies (versions locked by `g
 | `com.fasterxml.jackson.core:jackson-annotations` | 2.21 | Jackson 3 | Apache-2.0 |
 | `javassist` | 3.31.0-GA | symbol solver (reads the class file bytes of dependency JARs) | Apache-2.0 (from MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0) |
 | `failureaccess`, `listenablefuture` (empty JAR) | 1.0.3, 9999.0-empty-to-avoid-conflict-with-guava | guava | Apache-2.0 |
-| `error_prone_annotations` | 2.50.0 | guava (annotations only) | Apache-2.0 |
+| `error_prone_annotations` | 2.52.0 | guava (annotations only) | Apache-2.0 |
 | `j2objc-annotations` | 3.1 | guava (annotations only) | Apache-2.0 |
-| `checker-qual` | 3.55.1 | guava (annotations only) | MIT |
+| `checker-qual` | 3.55.1 | symbol solver (annotations only) | MIT |
 
 - Rules for using the libraries:
   - For reading YAML, a snakeyaml-engine `LoadSettings` is built with `setCodePointLimit(10 * 1024 * 1024)` and passed, so that YAML over 3 MB can be read. Anchors and tags are checked event by event by a small subclass of `YAMLParser` over the snakeyaml-engine events, and duplicate keys are collected by fsa's own code with Jackson's default detection turned off ([Input Formats](06-inputs.md)).
@@ -110,7 +110,7 @@ The following are not in the distribution. They are therefore outside the licens
 | ArchUnit | 1.5.1 | Tests of component boundaries and the network ban |
 | `spring-boot-test` | BOM (4.2.0) | Startup tests |
 | cloc | 2.12 | Comparison target for line classification (tests only) |
-| commons-lang3 | 3.21.0 | A build script classpath dependency brought in by the Spring Boot Gradle plugin through `commons-compress` (18.7) |
+| commons-lang3 | 3.22.0 | A build script classpath dependency brought in by the Spring Boot Gradle plugin through `commons-compress` (18.7) |
 
 - Formatting applies palantir-java-format through Spotless. For static analysis only Error Prone is enabled at compile time; Checkstyle and SpotBugs are not used.
 - cloc is installed in the CI Linux job with its version and SHA-256 (`621592d34f835ef178115a1643f15ebc8e73ec1d47b5484c46376fc15b78f03e`) pinned. For environments without cloc, a saved cloc result (`src/test/resources/cloc/expected.csv`, with the cloc version in line 1) is also kept and compared against. When the cloc version is raised, `expected.csv` is regenerated and both are changed together.
@@ -192,10 +192,10 @@ The list has 39 lines; the chosen licenses are Apache-2.0 for 33, EPL-2.0 for 3 
 
 ## 18.7 Vulnerability policy
 
-- A vulnerability in a bundled library is handled by moving to the first fixed version, to minimise the scope of change and changes in analysis behaviour. Moving to newer versions is done separately, on Dependabot notifications.
-- Transitive dependencies that change along with the upgrade (moving guava to 33.7.2-jre makes `error_prone_annotations` 2.50.0) are accepted as resolved, and the versions of other dependencies are not changed.
-- Transitive dependencies are raised with `constraints`, without changing the direct dependency declarations (18.5). The bundled guava is 33.7.2-jre (the first version with GHSA-xxph-c9ww-hj94 fixed), and `bootJarTest` checks that the guava in the distributed JAR is that version.
-- Vulnerabilities in build-time-only dependencies that are not in the distribution are also fixed by moving to a fixed version through the configuration that brings them in (found with `buildEnvironment` and `dependencyInsight`). commons-lang3 on the build script classpath is raised to 3.21.0, which fixes GHSA-j288-q9x7-2f5v (the same version as the Spring Boot 4.2.0 BOM), as follows. The dependency list of the distribution and `NOTICE` do not change.
+- For a vulnerability in a bundled library, the first fixed version is the lower bound, and a version at or above it is used. Newer versions are taken in on Dependabot notifications.
+- Transitive dependencies that change along with a version change (with guava 33.8.0-jre, `error_prone_annotations` is 2.52.0) are accepted as resolved, and the versions of other dependencies are not changed.
+- Transitive dependencies are raised with `constraints`, without changing the direct dependency declarations (18.5). For the bundled guava, the lower bound is 33.7.2-jre, the first version with GHSA-xxph-c9ww-hj94 fixed (the version used is the one in the 18.3 table), and `bootJarTest` checks that the guava in the distributed JAR is at or above the lower bound (33.7.2 or later).
+- Vulnerabilities in build-time-only dependencies that are not in the distribution are also fixed by moving to a fixed version or later through the configuration that brings them in (found with `buildEnvironment` and `dependencyInsight`). commons-lang3 on the build script classpath uses a version at or above the one that fixes GHSA-j288-q9x7-2f5v (3.22.0 in the 18.4 table), as follows. Newer versions are taken in on Dependabot notifications. The dependency list of the distribution and `NOTICE` do not change.
 
 ```kotlin
 buildscript {

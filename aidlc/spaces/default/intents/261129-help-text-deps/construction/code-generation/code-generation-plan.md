@@ -113,11 +113,11 @@
 
 ### Step 7. 設計書（日英）を直す（FR5.1〜FR5.4）
 
-- [ ] `./gradlew dependencyInsight --configuration runtimeClasspath --dependency checker-qual` で checker-qual が入る経路を確かめる。
-- [ ] `docs/spec/ja/18-tech-stack.md` と `docs/spec/en/18-tech-stack.md` の 18.3 の表（guava、error_prone_annotations、ほかに版が変わった推移的な依存、checker-qual の経路）、18.4 の表（commons-lang3）、18.7 の文を Step 5・6 の結果に合わせる。18.7 は、guava は脆弱性が直った最初の版（33.7.2-jre）を下限とし、より新しい版は Dependabot の知らせで取り込むこと、`bootJarTest` は下限を確かめることを書く。commons-lang3 の「BOM と同じ版」の言い切りを直す。
-- [ ] `docs/spec/ja/19-development.md` と `docs/spec/en/19-development.md` の commons-lang3 の版を直す。
-- [ ] 書き方の約束（初めから決まっていた事項として書く。経緯や版の履歴は書かない）を守っていることを確かめる。
-- [ ] `docs/spec/` の下で「2.50.0」「3.21.0」が見つからないこと、「33.7.2」が下限としての記述（18.7、19 章のテストの表、20 章）にだけ残ることを確かめる。
+- [x] `./gradlew dependencyInsight --configuration runtimeClasspath --dependency checker-qual` で checker-qual が入る経路を確かめる。
+- [x] `docs/spec/ja/18-tech-stack.md` と `docs/spec/en/18-tech-stack.md` の 18.3 の表（guava、error_prone_annotations、ほかに版が変わった推移的な依存、checker-qual の経路）、18.4 の表（commons-lang3）、18.7 の文を Step 5・6 の結果に合わせる。18.7 は、guava は脆弱性が直った最初の版（33.7.2-jre）を下限とし、より新しい版は Dependabot の知らせで取り込むこと、`bootJarTest` は下限を確かめることを書く。commons-lang3 の「BOM と同じ版」の言い切りを直す。
+- [x] `docs/spec/ja/19-development.md` と `docs/spec/en/19-development.md` の commons-lang3 の版を直す。
+- [x] 書き方の約束（初めから決まっていた事項として書く。経緯や版の履歴は書かない）を守っていることを確かめる。
+- [x] `docs/spec/` の下で「2.50.0」「3.21.0」が見つからないこと、「33.7.2」が下限としての記述（18.7、19 章のテストの表、20 章）にだけ残ることを確かめる。
 
 ### Step 8. 版を 0.1.5 に上げる（FR6.1・FR6.2）
 

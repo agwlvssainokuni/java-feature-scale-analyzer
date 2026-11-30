@@ -41,7 +41,7 @@
 | Jackson 3（`tools.jackson.core:jackson-databind`） | 3.1.8（Spring Boot の BOM） | JSON の読み込み、json・jsonl の書き出し | Apache-2.0 | YAML・CSV の拡張と同じ API で扱える |
 | Jackson 3（`tools.jackson.dataformat:jackson-dataformat-yaml`） | 3.1.8（BOM） | YAML の読み込みと書き出し | Apache-2.0 | 同上 |
 | Jackson 3（`tools.jackson.dataformat:jackson-dataformat-csv`） | 3.1.8（BOM） | 基盤コード定義の CSV の読み込み、結果の csv の書き出し | Apache-2.0 | 同上 |
-| guava | 33.7.2-jre | symbol solver の推移的な依存 | Apache-2.0 | JavaParser の pom が求める 33.6.0-jre ではなく、脆弱性 GHSA-xxph-c9ww-hj94 が直った版を constraints で使う（18.5・18.7） |
+| guava | 33.8.0-jre | symbol solver の推移的な依存 | Apache-2.0 | JavaParser の pom が求める 33.6.0-jre ではなく、脆弱性 GHSA-xxph-c9ww-hj94 が直った版以上を constraints で使う（18.5・18.7） |
 
 推移的な依存として、次のものも同梱する（版は `gradle.lockfile` で固定する。18.5）。
 
@@ -63,9 +63,9 @@
 | `com.fasterxml.jackson.core:jackson-annotations` | 2.21 | Jackson 3 | Apache-2.0 |
 | `javassist` | 3.31.0-GA | symbol solver（依存 JAR のクラスファイルのバイト列を読む） | Apache-2.0（MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0 から） |
 | `failureaccess`・`listenablefuture`（中身のない JAR） | 1.0.3・9999.0-empty-to-avoid-conflict-with-guava | guava | Apache-2.0 |
-| `error_prone_annotations` | 2.50.0 | guava（アノテーションだけ） | Apache-2.0 |
+| `error_prone_annotations` | 2.52.0 | guava（アノテーションだけ） | Apache-2.0 |
 | `j2objc-annotations` | 3.1 | guava（アノテーションだけ） | Apache-2.0 |
-| `checker-qual` | 3.55.1 | guava（アノテーションだけ） | MIT |
+| `checker-qual` | 3.55.1 | symbol solver（アノテーションだけ） | MIT |
 
 - ライブラリの使い方の決まり：
   - YAML の読み込みでは、snakeyaml-engine の `LoadSettings` を `setCodePointLimit(10 * 1024 * 1024)` で作って渡し、3 MB を超える YAML も読めるようにする。アンカーとタグは `YAMLParser` を小さく継承して snakeyaml-engine の出来事を 1 つずつ確かめ、重複キーは Jackson の既定の検出を切って自前で集める（[入力の形式](06-inputs.md)）。
@@ -110,7 +110,7 @@
 | ArchUnit | 1.5.1 | 部品の境界とネットワークの禁止のテスト |
 | `spring-boot-test` | BOM（4.2.0） | 起動のテスト |
 | cloc | 2.12 | 行の分類を比べる相手（テストの時だけ） |
-| commons-lang3 | 3.21.0 | Spring Boot の Gradle プラグインが `commons-compress` を経て持ち込む、ビルドスクリプトのクラスパスの依存（18.7） |
+| commons-lang3 | 3.22.0 | Spring Boot の Gradle プラグインが `commons-compress` を経て持ち込む、ビルドスクリプトのクラスパスの依存（18.7） |
 
 - 整形は Spotless で palantir-java-format を当てる。静的解析は Error Prone だけをコンパイル時に有効にし、Checkstyle と SpotBugs は入れない。
 - cloc は CI の Linux のジョブで、版と SHA-256（`621592d34f835ef178115a1643f15ebc8e73ec1d47b5484c46376fc15b78f03e`）を固定して入れる。cloc のない環境のために、事前に保存した cloc の結果（`src/test/resources/cloc/expected.csv`。1 行目に cloc の版）も持ち、それと比べる。cloc の版を上げるときは `expected.csv` を作り直し、両方を同時に直す。
@@ -192,10 +192,10 @@ dependencies {
 
 ## 18.7 脆弱性への方針
 
-- 同梱するライブラリの脆弱性は、直った最初の版へ上げる。変わる範囲と解析の動きの変化を最小にするためである。より新しい版へは、Dependabot の知らせで別に上げる。
-- 上げたことで一緒に変わる推移的な依存（guava を 33.7.2-jre にすると `error_prone_annotations` は 2.50.0 になる）は、解決の結果どおりに受け入れ、ほかの依存の版は変えない。
-- 推移的な依存は、直接の依存の宣言を変えず、`constraints` で上げる（18.5）。同梱の guava は 33.7.2-jre（GHSA-xxph-c9ww-hj94 が直った最初の版）とし、配布する JAR の guava がその版であることを `bootJarTest` で確かめる。
-- 配布物に入らないビルドの時だけの依存の脆弱性も、入り口の設定（`buildEnvironment`・`dependencyInsight` で突き止める）で直った版へ上げる。ビルドスクリプトのクラスパスの commons-lang3 は、GHSA-j288-q9x7-2f5v が直った 3.21.0（Spring Boot 4.2.0 の BOM と同じ版）へ、次のように上げる。配布物の依存の一覧と `NOTICE` は変わらない。
+- 同梱するライブラリの脆弱性は、直った最初の版を下限とし、その版以上を使う。より新しい版は、Dependabot の知らせで取り込む。
+- 版を上げると一緒に変わる推移的な依存（guava 33.8.0-jre では `error_prone_annotations` が 2.52.0 になる）は、解決の結果どおりに受け入れ、ほかの依存の版は変えない。
+- 推移的な依存は、直接の依存の宣言を変えず、`constraints` で上げる（18.5）。同梱の guava は、GHSA-xxph-c9ww-hj94 が直った最初の版 33.7.2-jre を下限とし（使う版は 18.3 の表のとおり）、配布する JAR の guava が下限以上（33.7.2 以上）であることを `bootJarTest` で確かめる。
+- 配布物に入らないビルドの時だけの依存の脆弱性も、入り口の設定（`buildEnvironment`・`dependencyInsight` で突き止める）で直った版以上へ上げる。ビルドスクリプトのクラスパスの commons-lang3 は、GHSA-j288-q9x7-2f5v が直った版以上（18.4 の表の 3.22.0）を、次のように使う。より新しい版は、Dependabot の知らせで取り込む。配布物の依存の一覧と `NOTICE` は変わらない。
 
 ```kotlin
 buildscript {

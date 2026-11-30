@@ -50,7 +50,7 @@
 | テストの JVM | JUnit Platform。`stdout.encoding`・`stderr.encoding`・`file.encoding` を `UTF-8` にする（どの OS でも標準出力・標準エラーの日本語を同じに読むため）。ヒープは Gradle の既定のままとし、大きな入力はテストの中で必要な分だけ作る |
 | 版の埋め込み | `processResources` で `fsa-version.properties` に `version` を埋め込む。`printVersion` のタスクで版だけを 1 行で出す（CI とリリースのワークフローが使う） |
 | 配布物 | `bootJar` で実行可能 JAR を作り、素の `jar` は無効にする（20 章） |
-| ビルドの時だけのクラスパス | Spring Boot の Gradle プラグインが持ち込む `commons-lang3` を、`buildscript` の制約で脆弱性の直った版（3.21.0）へ上げる。配布物には入らない |
+| ビルドの時だけのクラスパス | Spring Boot の Gradle プラグインが持ち込む `commons-lang3` を、`buildscript` の制約で脆弱性の直った版以上（3.22.0）へ上げる。配布物には入らない |
 
 ビルドに要る環境変数・設定ファイル・常駐するサービスは無い。テストだけで使う環境変数は 19.10 の `FSA_REQUIRE_CLOC` と `FSA_CLOC_LIVE` の 2 つだけとする。
 
