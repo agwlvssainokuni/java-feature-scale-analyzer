@@ -40,6 +40,7 @@
 | FR3.5・NFR3 | 計画の Step 9（固定した入力での 0.1.4 と 0.1.5 の出力の比べ。テストのコードではなく手順で確かめ、結果を `code-summary.md` に書く） |
 | FR4.3 | `bootJarTest`（JAR に commons-lang3 が入っていない） |
 | NFR2 | 既存の `ArchitectureRulesTest`（`./gradlew check` に含まれる） |
+| FR6.2・FR6.3（Step 12） | テストのコードではなく、文字列の検索で確かめる：`git grep -n 20261129T134614Z-7ed5aec3 -- ':!aidlc'` が何も見つけないこと、ガイドが引くサンプルの値が `samples/self-analysis/output/20261130T130149Z-f318c259/` の出力と一致すること |
 
 ## 期待するカバレッジ
 
