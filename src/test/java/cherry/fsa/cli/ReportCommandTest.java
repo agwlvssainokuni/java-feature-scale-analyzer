@@ -68,6 +68,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -485,14 +486,21 @@ class ReportCommandTest {
         assertThat(description).contains("--run-dir", "親").doesNotContain("元の実行と同じ出力先");
     }
 
+    /** 色付けの制御文字（ANSI のエスケープ。ESC [ … の後に英字 1 文字）。picocli は端末と判断した環境（Windows の CI など）でこれを入れる。 */
+    private static final Pattern ANSI_ESCAPE = Pattern.compile("\u001B\\[[0-9;?]*[ -/]*[@-~]");
+
     /**
      * ヘルプの出力から、オプションの行と、次のオプションの行の前までの折り返しの行をつないで返す。折り返しの行は、オプションの行より深く字下げされている。
+     *
+     * <p>色付けの制御文字を先に取り除き、オプションの行は「字下げの後に option で始まる行（短い名前 {@code -x, } が前に付いてもよい）」として探すので、色付けの有無や字下げの深さに左右されない。
      */
     private static String optionDescription(String help, String option) {
+        String plain = ANSI_ESCAPE.matcher(help).replaceAll("");
+        Pattern optionRow = Pattern.compile("^(?:-[^\\s,]+,\\s*)?" + Pattern.quote(option) + "(?![\\w-])");
         StringBuilder joined = new StringBuilder();
         boolean inOption = false;
         int optionIndent = 0;
-        for (String line : help.lines().toList()) {
+        for (String line : plain.lines().toList()) {
             String trimmed = line.strip();
             int indent = line.length() - line.stripLeading().length();
             if (inOption) {
@@ -500,13 +508,13 @@ class ReportCommandTest {
                     break;
                 }
                 joined.append(trimmed);
-            } else if (trimmed.startsWith(option)) {
+            } else if (optionRow.matcher(trimmed).find()) {
                 inOption = true;
                 optionIndent = indent;
                 joined.append(trimmed);
             }
         }
-        assertThat(inOption).as("ヘルプに %s の行がある", option).isTrue();
+        assertThat(inOption).as("ヘルプに %s の行がある。ヘルプの出力：%n%s", option, help).isTrue();
         return joined.toString();
     }
 
