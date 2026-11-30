@@ -16,8 +16,8 @@ Approve the code plan?
 Full plan: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-plan.md
 Test instructions: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/unit-test-instructions.md
 
-[Approval Fingerprint]: sha256:v3:eea152774d4bd6119b7ade3f07924d2cdc04a2462d6163a1058d84a0bc91b690
-[Planned Source]: 5c8dcc3b80f3698de376bcfc089fbf1a598e52f37d572be0702835f032c19a73
+[Approval Fingerprint]: sha256:v3:cecd13cd10422e90e7d3f9e41de45c16758c00aef7f7fdd9d845ab096173b0be
+[Planned Source]: 60a26fee9fd9149d2600a828f0db06d05cb118439395def0b974b80f96c6bc78
 
 - A. Approve Plan
 - B. Request Changes

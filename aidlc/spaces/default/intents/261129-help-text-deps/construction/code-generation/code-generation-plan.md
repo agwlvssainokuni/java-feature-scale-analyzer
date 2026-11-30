@@ -80,76 +80,84 @@
 
 ### Step 1. テストの道具と基準の確かめ（変更の前）
 
-- [x] 既存のテストの道具（JUnit Jupiter・AssertJ、`./gradlew test`）をそのまま使うことを確かめ、この作業の範囲のテストの命令（`unit-test-instructions.md`）を記録する。
-- [x] 変更の前に `./gradlew check` を実行し、通ることと、テストの件数・行カバレッジを記録する（変更の後と比べる基準）。
+- [ ] 既存のテストの道具（JUnit Jupiter・AssertJ、`./gradlew test`）をそのまま使うことを確かめ、この作業の範囲のテストの命令（`unit-test-instructions.md`）を記録する。
+- [ ] 変更の前に `./gradlew check` を実行し、通ることと、テストの件数・行カバレッジを記録する（変更の後と比べる基準）。
 
 ### Step 2. `report --help` の回帰のテストを先に書く（FR1.3）
 
-- [x] `src/test/java/cherry/fsa/cli/ReportCommandTest.java` に、`report --help` の出力から `--output-dir` の説明を取り出して確かめるテストを足す。条件は 3 つ：「`--run-dir`」を含む、「親」を含む、「元の実行と同じ出力先」を含まない。picocli が説明を折り返しても読めるように、`--output-dir` の行から次のオプションの行の前までをつないで比べる。
-- [x] 直す前のコードでこのテストを実行し、失敗することを確かめて、その出力を記録する。
+- [ ] `src/test/java/cherry/fsa/cli/ReportCommandTest.java` に、`report --help` の出力から `--output-dir` の説明を取り出して確かめるテストを足す。条件は 3 つ：「`--run-dir`」を含む、「親」を含む、「元の実行と同じ出力先」を含まない。picocli が説明を折り返しても読めるように、`--output-dir` の行から次のオプションの行の前までをつないで比べる。
+- [ ] 直す前のコードでこのテストを実行し、失敗することを確かめて、その出力を記録する。
 
 ### Step 3. `--output-dir` の説明を直す（FR1.1・FR1.2）
 
-- [x] `src/main/java/cherry/fsa/cli/ReportCommand.java` の `--output-dir` の `description` を、設計書 5 章の report の表とそろえて、既定が `--run-dir` の親のディレクトリであることを示す文にする（例：「出力先（既定：--run-dir の親のディレクトリ）」）。出力先の決め方（`merge`）は変えない。
-- [x] Step 2 のテストと `ReportCommandTest` の全体を実行し、通ることを確かめる。
+- [ ] `src/main/java/cherry/fsa/cli/ReportCommand.java` の `--output-dir` の `description` を、設計書 5 章の report の表とそろえて、既定が `--run-dir` の親のディレクトリであることを示す文にする（例：「出力先（既定：--run-dir の親のディレクトリ）」）。出力先の決め方（`merge`）は変えない。
+- [ ] Step 2 のテストと `ReportCommandTest` の全体を実行し、通ることを確かめる。
 
 ### Step 4. 読み方ガイドの同じ誤りを直す（FR2.1）
 
-- [x] `docs/report-guide.md` と `docs/report-guide.en.md` の 8.7 節（report のやり直し）で、`--output-dir` の既定を `--run-dir` の親と書き分ける。ほかのオプション（元の実行の値を引き継ぐもの）の説明は変えない。
+- [ ] `docs/report-guide.md` と `docs/report-guide.en.md` の 8.7 節（report のやり直し）で、`--output-dir` の既定を `--run-dir` の親と書き分ける。ほかのオプション（元の実行の値を引き継ぐもの）の説明は変えない。
 
 ### Step 5. guava を 33.8.0-jre に上げる（FR3.1〜FR3.4。この手順の変更は 1 つのコミットにまとめる）
 
-- [x] `gradle/libs.versions.toml` の `guava` を `33.8.0-jre` にし、上のコメントを今の事情（JavaParser の pom が求める版ではなく、脆弱性が直った版以上を constraints で使う）に合わせる。
-- [x] `./gradlew dependencies --write-locks` で `gradle.lockfile`（と必要なら `settings-gradle.lockfile`）を作り直し、差分を記録する。guava と error_prone_annotations のほかに版が変わった依存があれば、以降の作業に含める。
-- [x] 版が変わった同梱のライブラリごとに、jar の `META-INF` と pom の `<licenses>` でライセンスを確かめる。Apache License 2.0 と互換でなければ、ここで止めて相談する。guava については、ネットワークの API（`com.google.common.io.Resources`・`com.google.common.net`）が残っているかを確かめ、`networkCapable` の記録を合わせる。
-- [x] `gradle/runtime-dependency-allowlist.csv` の該当の行の版・ライセンス・`networkCapable`・`checkedAt`（2026-11-30）を直す。
-- [x] `./gradlew generateNotice` を実行し、`build/generated/notice/NOTICE` をそのまま `NOTICE` に写す（手で書かない）。
-- [x] `./gradlew checkRuntimeDependencyAllowlist checkNotice bootJarTest` を実行し、通ることを確かめる。`BOOT-INF/lib` の guava が `guava-33.8.0-jre.jar` の 1 つだけであることを確かめる。
+- [ ] `gradle/libs.versions.toml` の `guava` を `33.8.0-jre` にし、上のコメントを今の事情（JavaParser の pom が求める版ではなく、脆弱性が直った版以上を constraints で使う）に合わせる。
+- [ ] `./gradlew dependencies --write-locks` で `gradle.lockfile`（と必要なら `settings-gradle.lockfile`）を作り直し、差分を記録する。guava と error_prone_annotations のほかに版が変わった依存があれば、以降の作業に含める。
+- [ ] 版が変わった同梱のライブラリごとに、jar の `META-INF` と pom の `<licenses>` でライセンスを確かめる。Apache License 2.0 と互換でなければ、ここで止めて相談する。guava については、ネットワークの API（`com.google.common.io.Resources`・`com.google.common.net`）が残っているかを確かめ、`networkCapable` の記録を合わせる。
+- [ ] `gradle/runtime-dependency-allowlist.csv` の該当の行の版・ライセンス・`networkCapable`・`checkedAt`（2026-11-30）を直す。
+- [ ] `./gradlew generateNotice` を実行し、`build/generated/notice/NOTICE` をそのまま `NOTICE` に写す（手で書かない）。
+- [ ] `./gradlew checkRuntimeDependencyAllowlist checkNotice bootJarTest` を実行し、通ることを確かめる。`BOOT-INF/lib` の guava が `guava-33.8.0-jre.jar` の 1 つだけであることを確かめる。
 
 ### Step 6. commons-lang3 を 3.22.0 に上げる（FR4.1〜FR4.3）
 
-- [x] `gradle/libs.versions.toml` の `commons-lang3` を `3.22.0` にし、「Spring Boot の BOM の版にそろえる」のコメントを、脆弱性が直った版以上で、より新しい版は Dependabot の知らせで取り込む、という今の決め方に直す。
-- [x] `./gradlew buildEnvironment` でビルドスクリプトのクラスパスの commons-lang3 が 3.22.0 になったことを確かめる。許可した一覧・NOTICE・JAR の中身が変わらないことを確かめる（`bootJarTest`）。
+- [ ] `gradle/libs.versions.toml` の `commons-lang3` を `3.22.0` にし、「Spring Boot の BOM の版にそろえる」のコメントを、脆弱性が直った版以上で、より新しい版は Dependabot の知らせで取り込む、という今の決め方に直す。
+- [ ] `./gradlew buildEnvironment` でビルドスクリプトのクラスパスの commons-lang3 が 3.22.0 になったことを確かめる。許可した一覧・NOTICE・JAR の中身が変わらないことを確かめる（`bootJarTest`）。
 
 ### Step 7. 設計書（日英）を直す（FR5.1〜FR5.4）
 
-- [x] `./gradlew dependencyInsight --configuration runtimeClasspath --dependency checker-qual` で checker-qual が入る経路を確かめる。
-- [x] `docs/spec/ja/18-tech-stack.md` と `docs/spec/en/18-tech-stack.md` の 18.3 の表（guava、error_prone_annotations、ほかに版が変わった推移的な依存、checker-qual の経路）、18.4 の表（commons-lang3）、18.7 の文を Step 5・6 の結果に合わせる。18.7 は、guava は脆弱性が直った最初の版（33.7.2-jre）を下限とし、より新しい版は Dependabot の知らせで取り込むこと、`bootJarTest` は下限を確かめることを書く。commons-lang3 の「BOM と同じ版」の言い切りを直す。
-- [x] `docs/spec/ja/19-development.md` と `docs/spec/en/19-development.md` の commons-lang3 の版を直す。
-- [x] 書き方の約束（初めから決まっていた事項として書く。経緯や版の履歴は書かない）を守っていることを確かめる。
-- [x] `docs/spec/` の下で「2.50.0」「3.21.0」が見つからないこと、「33.7.2」が下限としての記述（18.7、19 章のテストの表、20 章）にだけ残ることを確かめる。
+- [ ] `./gradlew dependencyInsight --configuration runtimeClasspath --dependency checker-qual` で checker-qual が入る経路を確かめる。
+- [ ] `docs/spec/ja/18-tech-stack.md` と `docs/spec/en/18-tech-stack.md` の 18.3 の表（guava、error_prone_annotations、ほかに版が変わった推移的な依存、checker-qual の経路）、18.4 の表（commons-lang3）、18.7 の文を Step 5・6 の結果に合わせる。18.7 は、guava は脆弱性が直った最初の版（33.7.2-jre）を下限とし、より新しい版は Dependabot の知らせで取り込むこと、`bootJarTest` は下限を確かめることを書く。commons-lang3 の「BOM と同じ版」の言い切りを直す。
+- [ ] `docs/spec/ja/19-development.md` と `docs/spec/en/19-development.md` の commons-lang3 の版を直す。
+- [ ] 書き方の約束（初めから決まっていた事項として書く。経緯や版の履歴は書かない）を守っていることを確かめる。
+- [ ] `docs/spec/` の下で「2.50.0」「3.21.0」が見つからないこと、「33.7.2」が下限としての記述（18.7、19 章のテストの表、20 章）にだけ残ることを確かめる。
 
 ### Step 8. 版を 0.1.5 に上げる（FR6.1・FR6.2）
 
-- [x] `build.gradle.kts` の `version` を `0.1.5` にする。
-- [x] `README.md`・`README.en.md` のインストールの例の版を `0.1.5` にする。
-- [x] `docs/report-guide.md`・`docs/report-guide.en.md` の冒頭など、今の版として 0.1.4 と書いているところを `0.1.5` にする（「0.1.4 から」のように変わった版を示す記述は残す）。
-- [x] `./gradlew bootJar` の後、`java -jar build/libs/feature-scale-analyzer-0.1.5.jar --version` が `fsa 0.1.5` を出すことを確かめる。
+- [ ] `build.gradle.kts` の `version` を `0.1.5` にする。
+- [ ] `README.md`・`README.en.md` のインストールの例の版を `0.1.5` にする。
+- [ ] `docs/report-guide.md`・`docs/report-guide.en.md` の冒頭など、今の版として 0.1.4 と書いているところを `0.1.5` にする（「0.1.4 から」のように変わった版を示す記述は残す）。
+- [ ] `./gradlew bootJar` の後、`java -jar build/libs/feature-scale-analyzer-0.1.5.jar --version` が `fsa 0.1.5` を出すことを確かめる。
 
 ### Step 9. 固定した入力で 0.1.4 と 0.1.5 を比べる（FR3.5・NFR3）
 
 作業の場所は `build/compare-v014/` の下だけ（`build/` は git の対象外）。作業ツリーのファイルは変えない。
 
-- [x] `git archive v0.1.4` でタグ `v0.1.4` のソースを `build/compare-v014/src/` に取り出し、その中で `./gradlew bootJar` を実行して 0.1.4 の JAR を作る。
-- [x] 0.1.4 の JAR の `BOOT-INF/lib` を `build/compare-v014/src/build/self-analysis-cp/` に取り出す（両方の実行で同じクラスパスを使う）。
-- [x] 取り出したソースの `samples/self-analysis/fsa.yaml` を使い、0.1.4 の JAR と 0.1.5 の JAR で、それぞれ別の出力先（`--output-dir build/compare-v014/out-0.1.4`・`build/compare-v014/out-0.1.5`）へ `analyze` を実行する。
-- [x] 2 つの実行の `result/` と `intermediate/` を比べる。実行 ID・時刻・ツールの版など、設計書 12.10 で実行ごとに違ってよいとした項目のほかが一致することを確かめ、比べた方法と結果を `code-summary.md` に書く。違いがあれば止めて原因を調べる。
+- [ ] `git archive v0.1.4` でタグ `v0.1.4` のソースを `build/compare-v014/src/` に取り出し、その中で `./gradlew bootJar` を実行して 0.1.4 の JAR を作る。
+- [ ] 0.1.4 の JAR の `BOOT-INF/lib` を `build/compare-v014/src/build/self-analysis-cp/` に取り出す（両方の実行で同じクラスパスを使う）。
+- [ ] 取り出したソースの `samples/self-analysis/fsa.yaml` を使い、0.1.4 の JAR と 0.1.5 の JAR で、それぞれ別の出力先（`--output-dir build/compare-v014/out-0.1.4`・`build/compare-v014/out-0.1.5`）へ `analyze` を実行する。
+- [ ] 2 つの実行の `result/` と `intermediate/` を比べる。実行 ID・時刻・ツールの版など、設計書 12.10 で実行ごとに違ってよいとした項目のほかが一致することを確かめ、比べた方法と結果を `code-summary.md` に書く。違いがあれば止めて原因を調べる。
 
 ### Step 10. 自己計測のサンプルを計測し直す（FR6.3・FR3.6）
 
-- [x] `samples/self-analysis/README.md` の手順どおりに、0.1.5 の JAR でこのリポジトリ自身を計測し、`samples/self-analysis/output/` を新しい実行に置き換える（前の実行の出力は削除する）。
-- [x] `samples/self-analysis/README.md` の版・実行 ID・数値と、前の版との比べを更新する。値の違いは、ソースが変わったこと（Step 2・3 などの変更）によるものとして説明する。
+- [ ] `samples/self-analysis/README.md` の手順どおりに、0.1.5 の JAR でこのリポジトリ自身を計測し、`samples/self-analysis/output/` を新しい実行に置き換える（前の実行の出力は削除する）。
+- [ ] `samples/self-analysis/README.md` の版・実行 ID・数値と、前の版との比べを更新する。値の違いは、ソースが変わったこと（Step 2・3 などの変更）によるものとして説明する。
 
 ### Step 11. 全体の確かめ
 
-- [x] `./gradlew check` を実行し、Step 1 の基準と比べる（テストが 1 件増え、ほかは通り、行カバレッジが 80% 以上）。
-- [x] `code-summary.md` と `traceability.json` を書く。
+- [ ] `./gradlew check` を実行し、Step 1 の基準と比べる（テストが 1 件増え、ほかは通り、行カバレッジが 80% 以上）。
+- [ ] `code-summary.md` と `traceability.json` を書く。
 
 ### Step 12. 読み方ガイドの自己計測のサンプルへのリンクを直す（ご本人の変更の依頼。FR6.2・FR6.3）
 
-- [x] `docs/report-guide.md` と `docs/report-guide.en.md` で、自己計測のサンプルの実行 ID とリンク先（`samples/self-analysis/output/20261129T134614Z-7ed5aec3/`）を、新しい実行 `20261130T130149Z-f318c259` に付け替える。ほかの文書にも古い実行 ID が残っていないことを、リポジトリ全体の文字列の検索で確かめる（AI-DLC の記録を除く）。
-- [x] ガイドが引いている自己計測のサンプルの値（行数・件数・割合など）が、新しいサンプルの出力と一致することを確かめる。違えば新しい値に直す。
-- [x] 「0.1.4 の JAR で確かめた」という記述（ガイドの 9 行目・415 行目、英語版も）は、実際に確かめたときの記録として変えない。
+- [ ] `docs/report-guide.md` と `docs/report-guide.en.md` で、自己計測のサンプルの実行 ID とリンク先（`samples/self-analysis/output/20261129T134614Z-7ed5aec3/`）を、新しい実行 `20261130T130149Z-f318c259` に付け替える。ほかの文書にも古い実行 ID が残っていないことを、リポジトリ全体の文字列の検索で確かめる（AI-DLC の記録を除く）。
+- [ ] ガイドが引いている自己計測のサンプルの値（行数・件数・割合など）が、新しいサンプルの出力と一致することを確かめる。違えば新しい値に直す。
+- [ ] 「0.1.4 の JAR で確かめた」という記述（ガイドの 9 行目・415 行目、英語版も）は、実際に確かめたときの記録として変えない。
+
+### Step 13. Windows の CI で失敗した回帰のテストを直す（Deployment Execution で見つかった失敗。ご本人の判断で Code Generation に戻って直す）
+
+push の後の CI（run 46435331893）で、Windows だけ `ReportCommandTest#helpDescribesTheDefaultOutputDirAsTheParentOfTheRunDir` が失敗した（`--output-dir` の行が見つからない）。macOS・Linux は通った。ツール本体の説明の文は正しく、テストの行の探し方が Windows の出力に合っていない。picocli が Windows で色付けの制御文字（ANSI のエスケープ）を入れている可能性が高い。
+
+- [ ] `src/test/java/cherry/fsa/cli/ReportCommandTest.java` の `optionDescription` を直す：ヘルプの出力から ANSI のエスケープ（`ESC [ … m` の形）を取り除いてから行を分け、オプションの行を「字下げの後に `--output-dir` で始まる行（短い名前 `-x, ` が前に付いてもよい）」として探す。見つからないときの失敗の文に、ヘルプの出力そのものを入れる（次に原因が分かるように）。テストの 3 つの条件（「`--run-dir`」を含む、「親」を含む、「元の実行と同じ出力先」を含まない）は変えない。ツール本体は変えない。
+- [ ] 手元で `./gradlew test --tests 'cherry.fsa.cli.ReportCommandTest'` と `./gradlew check` を実行し、通ることを確かめる。直したテストが、説明の文を元の「既定：元の実行と同じ出力先」に戻したときに失敗することを、手元で一度確かめる（確かめた後は戻す）。
+- [ ] Windows で通ることは、push の後の CI で確かめる（Deployment Execution）。
 
 ## この段階で扱わないもの
 

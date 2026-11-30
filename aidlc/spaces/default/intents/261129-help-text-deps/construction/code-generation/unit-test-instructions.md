@@ -42,6 +42,10 @@
 | NFR2 | 既存の `ArchitectureRulesTest`（`./gradlew check` に含まれる） |
 | FR6.2・FR6.3（Step 12） | テストのコードではなく、文字列の検索で確かめる：`git grep -n 20261129T134614Z-7ed5aec3 -- ':!aidlc'` が何も見つけないこと、ガイドが引くサンプルの値が `samples/self-analysis/output/20261130T130149Z-f318c259/` の出力と一致すること |
 
+## 3 つの OS での確かめ（Step 13）
+
+回帰のテストは、ヘルプの出力の色付けの制御文字（ANSI のエスケープ）や行の頭の字下げに左右されないように書きます。手元（macOS）では上の命令で確かめ、Windows と Linux では push の後の GitHub Actions の CI（`./gradlew check`）で確かめます。
+
 ## 期待するカバレッジ
 
 行カバレッジ 80% 以上（JaCoCo、`./gradlew check` の `jacocoTestCoverageVerification`）。プロジェクト全体の下限で、全体のテストで Build and Test が確かめます。下げたり外したりしません。

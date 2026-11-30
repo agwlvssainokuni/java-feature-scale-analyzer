@@ -3445,3 +3445,140 @@
 **Message Id**: b54f402d
 
 ---
+
+## Phase Start
+**Timestamp**: 2026-11-30T14:12:14Z
+**Event**: PHASE_STARTED
+**Phase**: construction
+**Scope**: bugfix
+
+---
+
+## Stage Jump
+**Timestamp**: 2026-11-30T14:12:14Z
+**Event**: STAGE_JUMPED
+**Direction**: BACKWARD
+**Source**: deployment-execution
+**Target**: code-generation
+**Scope**: bugfix
+**Details**: BACKWARD jump from deployment-execution to code-generation (3.5). Scope: bugfix.
+**Changed Upstream Artifacts**: ["aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-plan.md","aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-summary.md","aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/traceability.json","aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/unit-test-instructions.md"]
+**Invalidated Downstream Artifacts**: ["aidlc/spaces/default/intents/261129-help-text-deps/construction/build-and-test/build-and-test-summary.md","aidlc/spaces/default/intents/261129-help-text-deps/construction/build-and-test/build-instructions.md","aidlc/spaces/default/intents/261129-help-text-deps/construction/build-and-test/cross-unit-traceability.md","aidlc/spaces/default/intents/261129-help-text-deps/construction/build-and-test/test-results.md","aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-execution/deployment-execution-questions.md","aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/cd-config.md","aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-pipeline-questions.md","aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/deployment-strategy.md","aidlc/spaces/default/intents/261129-help-text-deps/operation/deployment-pipeline/rollback-runbook.md"]
+**Invalidated Downstream Reviews**: []
+**Source Baseline**: sha256:c87f38d35f3b156c26130ac615d79d5e5382df00c67ef42aa4d422d6fa9f54db
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-30T14:12:14Z
+**Event**: STAGE_STARTED
+**Stage**: code-generation
+**Agent**: aidlc-developer-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+**Source Baseline**: sha256:c87f38d35f3b156c26130ac615d79d5e5382df00c67ef42aa4d422d6fa9f54db
+
+---
+
+## Question Asked
+**Timestamp**: 2026-11-30T14:12:16Z
+**Event**: QUESTION_ASKED
+**Question Id**: d5f54767
+**Question Type**: plan-approval
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:a9fdfc9468ca625fd2e937bd9cd309d087f9646590db857a7dfdc53f6e9de85a
+**Stage**: code-generation
+**Ask Id**: c898beec4e28903ed0a5efcc95471683
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: f9130f37b257072ebbd4554a40a4fdb3e2d4ca6638e48c0ec54eb70feb460884
+**Questions File**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T14:12:26Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T14:12:29Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/unit-test-instructions.md
+**Context**: construction > code-generation > unit-test-instructions.md
+
+---
+
+## Question Shown
+**Timestamp**: 2026-11-30T14:12:33Z
+**Event**: QUESTION_SHOWN
+**Question Id**: d5f54767
+**Question Type**: plan-approval
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:d511521bff4484312b6a0ddcb228a77d09b78d7547222db8ed03dc0dfdbed742
+**Stage**: code-generation
+**Questions File**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-questions.md
+**Ask Id**: fcf888827f9c711fee3a9cbbf69f39a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-30T14:13:18Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve Plan"]
+**Message Id**: 51828222
+**Open Questions**: ec4eca44, d5f54767
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"0c9eee9d977a0c35"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-11-30T14:13:18Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: stage:code-generation
+**Intent**: 01a2299f-a926-78af-b67b-ed36da4dc58e
+**Directive Epoch**: sha256:5d34b73c18a0b63e033cc36c403249cb14a140f12a7119d1f1604c6702a162e0
+**Run floor**: STAGE_STARTED:2026-11-30T14:12:14Z#2
+**Approval Fingerprint**: sha256:v3:cecd13cd10422e90e7d3f9e41de45c16758c00aef7f7fdd9d845ab096173b0be
+**Questions File**: aidlc/spaces/default/intents/261129-help-text-deps/construction/code-generation/code-generation-questions.md
+**Questions SHA-256**: 338934e3ab25a5a38adb4179ed6f9fafced55e2d0414cb2891088e36997509b6
+**Prompt SHA-256**: d4b21c07e0940999280a02c00e240a47cd24f5ccc2482c55721db7befdcf494f
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Asked By**: engine
+**Person Reply**: Approve Plan
+**Message Id**: 51828222
+**Git Name**: agwlvssainokuni
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-30T14:13:19Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: Approve the code plan?
+**Reply**: Approve Plan
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-11-30T14:13:33Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: rules-arriving
+**Tool**: Bash
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Stage**: code-generation
+**Unit**: (missing marker)
+
+---
