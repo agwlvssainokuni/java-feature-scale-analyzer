@@ -108,8 +108,8 @@
 
 ### Step 6. commons-lang3 を 3.22.0 に上げる（FR4.1〜FR4.3）
 
-- [ ] `gradle/libs.versions.toml` の `commons-lang3` を `3.22.0` にし、「Spring Boot の BOM の版にそろえる」のコメントを、脆弱性が直った版以上で、より新しい版は Dependabot の知らせで取り込む、という今の決め方に直す。
-- [ ] `./gradlew buildEnvironment` でビルドスクリプトのクラスパスの commons-lang3 が 3.22.0 になったことを確かめる。許可した一覧・NOTICE・JAR の中身が変わらないことを確かめる（`bootJarTest`）。
+- [x] `gradle/libs.versions.toml` の `commons-lang3` を `3.22.0` にし、「Spring Boot の BOM の版にそろえる」のコメントを、脆弱性が直った版以上で、より新しい版は Dependabot の知らせで取り込む、という今の決め方に直す。
+- [x] `./gradlew buildEnvironment` でビルドスクリプトのクラスパスの commons-lang3 が 3.22.0 になったことを確かめる。許可した一覧・NOTICE・JAR の中身が変わらないことを確かめる（`bootJarTest`）。
 
 ### Step 7. 設計書（日英）を直す（FR5.1〜FR5.4）
 
