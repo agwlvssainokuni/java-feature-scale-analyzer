@@ -479,6 +479,38 @@ class ReportCommandTest {
     }
 
     @Test
+    void helpDescribesTheDefaultOutputDirAsTheParentOfTheRunDir() {
+        assertThat(run("report", "--help")).isZero();
+        String description = optionDescription(out.toString(), "--output-dir");
+        assertThat(description).contains("--run-dir", "親").doesNotContain("元の実行と同じ出力先");
+    }
+
+    /**
+     * ヘルプの出力から、オプションの行と、次のオプションの行の前までの折り返しの行をつないで返す。折り返しの行は、オプションの行より深く字下げされている。
+     */
+    private static String optionDescription(String help, String option) {
+        StringBuilder joined = new StringBuilder();
+        boolean inOption = false;
+        int optionIndent = 0;
+        for (String line : help.lines().toList()) {
+            String trimmed = line.strip();
+            int indent = line.length() - line.stripLeading().length();
+            if (inOption) {
+                if (trimmed.isEmpty() || indent <= optionIndent) {
+                    break;
+                }
+                joined.append(trimmed);
+            } else if (trimmed.startsWith(option)) {
+                inOption = true;
+                optionIndent = indent;
+                joined.append(trimmed);
+            }
+        }
+        assertThat(inOption).as("ヘルプに %s の行がある", option).isTrue();
+        return joined.toString();
+    }
+
+    @Test
     void mergeKeepsTheScopeOfTheSourceRunAndDefaultsTheOutputToItsParent() {
         EffectiveSettings requested = new EffectiveSettings(
                 EffectiveSettings.Command.REPORT,

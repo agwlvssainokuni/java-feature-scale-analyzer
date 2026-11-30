@@ -85,8 +85,8 @@
 
 ### Step 2. `report --help` の回帰のテストを先に書く（FR1.3）
 
-- [ ] `src/test/java/cherry/fsa/cli/ReportCommandTest.java` に、`report --help` の出力から `--output-dir` の説明を取り出して確かめるテストを足す。条件は 3 つ：「`--run-dir`」を含む、「親」を含む、「元の実行と同じ出力先」を含まない。picocli が説明を折り返しても読めるように、`--output-dir` の行から次のオプションの行の前までをつないで比べる。
-- [ ] 直す前のコードでこのテストを実行し、失敗することを確かめて、その出力を記録する。
+- [x] `src/test/java/cherry/fsa/cli/ReportCommandTest.java` に、`report --help` の出力から `--output-dir` の説明を取り出して確かめるテストを足す。条件は 3 つ：「`--run-dir`」を含む、「親」を含む、「元の実行と同じ出力先」を含まない。picocli が説明を折り返しても読めるように、`--output-dir` の行から次のオプションの行の前までをつないで比べる。
+- [x] 直す前のコードでこのテストを実行し、失敗することを確かめて、その出力を記録する。
 
 ### Step 3. `--output-dir` の説明を直す（FR1.1・FR1.2）
 
