@@ -34,6 +34,7 @@ import cherry.fsa.suggest.EntrypointSuggester;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
@@ -110,7 +111,8 @@ class FsaConfiguration {
     @Bean
     VerboseLogging verboseLogging(ApplicationContext context) {
         return () -> {
-            LoggingSystem loggingSystem = LoggingSystem.get(context.getClassLoader());
+            // 動いているアプリケーションの文脈は必ずクラスローダーを持つ（なければ既定のクラスローダーを返す）
+            LoggingSystem loggingSystem = LoggingSystem.get(Objects.requireNonNull(context.getClassLoader()));
             loggingSystem.setLogLevel(LoggingSystem.ROOT_LOGGER_NAME, LogLevel.WARN);
             loggingSystem.setLogLevel("cherry.fsa", LogLevel.DEBUG);
         };

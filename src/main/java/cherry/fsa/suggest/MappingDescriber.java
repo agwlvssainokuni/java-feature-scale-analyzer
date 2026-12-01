@@ -41,8 +41,10 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 候補の入口の説明を作る（BR3.1）。リクエストマッピングは、構文木からパスと HTTP のメソッドを読む。
@@ -80,7 +82,7 @@ final class MappingDescriber {
      * @param status 読み取りの結果
      * @param value 読めた値（READ のときだけ）
      */
-    private record Attribute(Status status, String value) {
+    private record Attribute(Status status, @Nullable String value) {
         static final Attribute ABSENT = new Attribute(Status.ABSENT, null);
         static final Attribute UNREADABLE = new Attribute(Status.UNREADABLE, null);
     }
@@ -295,7 +297,8 @@ final class MappingDescriber {
     }
 
     private static String valueOrEmpty(Attribute attribute) {
-        return attribute.status() == Status.READ ? attribute.value() : "";
+        // 読めた属性は必ず値を持つ（literal() が READ のときだけ値を入れる）
+        return attribute.status() == Status.READ ? Objects.requireNonNull(attribute.value()) : "";
     }
 
     /** 候補のシグネチャになるメソッドの宣言（MethodUnit の relativePath の構文木の中）。 */

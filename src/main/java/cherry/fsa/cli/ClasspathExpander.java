@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,7 +66,7 @@ final class ClasspathExpander {
      * @param line 書かれた行（なければ null）
      * @param item 項目の名前（{@code --classpath} か {@code classpath}）
      */
-    record Entry(Path path, Path file, Integer line, String item) {}
+    record Entry(Path path, @Nullable Path file, @Nullable Integer line, String item) {}
 
     /** 依存 JAR の本数の上限（NFR9.7、security-design.md 2）。 */
     static final int MAX_JARS = 1_000;

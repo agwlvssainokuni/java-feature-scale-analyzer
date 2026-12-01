@@ -31,6 +31,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.SequenceWriter;
 import tools.jackson.dataformat.csv.CsvMapper;
@@ -129,7 +130,8 @@ final class CsvReportWriter {
         private static String cell(Object value, CsvFormulaGuard guard) {
             return switch (value) {
                 case null -> "";
-                case String text -> guard.guard(text);
+                // null でない値を守った結果は null にならない（guard は null だけを null のまま返す）
+                case String text -> Objects.requireNonNull(guard.guard(text));
                 case Fraction fraction -> fraction.toString();
                 case BigDecimal decimal -> decimal.toPlainString();
                 case Long number -> number.toString();

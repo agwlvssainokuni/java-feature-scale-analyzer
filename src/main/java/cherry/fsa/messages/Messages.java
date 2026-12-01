@@ -16,6 +16,7 @@
 package cherry.fsa.messages;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /** 表示とレポートの文言（C5、BR9.4・BR10.1）。 */
 public interface Messages {
@@ -25,11 +26,11 @@ public interface Messages {
      *
      * @param key 鍵
      * @param language 言語
-     * @param args 埋める値（{@code {0}} から順に）
+     * @param args 埋める値（{@code {0}} から順に。null は文字列の null として埋める）
      * @return 文言
      * @throws IllegalStateException 鍵に文言がないとき（内部エラー）
      */
-    String text(MessageKey key, Language language, Object... args);
+    String text(MessageKey key, Language language, @Nullable Object... args);
 
     /**
      * 英語の文言が欠けていて日本語に戻した鍵（BR10.1。一度ずつ、起きた順）。Cli が MESSAGE_FALLBACK の診断にする。

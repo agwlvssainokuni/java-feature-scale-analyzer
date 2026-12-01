@@ -33,6 +33,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 実行・按分の結果・診断・要確認の値から、出力の共通の内部データ（ReportModel）を作る（BR8.1）。analyze と report で同じ作り方にする。
@@ -148,7 +149,7 @@ final class ReportModels {
         return lines;
     }
 
-    private static String path(Path path) {
+    private static String path(@Nullable Path path) {
         return path == null ? "" : path.toString();
     }
 

@@ -24,6 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 言語を選んで文言を返す既定の実装（BR10.1）。
@@ -49,7 +50,7 @@ final class DefaultMessages implements Messages {
     }
 
     @Override
-    public String text(MessageKey key, Language language, Object... args) {
+    public String text(MessageKey key, Language language, @Nullable Object... args) {
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(language, "language");
         String pattern = language == Language.EN ? english.get(key) : japanese.get(key);
@@ -82,7 +83,7 @@ final class DefaultMessages implements Messages {
      * @param args 埋める値
      * @return 文言
      */
-    static String format(String pattern, Language language, Object... args) {
+    static String format(String pattern, Language language, @Nullable Object... args) {
         Object[] values = new Object[args.length];
         for (int i = 0; i < args.length; i++) {
             values[i] = args[i] instanceof Number || args[i] == null ? String.valueOf(args[i]) : args[i];

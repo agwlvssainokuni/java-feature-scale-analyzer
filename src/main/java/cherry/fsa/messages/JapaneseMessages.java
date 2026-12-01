@@ -18,6 +18,7 @@ package cherry.fsa.messages;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 日本語の文言。英語は EnglishMessages、言語の選択と欠けたときの切り替えは DefaultMessages。
@@ -147,7 +148,7 @@ final class JapaneseMessages implements Messages {
     }
 
     @Override
-    public String text(MessageKey key, Language language, Object... args) {
+    public String text(MessageKey key, Language language, @Nullable Object... args) {
         if (language != Language.JA) {
             throw new IllegalStateException("JapaneseMessages has Japanese texts only: " + language);
         }

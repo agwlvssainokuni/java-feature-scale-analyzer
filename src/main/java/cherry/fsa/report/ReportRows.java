@@ -26,6 +26,7 @@ import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * E6 の各ファイルの1行を、列の順を明示して組み立てる（BR8.1、security-design.md 2）。jsonl・json・csv がこの同じ行から書くので、どの形式でも値は同じになる（FR5.2）。
@@ -156,7 +157,9 @@ final class ReportRows {
         row.put("featureId", share.target().featureId());
         row.put(
                 "bucket",
-                share.target().isFeature() ? null : share.target().bucket().name());
+                share.target().isFeature()
+                        ? null
+                        : Objects.requireNonNull(share.target().bucket()).name());
         row.put(
                 "signature",
                 share.signature() == null ? null : share.signature().text());

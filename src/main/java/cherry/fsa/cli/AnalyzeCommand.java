@@ -73,6 +73,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
@@ -100,71 +101,73 @@ public final class AnalyzeCommand implements Callable<Integer> {
     /** 総量の不整合の終了コード。 */
     static final int EXIT_RECONCILIATION_NG = 2;
 
+    /** picocli が組み立てのときに入れる（call より前に必ず入る）。 */
     @Spec
-    private CommandSpec spec;
+    private @Nullable CommandSpec spec;
 
     // 値は文字列で受け取り、SettingsResolver が設定ファイルの値と同じ決まりで確かめる（BR5.3）。
-    // --project-root と --entrypoints は設定ファイルでも渡せるので、picocli の必須にはせず、決めた後で確かめる（BR5.4）
+    // --project-root と --entrypoints は設定ファイルでも渡せるので、picocli の必須にはせず、決めた後で確かめる（BR5.4）。
+    // オプションのフィールドは、指定されなければ null のまま（arguments() が指定されたものだけを渡す）
 
     @Option(
             names = "--project-root",
             paramLabel = "<path>",
             description = "解析するプロジェクトのルート（必須。設定ファイルの projectRoot でもよい）")
-    private String projectRoot;
+    private @Nullable String projectRoot;
 
     @Option(
             names = "--entrypoints",
             paramLabel = "<path>",
             description = "エントリポイント定義（YAML / JSON。必須。設定ファイルの entrypoints でもよい）")
-    private String entrypoints;
+    private @Nullable String entrypoints;
 
     @Option(names = "--platform", paramLabel = "<path>", description = "基盤コード定義（YAML / JSON / CSV）")
-    private String platform;
+    private @Nullable String platform;
 
     @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML / JSON）。引数が優先する")
-    private String config;
+    private @Nullable String config;
 
     @Option(names = "--output-dir", paramLabel = "<path>", description = "出力先（既定：./fsa-out）")
-    private String outputDir;
+    private @Nullable String outputDir;
 
     @Option(
             names = "--format",
             paramLabel = "<formats>",
             description = "出力の形式。jsonl・json・csv・md のカンマ区切り（既定：jsonl,csv,md）")
-    private String format;
+    private @Nullable String format;
 
     @Option(
             names = "--allocation",
             paramLabel = "<mode>",
             description = "按分方式。EQUAL_REACH か CALL_COUNT（既定：EQUAL_REACH）")
-    private String allocation;
+    private @Nullable String allocation;
 
     @Option(names = "--ruleset-version", paramLabel = "<version>", description = "ルールのバージョン（既定：1.0）")
-    private String rulesetVersion;
+    private @Nullable String rulesetVersion;
 
     @Option(names = "--lang", paramLabel = "<lang>", description = "レポートとターミナル表示の言語。ja か en（既定：ja）")
-    private String lang;
+    private @Nullable String lang;
 
     @Option(names = "--include-tests", description = "テストコード（src/test など）も数える")
     private boolean includeTests;
 
     @Option(names = "--module", paramLabel = "<module>", description = "対象のモジュール（くり返し指定できる。入れ子のモジュールを含む）")
-    private List<String> modules;
+    private @Nullable List<String> modules;
 
     @Option(names = "--exclude-module", paramLabel = "<module>", description = "外すモジュール（くり返し指定できる。入れ子のモジュールを含む）")
-    private List<String> excludeModules;
+    private @Nullable List<String> excludeModules;
 
     @Option(
             names = "--exclude",
             paramLabel = "<glob>",
             description = "外すパターン（くり返し指定できる。既定の **/build/**・**/target/** に足す）")
-    private List<String> exclude;
+    private @Nullable List<String> exclude;
 
     @Option(
             names = "--classpath",
             paramLabel = "<paths>",
             description = "依存 JAR かそのディレクトリ（OS のパスの区切りで並べる。ディレクトリは直下の *.jar）")
-    private List<String> classpath;
+    private @Nullable List<String> classpath;
 
     @Option(names = "--verbose", description = "詳しいログを標準エラーに出す")
     private boolean verbose;
@@ -226,8 +229,9 @@ public final class AnalyzeCommand implements Callable<Integer> {
         if (verbose) {
             verboseLogging.enable();
         }
-        PrintWriter out = spec.commandLine().getOut();
-        PrintWriter err = spec.commandLine().getErr();
+        CommandSpec commandSpec = Objects.requireNonNull(spec);
+        PrintWriter out = commandSpec.commandLine().getOut();
+        PrintWriter err = commandSpec.commandLine().getErr();
 
         // 入力の確かめは 設定 → 定義ファイル → モジュール の順に行い、すべて通ってから実行のディレクトリを作る（BR6.2、NFR10.8）。
         // それぞれの段階の誤りは FsaInputException（最大 20 件）として FsaCommandLine が標準エラーに書き、終了コード 1 にする
@@ -244,8 +248,9 @@ public final class AnalyzeCommand implements Callable<Integer> {
         Definitions definitions = loadDefinitions(settings);
 
         // WF1 5：モジュールを検出して選び、対象ファイルを列挙する
+        // analyze では、SettingsResolver が対象ルートとエントリポイント定義がなければ入力の誤りにする
         ScanResult scan = projectScanner.scan(new ScanRequest(
-                settings.projectRoot(),
+                Objects.requireNonNull(settings.projectRoot()),
                 settings.modules(),
                 settings.excludeModules(),
                 settings.exclude(),
@@ -385,7 +390,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
         List<FeatureDefinition> features = List.of();
         List<PlatformRule> rules = List.of();
         try {
-            features = definitionLoader.loadEntrypoints(settings.entrypointsPath());
+            features = definitionLoader.loadEntrypoints(Objects.requireNonNull(settings.entrypointsPath()));
         } catch (FsaInputException e) {
             errors.add(e);
         }
@@ -444,7 +449,7 @@ public final class AnalyzeCommand implements Callable<Integer> {
         return values;
     }
 
-    private static void putIfPresent(Map<String, Object> values, String key, Object value) {
+    private static void putIfPresent(Map<String, Object> values, String key, @Nullable Object value) {
         if (value != null) {
             values.put(key, value);
         }

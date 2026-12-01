@@ -33,6 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Map;
+import java.util.Objects;
 import tools.jackson.core.JsonEncoding;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.ObjectWriteContext;
@@ -161,7 +162,9 @@ final class JsonOutput {
             g.writeNullProperty("bucket");
         } else {
             g.writeNullProperty("featureId");
-            g.writeStringProperty("bucket", target.bucket().name());
+            // 機能でない行き先は必ず枠を持つ（AllocationTarget のコンストラクタが確かめる）
+            g.writeStringProperty(
+                    "bucket", Objects.requireNonNull(target.bucket()).name());
         }
         g.writeStringProperty("code", counts.code().toString());
         g.writeStringProperty("comment", counts.comment().toString());

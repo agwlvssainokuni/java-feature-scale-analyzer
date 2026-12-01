@@ -61,8 +61,9 @@ final class DefaultEntrypointSuggester implements EntrypointSuggester {
                     method.signature(),
                     f.triggerKind(),
                     f.triggerAnnotation(),
-                    ids.get(method.signature()),
-                    descriptions.get(method.signature()),
+                    // 機能 ID と説明は、found のすべての候補について作ってある
+                    Objects.requireNonNull(ids.get(method.signature())),
+                    Objects.requireNonNull(descriptions.get(method.signature())),
                     method.relativePath(),
                     method.startLine()));
         }

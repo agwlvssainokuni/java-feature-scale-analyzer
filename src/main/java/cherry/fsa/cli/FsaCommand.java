@@ -15,6 +15,8 @@
  */
 package cherry.fsa.cli;
 
+import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -29,12 +31,13 @@ import picocli.CommandLine.Spec;
         subcommands = {AnalyzeCommand.class, SuggestEntrypointsCommand.class, ReportCommand.class})
 public final class FsaCommand implements Runnable {
 
+    /** picocli が組み立てのときに入れる（run より前に必ず入る）。 */
     @Spec
-    private CommandSpec spec;
+    private @Nullable CommandSpec spec;
 
     @Override
     public void run() {
         // サブコマンドがないのは入力の誤り（終了コード 1）
-        throw new CommandLine.ParameterException(spec.commandLine(), "missing subcommand");
+        throw new CommandLine.ParameterException(Objects.requireNonNull(spec).commandLine(), "missing subcommand");
     }
 }

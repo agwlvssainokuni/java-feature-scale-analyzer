@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 設定ファイル（E4）を読み、キーごとの値にする（BR5.3、BR3.5）。値の意味の確かめ（按分方式の名前など）は {@link SettingsResolver} が引数と同じ決まりで行う。
@@ -191,7 +192,7 @@ final class ConfigFileReader {
         values.put(name, new ConfigValue(value, field.line()));
     }
 
-    private static Object convert(ValueType type, DocumentNode node) {
+    private static @Nullable Object convert(ValueType type, DocumentNode node) {
         return switch (type) {
             case STRING -> (node instanceof ScalarNode s && s.type() == ScalarType.STRING) ? s.text() : null;
             case VERSION ->
@@ -204,7 +205,7 @@ final class ConfigFileReader {
         };
     }
 
-    private static List<String> list(DocumentNode node) {
+    private static @Nullable List<String> list(DocumentNode node) {
         if (!(node instanceof ArrayNode array)) {
             return null;
         }

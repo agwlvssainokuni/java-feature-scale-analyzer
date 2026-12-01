@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * レポートを書くための共通の内部データ（C5 の ReportWriter.write の ReportModel。md の6節の中身を持つ）。
@@ -50,7 +51,7 @@ public record ReportModel(
         Instant startedAt,
         AllocationResult allocation,
         Map<DiagnosticKind, Integer> diagnosticCounts,
-        String sourceRunId,
+        @Nullable String sourceRunId,
         List<SettingLine> settings,
         Map<String, Integer> unresolvedCountsByReason,
         List<UnresolvedSample> unresolvedSamples,

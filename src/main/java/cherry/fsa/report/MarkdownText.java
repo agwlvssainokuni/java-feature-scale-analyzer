@@ -16,6 +16,7 @@
 package cherry.fsa.report;
 
 import cherry.fsa.core.DisplayText;
+import org.jspecify.annotations.Nullable;
 
 /**
  * md に書く値の加工（BR8.3、NFR10.12、security-design.md 5）。
@@ -33,7 +34,7 @@ final class MarkdownText {
      * @param value 値（null は空の文字列）
      * @return 加工した値
      */
-    static String cell(String value) {
+    static String cell(@Nullable String value) {
         String quoted = DisplayText.quote(value);
         StringBuilder sb = new StringBuilder(quoted.length() + 4);
         for (int i = 0; i < quoted.length(); i++) {

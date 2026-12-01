@@ -35,6 +35,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 引数・設定ファイル・既定値から、実際に使う設定を決める（BR5.1〜BR5.5、FR1.4。analyze・report・suggest-entrypoints で共通）。
@@ -70,7 +71,8 @@ final class SettingsResolver {
     private final List<InputProblem> configProblems = new ArrayList<>();
     private final List<InputProblem> problems = new ArrayList<>();
     private final Map<String, ValueSource> sources = new TreeMap<>();
-    private ConfigFileReader.Config config;
+    /** 設定ファイル（--config が指定されて読めたときだけ。ほかは null）。 */
+    private ConfigFileReader.@Nullable Config config;
 
     private SettingsResolver(Command command, Map<String, Object> arguments, Path workingDirectory) {
         this.command = command;
@@ -153,12 +155,12 @@ final class SettingsResolver {
     // ---- 値の出どころを選ぶ ----
 
     /** 引数の値（なければ null）。 */
-    private Object argument(String key) {
+    private @Nullable Object argument(String key) {
         return arguments.get(key);
     }
 
     /** 設定ファイルの値（なければ null）。 */
-    private ConfigFileReader.ConfigValue configValue(String key) {
+    private ConfigFileReader.@Nullable ConfigValue configValue(String key) {
         return config == null ? null : config.values().get(key);
     }
 
@@ -184,13 +186,14 @@ final class SettingsResolver {
         problems.add(new InputProblem(null, null, option(key), reason, fix));
     }
 
+    /** 設定ファイルの値の誤り（値は設定ファイルから取ったものなので、config は必ずある）。 */
     private void configProblem(String key, ConfigFileReader.ConfigValue value, String reason, String fix) {
-        problems.add(new InputProblem(config.file(), value.line(), key, reason, fix));
+        problems.add(new InputProblem(Objects.requireNonNull(config).file(), value.line(), key, reason, fix));
     }
 
     // ---- キーごとの値 ----
 
-    private Path path(String key) {
+    private @Nullable Path path(String key) {
         if (argument(key) instanceof String text) {
             sources.put(key, ValueSource.ARGUMENT);
             return argumentPath(key, text);
@@ -204,7 +207,7 @@ final class SettingsResolver {
         return null;
     }
 
-    private Path argumentPath(String key, String text) {
+    private @Nullable Path argumentPath(String key, String text) {
         try {
             if (text.isEmpty()) {
                 throw new InvalidPathException(text, "empty");
@@ -216,7 +219,7 @@ final class SettingsResolver {
         }
     }
 
-    private Path configPath(String key, ConfigFileReader.ConfigValue value, String text) {
+    private @Nullable Path configPath(String key, ConfigFileReader.ConfigValue value, String text) {
         try {
             if (text.isEmpty()) {
                 throw new InvalidPathException(text, "empty");
@@ -232,8 +235,9 @@ final class SettingsResolver {
         }
     }
 
+    /** 設定ファイルのある場所（設定ファイルの値を解くときだけ呼ぶので、config は必ずある）。 */
     private Path configDirectory() {
-        Path parent = config.file().getParent();
+        Path parent = Objects.requireNonNull(config).file().getParent();
         return parent == null ? workingDirectory : parent;
     }
 
@@ -321,7 +325,7 @@ final class SettingsResolver {
     }
 
     /** 文字列の値を選ぶ（引数 &gt; 設定ファイル &gt; 既定値）。既定値なら null。 */
-    private String scalar(String key) {
+    private @Nullable String scalar(String key) {
         if (argument(key) instanceof String text) {
             sources.put(key, ValueSource.ARGUMENT);
             return text;
@@ -335,11 +339,11 @@ final class SettingsResolver {
         return null;
     }
 
-    private ConfigFileReader.ConfigValue configValueIfUsed(String key) {
+    private ConfigFileReader.@Nullable ConfigValue configValueIfUsed(String key) {
         return sources.get(key) == ValueSource.CONFIG ? configValue(key) : null;
     }
 
-    private void report(String key, ConfigFileReader.ConfigValue fromConfig, String reason, String fix) {
+    private void report(String key, ConfigFileReader.@Nullable ConfigValue fromConfig, String reason, String fix) {
         if (fromConfig != null) {
             configProblem(key, fromConfig, reason, fix);
         } else {
@@ -415,7 +419,9 @@ final class SettingsResolver {
             for (String text : stringList(value)) {
                 Path path = configPath("classpath", value, text);
                 if (path != null) {
-                    entries.add(new ClasspathExpander.Entry(path, config.file(), value.line(), "classpath"));
+                    // 設定ファイルの値があるので、config は必ずある
+                    entries.add(new ClasspathExpander.Entry(
+                            path, Objects.requireNonNull(config).file(), value.line(), "classpath"));
                 }
             }
             return entries;
@@ -430,7 +436,7 @@ final class SettingsResolver {
     }
 
     /** 決めた後で、コマンドの必須の値を確かめる（BR5.4）。 */
-    private void requireForCommand(Path projectRoot, Path entrypoints) {
+    private void requireForCommand(@Nullable Path projectRoot, @Nullable Path entrypoints) {
         if (command == Command.REPORT) {
             return;
         }

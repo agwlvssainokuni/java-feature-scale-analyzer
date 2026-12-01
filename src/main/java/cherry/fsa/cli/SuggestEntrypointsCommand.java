@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import org.jspecify.annotations.Nullable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
@@ -68,40 +69,42 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
 
     private static final String OUTPUT_OPTION = "--output";
 
+    /** picocli が組み立てのときに入れる（call より前に必ず入る）。 */
     @Spec
-    private CommandSpec spec;
+    private @Nullable CommandSpec spec;
 
-    // 値は文字列で受け取り、SettingsResolver が analyze と同じ決まりで確かめる（BR5.3）
+    // 値は文字列で受け取り、SettingsResolver が analyze と同じ決まりで確かめる（BR5.3）。
+    // オプションのフィールドは、指定されなければ null のまま（arguments() が指定されたものだけを渡す）
 
     @Option(
             names = "--project-root",
             paramLabel = "<path>",
             description = "解析するプロジェクトのルート（必須。設定ファイルの projectRoot でもよい）")
-    private String projectRoot;
+    private @Nullable String projectRoot;
 
     @Option(names = "--output", paramLabel = "<path>", description = "ひな形の出力先（既定：./entrypoints.yaml）。既にあれば上書きしない")
-    private String output;
+    private @Nullable String output;
 
     @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML / JSON）。引数が優先する")
-    private String config;
+    private @Nullable String config;
 
     @Option(names = "--lang", paramLabel = "<lang>", description = "ターミナル表示の言語。ja か en（既定：ja）")
-    private String lang;
+    private @Nullable String lang;
 
     @Option(names = "--include-tests", description = "テストコード（src/test など）も対象にする")
     private boolean includeTests;
 
     @Option(names = "--module", paramLabel = "<module>", description = "対象のモジュール（くり返し指定できる。入れ子のモジュールを含む）")
-    private List<String> modules;
+    private @Nullable List<String> modules;
 
     @Option(names = "--exclude-module", paramLabel = "<module>", description = "外すモジュール（くり返し指定できる。入れ子のモジュールを含む）")
-    private List<String> excludeModules;
+    private @Nullable List<String> excludeModules;
 
     @Option(
             names = "--exclude",
             paramLabel = "<glob>",
             description = "外すパターン（くり返し指定できる。既定の **/build/**・**/target/** に足す）")
-    private List<String> exclude;
+    private @Nullable List<String> exclude;
 
     private final ProjectScanner projectScanner;
     private final LineClassifier lineClassifier;
@@ -133,7 +136,7 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
 
     @Override
     public Integer call() {
-        PrintWriter out = spec.commandLine().getOut();
+        PrintWriter out = Objects.requireNonNull(spec).commandLine().getOut();
         Path workingDirectory = Path.of("").toAbsolutePath();
 
         // WF1 1：設定を決める（SettingsResolver。誤りは最大 20 件を FsaCommandLine が表示して終了コード 1）
@@ -148,8 +151,9 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
         checkOutput(outputPath);
 
         // WF1 3：モジュールを検出し、ファイルを列挙する
+        // suggest-entrypoints では、SettingsResolver が対象ルートがなければ入力の誤りにする
         ScanResult scan = projectScanner.scan(new ScanRequest(
-                settings.projectRoot(),
+                Objects.requireNonNull(settings.projectRoot()),
                 settings.modules(),
                 settings.excludeModules(),
                 settings.exclude(),
@@ -258,7 +262,7 @@ public final class SuggestEntrypointsCommand implements Callable<Integer> {
         return values;
     }
 
-    private static void putIfPresent(Map<String, Object> values, String key, Object value) {
+    private static void putIfPresent(Map<String, Object> values, String key, @Nullable Object value) {
         if (value != null) {
             values.put(key, value);
         }

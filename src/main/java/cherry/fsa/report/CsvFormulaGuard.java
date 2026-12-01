@@ -15,6 +15,8 @@
  */
 package cherry.fsa.report;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * csv を表計算ソフトで開いたときに、値が式として動くのを防ぐ（BR8.2、Q4、security-design.md 5）。
  *
@@ -31,7 +33,8 @@ final class CsvFormulaGuard {
      * @param value 値（null は null のまま）
      * @return 必要なら先頭に {@code '} を付けた値
      */
-    String guard(String value) {
+    @Nullable
+    String guard(@Nullable String value) {
         if (value == null || value.isEmpty()) {
             return value;
         }

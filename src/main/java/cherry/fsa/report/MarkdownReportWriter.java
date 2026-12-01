@@ -209,8 +209,10 @@ final class MarkdownReportWriter {
         for (Map.Entry<String, FractionalCounts> entry : result.platformByRule().entrySet()) {
             out.raw(countsRow(MarkdownText.cell(entry.getKey()), entry.getValue()));
         }
+        // 按分の結果は4つの枠をすべて持つ（AllocationResult のコンストラクタが確かめる）
         out.raw(countsRow(
-                out.text(MessageKey.REPORT_PLATFORM_TOTAL), result.buckets().get(Bucket.PLATFORM)));
+                out.text(MessageKey.REPORT_PLATFORM_TOTAL),
+                Objects.requireNonNull(result.buckets().get(Bucket.PLATFORM))));
         out.blank();
     }
 
@@ -223,7 +225,9 @@ final class MarkdownReportWriter {
         out.blank();
         out.add(MessageKey.REPORT_BUCKETS_TABLE_HEADER);
         for (Bucket bucket : List.of(Bucket.UNREACHED, Bucket.UNATTRIBUTED, Bucket.UNPARSED)) {
-            out.raw(countsRow(out.text(bucketKey(bucket)), result.buckets().get(bucket)));
+            out.raw(countsRow(
+                    out.text(bucketKey(bucket)),
+                    Objects.requireNonNull(result.buckets().get(bucket))));
         }
         out.blank();
     }

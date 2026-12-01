@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -53,14 +54,15 @@ final class TemplateWriter {
             .disable(YAMLWriteFeature.SPLIT_LINES)
             .build();
 
-    private final String toolVersion;
+    /** ツールの版（先頭のコメントに書けない版のときは null）。 */
+    private final @Nullable String toolVersion;
 
     /**
      * 書き出しを作る。
      *
      * @param toolVersion ツールの版（英数字・{@code .}・{@code -} 以外を含めば、先頭のコメントに版を書かない）
      */
-    TemplateWriter(String toolVersion) {
+    TemplateWriter(@Nullable String toolVersion) {
         this.toolVersion =
                 toolVersion != null && TOOL_VERSION.matcher(toolVersion).matches() ? toolVersion : null;
     }

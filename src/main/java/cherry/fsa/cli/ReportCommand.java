@@ -47,6 +47,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
@@ -69,39 +70,42 @@ public final class ReportCommand implements Callable<Integer> {
 
     private static final Logger LOG = LoggerFactory.getLogger(ReportCommand.class);
 
+    /** picocli が組み立てのときに入れる（call より前に必ず入る）。 */
     @Spec
-    private CommandSpec spec;
+    private @Nullable CommandSpec spec;
+
+    // オプションのフィールドは、指定されなければ null のまま（--run-dir は picocli の必須なので call の前に必ず入る）
 
     @Option(
             names = "--run-dir",
             required = true,
             paramLabel = "<path>",
             description = "元の実行のディレクトリ（analyze が作った <出力先>/<実行ID>。必須）")
-    private String runDir;
+    private @Nullable String runDir;
 
     @Option(names = "--entrypoints", paramLabel = "<path>", description = "エントリポイント定義（渡すときは、解析したときの定義と中身が同じであること）")
-    private String entrypoints;
+    private @Nullable String entrypoints;
 
     @Option(names = "--platform", paramLabel = "<path>", description = "基盤コード定義（既定：元の実行で使ったもの）")
-    private String platform;
+    private @Nullable String platform;
 
     @Option(names = "--config", paramLabel = "<path>", description = "設定ファイル（YAML / JSON）。引数が優先する")
-    private String config;
+    private @Nullable String config;
 
     @Option(names = "--output-dir", paramLabel = "<path>", description = "出力先（既定：--run-dir の親のディレクトリ）")
-    private String outputDir;
+    private @Nullable String outputDir;
 
     @Option(names = "--format", paramLabel = "<formats>", description = "出力の形式。jsonl・json・csv・md のカンマ区切り（既定：元の実行の値）")
-    private String format;
+    private @Nullable String format;
 
     @Option(names = "--allocation", paramLabel = "<mode>", description = "按分方式。EQUAL_REACH か CALL_COUNT（既定：元の実行の値）")
-    private String allocation;
+    private @Nullable String allocation;
 
     @Option(names = "--ruleset-version", paramLabel = "<version>", description = "ルールのバージョン（既定：元の実行の値）")
-    private String rulesetVersion;
+    private @Nullable String rulesetVersion;
 
     @Option(names = "--lang", paramLabel = "<lang>", description = "レポートとターミナル表示の言語。ja か en（既定：元の実行の値）")
-    private String lang;
+    private @Nullable String lang;
 
     @Option(names = "--verbose", description = "詳しいログを標準エラーに出す")
     private boolean verbose;
@@ -143,8 +147,9 @@ public final class ReportCommand implements Callable<Integer> {
         if (verbose) {
             verboseLogging.enable();
         }
-        PrintWriter out = spec.commandLine().getOut();
-        PrintWriter err = spec.commandLine().getErr();
+        CommandSpec commandSpec = Objects.requireNonNull(spec);
+        PrintWriter out = commandSpec.commandLine().getOut();
+        PrintWriter err = commandSpec.commandLine().getErr();
         Path workingDirectory = Path.of("").toAbsolutePath();
 
         // WF2 1：引数と設定ファイルの値を決める（元の実行の値で埋めるのは中間データを読んだ後）
@@ -291,7 +296,9 @@ public final class ReportCommand implements Callable<Integer> {
      * @param features エントリポイント定義
      * @param platformRules 基盤コード定義
      */
-    private record Definitions(List<FeatureDefinition> features, List<PlatformRule> platformRules) {}
+    private record Definitions(
+            @Nullable List<FeatureDefinition> features,
+            @Nullable List<PlatformRule> platformRules) {}
 
     private Definitions loadDefinitions(EffectiveSettings settings) {
         List<FsaInputException> errors = new ArrayList<>();
@@ -318,6 +325,8 @@ public final class ReportCommand implements Callable<Integer> {
     }
 
     private Path runDirectory(Path workingDirectory) {
+        // --run-dir は picocli の必須のオプションなので、call の前に必ず入っている
+        String runDir = Objects.requireNonNull(this.runDir);
         try {
             if (runDir.isEmpty()) {
                 throw new InvalidPathException(runDir, "empty");
@@ -347,7 +356,7 @@ public final class ReportCommand implements Callable<Integer> {
         return values;
     }
 
-    private static void putIfPresent(Map<String, Object> values, String key, Object value) {
+    private static void putIfPresent(Map<String, Object> values, String key, @Nullable Object value) {
         if (value != null) {
             values.put(key, value);
         }
