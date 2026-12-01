@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.TreeMap;
@@ -108,10 +109,11 @@ final class BreadthFirstReachabilityAnalyzer implements ReachabilityAnalyzer {
                 if (!graph.sourceMethods.contains(signature)) {
                     continue; // 合成のメソッドは行を持たないので出さない（BR3.4）
                 }
+                // 到達したメソッドには、paths に足すときに必ず kinds も入れてある
                 reaches.add(new FeatureReach(
                         feature.featureId(),
                         signature,
-                        kinds.get(signature),
+                        Objects.requireNonNull(kinds.get(signature)),
                         callCounts.getOrDefault(signature, 0),
                         paths.path(signature)));
                 reachedByAny.add(signature);

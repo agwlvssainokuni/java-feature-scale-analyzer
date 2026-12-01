@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 構造の解析が作った構文木から型を引く型の解決の部品（security-design.md 1 の 1、BR1.1・BR1.3）。
@@ -66,7 +67,9 @@ final class SourceTypeSolver implements TypeSolver {
     private final Map<String, List<SourceType>> byName;
     private final IdentityHashMap<TypeDeclaration<?>, ResolvedReferenceTypeDeclaration> resolved =
             new IdentityHashMap<>();
-    private TypeSolver parent;
+    /** 親（setParent で後から入る。入る前は null）。 */
+    private @Nullable TypeSolver parent;
+
     private String callerModule = "";
     private boolean ambiguousHit;
 
@@ -175,7 +178,7 @@ final class SourceTypeSolver implements TypeSolver {
     }
 
     @Override
-    public TypeSolver getParent() {
+    public @Nullable TypeSolver getParent() {
         return parent;
     }
 

@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -104,7 +105,10 @@ final class ImplicitLinker {
                     continue;
                 }
                 int distance = paths.distance(other).orElseThrow();
-                if (best == null || distance < best || (distance == best && other.compareTo(predecessor) < 0)) {
+                // best と predecessor は同時に入るので、best があれば predecessor もある
+                if (best == null
+                        || distance < best
+                        || (distance == best && other.compareTo(Objects.requireNonNull(predecessor)) < 0)) {
                     best = distance;
                     predecessor = other;
                 }
@@ -112,8 +116,9 @@ final class ImplicitLinker {
             if (best == null) {
                 continue; // どの機能もそのクラスに到達しなければ未到達（FR3.8 の2つめの受け入れ基準）
             }
+            MethodSignature from = Objects.requireNonNull(predecessor);
             for (MethodSignature method : pending) {
-                links.add(new Link(method, best + 1, predecessor));
+                links.add(new Link(method, best + 1, from));
             }
         }
         links.sort((a, b) -> a.method().compareTo(b.method()));

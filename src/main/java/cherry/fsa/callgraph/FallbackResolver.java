@@ -53,7 +53,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 自前の解決（BR1.1 の戻り先）。型の解決の部品で決まらなかった式だけに使う。
@@ -72,7 +74,8 @@ final class FallbackResolver {
      * @param reason 決まらなかった理由（NOT_SUPPORTED_YET は途中の値で、呼び出し側が読み替える）
      * @param receiverKnown 受け手の型は決まったか
      */
-    record Outcome(MethodSignature callee, Reason reason, boolean receiverKnown) {
+    record Outcome(
+            @Nullable MethodSignature callee, @Nullable Reason reason, boolean receiverKnown) {
 
         static Outcome resolved(MethodSignature callee) {
             return new Outcome(callee, null, true);
@@ -84,7 +87,7 @@ final class FallbackResolver {
     }
 
     /** 受け手の型を決めた結果。fqcn が null なら reason が理由。 */
-    private record Receiver(String fqcn, Reason reason) {
+    private record Receiver(@Nullable String fqcn, @Nullable Reason reason) {
         static Receiver of(String fqcn) {
             return new Receiver(fqcn, null);
         }
@@ -124,7 +127,7 @@ final class FallbackResolver {
      * @param fqcn 型を消した FQCN（決まらなければ null）
      * @param missing 型がソースにも JDK にも依存 JAR にもない
      */
-    record ArgumentType(String fqcn, boolean missing) {
+    record ArgumentType(@Nullable String fqcn, boolean missing) {
 
         /** 分からない型。 */
         static final ArgumentType UNKNOWN = new ArgumentType(null, false);
@@ -160,7 +163,8 @@ final class FallbackResolver {
     Outcome methodCall(MethodCallExpr call, String ownerType) {
         Receiver receiver = receiverOf(call, ownerType);
         if (receiver.fqcn() == null) {
-            return Outcome.unresolved(receiver.reason(), false);
+            // 受け手の型が決まらなかった結果は必ず理由を持つ（Receiver.unresolved）
+            return Outcome.unresolved(Objects.requireNonNull(receiver.reason()), false);
         }
         return resolve(receiver.fqcn(), call.getNameAsString(), call.getArguments(), false, ownerType);
     }
@@ -457,7 +461,7 @@ final class FallbackResolver {
         return new int[] {position.line, position.column};
     }
 
-    private static boolean isBefore(Node declaration, int[] usePosition, int[] currentBest) {
+    private static boolean isBefore(Node declaration, int[] usePosition, int @Nullable [] currentBest) {
         int[] position = positionOf(declaration);
         return POSITION.compare(position, usePosition) < 0
                 && (currentBest == null || POSITION.compare(position, currentBest) > 0);

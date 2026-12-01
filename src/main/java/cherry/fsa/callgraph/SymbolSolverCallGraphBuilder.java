@@ -81,6 +81,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -701,7 +702,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             return Optional.empty();
         }
 
-        private static Reason reasonOf(Outcome outcome, RuntimeException failure, boolean ambiguous) {
+        private static Reason reasonOf(Outcome outcome, @Nullable RuntimeException failure, boolean ambiguous) {
             if (ambiguous) {
                 return Reason.AMBIGUOUS;
             }
@@ -907,7 +908,8 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
                     instanceTypes.add(start);
                     instanceTypes.addAll(hierarchy.subtypes(start));
                 } else {
-                    instanceTypes.addAll(sourceSubtypesOf(external));
+                    // start が null のときは external に宣言した型か受け手の型を入れてある
+                    instanceTypes.addAll(sourceSubtypesOf(Objects.requireNonNull(external)));
                 }
                 List<MethodSignature> targets = instanceTypes.isEmpty()
                         ? List.of()
@@ -927,7 +929,8 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
          * @param sourceType ソースの型
          * @param externalType ソースの外の型の FQCN
          */
-        private record Receiver(String sourceType, String externalType) {}
+        private record Receiver(
+                @Nullable String sourceType, @Nullable String externalType) {}
 
         private Receiver receiverOfExternalCall(Found found) {
             ResolvedType type;
@@ -1114,7 +1117,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
          * ソースのメソッドが呼び出し先のとき。上書きできるものは子の型の上書きへ広げる（BR4）。静的に決まった呼び出し先が本体のないソースのメソッド（抽象メソッド）なら、その宣言も呼び出し先に加える
          * （implicit-close-abstract FR2.1・FR2.2。dispatchTargetCount は宣言を含めた数）。
          */
-        private void sourceCallee(Found found, MethodSignature callee, String receiverType) {
+        private void sourceCallee(Found found, MethodSignature callee, @Nullable String receiverType) {
             if (!isVirtualCall(found, callee)) {
                 record(found, List.of(callee));
                 return;
@@ -1161,7 +1164,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         }
 
         /** 受け手の宣言の型（ソースの型なら構造の解析の FQCN）。 */
-        private String receiverTypeOf(Found found) {
+        private @Nullable String receiverTypeOf(Found found) {
             if (found.kind() == Kind.IMPLICIT_CLOSE) {
                 try {
                     return resourceTypeDeclaration(found.node())
@@ -1231,7 +1234,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
          * 未解決の呼び出しを記録する。理由が RESOLVER_ERROR で原因の例外が分かるときは、そのクラスの単純名を覚えておき、診断のメッセージに {@code RESOLVER_ERROR(IllegalStateException): 式}
          * の形で出す（レビューの指摘 R-01：部品の失敗と、このツールの不具合による例外を見分けられるようにする。終了コードは変えない）。
          */
-        private void unresolved(Found found, Reason reason, Throwable cause) {
+        private void unresolved(Found found, Reason reason, @Nullable Throwable cause) {
             unresolved(found, reason, reason == Reason.RESOLVER_ERROR && cause != null ? causeName(cause) : null);
         }
 
@@ -1241,7 +1244,7 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
          * @param detail 括弧に入れる文（なければ null）。RESOLVER_ERROR の原因の例外のクラスの単純名（R-01）か、結び付けられないソースのコンストラクタの印
          *     （{@link #UNMAPPED_SOURCE_CONSTRUCTOR} と型の FQCN。record-ctor-edges FR2.1）
          */
-        private void unresolved(Found found, Reason reason, String detail) {
+        private void unresolved(Found found, Reason reason, @Nullable String detail) {
             String text = DisplayText.quote(expressionText(found.node()));
             for (MethodSignature caller : found.callers()) {
                 String key = found.callSiteId() + "|" + caller.text();
@@ -1287,15 +1290,19 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
         CallGraph graph(List<Diagnostic> diagnostics) {
             List<CallSite> sites = new ArrayList<>(callSites.values());
             sites.sort(CALL_SITE_ORDER);
+            // keys は unresolved のキーそのものなので、unresolved.get(k) は必ず値を返す
             List<String> keys = new ArrayList<>(unresolved.keySet());
-            keys.sort(Comparator.comparing((String k) -> unresolved.get(k).relativePath())
-                    .thenComparingInt(k -> unresolved.get(k).line())
+            keys.sort(Comparator.comparing((String k) ->
+                            Objects.requireNonNull(unresolved.get(k)).relativePath())
+                    .thenComparingInt(
+                            k -> Objects.requireNonNull(unresolved.get(k)).line())
                     .thenComparingInt(unresolvedColumns::get)
-                    .thenComparing(k -> unresolved.get(k).caller()));
+                    .thenComparing(
+                            k -> Objects.requireNonNull(unresolved.get(k)).caller()));
             List<UnresolvedCall> calls = new ArrayList<>();
             List<Diagnostic> all = new ArrayList<>(diagnostics);
             for (String key : keys) {
-                UnresolvedCall call = unresolved.get(key);
+                UnresolvedCall call = Objects.requireNonNull(unresolved.get(key));
                 calls.add(call);
                 // 式はソースの断片（信頼できない入力）で、記録の時点で DisplayText で加工してある（NFR10.7）
                 // RESOLVER_ERROR で原因の例外が分かるときは、理由の後ろにそのクラスの単純名を括弧で付ける（R-01。項目は増やさない）。

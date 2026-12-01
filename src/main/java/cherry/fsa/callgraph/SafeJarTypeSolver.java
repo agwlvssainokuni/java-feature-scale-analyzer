@@ -26,6 +26,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 依存 JAR の型の解決の部品（{@code JarTypeSolver}）を包み、中で起きた実行時の例外を「見つからない」に変える（security-design.md 1 の 3、NFR9.6）。
@@ -39,7 +40,8 @@ final class SafeJarTypeSolver implements TypeSolver {
     private final Path jar;
     private final Consumer<Diagnostic> warnings;
     private final Set<String> reported = new HashSet<>();
-    private TypeSolver parent;
+    /** 親（setParent で後から入る。入る前は null）。 */
+    private @Nullable TypeSolver parent;
 
     /**
      * 包みを作る。
@@ -55,7 +57,7 @@ final class SafeJarTypeSolver implements TypeSolver {
     }
 
     @Override
-    public TypeSolver getParent() {
+    public @Nullable TypeSolver getParent() {
         return parent;
     }
 

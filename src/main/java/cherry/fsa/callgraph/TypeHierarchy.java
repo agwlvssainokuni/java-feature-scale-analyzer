@@ -55,6 +55,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+import org.jspecify.annotations.Nullable;
 
 /**
  * ソースの中の型の階層と上書きの判定（BR4.1〜BR4.3、FR3.4）。
@@ -71,7 +72,7 @@ final class TypeHierarchy {
      * @param erased 型引数を消した FQCN（決まっていれば）
      * @param typeVariable 子の型の型変数の名前（型変数を渡したとき）
      */
-    record Arg(String erased, String typeVariable) {
+    record Arg(@Nullable String erased, @Nullable String typeVariable) {
 
         /** 分からない型引数（どの型とも一致する）。 */
         static final Arg UNKNOWN = new Arg(null, null);
@@ -415,7 +416,7 @@ final class TypeHierarchy {
      * @return 本体のある呼び出し先（シグネチャの辞書順。空ならソースの中に実装はない）
      */
     List<MethodSignature> externalDispatchTargets(
-            String start, Collection<String> instanceTypes, Predicate<MethodUnit> overrides) {
+            @Nullable String start, Collection<String> instanceTypes, Predicate<MethodUnit> overrides) {
         Matcher matcher = (type, view) -> methodsOf(type).stream()
                 .filter(m -> m.kind() == MethodUnit.Kind.METHOD && !m.isStatic())
                 .filter(overrides)

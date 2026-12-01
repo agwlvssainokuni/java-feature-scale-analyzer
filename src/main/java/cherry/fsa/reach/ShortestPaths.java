@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 1つの機能の、各メソッドの距離と直前のメソッド（BR8.1）。
@@ -43,7 +44,7 @@ final class ShortestPaths {
      * @param predecessor 直前のメソッド（起点なら null）
      * @return 初めて加えたなら true（すでにあれば何も変えずに false）
      */
-    boolean add(MethodSignature method, int distance, MethodSignature predecessor) {
+    boolean add(MethodSignature method, int distance, @Nullable MethodSignature predecessor) {
         if (distances.containsKey(method)) {
             return false;
         }

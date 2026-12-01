@@ -48,6 +48,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 構文木から呼び出しの式を集め、呼び出し元を決める（BR2.1・BR3.1〜BR3.5、NFR9.8）。
@@ -105,7 +106,7 @@ final class CallSiteCollector {
             String relativePath,
             int line,
             int column,
-            MethodSignature callee) {
+            @Nullable MethodSignature callee) {
 
         Found {
             Objects.requireNonNull(kind, "kind");
