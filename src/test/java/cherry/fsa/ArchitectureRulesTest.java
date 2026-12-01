@@ -150,7 +150,7 @@ class ArchitectureRulesTest {
                 .resideInAnyPackage(ROOT + ".core..", ROOT + ".allocation..")
                 .should()
                 .onlyDependOnClassesThat()
-                .resideInAnyPackage("java..", ROOT + ".core..", ROOT + ".allocation..")
+                .resideInAnyPackage("java..", "org.jspecify.annotations..", ROOT + ".core..", ROOT + ".allocation..")
                 .check(classes);
     }
 
