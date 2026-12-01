@@ -33,11 +33,13 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -158,6 +160,27 @@ class SuggestEntrypointsCommandTest {
         assertThat(code).isZero();
         assertThat(out.toString()).contains("候補なし");
         assertThat(Files.readString(output)).endsWith("features: []\n");
+    }
+
+    @Test
+    void omittedOutputWritesTheTemplateToEntrypointsYamlInTheWorkingDirectory() throws IOException {
+        // --output を省くと、picocli のフィールドは null のままで、既定の ./entrypoints.yaml（作業ディレクトリ）に書く。
+        // 作業ディレクトリに同じ名前のファイルがあれば、上書きしないよう、このテストは動かさない
+        Path defaultOutput = Path.of("").toAbsolutePath().resolve("entrypoints.yaml");
+        Assumptions.assumeFalse(Files.exists(defaultOutput, LinkOption.NOFOLLOW_LINKS));
+        source("src/main/java/a/Plain.java", "package a;\nclass Plain { void m() {} }\n");
+
+        try {
+            int code = run("suggest-entrypoints", "--project-root", project.toString());
+
+            assertThat(code).isZero();
+            assertThat(Files.readString(defaultOutput)).endsWith("features: []\n");
+            assertThat(out.toString())
+                    .contains("ひな形を書きました：" + defaultOutput.toString().replace(java.io.File.separatorChar, '/'));
+            assertThat(err.toString()).isEmpty();
+        } finally {
+            Files.deleteIfExists(defaultOutput);
+        }
     }
 
     @Test

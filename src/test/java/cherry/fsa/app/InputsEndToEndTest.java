@@ -234,6 +234,26 @@ class InputsEndToEndTest {
     }
 
     @Test
+    void projectWithoutJavaFilesIsMeasuredAsZeroAndReconciles(CapturedOutput output) throws IOException {
+        // 空の入力：Java のファイルが1つもないプロジェクト。起点は見つからない警告になり、0 件のまま総量の整合まで進む
+        Path project = Files.createDirectories(temp.resolve("empty-project"));
+        Files.writeString(project.resolve("README.txt"), "no java here\n");
+        Files.writeString(project.resolve("entrypoints.yaml"), """
+                features:
+                  - featureId: F1
+                    entrypoints:
+                      - method: com.example.Nothing#run
+                """);
+
+        int code = analyze(project);
+
+        assertThat(code).isZero();
+        assertThat(firstLine(output)).startsWith("①規模計測が終わりました（ファイル 0 件、メソッド 0 件）");
+        assertThat(output.getErr()).contains("警告：機能 F1 の起点 com.example.Nothing#run に当てはまるメソッドがありません");
+        assertThat(Files.readString(onlyRunDirectory().resolve("report.md"))).contains("総合の判定：OK");
+    }
+
+    @Test
     void pomWithExternalEntityExitsOneWithoutReadingItAndCreatesNothing(CapturedOutput output) throws IOException {
         Path project = fixture("maven-multi");
         Path secret = temp.resolve("secret.txt");
