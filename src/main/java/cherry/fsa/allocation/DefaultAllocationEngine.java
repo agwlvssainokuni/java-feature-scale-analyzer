@@ -46,6 +46,7 @@ import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 按分の部品の既定の実装（rules.md の BR1〜BR5）。分数で正確に計算し、丸めない（表示の丸めは注記の値を作るときだけ）。
@@ -56,7 +57,8 @@ import java.util.TreeSet;
 final class DefaultAllocationEngine implements AllocationEngine {
 
     /** メソッド外の行の比率の元：行き先と、PLATFORM のときの規則の id。 */
-    private record RatioKey(AllocationTarget target, String ruleId) implements Comparable<RatioKey> {
+    private record RatioKey(
+            AllocationTarget target, @Nullable String ruleId) implements Comparable<RatioKey> {
         private static final Comparator<RatioKey> ORDER = Comparator.comparing(RatioKey::target)
                 .thenComparing(RatioKey::ruleId, Comparator.nullsFirst(Comparator.naturalOrder()));
 
@@ -149,10 +151,11 @@ final class DefaultAllocationEngine implements AllocationEngine {
             }
 
             Map<String, FeatureTotals> perFeature = new TreeMap<>();
+            // 機能と枠の合計の入れ物は index() ですべての機能と枠について作ってある
             for (String featureId : featureIds) {
-                FractionalCounts total =
-                        targetTotals.get(AllocationTarget.feature(featureId)).total();
-                FractionAccumulator[] parts = breakdown.get(featureId);
+                FractionalCounts total = Objects.requireNonNull(targetTotals.get(AllocationTarget.feature(featureId)))
+                        .total();
+                FractionAccumulator[] parts = Objects.requireNonNull(breakdown.get(featureId));
                 FeatureTotals totals = new FeatureTotals(
                         featureId,
                         total,
@@ -172,7 +175,8 @@ final class DefaultAllocationEngine implements AllocationEngine {
             for (Bucket bucket : Bucket.values()) {
                 buckets.put(
                         bucket,
-                        targetTotals.get(AllocationTarget.bucket(bucket)).total());
+                        Objects.requireNonNull(targetTotals.get(AllocationTarget.bucket(bucket)))
+                                .total());
             }
 
             // 総量の整合（BR4.1）：行き先ごとの合計を足し、全体総量との差を正確な値で見る
@@ -296,7 +300,8 @@ final class DefaultAllocationEngine implements AllocationEngine {
                 weightSum += weight;
             }
             for (Map.Entry<String, ReachInput> entry : reaching.entrySet()) {
-                Fraction portion = Fraction.of(weights.get(entry.getKey()), weightSum);
+                // weights() は reaching のすべての機能に重みを入れる
+                Fraction portion = Fraction.of(Objects.requireNonNull(weights.get(entry.getKey())), weightSum);
                 FractionalCounts counts = inMethod.times(portion);
                 ShareKind kind;
                 if (entry.getValue().reachKind() == ReachKind.IMPLICIT_CLASS_FALLBACK) {
@@ -410,24 +415,25 @@ final class DefaultAllocationEngine implements AllocationEngine {
         /** 明細を1件足し、行き先・内訳・規則ごとの合計にも足す（0 の明細は作らない）。 */
         private void add(
                 AllocationTarget target,
-                MethodSignature signature,
+                @Nullable MethodSignature signature,
                 String relativePath,
                 LineScope lineScope,
                 FractionalCounts counts,
-                ShareKind kind,
-                String ruleId) {
+                @Nullable ShareKind kind,
+                @Nullable String ruleId) {
             if (counts.isZero()) {
                 return;
             }
             shares.add(new AllocationShare(target, signature, relativePath, lineScope, counts, kind, ruleId));
             Objects.requireNonNull(targetTotals.get(target), "target").add(counts);
             if (target.isFeature()) {
-                int index = switch (kind) {
+                // 機能への明細は内訳の種類と機能の ID を必ず持つ（AllocationShare と AllocationTarget のコンストラクタが確かめる）
+                int index = switch (Objects.requireNonNull(kind)) {
                     case DIRECT -> 0;
                     case ALLOCATED -> 1;
                     case IMPLICIT -> 2;
                 };
-                breakdown.get(target.featureId())[index].add(counts);
+                Objects.requireNonNull(breakdown.get(Objects.requireNonNull(target.featureId())))[index].add(counts);
             } else if (ruleId != null) {
                 platformByRule
                         .computeIfAbsent(ruleId, k -> new FractionAccumulator())

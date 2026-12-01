@@ -18,6 +18,7 @@ package cherry.fsa.core;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 定義ファイルでのメソッドの指定（FR1.7、BR1.3）。
@@ -28,7 +29,8 @@ import java.util.Objects;
  * @param name メソッドの名前
  * @param parameterTypes 引数の型の並び。省いたときは null
  */
-public record MethodSelector(String declaringType, String name, List<String> parameterTypes) {
+public record MethodSelector(
+        String declaringType, String name, @Nullable List<String> parameterTypes) {
 
     public MethodSelector {
         MethodSignature.requireToken(declaringType, "declaringType");

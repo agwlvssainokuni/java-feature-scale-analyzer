@@ -17,6 +17,7 @@ package cherry.fsa.core;
 
 import java.util.List;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 按分の入力（C1、ADR-005）。AllocationEngine はこれだけを受け取る。
@@ -57,7 +58,7 @@ public record AllocationInput(
      * @param featureId 機能の ID
      * @param description 説明（なければ null）
      */
-    public record FeatureInput(String featureId, String description) {
+    public record FeatureInput(String featureId, @Nullable String description) {
         public FeatureInput {
             Objects.requireNonNull(featureId, "featureId");
         }

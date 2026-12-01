@@ -16,6 +16,7 @@
 package cherry.fsa.core;
 
 import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 診断と誤りの文に入れる値の加工（NFR10.7、security-design.md 6）。
@@ -42,7 +43,7 @@ public final class DisplayText {
      * @param value 値（null は空の文字列にする）
      * @return 加工した値
      */
-    public static String quote(String value) {
+    public static String quote(@Nullable String value) {
         if (value == null) {
             return "";
         }

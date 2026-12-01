@@ -22,6 +22,7 @@ import cherry.fsa.core.MethodSignature;
 import cherry.fsa.core.ShareKind;
 import java.util.Comparator;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 按分の明細の1件（E6 の shares の1行）。
@@ -36,12 +37,12 @@ import java.util.Objects;
  */
 public record AllocationShare(
         AllocationTarget target,
-        MethodSignature signature,
+        @Nullable MethodSignature signature,
         String relativePath,
         LineScope lineScope,
         FractionalCounts counts,
-        ShareKind shareKind,
-        String matchedRuleId) {
+        @Nullable ShareKind shareKind,
+        @Nullable String matchedRuleId) {
 
     /** どの行の分か。 */
     public enum LineScope {

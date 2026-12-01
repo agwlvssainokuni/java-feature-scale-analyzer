@@ -19,6 +19,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 続けられない入力の誤り（C7、BR11.1・BR6.1）。終了コードは 1。
@@ -36,10 +37,10 @@ public class FsaInputException extends RuntimeException {
     public static final int MAX_REPORTED_PROBLEMS = 20;
 
     @SuppressWarnings("serial") // Path は直列化しない（終了コードを決めるためだけに使う）
-    private final transient Path file;
+    private final transient @Nullable Path file;
 
-    private final Integer line;
-    private final String item;
+    private final @Nullable Integer line;
+    private final @Nullable String item;
     private final String reason;
     private final String fix;
 
@@ -57,7 +58,8 @@ public class FsaInputException extends RuntimeException {
      * @param reason なぜ誤りか
      * @param fix どう直すか
      */
-    public FsaInputException(Path file, Integer line, String item, String reason, String fix) {
+    public FsaInputException(
+            @Nullable Path file, @Nullable Integer line, @Nullable String item, String reason, String fix) {
         this(file, line, item, reason, fix, null);
     }
 
@@ -71,7 +73,13 @@ public class FsaInputException extends RuntimeException {
      * @param fix どう直すか
      * @param cause 原因の例外（なければ null）
      */
-    public FsaInputException(Path file, Integer line, String item, String reason, String fix, Throwable cause) {
+    public FsaInputException(
+            @Nullable Path file,
+            @Nullable Integer line,
+            @Nullable String item,
+            String reason,
+            String fix,
+            @Nullable Throwable cause) {
         this(List.of(new InputProblem(file, line, item, reason, fix)), 0, cause);
     }
 
@@ -85,7 +93,7 @@ public class FsaInputException extends RuntimeException {
         this(problems, omittedCount, null);
     }
 
-    private FsaInputException(List<InputProblem> problems, int omittedCount, Throwable cause) {
+    private FsaInputException(List<InputProblem> problems, int omittedCount, @Nullable Throwable cause) {
         super(Objects.requireNonNull(problems, "problems").isEmpty() ? "no problem" : firstReason(problems), cause);
         if (problems.isEmpty()) {
             throw new IllegalArgumentException("problems must not be empty");
@@ -149,7 +157,7 @@ public class FsaInputException extends RuntimeException {
      *
      * @return ファイル（なければ null）
      */
-    public Path file() {
+    public @Nullable Path file() {
         return file;
     }
 
@@ -158,7 +166,7 @@ public class FsaInputException extends RuntimeException {
      *
      * @return 行番号（分からなければ null）
      */
-    public Integer line() {
+    public @Nullable Integer line() {
         return line;
     }
 
@@ -167,7 +175,7 @@ public class FsaInputException extends RuntimeException {
      *
      * @return 項目（なければ null）
      */
-    public String item() {
+    public @Nullable String item() {
         return item;
     }
 

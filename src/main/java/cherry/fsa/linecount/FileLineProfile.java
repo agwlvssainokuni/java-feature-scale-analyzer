@@ -23,6 +23,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * ファイルの行の分類（持ち主：LineClassifier）。
@@ -44,7 +45,7 @@ public record FileLineProfile(
         Set<LineTerminator> lineTerminators,
         String decodedText,
         List<Diagnostic> diagnostics,
-        String readFailureReason) {
+        @Nullable String readFailureReason) {
 
     /** 改行の種類（BR1.4）。 */
     public enum LineTerminator {

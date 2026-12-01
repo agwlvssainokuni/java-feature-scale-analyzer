@@ -16,6 +16,7 @@
 package cherry.fsa.core;
 
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 続けられる問題の記録（C7 の recoverable、BR11.2）。
@@ -26,7 +27,12 @@ import java.util.Objects;
  * @param line 行番号（1 から。分かるときだけ。ほかは null）
  * @param message 英語の内部の説明（表示の文言は Messages が kind から作る）
  */
-public record Diagnostic(Severity severity, DiagnosticKind kind, String relativePath, Integer line, String message) {
+public record Diagnostic(
+        Severity severity,
+        DiagnosticKind kind,
+        @Nullable String relativePath,
+        @Nullable Integer line,
+        String message) {
 
     public Diagnostic {
         Objects.requireNonNull(severity, "severity");
@@ -46,7 +52,8 @@ public record Diagnostic(Severity severity, DiagnosticKind kind, String relative
      * @param message 英語の内部の説明
      * @return 診断
      */
-    public static Diagnostic warning(DiagnosticKind kind, String relativePath, Integer line, String message) {
+    public static Diagnostic warning(
+            DiagnosticKind kind, @Nullable String relativePath, @Nullable Integer line, String message) {
         return new Diagnostic(Severity.WARNING, kind, relativePath, line, message);
     }
 
@@ -59,7 +66,8 @@ public record Diagnostic(Severity severity, DiagnosticKind kind, String relative
      * @param message 英語の内部の説明
      * @return 診断
      */
-    public static Diagnostic info(DiagnosticKind kind, String relativePath, Integer line, String message) {
+    public static Diagnostic info(
+            DiagnosticKind kind, @Nullable String relativePath, @Nullable Integer line, String message) {
         return new Diagnostic(Severity.INFO, kind, relativePath, line, message);
     }
 }

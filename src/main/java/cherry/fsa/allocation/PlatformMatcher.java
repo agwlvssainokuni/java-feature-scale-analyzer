@@ -26,8 +26,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 基盤コード定義の当てはめ（BR1.1・BR1.2・BR4.6）。
@@ -37,7 +39,11 @@ import java.util.function.Predicate;
  */
 final class PlatformMatcher {
 
-    private record Compiled(String ruleId, Predicate<String> filePredicate, Predicate<MethodInput> methodPredicate) {}
+    /** 規則を当てはめの形にしたもの。ファイル単位の規則は filePredicate だけ、ほかは methodPredicate だけを持つ。 */
+    private record Compiled(
+            String ruleId,
+            @Nullable Predicate<String> filePredicate,
+            @Nullable Predicate<MethodInput> methodPredicate) {}
 
     private final List<Compiled> fileRules = new ArrayList<>();
     private final List<Compiled> methodRules = new ArrayList<>();
@@ -65,7 +71,8 @@ final class PlatformMatcher {
      */
     Optional<String> fileRule(String relativePath) {
         for (Compiled rule : fileRules) {
-            if (rule.filePredicate().test(relativePath)) {
+            // fileRules にはファイル単位の規則だけを入れる（コンストラクタ）ので、filePredicate は必ずある
+            if (Objects.requireNonNull(rule.filePredicate()).test(relativePath)) {
                 return Optional.of(rule.ruleId());
             }
         }
@@ -80,7 +87,8 @@ final class PlatformMatcher {
      */
     Optional<String> methodRule(MethodInput method) {
         for (Compiled rule : methodRules) {
-            if (rule.methodPredicate().test(method)) {
+            // methodRules にはクラス単位・メソッド単位の規則だけを入れる（コンストラクタ）ので、methodPredicate は必ずある
+            if (Objects.requireNonNull(rule.methodPredicate()).test(method)) {
                 return Optional.of(rule.ruleId());
             }
         }

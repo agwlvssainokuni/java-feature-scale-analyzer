@@ -17,6 +17,7 @@ package cherry.fsa.core;
 
 import java.util.Comparator;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 行の行き先。機能か、機能以外の枠のどちらか1つ（C1）。
@@ -27,7 +28,8 @@ import java.util.Objects;
  * @param featureId 機能の ID（kind が FEATURE のとき。ほかは null）
  * @param bucket 枠（kind が BUCKET のとき。ほかは null）
  */
-public record AllocationTarget(Kind kind, String featureId, Bucket bucket) implements Comparable<AllocationTarget> {
+public record AllocationTarget(
+        Kind kind, @Nullable String featureId, @Nullable Bucket bucket) implements Comparable<AllocationTarget> {
 
     /** 行き先の種類。 */
     public enum Kind {

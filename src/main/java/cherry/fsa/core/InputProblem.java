@@ -17,6 +17,7 @@ package cherry.fsa.core;
 
 import java.nio.file.Path;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 入力の誤りの1件（C7 への互換のある追加、BR6.1）。
@@ -29,7 +30,12 @@ import java.util.Objects;
  * @param reason なぜ誤りか（利用者に見せる日本語の文）
  * @param fix どう直すか（利用者に見せる日本語の文）
  */
-public record InputProblem(Path file, Integer line, String item, String reason, String fix) {
+public record InputProblem(
+        @Nullable Path file,
+        @Nullable Integer line,
+        @Nullable String item,
+        String reason,
+        String fix) {
 
     public InputProblem {
         Objects.requireNonNull(reason, "reason");
