@@ -24,6 +24,7 @@
 ├── src/main/resources/         application.yml・logback-spring.xml・fsa-version.properties
 ├── src/test/java/cherry/fsa/   テスト（本体と同じパッケージ）
 ├── src/test/resources/         フィクスチャ（fixtures/）と cloc の保存した結果（cloc/）
+├── src/nullawayCanary/java/    NullAway が効いていることを確かめる、わざと違反するサンプル（19.4。どのソースセットにも入れない）
 ├── samples/self-analysis/      自己計測のサンプル（20 章）
 ├── docs/                       読み方ガイド・設計書（20 章）
 ├── .github/workflows/          ci.yml・release.yml
@@ -46,7 +47,7 @@
 | Java の版 | toolchain で `JavaLanguageVersion.of(25)` に固定し、コンパイルは `options.release = 25`。toolchain の自動取得は設定せず、JDK 25 は開発者の PC に入れておく |
 | 依存の版 | `gradle/libs.versions.toml` にまとめる。Spring Boot の依存の管理（BOM）に乗るもの（Jackson・Logback・SLF4J・JUnit・AssertJ など）は版を書かず BOM の版に従う |
 | 依存のロック | `configurations.runtimeClasspath` と `bootLoader` の設定で `activateDependencyLocking()` を有効にし、`gradle.lockfile`・`settings-gradle.lockfile` をコミットする |
-| コンパイル | `options.encoding = "UTF-8"`、`-Werror -Xlint:all,-processing,-serial`、Error Prone を有効にし `disableWarningsInGeneratedCode = true`。警告・違反が 1 件でもあれば失敗する |
+| コンパイル | `options.encoding = "UTF-8"`、`-Werror -Xlint:all,-processing,-serial`、Error Prone を有効にし `disableWarningsInGeneratedCode = true`。`compileJava` だけに NullAway を ERROR でかけ（`NullAway:OnlyNullMarked=true`・`NullAway:JSpecifyMode=true`）、`compileTestJava` では外す。警告・違反が 1 件でもあれば失敗する |
 | テストの JVM | JUnit Platform。`stdout.encoding`・`stderr.encoding`・`file.encoding` を `UTF-8` にする（どの OS でも標準出力・標準エラーの日本語を同じに読むため）。ヒープは Gradle の既定のままとし、大きな入力はテストの中で必要な分だけ作る |
 | 版の埋め込み | `processResources` で `fsa-version.properties` に `version` を埋め込む。`printVersion` のタスクで版だけを 1 行で出す（CI とリリースのワークフローが使う） |
 | 配布物 | `bootJar` で実行可能 JAR を作り、素の `jar` は無効にする（20 章） |
@@ -61,7 +62,8 @@
 | 関門 | タスク | 失敗の条件 |
 |---|---|---|
 | 整形とライセンスヘッダー | `spotlessCheck` | 19.4 の Spotless の規則に合わない（本体・テストの Java、フィクスチャの Java のヘッダー、`buildSrc` の Kotlin のヘッダー） |
-| コンパイル | `compileJava`・`compileTestJava` | javac の警告、Error Prone の警告・エラー |
+| コンパイル | `compileJava`・`compileTestJava` | javac の警告、Error Prone の警告・エラー（`compileJava` では NullAway の誤りを含む） |
+| NullAway が効いていること | `nullAwayCanary` | わざと違反するサンプルが、`compileJava` と同じ NullAway の設定で NullAway の誤りにならない（19.4） |
 | 同梱する依存の確かめ | `checkRuntimeDependencyAllowlist` | 19.5 |
 | NOTICE の一致 | `checkNotice` | リポジトリの `NOTICE` が生成した NOTICE とバイト列で違う（20.4） |
 | 単体・結合・境界・end-to-end のテスト | `test` | どれかのテストの失敗。タグ `bootJar` のテストは除く |
@@ -81,14 +83,24 @@
 
 | 対象 | Spotless の設定 |
 |---|---|
-| `src/main/java/**/*.java`・`src/test/java/**/*.java` | `java { palantirJavaFormat(2.103.0); licenseHeaderFile("gradle/license-header.txt"); endWithNewline(); trimTrailingWhitespace() }` |
+| `src/main/java/**/*.java`・`src/test/java/**/*.java`・`src/nullawayCanary/java/**/*.java` | `java { palantirJavaFormat(2.103.0); licenseHeaderFile("gradle/license-header.txt"); endWithNewline(); trimTrailingWhitespace() }` |
 | `src/test/resources/fixtures/**/*.java` | `format("fixtureJava") { licenseHeaderFile("gradle/license-header.txt", "package ") }`。ヘッダーの抜けだけを確かめ、コードの形と行の構成は整形しない（`package ` の行の前までをヘッダーとみなす） |
 | `buildSrc/src/**/*.kt` | `kotlin { licenseHeaderFile("../gradle/license-header.txt") }`。ヘッダーの抜けだけを確かめ、整形は当てない |
 
 ### 静的解析
 
-- Error Prone だけをコンパイル時に有効にし、違反があればビルドを失敗させる。Checkstyle や SpotBugs は入れない。
+- Error Prone（と、そのプラグインの NullAway）だけをコンパイル時に有効にし、違反があればビルドを失敗させる。Checkstyle や SpotBugs は入れない。
 - javac の `-Xlint:all,-processing,-serial` と `-Werror` で、javac の警告もビルドの失敗にする。
+
+### null の約束（JSpecify と NullAway）
+
+- `src/main/java/cherry/fsa/` のすべてのパッケージに `package-info.java` を置き、JSpecify の `@NullMarked` を付ける。型は既定で null を許さない。
+- null を「値がない」の意味で使う所（戻り値・引数・フィールド・record の成分・指定がないと null のままの picocli のオプションのフィールド）は `@Nullable` を付け、使う側で確かめる。入れ子の型は `ConfigFileReader.@Nullable Config`、配列は `byte @Nullable []` の形で書く。
+- 型の上では null かもしれないが、初期化の順番・直前の確かめ・picocli の必須のオプションなどで null にならないと分かっている所は、`Objects.requireNonNull` で前提を明示する。null になりうる所に確かめを足して、続いていた処理を例外で止めることはしない。
+- 注釈のない外部ライブラリ（picocli・JavaParser・Jackson）の戻り値は null でないとみなす。
+- NullAway は `compileJava` だけに ERROR でかけ（`NullAway:OnlyNullMarked=true`・`NullAway:JSpecifyMode=true`）、テストのコンパイル（`compileTestJava`）では外す。テストのコードには注釈を付けない。
+- `@SuppressWarnings("NullAway")` と NullAway の除外の指定は原則使わない。どうしても要るときは、場所と理由を書いて承認を受けたものだけを使う。
+- NullAway の設定（チェックの名前と `-XepOpt`）は `build.gradle.kts` の 1 か所にまとめる。検証のタスク `nullAwayCanary`（`check` に含める）が、わざと違反するサンプル（`src/nullawayCanary/java/`。`@NullMarked` のパッケージで、`@Nullable` の付いていない戻り値の型で null を返す）を、`compileJava` に設定した NullAway の重さと `-XepOpt` のまま toolchain の `javac` でコンパイルし、失敗して `[NullAway]` の誤りが出ることを確かめる。NullAway を `compileJava` から外したり、重さを WARN に下げたりすると、`check` が失敗する。出力は `build/nullaway-canary/` に書く。
 
 ### ライセンスヘッダー
 
@@ -154,7 +166,7 @@ Spring Boot の設定は `application.properties` ではなく `src/main/resourc
 `.idea/` のうち共有する設定をコミットする：`.idea/.gitignore`・`.name`・`compiler.xml`・`gradle.xml`・`kotlinc.xml`・`misc.xml`・`modules.xml`・`vcs.xml`・`*.iml`・`modules/*.iml`。個人の設定（`workspace.xml`・`shelf/`・`markdown.xml`・`httpRequests/`・`queries/`・`dataSources/`・`dataSources.local.xml`）は `.idea/.gitignore` で除く。
 
 - プロジェクトの JDK は `temurin-25`、言語の水準は `JDK_25` とする（`misc.xml`）。
-- IDE の javac の追加オプションは Gradle と同じにする（`compiler.xml`）：`-parameters -Werror -Xlint:all,-processing,-serial "-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode" -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true`。テストのモジュールには `-XepCompilingTestOnlyCode` を足し、`buildSrc` のモジュールには付けない。
+- IDE の javac の追加オプションは Gradle と同じにする（`compiler.xml`）：`-parameters -Werror -Xlint:all,-processing,-serial "-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true" -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true`。テストのモジュールは NullAway の代わりに `-XepCompilingTestOnlyCode -Xep:NullAway:OFF` を付け、`buildSrc` のモジュールには付けない。
 - `gradle.xml` は本体と `buildSrc` を Gradle のプロジェクトとして結びつける。
 
 ## 19.5 依存の管理
@@ -294,7 +306,7 @@ Spring Boot の設定は `application.properties` ではなく `src/main/resourc
 |---|---|
 | `componentsExposeOnlyContractTypes` | 部品は決めた契約の型だけを外に見せる |
 | `onlyCliAndAppDependOnSpring` | Spring に依存するのは `cli` と `app` だけ |
-| `coreAndAllocationArePureJava` | `core` と `allocation` はライブラリに依存しない |
+| `coreAndAllocationArePureJava` | `core` と `allocation` はライブラリに依存しない（null の注釈の `org.jspecify.annotations..` だけは許す） |
 | `componentsFollowTheDependencyDirections` | 部品の依存の向きを守る |
 | `componentsAreFreeOfCycles` | 部品の間に循環がない |
 | `noNetworkApis` | ネットワークの API を使わない |

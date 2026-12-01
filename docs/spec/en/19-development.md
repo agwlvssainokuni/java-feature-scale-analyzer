@@ -24,6 +24,7 @@ This chapter defines the repository layout used when building fsa, the build and
 ├── src/main/resources/         application.yml, logback-spring.xml, fsa-version.properties
 ├── src/test/java/cherry/fsa/   Tests (same packages as the main code)
 ├── src/test/resources/         Fixtures (fixtures/) and saved cloc results (cloc/)
+├── src/nullawayCanary/java/    Deliberately violating sample that shows NullAway is in effect (19.4; in no source set)
 ├── samples/self-analysis/      Self-analysis sample (chapter 20)
 ├── docs/                       Report guide and design documents (chapter 20)
 ├── .github/workflows/          ci.yml, release.yml
@@ -46,7 +47,7 @@ This chapter defines the repository layout used when building fsa, the build and
 | Java version | Fixed to `JavaLanguageVersion.of(25)` with the toolchain, and compiled with `options.release = 25`. Toolchain auto-provisioning is not configured; JDK 25 is installed on the developer's PC |
 | Dependency versions | Collected in `gradle/libs.versions.toml`. Libraries covered by Spring Boot's dependency management (BOM) (Jackson, Logback, SLF4J, JUnit, AssertJ and so on) have no version written and follow the BOM |
 | Dependency locking | `activateDependencyLocking()` is enabled on `configurations.runtimeClasspath` and the `bootLoader` configuration, and `gradle.lockfile` and `settings-gradle.lockfile` are committed |
-| Compilation | `options.encoding = "UTF-8"`, `-Werror -Xlint:all,-processing,-serial`, Error Prone enabled with `disableWarningsInGeneratedCode = true`. A single warning or violation fails the build |
+| Compilation | `options.encoding = "UTF-8"`, `-Werror -Xlint:all,-processing,-serial`, Error Prone enabled with `disableWarningsInGeneratedCode = true`. NullAway is applied as ERROR to `compileJava` only (`NullAway:OnlyNullMarked=true`, `NullAway:JSpecifyMode=true`) and turned off for `compileTestJava`. A single warning or violation fails the build |
 | Test JVM | JUnit Platform. `stdout.encoding`, `stderr.encoding` and `file.encoding` are `UTF-8` (so that Japanese on standard output and standard error is read the same way on every OS). The heap stays at the Gradle default; large inputs are created inside tests only as large as needed |
 | Version embedding | `processResources` embeds `version` into `fsa-version.properties`. The `printVersion` task prints only the version on one line (used by the CI and release workflows) |
 | Distribution | `bootJar` makes the executable JAR, and the plain `jar` is disabled (chapter 20) |
@@ -61,7 +62,8 @@ All quality gates are inside `./gradlew check`, and the same gates run on the de
 | Gate | Task | Fails when |
 |---|---|---|
 | Formatting and license headers | `spotlessCheck` | The Spotless rules of 19.4 are not met (main and test Java, headers of fixture Java, headers of `buildSrc` Kotlin) |
-| Compilation | `compileJava`, `compileTestJava` | javac warnings, Error Prone warnings or errors |
+| Compilation | `compileJava`, `compileTestJava` | javac warnings, Error Prone warnings or errors (including NullAway errors in `compileJava`) |
+| NullAway in effect | `nullAwayCanary` | The deliberately violating sample does not produce a NullAway error under the same NullAway settings as `compileJava` (19.4) |
 | Check of bundled dependencies | `checkRuntimeDependencyAllowlist` | 19.5 |
 | NOTICE match | `checkNotice` | The repository's `NOTICE` differs byte-wise from the generated NOTICE (20.4) |
 | Unit, integration, boundary and end-to-end tests | `test` | Any test fails. Tests tagged `bootJar` are excluded |
@@ -81,14 +83,24 @@ Once a tool's configuration file is in place, that configuration is authoritativ
 
 | Target | Spotless configuration |
 |---|---|
-| `src/main/java/**/*.java`, `src/test/java/**/*.java` | `java { palantirJavaFormat(2.103.0); licenseHeaderFile("gradle/license-header.txt"); endWithNewline(); trimTrailingWhitespace() }` |
+| `src/main/java/**/*.java`, `src/test/java/**/*.java`, `src/nullawayCanary/java/**/*.java` | `java { palantirJavaFormat(2.103.0); licenseHeaderFile("gradle/license-header.txt"); endWithNewline(); trimTrailingWhitespace() }` |
 | `src/test/resources/fixtures/**/*.java` | `format("fixtureJava") { licenseHeaderFile("gradle/license-header.txt", "package ") }`. Only missing headers are checked; the code shape and line layout are not formatted (everything before the `package ` line is treated as the header) |
 | `buildSrc/src/**/*.kt` | `kotlin { licenseHeaderFile("../gradle/license-header.txt") }`. Only missing headers are checked; no formatting is applied |
 
 ### Static analysis
 
-- Only Error Prone is enabled at compile time, and a violation fails the build. Checkstyle and SpotBugs are not used.
+- Only Error Prone (and its plugin NullAway) is enabled at compile time, and a violation fails the build. Checkstyle and SpotBugs are not used.
 - javac's `-Xlint:all,-processing,-serial` and `-Werror` make javac warnings build failures too.
+
+### Null rules (JSpecify and NullAway)
+
+- Every package under `src/main/java/cherry/fsa/` has a `package-info.java` annotated with JSpecify's `@NullMarked`. Types do not allow null by default.
+- Places that use null to mean "no value" (return values, parameters, fields, record components, picocli option fields that stay null when not given) are annotated with `@Nullable`, and the user checks them. Nested types are written as `ConfigFileReader.@Nullable Config` and arrays as `byte @Nullable []`.
+- Places that may be null by type but are known not to be null (initialization order, a check just before, required picocli options and so on) state the assumption with `Objects.requireNonNull`. No check is added where null can actually occur in a way that would stop processing that used to continue.
+- Return values of unannotated external libraries (picocli, JavaParser, Jackson) are treated as non-null.
+- NullAway is applied as ERROR to `compileJava` only (`NullAway:OnlyNullMarked=true`, `NullAway:JSpecifyMode=true`) and turned off for test compilation (`compileTestJava`). Test code carries no annotations.
+- `@SuppressWarnings("NullAway")` and NullAway exclusion settings are not used as a rule. When one is unavoidable, only one whose place and reason are written down and approved is used.
+- The NullAway settings (the check name and the `-XepOpt` values) are kept in one place in `build.gradle.kts`. The verification task `nullAwayCanary` (part of `check`) compiles a deliberately violating sample (`src/nullawayCanary/java/`: a method in a `@NullMarked` package that returns null from a return type without `@Nullable`) with the toolchain `javac`, using the NullAway severity and `-XepOpt` values set on `compileJava`, and checks that compilation fails with a `[NullAway]` error. Removing NullAway from `compileJava` or lowering it to WARN makes `check` fail. The output is written to `build/nullaway-canary/`.
 
 ### License header
 
@@ -154,7 +166,7 @@ Comments in `src/main` and `src/test` say what the code does and why; they do no
 The shared settings in `.idea/` are committed: `.idea/.gitignore`, `.name`, `compiler.xml`, `gradle.xml`, `kotlinc.xml`, `misc.xml`, `modules.xml`, `vcs.xml`, `*.iml`, `modules/*.iml`. Personal settings (`workspace.xml`, `shelf/`, `markdown.xml`, `httpRequests/`, `queries/`, `dataSources/`, `dataSources.local.xml`) are excluded by `.idea/.gitignore`.
 
 - The project JDK is `temurin-25` and the language level is `JDK_25` (`misc.xml`).
-- The IDE's additional javac options are the same as Gradle's (`compiler.xml`): `-parameters -Werror -Xlint:all,-processing,-serial "-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode" -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true`. The test modules add `-XepCompilingTestOnlyCode`; the `buildSrc` modules get none of them.
+- The IDE's additional javac options are the same as Gradle's (`compiler.xml`): `-parameters -Werror -Xlint:all,-processing,-serial "-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true" -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true`. Instead of NullAway, the test modules get `-XepCompilingTestOnlyCode -Xep:NullAway:OFF`; the `buildSrc` modules get none of them.
 - `gradle.xml` links the main build and `buildSrc` as Gradle projects.
 
 ## 19.5 Dependency management
@@ -294,7 +306,7 @@ That line measurement ([Project Scanning and Line Measurement](07-scan-and-measu
 |---|---|
 | `componentsExposeOnlyContractTypes` | Components expose only the defined contract types |
 | `onlyCliAndAppDependOnSpring` | Only `cli` and `app` depend on Spring |
-| `coreAndAllocationArePureJava` | `core` and `allocation` depend on no library |
+| `coreAndAllocationArePureJava` | `core` and `allocation` depend on no library (only the null annotations in `org.jspecify.annotations..` are allowed) |
 | `componentsFollowTheDependencyDirections` | Components follow the dependency directions |
 | `componentsAreFreeOfCycles` | No cycles between components |
 | `noNetworkApis` | No network APIs are used |

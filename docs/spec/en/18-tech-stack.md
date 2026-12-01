@@ -104,6 +104,7 @@ The following are not in the distribution. They are therefore outside the licens
 | palantir-java-format | 2.103.0 | Java formatting rules |
 | Error Prone (`error_prone_core`) | 2.53.0 | Static analysis at compile time |
 | Error Prone Gradle plugin (`net.ltgt.errorprone`) | 5.2.0 | Connects Error Prone to compilation |
+| NullAway (`com.uber.nullaway:nullaway`) | 0.14.4 | Error Prone plugin that finds null errors when compiling main (MIT) |
 | JaCoCo | 0.8.16 | Line coverage measurement |
 | JUnit Jupiter (`junit-jupiter`, `junit-platform-launcher`) | Spring Boot 4.2.0 BOM (6.1.3) | Tests |
 | AssertJ (`assertj-core`) | BOM (3.27.7) | Test assertions |
@@ -112,7 +113,9 @@ The following are not in the distribution. They are therefore outside the licens
 | cloc | 2.12 | Comparison target for line classification (tests only) |
 | commons-lang3 | 3.22.0 | A build script classpath dependency brought in by the Spring Boot Gradle plugin through `commons-compress` (18.7) |
 
-- Formatting applies palantir-java-format through Spotless. For static analysis only Error Prone is enabled at compile time; Checkstyle and SpotBugs are not used.
+- Formatting applies palantir-java-format through Spotless. For static analysis only Error Prone (and its plugin NullAway) is enabled at compile time; Checkstyle and SpotBugs are not used.
+- NullAway is put in the `errorprone` configuration and is not on the `runtimeClasspath`. The distribution, the list of bundled libraries and `NOTICE` do not change.
+- JSpecify (`org.jspecify:jspecify`), which provides the null annotations (`@NullMarked`, `@Nullable`), is declared directly with `compileOnly` for compilation only, and its version is aligned with the version already bundled transitively (1.0.1 in the table of 18.3, brought in through Spring Framework). At runtime the transitively bundled one is used, and the direct declaration does not change the contents of the distribution.
 - cloc is installed in the CI Linux job with its version and SHA-256 (`621592d34f835ef178115a1643f15ebc8e73ec1d47b5484c46376fc15b78f03e`) pinned. For environments without cloc, a saved cloc result (`src/test/resources/cloc/expected.csv`, with the cloc version in line 1) is also kept and compared against. When the cloc version is raised, `expected.csv` is regenerated and both are changed together.
 - How the tools are used and the test rules are defined in [Development Practices and Testing](19-development.md).
 
@@ -120,7 +123,7 @@ The following are not in the distribution. They are therefore outside the licens
 
 - The dependencies of the distribution (`runtimeClasspath`) and the dedicated configuration `bootLoader` for the launcher that goes into the JAR root (which resolves only `spring-boot-loader`) are locked, including transitive dependencies, with Gradle dependency locking (`resolutionStrategy.activateDependencyLocking()`). The lock files `gradle.lockfile` and `settings-gradle.lockfile` are in the repository.
 - Lock files are regenerated with `./gradlew :dependencies --write-locks` (or `--update-locks`) and never written by hand.
-- Dependencies of tests, Error Prone, plugins and `buildSrc` are not locked.
+- Dependencies of tests, Error Prone (including NullAway), plugins and `buildSrc` are not locked.
 - To raise the version of a transitive dependency, the direct dependency declarations are left unchanged, and a dependency constraint (`constraints`) with a reason (`because`) raises it. The version is written in the Version Catalog.
 
 ```kotlin

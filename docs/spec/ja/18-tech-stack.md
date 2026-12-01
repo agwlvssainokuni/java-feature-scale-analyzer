@@ -104,6 +104,7 @@
 | palantir-java-format | 2.103.0 | Java の整形の規則 |
 | Error Prone（`error_prone_core`） | 2.53.0 | コンパイル時の静的解析 |
 | Error Prone の Gradle プラグイン（`net.ltgt.errorprone`） | 5.2.0 | Error Prone をコンパイルにつなぐ |
+| NullAway（`com.uber.nullaway:nullaway`） | 0.14.4 | main のコンパイルで null の誤りを見つける Error Prone のプラグイン（MIT） |
 | JaCoCo | 0.8.16 | 行カバレッジの計測 |
 | JUnit Jupiter（`junit-jupiter`・`junit-platform-launcher`） | Spring Boot 4.2.0 の BOM（6.1.3） | テスト |
 | AssertJ（`assertj-core`） | BOM（3.27.7） | テストの確かめ |
@@ -112,7 +113,9 @@
 | cloc | 2.12 | 行の分類を比べる相手（テストの時だけ） |
 | commons-lang3 | 3.22.0 | Spring Boot の Gradle プラグインが `commons-compress` を経て持ち込む、ビルドスクリプトのクラスパスの依存（18.7） |
 
-- 整形は Spotless で palantir-java-format を当てる。静的解析は Error Prone だけをコンパイル時に有効にし、Checkstyle と SpotBugs は入れない。
+- 整形は Spotless で palantir-java-format を当てる。静的解析は Error Prone（と、そのプラグインの NullAway）だけをコンパイル時に有効にし、Checkstyle と SpotBugs は入れない。
+- NullAway は `errorprone` の構成に入れ、`runtimeClasspath` には入らない。配布物と同梱するライブラリの一覧・`NOTICE` は変わらない。
+- null の注釈（`@NullMarked`・`@Nullable`）の JSpecify（`org.jspecify:jspecify`）は、コンパイルの時だけ `compileOnly` で直接宣言し、版は配布物に推移的に入っている版（18.3 の表の 1.0.1。Spring Framework を通じて入る）とそろえる。実行時は推移的に入ったものを使い、直接の宣言で配布物の中身は変わらない。
 - cloc は CI の Linux のジョブで、版と SHA-256（`621592d34f835ef178115a1643f15ebc8e73ec1d47b5484c46376fc15b78f03e`）を固定して入れる。cloc のない環境のために、事前に保存した cloc の結果（`src/test/resources/cloc/expected.csv`。1 行目に cloc の版）も持ち、それと比べる。cloc の版を上げるときは `expected.csv` を作り直し、両方を同時に直す。
 - 道具の使い方とテストの決まりは [開発の約束とテスト](19-development.md) で定める。
 
@@ -120,7 +123,7 @@
 
 - 配布物の依存（`runtimeClasspath`）と、JAR の根に入る起動の部品の専用の設定 `bootLoader`（`spring-boot-loader` だけを解決する）は、推移的な依存を含めて Gradle の依存のロック（`resolutionStrategy.activateDependencyLocking()`）で固定する。ロックファイル `gradle.lockfile` と `settings-gradle.lockfile` をリポジトリに入れる。
 - ロックファイルは `./gradlew :dependencies --write-locks`（または `--update-locks`）で作り直し、手で書かない。
-- テスト・Error Prone・プラグイン・`buildSrc` の依存はロックの対象にしない。
+- テスト・Error Prone（NullAway を含む）・プラグイン・`buildSrc` の依存はロックの対象にしない。
 - 推移的な依存の版を上げるときは、直接の依存の宣言は変えず、依存の制約（`constraints`）に理由（`because`）を付けて上げる。版は Version Catalog に書く。
 
 ```kotlin
