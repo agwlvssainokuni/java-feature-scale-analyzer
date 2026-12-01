@@ -54,5 +54,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "261bdaa9"
+  },
+  {
+    "uuid": "01a2323c-76e4-72bb-a351-ea2f9297416b",
+    "slug": "jspecify-nullaway",
+    "dirName": "261201-jspecify-nullaway",
+    "scope": "refactor",
+    "status": "in-flight",
+    "request": "e97b83e5"
   }
 ]

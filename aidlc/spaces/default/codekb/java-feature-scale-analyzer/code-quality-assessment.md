@@ -16,24 +16,60 @@
 
 ## 静的な確かめと設計の規則
 
-- Error Prone 2.53.0、`-Werror -Xlint:all,-processing,-serial`（違反でビルドが失敗）。
+- Error Prone 2.53.0（プラグイン `net.ltgt.errorprone` 5.2.0）、`-Werror -Xlint:all,-processing,-serial`（違反でビルドが失敗）。`build.gradle.kts:414-422` の `tasks.withType<JavaCompile>().configureEach` で main とテストのコンパイルに同じに当たり、チェックごとの指定はない（`disableWarningsInGeneratedCode = true` だけ）。NullAway はない（intent jspecify-nullaway で確かめた）。
 - Spotless：palantir-java-format、ライセンスヘッダー（フィクスチャの `.java` と buildSrc の `.kt` はヘッダーだけ）、行末の空白、末尾の改行。
-- `ArchitectureRulesTest`（ArchUnit 1.5.1）：契約の型だけを公開、Spring と picocli は `cli`・`app` だけ、`core`・`allocation` は純粋な Java、依存の向き、循環なし、ネットワークの API なし、解析対象を読み込まない・動かさない（`analysedCodeIsNeverLoadedOrRun`：`URLClassLoader`・`ClassLoaderTypeSolver`・`JavaSymbolSolver.inject`・Guava のネットワークまわりを禁止）、`callgraph` で名前からクラスを読み込まない、symbol-solver は `callgraph` だけ、既定の文字コードを使わない、信頼できない入力は `InputText` だけ、多態の型の扱いなし、プロセスやスクリプトを起動しない。intent symbol-resolver-fix で、構文木に SymbolResolver を付けてよいのは `callgraph.TypeResolution` だけ、という扱いになった（`TypeResolution` の Javadoc。`ArchitectureRulesTest` の中身は intent enum-ctor-cleanup でも読み直していない。`ArchitectureRulesTest.java:73-74` の注釈が契約 C5 の 7 引数の `writeIntermediate` を引いていることだけ確かめた）。
+- `ArchitectureRulesTest`（ArchUnit 1.5.1）：契約の型だけを公開、Spring と picocli は `cli`・`app` だけ、`core`・`allocation` は純粋な Java（`coreAndAllocationArePureJava`、146〜154 行：`java..` と `core..`・`allocation..` だけに依存）、依存の向き、循環なし、ネットワークの API なし、解析対象を読み込まない・動かさない（`analysedCodeIsNeverLoadedOrRun`：`URLClassLoader`・`ClassLoaderTypeSolver`・`JavaSymbolSolver.inject`・Guava のネットワークまわりを禁止）、`callgraph` で名前からクラスを読み込まない、symbol-solver は `callgraph` だけ、既定の文字コードを使わない、信頼できない入力は `InputText` だけ、多態の型の扱いなし、プロセスやスクリプトを起動しない。読み込むのは本体のクラスだけ（`ImportOption.Predefined.DO_NOT_INCLUDE_TESTS`、91 行）。intent symbol-resolver-fix で、構文木に SymbolResolver を付けてよいのは `callgraph.TypeResolution` だけ、という扱いになった（`TypeResolution` の Javadoc）。
+
+## null 安全性（intent jspecify-nullaway、0.1.5 の時点）
+
+コンパイルはしておらず、件数はソースの文字列の検索と要所の通読からの見込みです（NullAway の実際の報告の数ではない）。根拠の行と例の一覧は `aidlc/spaces/default/intents/261201-jspecify-nullaway/inception/reverse-engineering/developer-scan.md` の「Technical Debt Signals」。
+
+### 今の状態
+
+- 注釈：`package-info.java` は 14 パッケージのどれにもない。`org.jspecify` の import は 0 件。null を許す成分・引数・戻り値は Javadoc に書くだけ（null に触れるコメントは 40 ファイル・83 行。「なければ null」「ほかは null」など）。
+- 書き方の傾向：「値がない」を null で表す。`Objects.requireNonNull` が 221 か所（record の compact constructor が中心）、`== null`／`!= null` が約 200 か所。`Optional` は JavaParser の API の戻り値と一部の自前のメソッドだけ（`callgraph` に多い）で、`orElse(null)` で null に戻す所が 8 か所。
+- 違反にならない見込みのもの：Spring の注入は `app.FsaConfiguration` の `@Bean` メソッドとコンストラクタの引数だけで、フィールドへの注入はない。Jackson はストリームの読み書きと `CsvMapper` の書き出しだけで、デシリアライズ用のクラスはない。
+
+### NullAway（JSpecifyMode、`@NullMarked`、main だけ、ERROR）を有効にしたときの違反の見込み
+
+| # | 種類 | 量の見込み | 集中しているところ |
+|---|---|---|---|
+| A | picocli が後から入れるフィールド（`@Spec`・`@Option`）が初期化されない | フィールド 33。報告はコンストラクタごとにまとまり 4 件前後 | `cli` の `AnalyzeCommand`・`ReportCommand`・`SuggestEntrypointsCommand`・`FsaCommand`。オプションは与えなければ null のまま（`defaultValue` なし） |
+| B | `@Nullable` のない戻り値で null を返す | `return null` 35 か所と三項演算子・`orElse(null)` の十数か所。メソッドにして約 30 | `definition`（23）、`cli`（`SettingsResolver`・`ConfigFileReader`）、`callgraph`、`run`（`BoundedLineReader#next`）、`scan` |
+| C | null の実引数を `@Nullable` のない引数・record の成分へ渡す | 86 か所（30 ファイル） | `callgraph`（27）、`run`（12）、`structure`（12）、`allocation`（8）、`core`（8）。受け手は `core.Diagnostic`・`InputProblem`・`AllocationTarget`・`FsaInputException`・`MethodSelector`、`allocation.AllocationShare`、`structure.TypeUnit`・`FileMeasurement`、`run.EffectiveSettings`・`Run`、`report.ReportModel`、`definition.FeatureDefinition`、`linecount.FileLineProfile` など、Javadoc で null を許す成分 |
+| D | null になりうるフィールドの参照 | 10 前後 | `cli.SettingsResolver#config`（`config.file()` を 188・236・418 行で確かめずに使う）、`callgraph.SourceTypeSolver#parent`・`SafeJarTypeSolver#parent`、`definition.SafeDocuments` の `listener` |
+| E | `Map#get` の結果をそのまま使う | 10〜30 | `scan.ModuleResolver`（117・169・225 行）、`allocation.DefaultAllocationEngine`（154・175 行） |
+| F | JSpecifyMode の総称型の確かめ | 数件 | `callgraph`（`FallbackResolver.java:264` の `List<String>` への null、`SymbolSolverCallGraphBuilder.java:1197` の `Optional#map(sourceTypeNames::get)`） |
+| G | JDK のメソッドの戻り値のモデル | 数件〜十数件 | `Path#getParent()`・`getFileName()`（11 か所）、`Throwable#getMessage()`（`cli/FsaCommandLine.java:125`）、`Properties#getProperty`（`cli/ToolVersion.java:41`）、`ThreadLocal#get`（`structure/ParserThread`） |
+
+- 全体の見込み：最初のコンパイルで 120〜200 件（B と C が大半）。`@Nullable` を宣言（record の成分・引数・戻り値・フィールド）に 50〜80 か所付けると、その先で確かめずに使う所が 30〜80 件出てくる。javac の既定では 1 回に 100 件までしか表示しない（`-Xmaxerrs`）。
+- 集中の順（見込み）：`callgraph` ＞ `definition` ＞ `cli` ＞ `run`・`structure` ＞ `core`（C の受け手の宣言）。`app`・`messages`・`report`・`linecount`・`reach` は少ない。
+- 評価：null の扱いは Javadoc で一貫して書かれており、`@Nullable` を付ける場所の手がかりは揃っている（fair）。一方で、不変条件で守られているだけの参照（D）や、読み込みの「不正なら null」の書き方（B）は、注釈だけでは通らず、確かめの追加か `Objects.requireNonNull` での明示が要る。
+
+### 導入で気をつけること（ビルドとテストの規則）
+
+- **main だけにする**：Error Prone の設定は main とテストのコンパイルに同じに当たる（`build.gradle.kts:414-422`）。NullAway は compileJava だけで有効にし、compileTestJava では明示的に外す必要がある。テストは本体と同じパッケージ名なので、本体の `package-info` の `@NullMarked` がテストのコンパイルにも見える見込みがあり、「`@NullMarked` のコードだけを確かめる」設定だけでは外しきれない。
+- **`-Werror`**：WARN の重さでも失敗するので、段階的に入れることはできない。違反の解消と有効化は同じ変更に入る。
+- **ArchUnit**：`coreAndAllocationArePureJava` は `core`・`allocation` が `java..` 以外に依存することを禁じる。`package-info` の `@NullMarked` と `org.jspecify.annotations.Nullable` は ArchUnit の依存に数えられる見込みが高く、規則に `org.jspecify.annotations..` を足さないと `./gradlew check` が失敗しうる。
+- **JSpecify の宣言**：今は推移的にだけ入っていて、compileClasspath に載るかは確かめていない（`dependencies.md` の「JSpecify と NullAway の扱い」）。
+- **Spotless**：新しい `package-info.java` 14 個もライセンスヘッダーと palantir-java-format の対象。
+- **振る舞いを変えない**：違反の解消で null の確かめを足すと分岐が変わりうる。null が来ないことが不変条件で決まっている所は `Objects.requireNonNull` で表し、本当に null がありうる所は `@Nullable` を付ける、の区別が要る（scope refactor の約束）。
+- **IDE の設定**：`.idea/compiler.xml` は Gradle の注釈処理のパスを写しているので、`errorprone` の構成に NullAway を足すと変わりうる（team.md の約束で `.idea/` もコミットする）。
 
 ## CI/CD
 
 - `.github/workflows/ci.yml`：push と pull request（main）で、ubuntu-24.04・macos-15・windows-2025 の `./gradlew check`、`bootJar`、`java -jar ... --version`・`--help`。テストの結果と JaCoCo の報告を保存。main への push では `dependency-submission`（依存の一覧を依存グラフへ送る。書き込みの権限はこのジョブだけ）。
 - `.github/workflows/release.yml`：タグ `v*.*.*` で、タグが main の上にあることと版の一致 → 3 OS の check → JAR と SHA-256 → Releases の下書き（公開は手動）。`download-artifact` は v8.0.2、`upload-artifact` は v7.0.2（intent guava-cve-fix）。
 - Actions はコミットの識別子で固定し、`persist-credentials: false`、既定の権限は読み取りだけ。
-- Dependabot：gradle と github-actions を週 1 回。0.1.4 の後に PR #3（guava）と PR #4（commons-lang3）が開いている（intent help-text-deps の説明による）。
-- リリース：タグ `v0.1.0`〜`v0.1.4`。`build.gradle.kts:26` は `0.1.4` のまま。README の手順 6（`README.md:220`）は、次の変更を始めるときにその版（例 `0.1.5`）へ直接上げ、`-SNAPSHOT` は使わないと定める。
+- Dependabot：gradle と github-actions を週 1 回。PR #3（guava）と PR #4（commons-lang3）は 0.1.5 で取り込んだ（intent help-text-deps）。
+- リリース：タグ `v0.1.0`〜`v0.1.5`（intent help-text-deps の記録による）。`build.gradle.kts:26` は `0.1.5`。README の手順 6（`README.md:220`）は、次の変更を始めるときにその版（例 `0.1.6`）へ直接上げ、`-SNAPSHOT` は使わないと定める。
 
 ## 文書
 
-- `README.md`（日本語）・`README.en.md`：使い方、定義ファイル、出力、終了コード、既知の限界、リリースの手順、ライセンス。0.1.4 の時点で、設定ファイルの見出しは「（YAML / JSON）」（138 行）、出力の表の `reconciliation.json`・`intermediate/` に「`--format` によらず必ず書く」（172 行・174 行）、言語の限界の文に入力の誤り・引数の誤り・内部エラーの文が入っている（208 行）。0.1.3 の時点の誤記 E3・E5・E6 は README では直っている（README.en は同じ行を確かめていない）。インストールの例は 0.1.4 の JAR の名前（28〜42 行、README.en は 35〜49 行）。report のオプションの表はない。
+- `README.md`（日本語）・`README.en.md`：使い方、定義ファイル、出力、終了コード、既知の限界、リリースの手順、ライセンス。0.1.4 の時点で、設定ファイルの見出しは「（YAML / JSON）」（138 行）、出力の表の `reconciliation.json`・`intermediate/` に「`--format` によらず必ず書く」（172 行・174 行）、言語の限界の文に入力の誤り・引数の誤り・内部エラーの文が入っている（208 行）。0.1.3 の時点の誤記 E3・E5・E6 は README では直っている（README.en は同じ行を確かめていない）。report のオプションの表はない。
 - 設計書 `docs/spec/ja/`・`docs/spec/en/`（各 21 ファイル）：0.1.4 の後に古い `docs/specification.md`・`.en.md` を置き換えた（コミット `48060f4`）。下の誤記の一覧の E4・E19 は古い仕様書の行を引いているので、設計書の行には合わない。
 - `docs/report-guide.md`・`docs/report-guide.en.md`：0.1.4 の振る舞いを書く。
-- 本体のクラスは日本語の Javadoc で、要件の ID を引く。ただし `core` の enum などに Unit の途中の時点の古い記述が残る（E7〜E17、0.1.3 の時点）。
+- 本体のクラスは日本語の Javadoc で、要件の ID を引く。null を許す成分・引数・戻り値も Javadoc に書く（上の「null 安全性」）。ただし `core` の enum などに Unit の途中の時点の古い記述が残る（E7〜E17、0.1.3 の時点）。
 - `samples/self-analysis/`：このリポジトリ自身を解析するサンプル（intent symbol-resolver-fix で追加）。
 
 ## 評価（3 段階）
@@ -41,39 +77,42 @@
 | 観点 | 評価 | 根拠 |
 |---|---|---|
 | 命名の明快さ | good | 部品・役割が名前に表れる（`SafeJarTypeSolver`・`BoundedLineReader` など） |
-| 関数の大きさ | fair | ほとんどは小さいが、`SymbolSolverCallGraphBuilder`（1,225 行）・`TypeHierarchy`（638 行）が大きい（0.1.3） |
+| 関数の大きさ | fair | ほとんどは小さいが、`SymbolSolverCallGraphBuilder`（0.1.5 で 1,316 行）・`TypeHierarchy`（655 行）が大きい |
 | 誤りの扱い | fair | 入力の誤り・整合の NG・内部エラーを終了コードで分け、続けられる問題は診断に残す。0.1.2 で、ソースの型のコンストラクタに結び付けられない解決を黙って外部の呼び出しにせず、診断つきの未解決にした（`SymbolSolverCallGraphBuilder.java:775-777`）。0.1.3 の時点では、ラムダで実装されうる型への実装のない呼び出しを、辺にも未解決にもせずに黙って捨てていた（1059〜1063 行。下の不具合②） |
+| null の扱い | fair | null を許す場所は Javadoc に一貫して書かれ、null を許さない成分は `Objects.requireNonNull` で確かめる。注釈と機械による確かめはない（上の「null 安全性」） |
 | テストの存在 | fair | 全部品に単体テスト、end-to-end、設計の規則、JAR の中身。picocli の `--help` の説明の文を確かめるテストはない（オプションの名前だけ） |
 | 重複 | good | jsonl・json・csv が同じ行（`ReportRows`）から書く |
 | 使われないコード | good | TODO / FIXME / HACK は 0 件（0.1.3）。本体から呼ばれない互換のコンストラクタなど 16 件は 0.1.3 で消した。`DocumentNode#column()` はどこからも呼ばれていない |
-| 文書の正しさ | fair | 設計書・読み方の文書はソースの振る舞いに合わせて書かれているが、`report --help` の `--output-dir` の説明、`docs/report-guide.md:642` の `--output-dir` の既定、Version Catalog と設計書の版の理由の文（BOM と同じ版・最初の直った版）が、0.1.5 の変更でずれる・既にずれている（下の「intent help-text-deps の変更で気をつけること」） |
+| 文書の正しさ | fair | 設計書・読み方の文書はソースの振る舞いに合わせて書かれているが、0.1.4 の時点で `report --help` の `--output-dir` の説明、`docs/report-guide.md:642` の `--output-dir` の既定、Version Catalog と設計書の版の理由の文がずれていた（下の「intent help-text-deps の変更で気をつけること」。0.1.5 でどこまで直ったかはこの回は確かめていない。Version Catalog の理由の文は 0.1.5 で版から切り離した形になっている） |
 
-## intent help-text-deps の変更で気をつけること（0.1.4 の時点）
+## intent help-text-deps の変更で気をつけること（0.1.4 の時点。0.1.5 で取り込み済み）
+
+> 0.1.5 の時点で、Version Catalog（guava 33.8.0-jre・commons-lang3 3.22.0 とその理由の文）・`gradle.lockfile`・許可した一覧・`version` が変わっていることを intent jspecify-nullaway で見た。`ReportCommand` の説明・NOTICE・設計書・README は読み直していない。
 
 ### 変更 (1)：`report --help` の `--output-dir` の説明
 
-- 今の文：`ReportCommand.java:91` `"出力先（既定：元の実行と同じ出力先）"`。
-- 実際の既定：`ReportCommand#merge`（261〜263 行）が、`outputDir` を引数・設定ファイルで与えていなければ `--run-dir` の親のディレクトリ（親がなければ `--run-dir` そのもの）にする。元の実行の `run.json` の `outputDir` は読まない。元の実行のディレクトリを別の場所へ動かすと、今の文と食い違う。
+- 0.1.4 の文：`ReportCommand.java:91` `"出力先（既定：元の実行と同じ出力先）"`。
+- 実際の既定：`ReportCommand#merge`（261〜263 行）が、`outputDir` を引数・設定ファイルで与えていなければ `--run-dir` の親のディレクトリ（親がなければ `--run-dir` そのもの）にする。元の実行の `run.json` の `outputDir` は読まない。元の実行のディレクトリを別の場所へ動かすと、0.1.4 の文と食い違う。
 - 合わせる先：設計書 `docs/spec/{ja,en}/05-cli.md:66`（「`--run-dir` の親のディレクトリ（元の実行と同じ出力先）」）。
 - 同じずれ（計画の外）：`docs/report-guide.md:642`（英語版も）は report で変えられるものに `--output-dir` を挙げ、「指定しなければ元の実行の値を使います」とまとめている。`merge` は与えていない `outputDir` の出どころを `SOURCE_RUN` と記録する（252〜257 行）ので、`run.json` の出どころの記録も「元の実行の値」と読める。
 - テスト：説明の文を確かめるテストはない。回帰を確かめるなら `ReportCommandTest#helpListsEveryOptionOfReport` に説明の文を足すのが近い（scope bugfix の「対象の不具合の回帰のテスト」の候補）。
 
 ### 変更 (2)：guava 33.8.0-jre（同梱）
 
-- 直す場所の表は `dependencies.md` の「guava を 33.8.0-jre にするときに直す場所」。要点：Version Catalog・**lockfile（`--write-locks` で作り直す。計画の文には書かれていない）**・許可した一覧・NOTICE（`generateNotice` の結果を写す）・設計書 18 章の 4 か所。
+- 直す場所の表は `dependencies.md` の「guava を 33.8.0-jre にしたときに直した場所」。要点：Version Catalog・**lockfile（`--write-locks` で作り直す）**・許可した一覧・NOTICE（`generateNotice` の結果を写す）・設計書 18 章。
 - `BootJarContentsTest` は変えなくてよい。
 
 ### 変更 (3)：commons-lang3 3.22.0（ビルドの時だけ）
 
-- `gradle/libs.versions.toml:16-17` の版と「Spring Boot の BOM の版にそろえる」の文、設計書 `18-tech-stack.md:113`・`:198` に加え、**`docs/spec/{ja,en}/19-development.md:53` にも 3.21.0 がある**（計画の文には書かれていない）。lockfile・一覧・NOTICE は変わらない。
+- `gradle/libs.versions.toml:16-17` の版と理由の文、設計書 `18-tech-stack.md:113`・`:198` に加え、**`docs/spec/{ja,en}/19-development.md:53` にも 3.21.0 があった**。lockfile・一覧・NOTICE は変わらない。
 
 ### 版の 0.1.5
 
-- `build.gradle.kts:26` の `version`、README・README.en のインストールの例（JAR の名前）、`docs/report-guide{,.en}.md` の冒頭の版（5・7・9 行など）が 0.1.4 を書く。0.1.5 にするときにどこまで直すか（過去の計測の記録の「0.1.4 で…」は残す）は計画で決める。計画の 3 つの変更には書かれていない。
+- `build.gradle.kts:26` の `version`、README・README.en のインストールの例（JAR の名前）、`docs/report-guide{,.en}.md` の冒頭の版（5・7・9 行など）が 0.1.4 を書いていた。0.1.5 の時点で `version` は `0.1.5`（ほかは読み直していない）。
 
 ## 既知の不具合①：try-with-resources が暗黙に呼ぶ `close()` への辺がない（intent implicit-close-abstract、0.1.3 の時点）
 
-> この節と次の節は 0.1.3 の時点の記録です。`docs/report-guide.md`（0.1.4）は 306 行・702 行で、どちらも 0.1.4 から呼び出しがあれば届くと書いています。intent help-text-deps ではコードを読み直していません。
+> この節と次の節は 0.1.3 の時点の記録です。`docs/report-guide.md`（0.1.4）は 306 行・702 行で、どちらも 0.1.4 から呼び出しがあれば届くと書いています。intent help-text-deps・jspecify-nullaway ではコードを読み直していません（0.1.5 の `SymbolSolverCallGraphBuilder` に `Kind.IMPLICIT_CLOSE` の分岐があることだけを見た）。
 
 ### 症状
 
@@ -123,7 +162,7 @@
 
 ## 誤記・古い記述（intent implicit-close-abstract で洗い出した。0.1.3 の時点）
 
-0.1.4 の時点の状態：E2 は report の `--config` の説明（`ReportCommand.java:88`）が「YAML / JSON」、E3・E5・E6 は README で直っていることを intent help-text-deps で見た。ほかの行は確かめ直していない。E4・E19 は古い仕様書 `docs/specification.md` の行で、その文書は設計書 `docs/spec/` に置き換わった。
+0.1.4 の時点の状態：E2 は report の `--config` の説明（`ReportCommand.java:88`）が「YAML / JSON」、E3・E5・E6 は README で直っていることを intent help-text-deps で見た。0.1.5 の時点で、E2 の analyze の `--config` の説明（`AnalyzeCommand.java:124`）も「YAML / JSON」になっていることを intent jspecify-nullaway で見た。ほかの行は確かめ直していない。E4・E19 は古い仕様書 `docs/specification.md` の行で、その文書は設計書 `docs/spec/` に置き換わった。
 
 | # | file:line | 今の文 | 正しい内容 | 根拠のコード |
 |---|---|---|---|---|
@@ -238,8 +277,8 @@ E1〜E20 の各行の細かい行番号と正しい文の案は `aidlc/spaces/de
 - 「ラムダで実装されうる」の判定（`TypeHierarchy#mayBeImplementedAnonymously`）は、0.1.3 の時点で、ソースにラムダかメソッド参照が 1 つでもあれば、抽象メソッドが 1 つのすべてのインタフェースに当たった（不具合②の背景）。
 - 範囲の外の取りこぼし（メモだけ。確かめていない）：switch の枝でラムダを返す形（`PlatformMatcher.java:101-117`）のラムダの引数の型が決まらず、中の呼び出しが `RESOLVER_ERROR`・`RECEIVER_UNKNOWN` になる。ラムダの中の `new IntermediateData.UnparsedFile(...)`（修飾した入れ子の型の名前）が `NOT_IN_SOURCE` になる。クラスの中の record の中の enum の定数への呼び出し（`ClassRecordEnum.R.E.A.toString()`）が `RESOLVER_ERROR` になる（`build/enum-probe2/`）。
 - （済み）推移的に同梱される guava の版は、intent guava-cve-fix で Version Catalog と constraints により明示した（`dependencies.md`）。
-- 依存のロックは runtimeClasspath と bootLoader だけで、ビルドの道具・テスト・ビルドスクリプトのクラスパス・buildSrc の版は解決のたびに決まる（commons-lang3 の constraints は「この版以上」を求めるだけ）。
+- 依存のロックは runtimeClasspath と bootLoader だけで、compileClasspath・ビルドの道具（Error Prone を含む）・テスト・ビルドスクリプトのクラスパス・buildSrc の版は解決のたびに決まる（commons-lang3 の constraints は「この版以上」を求めるだけ）。
 - `gradle/runtime-dependency-allowlist.csv` は `split(",")` で読むため、セルにカンマを書けない（`build.gradle.kts:145`、`Allowlist.kt` の `parse`）。
 - 「一覧にあるが使っていない依存」は `checkRuntimeDependencyAllowlist` では警告、`NoticeBuilder`（`checkNotice`）では失敗になり、扱いが揃っていない（結果として `check` は失敗する）。
-- Version Catalog と設計書の版の「理由」の文（「Spring Boot の BOM の版にそろえる」「最初の直った版とし、JAR がその版であることを確かめる」）は、Dependabot で新しい版を取り込むたびに実際とずれやすい。理由の文を版から切り離して書くと、次の更新で直す場所が減る。
+- 版の「理由」の文は、Dependabot で新しい版を取り込むたびに実際とずれやすい。0.1.5 の Version Catalog（8 行・16 行）は「直った版以上を使う。より新しい版は Dependabot の知らせで取り込む」の形になり、版から切り離された。設計書の側は読み直していない。
 - 設計書 18.3 の表は checker-qual の入る理由を「guava」と書くが、この記録の `dependencies.md` は symbol-solver-core としている（どちらも pom で確かめ直していない）。

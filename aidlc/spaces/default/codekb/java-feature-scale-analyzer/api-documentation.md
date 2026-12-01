@@ -6,6 +6,8 @@ HTTP・gRPC・データベース・メッセージングの API はありませ�
 
 最上位のコマンド `fsa`（`--help`・`--version`。サブコマンドなしは入力の誤り）。`--help` の文は日本語だけです。
 
+オプションの値は picocli がフィールドへ入れ、与えなければ null のまま残ります（`@Option` に `defaultValue` はない。既定は `SettingsResolver` が決める）。null の扱いから見た注意は `code-quality-assessment.md` の「null 安全性」（intent jspecify-nullaway）。
+
 ### `fsa analyze`
 
 | オプション | 意味 |
@@ -13,7 +15,7 @@ HTTP・gRPC・データベース・メッセージングの API はありませ�
 | `--project-root <path>` | 解析するプロジェクトのルート（必須。設定ファイルの `projectRoot` でもよい） |
 | `--entrypoints <path>` | エントリポイント定義（YAML / JSON。必須。設定ファイルでもよい） |
 | `--platform <path>` | 基盤コード定義（YAML / JSON / CSV） |
-| `--config <path>` | 設定ファイル。引数が優先。コードは YAML（`.yaml`・`.yml`）と JSON（`.json`）を読む（`ConfigFileReader.java:121-122`）。0.1.3 の時点ではオプションの説明・拡張子の誤りの文・README が YAML だけを書いていた（`code-quality-assessment.md` の誤記 E1〜E4）。0.1.4 では report の説明（`ReportCommand.java:88`）と README の見出し（`README.md:138`）が「YAML / JSON」になっている（analyze・suggest-entrypoints の説明はこの回は見ていない） |
+| `--config <path>` | 設定ファイル。引数が優先。コードは YAML（`.yaml`・`.yml`）と JSON（`.json`）を読む（`ConfigFileReader.java:121-122`）。0.1.3 の時点ではオプションの説明・拡張子の誤りの文・README が YAML だけを書いていた（`code-quality-assessment.md` の誤記 E1〜E4）。0.1.4 では report の説明（`ReportCommand.java:88`）と README の見出し（`README.md:138`）が「YAML / JSON」になっている。0.1.5 の analyze の説明も「設定ファイル（YAML / JSON）。引数が優先する」（`AnalyzeCommand.java:124`、intent jspecify-nullaway で見た） |
 | `--output-dir <path>` | 出力先（既定 `./fsa-out`。`AnalyzeCommand.java:127`、`SettingsResolver.java:52`） |
 | `--format <formats>` | `jsonl`・`json`・`csv`・`md` のカンマ区切り（既定 `jsonl,csv,md`） |
 | `--allocation <mode>` | `EQUAL_REACH` か `CALL_COUNT`（既定 `EQUAL_REACH`） |
@@ -43,7 +45,7 @@ HTTP・gRPC・データベース・メッセージングの API はありませ�
 | `--verbose` | 詳しいログを標準エラーに出す | — |
 
 - 解析の範囲の設定（`projectRoot`・`includeTests`・`modules`・`excludeModules`・`exclude`・`classpath`）は、元の実行の値をそのまま写す（258〜260 行）。
-- `--output-dir` の説明と実際の既定は、元の実行のディレクトリを別の場所へ動かしたときに食い違う（intent help-text-deps の変更 (1)）。設計書は正しい（`docs/spec/ja/05-cli.md:66`「`--run-dir` の親のディレクトリ（元の実行と同じ出力先）」、英語版も同じ）。`docs/report-guide{,.en}.md:642` は `--output-dir` を「指定しなければ元の実行の値を使います」の中に含めており、同じずれがある。README・README.en には report のオプションの表がない。
+- `--output-dir` の説明と実際の既定は、元の実行のディレクトリを別の場所へ動かしたときに食い違う（intent help-text-deps の変更 (1)。0.1.5 で直した。この回は説明の文を読み直していない）。設計書は正しい（`docs/spec/ja/05-cli.md:66`「`--run-dir` の親のディレクトリ（元の実行と同じ出力先）」、英語版も同じ）。`docs/report-guide{,.en}.md:642` は `--output-dir` を「指定しなければ元の実行の値を使います」の中に含めており、同じずれがある。README・README.en には report のオプションの表がない。
 - テスト：`ReportCommandTest#helpListsEveryOptionOfReport`（463〜479 行）はオプションの名前だけを確かめ、説明の文は確かめない。既定の振る舞いは `#mergeKeepsTheScopeOfTheSourceRunAndDefaultsTheOutputToItsParent`（482 行〜）が確かめる。
 
 ### `fsa suggest-entrypoints`
@@ -61,7 +63,7 @@ HTTP・gRPC・データベース・メッセージングの API はありませ�
 
 ## ファイルの契約
 
-- **入力**：エントリポイント定義（E2、YAML / JSON）、基盤コード定義（E3、YAML / JSON / CSV）、設定ファイル（E4、YAML / JSON。CSV と知らない拡張子は誤り）。`definition.SafeDocuments` が位置つきの木として読み、項目の表に照らして確かめる（多態の型の扱いは ArchUnit で禁止）。
+- **入力**：エントリポイント定義（E2、YAML / JSON）、基盤コード定義（E3、YAML / JSON / CSV）、設定ファイル（E4、YAML / JSON。CSV と知らない拡張子は誤り）。`definition.SafeDocuments` が位置つきの木として読み、項目の表に照らして確かめる（多態の型の扱いは ArchUnit で禁止）。Jackson は `JsonParser` のストリームで読み、databind でクラスへ組み立てることはしない（intent jspecify-nullaway で確かめた）。
 - **出力**：実行のディレクトリ `<出力先>/<実行ID>/`（既存は上書きしない）。`report.md`（6 節）、`result/features.*`・`buckets.*`・`shares.*`、`result/reconciliation.json`（`--format` によらず常に）、`result/result.json`（`json` のとき）、`intermediate/`（JSON Lines、`run.json`・`diagnostics.jsonl`。`--format` によらず常に）。0.1.4 の README の出力の表にはこの「常に」が書かれている（0.1.3 の時点の誤記 E5 は直っている）。csv は UTF-8（BOM なし）・LF・RFC 4180 で、式として読まれうる値の先頭に `'` を付ける。
 - **未解決の呼び出し**（0.1.3 の時点の記録）：`intermediate/unresolved.jsonl` の 1 行が `callgraph.UnresolvedCall` の 1 件（`callSiteId`・`caller`・`expressionText`・`reason`・`relativePath`・`line`）。`reason` は `NOT_IN_SOURCE`・`NOT_SUPPORTED_YET`・`AMBIGUOUS`・`RECEIVER_UNKNOWN`・`NO_IMPLEMENTATION`・`DYNAMIC`・`RESOLVER_ERROR`（`UnresolvedCall.Reason`）。`RESOLVER_ERROR` は「型の解決の部品そのものが失敗した」ことを表す（`UnsolvedSymbolException` 以外の例外、または部品の中の深い再帰）。0.1.1 から診断のメッセージに原因の例外のクラス名が付く（`RESOLVER_ERROR(IllegalStateException): 式`）。`unresolved.jsonl` に出ない呼び出しは「ソースのメソッドへの辺」か「外部の呼び出し」（件数だけを `CallGraph#externalCallCount` に数える）のどちらかです。0.1.2 から、ソースの型のコンストラクタに解決されたのにソースのシグネチャへ結び付けられない呼び出しは、外部の呼び出しにせず `NOT_IN_SOURCE` の未解決にします（compact constructor を持つ record の `new` が後者に数えられていた不具合の対処）。入れ子の enum の `this(...)` が外側のクラスのコンストラクタへの辺になる不具合は 0.1.3 で直りました。
 
@@ -71,6 +73,8 @@ HTTP・gRPC・データベース・メッセージングの API はありませ�
 ## 内部の契約（部品のインターフェース）
 
 `ProjectScanner`・`LineClassifier`・`StructureAnalyzer`・`CallGraphBuilder`（と差し込み口 `CallEdgeContributor`）・`ReachabilityAnalyzer`・`DefinitionLoader`・`AllocationEngine`・`RunStore`・`ReportWriter`・`Messages`・`EntrypointSuggester`。どれが何を受け取り返すかは `component-inventory.md` を参照。
+
+契約の型（record）の成分のうち、Javadoc が「なければ null」などと null を許すもの（`Diagnostic`・`InputProblem`・`AllocationTarget`・`AllocationShare`・`EffectiveSettings`・`TypeUnit`・`FileMeasurement` など）は、今は注釈がなく Javadoc だけが契約です。一覧は `code-quality-assessment.md` の「null 安全性」（intent jspecify-nullaway）。
 
 契約の文書（intent 261128-feature-scale-analyzer の `contract-summary.md`）と今のコードの違い（intent enum-ctor-cleanup で確かめ、0.1.3 で片付けた）：`RunStore#writeIntermediate` の 7 引数の default と、結果の record の「u1 の形」の互換のコンストラクタは消え、8 引数の形と正準の形だけが残る。
 

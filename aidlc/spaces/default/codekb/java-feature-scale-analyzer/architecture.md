@@ -4,16 +4,16 @@
 
 ### System Overview
 
-単一の Gradle プロジェクトから作る、1 プロセスの CLI です。Spring Boot 4.2.0（Web なし）を DI と起動だけに使い、picocli がコマンドを受けます。解析の本体は 12 の部品のパッケージ（`cherry.fsa.*`）に分かれ、各部品はインターフェース（契約）だけを外へ見せます。実装の組み立ては `cherry.fsa.app.FsaConfiguration` の 1 か所だけで行います。
+単一の Gradle プロジェクトから作る、1 プロセスの CLI です。Spring Boot 4.2.0（Web なし）を DI と起動だけに使い、picocli がコマンドを受けます。解析の本体は 12 の部品のパッケージ（`cherry.fsa.*`）に分かれ、各部品はインターフェース（契約）だけを外へ見せます。実装の組み立ては `cherry.fsa.app.FsaConfiguration` の 1 か所だけで行います（`@Bean` メソッド 19。コンストラクタへの注入だけで、フィールドへの注入はない）。
 
-ビルドの側には、配布物の同梱物を管理する仕組み（許可した一覧・lockfile・NOTICE の生成・JAR の中身のテスト）があり、`buildSrc` の純粋な Kotlin の関数がその規則を持ちます。intent help-text-deps（0.1.4 の時点）で、この仕組みと Version Catalog・constraints を読み直しました。
+ビルドの側には、配布物の同梱物を管理する仕組み（許可した一覧・lockfile・NOTICE の生成・JAR の中身のテスト）があり、`buildSrc` の純粋な Kotlin の関数がその規則を持ちます。intent help-text-deps（0.1.4 の時点）で、この仕組みと Version Catalog・constraints を読み直しました。intent jspecify-nullaway（0.1.5 の時点）で、Error Prone の設定と依存の構成を読み直しました（`technology-stack.md`）。
 
 ### Architectural Style
 
 モジュラーモノリス（1 つの JAR、パッケージ単位の部品）で、パイプライン型の処理です。根拠：
 
 - `ArchitectureRulesTest` が部品の依存の向き・循環のなさ・Spring と picocli を `cli`・`app` だけに閉じることを強制する。
-- `core` と `allocation` は JDK 以外に依存しない（純粋な Java）。
+- `core` と `allocation` は JDK 以外に依存しない（純粋な Java。`ArchitectureRulesTest#coreAndAllocationArePureJava` が `java..` と自分たちだけへの依存を求める。注釈のライブラリも例外にしていない）。
 - `AnalyzeCommand` だけが部品をつなぐ順番を持つ。
 
 ### Component Relationships
@@ -73,18 +73,20 @@ flowchart LR
 - **上書きへの広げは「実際に動く本体」だけを呼び出し先にする**（0.1.3 の時点）：`TypeHierarchy#dispatchTargets` は本体のあるメソッドだけを返し、`sourceCallee` はその結果だけを辺にするので、静的に決まった抽象の宣言には辺がない。実装が見つからず、ラムダで実装されうる型（`mayBeImplementedAnonymously`）なら何も記録しない（不具合②。同上）。到達（`reach`）は辺だけをたどるので、宣言は未到達になる。原因と直し方の候補は `code-quality-assessment.md`。
 - **正確な計算**：按分は `core.Fraction`（BigInteger の分数）で行い、丸めは表示だけ。
 - **信頼できない入力**：入力のファイルは `core.InputText`（上限つき）だけから読む（ArchUnit で強制）。構文解析・構文木の走査・型の解決は、スタック 64 MB の専用のスレッド（`ParserThread`）で行う。
-- **同梱物の管理**：同梱する依存は許可した一覧に限り、lockfile で版を固定し、NOTICE を一覧と解決した依存から生成してリポジトリの NOTICE とバイト列で比べる（`dependencies.md`）。推移的な依存の版は直接の依存の宣言を変えず `constraints` で上げ、版は Version Catalog に置く（guava は `dependencies { constraints }`、ビルドスクリプトのクラスパスの commons-lang3 は `buildscript { dependencies { constraints } }`）。
+- **「値がない」の表し方**（intent jspecify-nullaway で確かめた、0.1.5 の時点）：null を広く使い、null を許す場所は Javadoc（「なければ null」など）で示す。注釈（JSpecify の `@Nullable`・`@NullMarked`）はなく、NullAway もない。`Optional` は JavaParser の API の戻り値と一部の自前のメソッドだけ。record の compact constructor が `Objects.requireNonNull` で null を拒む成分を確かめる（本体で 221 か所）。定義ファイルの読み込み（`definition`）は「不正な項目は null を返し、問題は別に集める」書き方。詳しくは `code-quality-assessment.md` の「null 安全性」。
+- **同梱物の管理**：同梱する依存は許可した一覧に限り、lockfile で版を固定し、NOTICE を一覧と解決した依存から生成してリポジトリの NOTICE とバイト列で比べる（`dependencies.md`）。推移的な依存の版は直接の依存の宣言を変えず `constraints` で上げ、版は Version Catalog に置く（guava は `dependencies { constraints }`、ビルドスクリプトのクラスパスの commons-lang3 は `buildscript { dependencies { constraints } }`）。Error Prone のプラグイン（`errorprone(...)` の構成）は runtimeClasspath に入らず、この管理の外にある。
 
 ### Improvement Opportunities
 
+- JSpecify の `@NullMarked` を 14 パッケージに置き、NullAway で main のコードの null の扱いを確かめる（intent jspecify-nullaway。見込みと気をつけることは `code-quality-assessment.md` の「null 安全性」）。
 - try-with-resources の資源ごとに暗黙の `close()` の呼び出しを集め、明示の `r.close()` と同じ規則（上書き・外部・未解決）で解決する（不具合①。0.1.4 で直ったと `docs/report-guide.md` に書かれている。未確認）。
 - 仮想の呼び出しで、静的な呼び出し先が本体のないソースのメソッドなら、その宣言も呼び出し先に入れる（不具合②。同上）。
-- `fsa report --help` の `--output-dir` の説明を、`merge` の実際の既定（`--run-dir` の親）に合わせる（intent help-text-deps の変更 (1)）。
+- （済み・0.1.5）`fsa report --help` の `--output-dir` の説明を、`merge` の実際の既定（`--run-dir` の親）に合わせた（intent help-text-deps の変更 (1)。この回は文を読み直していない）。
 - （済み・0.1.3）enum の中の `this(...)` も record と同じく自前の解決に任せるようにした。本体から呼ばれない互換のコンストラクタ・作り方の補助・使われないメソッド 16 件を片付けた（契約 C5 の 7 引数の `RunStore#writeIntermediate` を含む）。
 - （済み・0.1.2）compact constructor を持つ record の `new` を compact constructor へ対応づけ、ソースの型のコンストラクタを黙って「外部の呼び出し」に数えないようにした。
 - （済み・0.1.1）構文木に SymbolResolver がないことで失敗する解決の経路を塞いだ。
 - 依存のロックを runtimeClasspath 以外（テスト・ビルドの道具・ビルドスクリプトのクラスパス）へ広げるかを決める。
-- 大きなクラス（`SymbolSolverCallGraphBuilder` 1,225 行。0.1.3）の分割。
+- 大きなクラス（`SymbolSolverCallGraphBuilder`。0.1.3 で 1,225 行、0.1.5 で約 1,300 行）の分割。
 - （済み）推移的に同梱される guava の版は、intent guava-cve-fix で Version Catalog と constraints で明示して管理するようにした。
 
 ## Interaction Diagrams
@@ -121,6 +123,27 @@ sequenceDiagram
 
 テキストの代わり：利用者が analyze を実行 → 設定の決定 → 定義ファイルの読み込み → 列挙 → 実行のディレクトリの作成 → 構造の計測 → コールグラフ → 到達 → 中間データの書き出し → 按分 → 出力 → 要約と終了コード。
 
+### 引数の値の受け渡しと null（intent jspecify-nullaway）
+
+```mermaid
+sequenceDiagram
+    participant P as picocli
+    participant C as AnalyzeCommand
+    participant SR as SettingsResolver
+    participant CF as ConfigFileReader
+    P->>C: @Option のフィールドへ値を入れる（与えなければ null のまま）
+    C->>C: arguments()：putIfPresent が null を捨てて Map を作る
+    C->>SR: resolve(command, arguments, 作業ディレクトリ)
+    opt arguments に config がある
+        SR->>CF: read(設定ファイル)
+        CF-->>SR: Config（フィールド config に入れる。なければ null のまま）
+    end
+    SR->>SR: 値ごとに 引数 ＞ 設定ファイル ＞ 既定。値がなければ null を返し、誤りは problems に集める
+    SR-->>C: Result（EffectiveSettings。platformPath・configPath などは null がありうる）
+```
+
+テキストの代わり：picocli は与えられたオプションだけをフィールドへ入れ、ほかは null のまま残す。`AnalyzeCommand#arguments` は `putIfPresent` で null を捨てた Map を `SettingsResolver` に渡す。`SettingsResolver` は設定ファイルがあればフィールド `config` に読み込み（なければ null）、キーごとに引数・設定ファイル・既定から値を選ぶ。値がない・誤りのときは null を返して問題を別に集める。結果の `EffectiveSettings` は、Javadoc で null を許す成分（`platformPath`・`configPath` など）を持つ。
+
 ### report の流れと出力先の決め方（intent help-text-deps）
 
 ```mermaid
@@ -143,7 +166,7 @@ sequenceDiagram
     C-->>U: 要約と終了コード 0 / 1 / 2 / 3
 ```
 
-テキストの代わり：`report` は引数と設定ファイルから設定を決め、`--run-dir` の中間データを読み、渡された定義を読んでエントリポイント定義の digest を比べる。`merge` で、与えていない設定を元の実行の値で埋めるが、出力先だけは `--run-dir` の親のディレクトリ（親がなければ `--run-dir` そのもの）を既定にする。その下に新しい実行のディレクトリを作り、按分して書く。`--help` の説明「既定：元の実行と同じ出力先」は、元の実行のディレクトリを動かしていないときだけこれと一致する。
+テキストの代わり：`report` は引数と設定ファイルから設定を決め、`--run-dir` の中間データを読み、渡された定義を読んでエントリポイント定義の digest を比べる。`merge` で、与えていない設定を元の実行の値で埋めるが、出力先だけは `--run-dir` の親のディレクトリ（親がなければ `--run-dir` そのもの）を既定にする。その下に新しい実行のディレクトリを作り、按分して書く。
 
 ### 1 つの呼び出しの式の解決（callgraph、0.1.3 の時点）
 
@@ -195,7 +218,7 @@ flowchart TD
     edgeN --> reach
 ```
 
-テキストの代わり：`CallSiteCollector#walk` が書かれた呼び出しの式を集める（try-with-resources の暗黙の `close()` は集めない）。解決した呼び出し先がソースのメソッドで、上書きできる呼び出しでなければその宣言へ辺を作る。上書きできる呼び出しなら `TypeHierarchy#dispatchTargets` の本体のある実装だけへ辺を作り、抽象の宣言そのものへの辺は作らない。実装が 0 なら、ラムダ・無名クラスで実装されうる型は何も記録せず、そうでなければ `NO_IMPLEMENTATION` の未解決にする。到達は辺だけをたどる。（0.1.3 の時点の図。0.1.4 での変化は確かめ直していない。）
+テキストの代わり：`CallSiteCollector#walk` が書かれた呼び出しの式を集める（try-with-resources の暗黙の `close()` は集めない）。解決した呼び出し先がソースのメソッドで、上書きできる呼び出しでなければその宣言へ辺を作る。上書きできる呼び出しなら `TypeHierarchy#dispatchTargets` の本体のある実装だけへ辺を作り、抽象の宣言そのものへの辺は作らない。実装が 0 なら、ラムダ・無名クラスで実装されうる型は何も記録せず、そうでなければ `NO_IMPLEMENTATION` の未解決にする。到達は辺だけをたどる。（0.1.3 の時点の図。0.1.4 以降の変化は確かめ直していない。）
 
 ### 配布物を作るときの同梱物の確かめ（ビルド）
 
@@ -217,6 +240,7 @@ flowchart TD
     jar --> bjt[bootJarTest]
     allow --> bjt
     notice --> bjt
+    ep[errorprone の構成（error_prone_core）] -. コンパイルだけ。runtimeClasspath に入らない .-> javac[compileJava / compileTestJava]
 ```
 
-テキストの代わり：Version Catalog の版を constraints が当て、lockfile と合わせて runtimeClasspath を解決 → 許可した一覧と比べる（`checkRuntimeDependencyAllowlist`）→ 一覧と解決した依存の pom・jar から NOTICE を作り（`generateNotice`）リポジトリの NOTICE と比べる（`checkNotice`）→ 告知のファイルを集め（`collectThirdPartyLicenses`）`bootJar` に入れる → `bootJarTest` が JAR の中身を一覧と NOTICE に照らして確かめる。すべて `./gradlew check` に含まれる。同梱の依存の版を上げるときは、Version Catalog・lockfile・一覧・NOTICE の 4 か所を同じ変更でそろえないと、このどこかで失敗する。ビルドスクリプトのクラスパス（commons-lang3）はこの流れに入らない（ロックも一覧もない）。
+テキストの代わり：Version Catalog の版を constraints が当て、lockfile と合わせて runtimeClasspath を解決 → 許可した一覧と比べる（`checkRuntimeDependencyAllowlist`）→ 一覧と解決した依存の pom・jar から NOTICE を作り（`generateNotice`）リポジトリの NOTICE と比べる（`checkNotice`）→ 告知のファイルを集め（`collectThirdPartyLicenses`）`bootJar` に入れる → `bootJarTest` が JAR の中身を一覧と NOTICE に照らして確かめる。すべて `./gradlew check` に含まれる。同梱の依存の版を上げるときは、Version Catalog・lockfile・一覧・NOTICE の 4 か所を同じ変更でそろえないと、このどこかで失敗する。ビルドスクリプトのクラスパス（commons-lang3）と Error Prone の構成（`errorprone(...)`。NullAway を足すならここ）はこの流れに入らない（ロックも一覧もない）。
