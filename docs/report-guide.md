@@ -2,9 +2,9 @@
 
 [English](report-guide.en.md)
 
-Feature Scale Analyzer（fsa）0.1.5 の出力を読むための説明書です。機能ごとの規模をどう数え、どう分けているか、各枠（PLATFORM・UNREACHED・UNATTRIBUTED・UNPARSED）や未解決の呼び出しの理由（NOT_IN_SOURCE など）がどういうときに出るかを説明します。
+Feature Scale Analyzer（fsa）0.1.6 の出力を読むための説明書です。機能ごとの規模をどう数え、どう分けているか、各枠（PLATFORM・UNREACHED・UNATTRIBUTED・UNPARSED）や未解決の呼び出しの理由（NOT_IN_SOURCE など）がどういうときに出るかを説明します。
 
-- ここに書いた規則は、0.1.5 のソース（`src/main/java/cherry/fsa/`）の動きに合わせています。
+- ここに書いた規則は、0.1.6 のソース（`src/main/java/cherry/fsa/`）の動きに合わせています。
 - 例の多くは、このツール自身を計測したサンプル [`samples/self-analysis/output/20261130T130149Z-f318c259/`](../samples/self-analysis/output/20261130T130149Z-f318c259/) から取っています（以下「サンプル」）。
 - 小さな例（[計算の例](#37-計算の例)・[理由ごとの例](#73-理由ごとの例)）は、0.1.4 の JAR で実際に解析して値を確かめています。
 - オプション・定義ファイルの書き方・出力ファイルの一覧は [README の「出力の読み方」](../README.md#出力の読み方) にもあります。
@@ -422,7 +422,7 @@ BUCKET,,UNATTRIBUTED,,src/main/java/demo/Calc.java,,,0,1,0,UNATTRIBUTED
 | `NO_IMPLEMENTATION` | 上書きへ広げた結果、本体のある呼び出し先がない（抽象メソッドの宣言への辺は別にある） | WARNING |
 | `RESOLVER_ERROR` | 型の解決の部品が例外を投げるか失敗し、自前の解決でも決まらない | WARNING |
 | `DYNAMIC` | リフレクションなどの動的な呼び出し | WARNING |
-| `NOT_SUPPORTED_YET` | まだ扱わない書き方。0.1.5 には、この理由を付ける処理はない（値として残っているだけ） | — |
+| `NOT_SUPPORTED_YET` | まだ扱わない書き方。0.1.6 には、この理由を付ける処理はない（値として残っているだけ） | — |
 
 #### NOT_IN_SOURCE
 

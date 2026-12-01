@@ -32,21 +32,21 @@ holds before writing the results.
 
    ```bash
    # Linux
-   sha256sum -c feature-scale-analyzer-0.1.5.jar.sha256
+   sha256sum -c feature-scale-analyzer-0.1.6.jar.sha256
    # macOS
-   shasum -a 256 -c feature-scale-analyzer-0.1.5.jar.sha256
+   shasum -a 256 -c feature-scale-analyzer-0.1.6.jar.sha256
    ```
 
    ```powershell
    # Windows (PowerShell): check that the hash equals the first field of the .sha256 file
-   Get-FileHash feature-scale-analyzer-0.1.5.jar -Algorithm SHA256
-   Get-Content feature-scale-analyzer-0.1.5.jar.sha256
+   Get-FileHash feature-scale-analyzer-0.1.6.jar -Algorithm SHA256
+   Get-Content feature-scale-analyzer-0.1.6.jar.sha256
    ```
 
 3. Check that it starts.
 
    ```bash
-   java -jar feature-scale-analyzer-0.1.5.jar --version
+   java -jar feature-scale-analyzer-0.1.6.jar --version
    ```
 
 Below, `fsa` stands for `java -jar feature-scale-analyzer-<version>.jar`.
