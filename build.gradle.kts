@@ -1,3 +1,4 @@
+import java.io.ByteArrayOutputStream
 import java.util.jar.JarFile
 import java.util.zip.ZipFile
 import net.ltgt.gradle.errorprone.CheckSeverity
@@ -449,6 +450,121 @@ tasks.compileTestJava {
     }
 }
 
+/**
+ * NullAway が効き続けていることを確かめる（FR1.6）。わざと違反するサンプル（src/nullawayCanary/java）を、
+ * compileJava に設定した NullAway の重さと -XepOpt のまま、toolchain の javac を別のプロセスで起動してコンパイルし、
+ * 失敗して出力に [NullAway] が出ることを確かめる。ほかの Error Prone のチェックは止める。出力は build/ の下だけに書く。
+ */
+abstract class NullAwayCanary : DefaultTask() {
+
+    @get:Inject
+    abstract val execOperations: ExecOperations
+
+    /** toolchain の javac（main のコンパイルと同じ Java 25）。 */
+    @get:Nested
+    abstract val javaCompiler: Property<JavaCompiler>
+
+    /** Error Prone と NullAway（errorprone の構成）。 */
+    @get:Classpath
+    abstract val errorProneClasspath: ConfigurableFileCollection
+
+    /** サンプルのコンパイルに使うクラスパス（JSpecify の注釈を含む）。 */
+    @get:Classpath
+    abstract val compileClasspath: ConfigurableFileCollection
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:Input
+    abstract val checkName: Property<String>
+
+    /** compileJava に設定した NullAway の重さ（設定がなければ値なし）。 */
+    @get:Input
+    @get:Optional
+    abstract val checkSeverity: Property<String>
+
+    /** compileJava に設定した NullAway の -XepOpt。 */
+    @get:Input
+    abstract val checkOptions: MapProperty<String, String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun verify() {
+        val name = checkName.get()
+        val severity = checkSeverity.orNull
+            ?: throw GradleException("compileJava の Error Prone の設定に $name がありません。NullAway を main のコンパイルにかけてください。")
+        val classes = outputDirectory.dir("classes").get().asFile
+        classes.deleteRecursively()
+        classes.mkdirs()
+        val plugin = buildList {
+            add("-Xplugin:ErrorProne")
+            add("-XepDisableAllChecks")
+            add("-Xep:$name:$severity")
+            checkOptions.get().toSortedMap().forEach { (option, value) -> add("-XepOpt:$option=$value") }
+        }.joinToString(" ")
+        val arguments = buildList {
+            // Error Prone を javac の中で動かすための JVM の引数（net.ltgt.errorprone のプラグインが渡すものと同じ）
+            listOf("api", "file", "main", "model", "parser", "processing", "tree", "util").forEach {
+                add("-J--add-exports=jdk.compiler/com.sun.tools.javac.$it=ALL-UNNAMED")
+            }
+            listOf("code", "comp").forEach { add("-J--add-opens=jdk.compiler/com.sun.tools.javac.$it=ALL-UNNAMED") }
+            add("-J-Dstdout.encoding=UTF-8")
+            add("-J-Dstderr.encoding=UTF-8")
+            addAll(listOf("-encoding", "UTF-8", "--release", "25"))
+            addAll(listOf("-XDcompilePolicy=simple", "--should-stop=ifError=FLOW", "-XDaddTypeAnnotationsToSymbol=true"))
+            addAll(listOf("-processorpath", errorProneClasspath.asPath))
+            addAll(listOf("-classpath", compileClasspath.asPath))
+            addAll(listOf("-d", classes.absolutePath))
+            add(plugin)
+            sources.files.sortedBy { it.path }.forEach { add(it.absolutePath) }
+        }
+        val output = ByteArrayOutputStream()
+        val result = execOperations.exec {
+            executable = javaCompiler.get().executablePath.asFile.absolutePath
+            args(arguments)
+            standardOutput = output
+            errorOutput = output
+            isIgnoreExitValue = true
+        }
+        val text = output.toString(Charsets.UTF_8)
+        outputDirectory.file("javac-output.txt").get().asFile.writeText(text, Charsets.UTF_8)
+        if (result.exitValue == 0 || !text.contains("[$name]")) {
+            throw GradleException(
+                "わざと違反するサンプルが $name の誤りにならずにコンパイルされました（終了コード ${result.exitValue}）。" +
+                    "NullAway が main のコンパイルに ERROR でかかっているかを確かめてください。javac の出力：\n$text"
+            )
+        }
+        logger.info("$name が効いていることを確かめました（終了コード ${result.exitValue}）")
+    }
+}
+
+val nullAwayCanary = tasks.register<NullAwayCanary>("nullAwayCanary") {
+    group = "verification"
+    description = "わざと違反するサンプルを main と同じ NullAway の設定でコンパイルし、失敗することを確かめる（FR1.6）。"
+    javaCompiler = javaToolchains.compilerFor(java.toolchain)
+    // errorprone の構成は宣言だけの構成なので、それを受け継ぐ main の annotationProcessor（compileJava の -processorpath と同じ）から取る
+    errorProneClasspath.from(configurations.annotationProcessor)
+    compileClasspath.from(configurations.compileClasspath)
+    sources.from(layout.projectDirectory.dir("src/nullawayCanary/java").asFileTree.matching { include("**/*.java") })
+    checkName = nullAwayCheckName
+    checkSeverity = tasks.compileJava.flatMap { task ->
+        task.options.errorprone.checks.getting(nullAwayCheckName).map { it.name }
+    }
+    checkOptions = tasks.compileJava.flatMap { task ->
+        task.options.errorprone.checkOptions.map { options ->
+            options.filterKeys { it.startsWith("$nullAwayCheckName:") }
+        }
+    }
+    outputDirectory = layout.buildDirectory.dir("nullaway-canary")
+}
+
+tasks.check {
+    dependsOn(nullAwayCanary)
+}
+
 tasks.processResources {
     val toolVersion = project.version.toString()
     inputs.property("toolVersion", toolVersion)
@@ -459,7 +575,7 @@ tasks.processResources {
 
 spotless {
     java {
-        target("src/main/java/**/*.java", "src/test/java/**/*.java")
+        target("src/main/java/**/*.java", "src/test/java/**/*.java", "src/nullawayCanary/java/**/*.java")
         palantirJavaFormat(libs.versions.palantir.java.format.get())
         licenseHeaderFile(rootProject.file("gradle/license-header.txt"))
         endWithNewline()
