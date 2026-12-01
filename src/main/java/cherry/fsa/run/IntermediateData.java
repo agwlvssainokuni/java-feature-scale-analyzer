@@ -23,6 +23,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 元の実行の中間データ（C5 の IntermediateData。持ち主：RunStore）。
@@ -58,7 +59,8 @@ public record IntermediateData(
      * @param relativePath 相対パス
      * @param reason 解析できなかった理由
      */
-    public record UnparsedFile(String relativePath, String reason) {
+    public record UnparsedFile(
+            String relativePath, @Nullable String reason) {
         public UnparsedFile {
             Objects.requireNonNull(relativePath, "relativePath");
         }

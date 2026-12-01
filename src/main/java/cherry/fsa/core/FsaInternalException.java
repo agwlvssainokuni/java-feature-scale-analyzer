@@ -15,6 +15,8 @@
  */
 package cherry.fsa.core;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * 予期しない内部エラー・内部の不変条件の破れ（C7、FR7.2）。終了コードは 3。
  *
@@ -37,9 +39,9 @@ public class FsaInternalException extends RuntimeException {
      * 原因の例外つきで内部エラーを作る。
      *
      * @param message 英語の内部の説明
-     * @param cause 原因の例外
+     * @param cause 原因の例外（分からなければ null）
      */
-    public FsaInternalException(String message, Throwable cause) {
+    public FsaInternalException(String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 }

@@ -43,6 +43,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JsonGenerator;
 
 /**
@@ -63,7 +65,8 @@ final class IntermediateRecords {
     record Head(String runId, String rulesetVersion) {}
 
     /** features.jsonl の1件。 */
-    record FeatureRecord(Head head, String featureId, String description, List<String> entrypoints) {}
+    record FeatureRecord(
+            Head head, String featureId, @Nullable String description, List<String> entrypoints) {}
 
     /** platform-rules.jsonl の1件。 */
     record PlatformRuleRecord(Head head, PlatformRuleInput rule) {}
@@ -74,7 +77,7 @@ final class IntermediateRecords {
             String relativePath,
             String module,
             ParseStatus parseStatus,
-            String parseFailureReason,
+            @Nullable String parseFailureReason,
             LineCounts totals,
             LineCounts inMethod,
             LineCounts outsideMethod,
@@ -497,7 +500,9 @@ final class IntermediateRecords {
             if (selector.isAllOverloads()) {
                 throw new IllegalArgumentException("parameter list is missing");
             }
-            return new MethodSignature(selector.declaringType(), selector.name(), selector.parameterTypes());
+            // 引数を省いた指定は上で誤りにしたので、引数の並びは必ずある
+            return new MethodSignature(
+                    selector.declaringType(), selector.name(), Objects.requireNonNull(selector.parameterTypes()));
         } catch (IllegalArgumentException e) {
             throw new RecordException(item, item + " のシグネチャ「" + text + "」の形が正しくありません。");
         }

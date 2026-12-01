@@ -31,6 +31,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonEncoding;
 import tools.jackson.core.JsonGenerator;
@@ -207,7 +208,7 @@ final class IntermediateRecordWriter {
     }
 
     /** 文字列か null。 */
-    static void stringOrNull(JsonGenerator g, String name, String value) {
+    static void stringOrNull(JsonGenerator g, String name, @Nullable String value) {
         if (value == null) {
             g.writeNullProperty(name);
         } else {
@@ -216,7 +217,7 @@ final class IntermediateRecordWriter {
     }
 
     /** パスか null（設定の中だけで使う。OS の書き方のまま）。 */
-    static void pathOrNull(JsonGenerator g, String name, Path value) {
+    static void pathOrNull(JsonGenerator g, String name, @Nullable Path value) {
         stringOrNull(g, name, value == null ? null : value.toString());
     }
 

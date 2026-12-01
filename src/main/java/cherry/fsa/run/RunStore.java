@@ -26,6 +26,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
 import java.util.random.RandomGenerator;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 実行と中間データ（C5、E5。rules.md の BR6・BR7）。
@@ -44,7 +45,7 @@ public interface RunStore {
      * @throws cherry.fsa.core.FsaInputException 出力先を作れないとき
      * @throws cherry.fsa.core.FsaInternalException 作り直しの上限まで名前が重なったとき
      */
-    Run createRun(EffectiveSettings settings, String sourceRunId);
+    Run createRun(EffectiveSettings settings, @Nullable String sourceRunId);
 
     /**
      * analyze の実行を作る（元の実行 ID なし）。

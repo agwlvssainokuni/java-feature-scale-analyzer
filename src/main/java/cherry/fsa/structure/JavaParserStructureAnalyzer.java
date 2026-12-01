@@ -48,8 +48,10 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -68,7 +70,8 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
     private record Parsed(SourceFile file, FileLineProfile profile, CompilationUnit unit) {}
 
     /** 1つのファイルの構文解析の結果。unit が null なら failure が理由。 */
-    private record ParseOutcome(CompilationUnit unit, String failure) {}
+    private record ParseOutcome(
+            @Nullable CompilationUnit unit, @Nullable String failure) {}
 
     /** 計測したメソッド（シグネチャの一意化と暗黙の役割の前）。 */
     private record Measured(Declared declared, String relativePath, LineCounts inMethod, List<String> annotations) {}
@@ -109,7 +112,8 @@ final class JavaParserStructureAnalyzer implements StructureAnalyzer {
             FileLineProfile profile = profileOf(profiles, file);
             ParseOutcome outcome = parse(parser, profile);
             if (outcome.unit() == null) {
-                unparsed(file, profile, outcome.failure(), measurements, diagnostics);
+                // 構文木を作れなかったときは parse() が必ず理由を入れる
+                unparsed(file, profile, Objects.requireNonNull(outcome.failure()), measurements, diagnostics);
                 continue;
             }
             parsed.add(new Parsed(file, profile, outcome.unit()));

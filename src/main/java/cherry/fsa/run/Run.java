@@ -18,6 +18,7 @@ package cherry.fsa.run;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 1回の実行（持ち主：RunStore）。
@@ -36,7 +37,7 @@ public record Run(
         Instant startedAt,
         String toolVersion,
         Path runDirectory,
-        String sourceRunId,
+        @Nullable String sourceRunId,
         EffectiveSettings settings) {
 
     public Run {

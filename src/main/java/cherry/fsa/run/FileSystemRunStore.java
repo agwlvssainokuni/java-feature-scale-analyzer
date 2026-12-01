@@ -59,6 +59,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.random.RandomGenerator;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.core.JsonGenerator;
@@ -96,7 +97,7 @@ final class FileSystemRunStore implements RunStore {
     }
 
     @Override
-    public Run createRun(EffectiveSettings settings, String sourceRunId) {
+    public Run createRun(EffectiveSettings settings, @Nullable String sourceRunId) {
         Path outputDir = settings.outputDir().toAbsolutePath().normalize();
         Instant startedAt = clock.instant().truncatedTo(ChronoUnit.SECONDS);
         RunDirectories.Created created = RunDirectories.create(outputDir, startedAt, random);

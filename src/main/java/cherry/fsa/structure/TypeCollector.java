@@ -30,6 +30,7 @@ import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 1つのファイルから型の情報を集める（BR6.4）。
@@ -55,7 +56,7 @@ final class TypeCollector {
             TypeUnit.Kind kind,
             List<String> annotations,
             List<String> supertypes,
-            Node enclosing,
+            @Nullable Node enclosing,
             int startLine) {
 
         Collected {
@@ -89,7 +90,7 @@ final class TypeCollector {
         return List.copyOf(collector.result);
     }
 
-    private void collectType(TypeDeclaration<?> type, Node enclosing) {
+    private void collectType(TypeDeclaration<?> type, @Nullable Node enclosing) {
         String fqcn = TypeNameResolver.fqcnOf(type);
         List<String> supertypes = new ArrayList<>();
         TypeUnit.Kind kind = switch (type) {

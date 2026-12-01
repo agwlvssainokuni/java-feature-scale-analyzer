@@ -33,6 +33,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -249,7 +250,7 @@ final class DefaultProjectScanner implements ProjectScanner {
         }
 
         /** 相対パスを含む最も深いモジュール。 */
-        private Module moduleOf(String relative) {
+        private @Nullable Module moduleOf(String relative) {
             for (Module module : modules) {
                 if (module.modulePath().equals(Module.ROOT) || relative.startsWith(module.modulePath() + "/")) {
                     return module;

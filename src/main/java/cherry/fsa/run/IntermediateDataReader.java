@@ -47,9 +47,11 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 元の実行の中間データを読み、確かめ、按分の入力を組み立てる（BR6.1、NFR10.9〜NFR10.11、E5 の reading）。
@@ -167,7 +169,8 @@ final class IntermediateDataReader {
             values = IntermediateRecordReader.parseRunJson(runJson, RUN_JSON_FIELDS);
         } catch (RecordException e) {
             Problems problems = new Problems();
-            problems.add(runJson, e.line(), e.item(), e.getMessage());
+            // RecordException は必ず理由を持つ（コンストラクタの reason）
+            problems.add(runJson, e.line(), e.item(), Objects.requireNonNull(e.getMessage()));
             problems.throwIfAny();
             throw e;
         }
@@ -200,7 +203,7 @@ final class IntermediateDataReader {
                     runId, rulesetVersion, startedAt, toolVersion, runDirectory, sourceRunId, settings(settings));
             return new RunJson(run, digest);
         } catch (RecordException e) {
-            problems.add(runJson, null, e.item(), e.getMessage());
+            problems.add(runJson, null, e.item(), Objects.requireNonNull(e.getMessage()));
             problems.throwIfAny();
             throw e;
         }
@@ -296,7 +299,7 @@ final class IntermediateDataReader {
                 "settings.sourceOfEachValue." + key + " の値「" + text + "」は知らない値です。");
     }
 
-    private static Path nullablePath(Map<String, Object> v, String name) {
+    private static @Nullable Path nullablePath(Map<String, Object> v, String name) {
         Object value = v.get(name);
         return value == null ? null : path(name, (String) value);
     }

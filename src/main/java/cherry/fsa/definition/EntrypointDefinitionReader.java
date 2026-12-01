@@ -24,9 +24,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * エントリポイント定義の木を E2 の項目に照らして確かめ、機能の定義にする（BR3.2〜BR3.4、BR6.1）。
@@ -57,7 +59,7 @@ final class EntrypointDefinitionReader {
      * @param root ルートの節（空の文書なら null）
      * @return 機能の一覧（書かれた順。誤りのある機能は含まない）
      */
-    List<FeatureDefinition> read(DocumentNode root) {
+    List<FeatureDefinition> read(@Nullable DocumentNode root) {
         if (root == null) {
             checks.problem(null, "features", "エントリポイント定義が空です。", FEATURES_FORM);
             return List.of();
@@ -92,7 +94,7 @@ final class EntrypointDefinitionReader {
         return result;
     }
 
-    private FeatureDefinition readFeature(DocumentNode node, String item, Set<String> seenIds) {
+    private @Nullable FeatureDefinition readFeature(DocumentNode node, String item, Set<String> seenIds) {
         ObjectNode feature = checks.object(node, item, FEATURES_FORM);
         if (feature == null) {
             return null;
@@ -112,7 +114,7 @@ final class EntrypointDefinitionReader {
         return new FeatureDefinition(featureId, description, entrypoints);
     }
 
-    private String readFeatureId(ObjectNode feature, String item, Set<String> seenIds) {
+    private @Nullable String readFeatureId(ObjectNode feature, String item, Set<String> seenIds) {
         String idItem = TreeChecks.path(item, "featureId");
         String fix = "featureId に英数字・_・- の1〜64文字で機能の ID を書いてください（例：featureId: ORDER_PLACE）。";
         Optional<Field> field = feature.field("featureId");
@@ -141,7 +143,7 @@ final class EntrypointDefinitionReader {
     }
 
     /** 起点の並びを読む。誤りがあれば null。 */
-    private List<MethodSelector> readEntrypoints(ObjectNode feature, String item) {
+    private @Nullable List<MethodSelector> readEntrypoints(ObjectNode feature, String item) {
         String listItem = TreeChecks.path(item, "entrypoints");
         Optional<Field> field = feature.field("entrypoints");
         if (field.isEmpty()) {
@@ -175,7 +177,7 @@ final class EntrypointDefinitionReader {
         return valid ? List.copyOf(selectors) : null;
     }
 
-    private MethodSelector readEntrypoint(DocumentNode node, String item) {
+    private @Nullable MethodSelector readEntrypoint(DocumentNode node, String item) {
         ObjectNode entry = checks.object(node, item, METHOD_FORM);
         if (entry == null) {
             return null;
@@ -193,7 +195,12 @@ final class EntrypointDefinitionReader {
         }
         SignatureText.Result result = SignatureText.parse(text);
         if (!result.isValid()) {
-            checks.problem(field.get().line(), methodItem, result.reason(), result.fix());
+            // 誤りの結果は必ず理由と直し方を持つ（SignatureText.error）
+            checks.problem(
+                    field.get().line(),
+                    methodItem,
+                    Objects.requireNonNull(result.reason()),
+                    Objects.requireNonNull(result.fix()));
             return null;
         }
         return result.selector();

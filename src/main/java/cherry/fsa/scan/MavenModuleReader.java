@@ -28,6 +28,7 @@ import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
+import org.jspecify.annotations.Nullable;
 
 /**
  * pom.xml の {@code <project><modules><module>} の値を読む（BR1.2、NFR10.4、security-design.md 3）。Maven は実行しない（NFR5.1）。
@@ -154,7 +155,7 @@ final class MavenModuleReader {
         return new FsaInputException(pom, line > 0 ? line : null, relativePath, "pom.xml に" + reason, fix);
     }
 
-    private static void close(XMLStreamReader reader) {
+    private static void close(@Nullable XMLStreamReader reader) {
         if (reader == null) {
             return;
         }

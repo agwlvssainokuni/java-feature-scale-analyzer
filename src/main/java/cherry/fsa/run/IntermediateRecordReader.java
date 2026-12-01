@@ -33,7 +33,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.ObjIntConsumer;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
@@ -108,23 +110,25 @@ final class IntermediateRecordReader {
     static final class RecordException extends RuntimeException {
         private static final long serialVersionUID = 1L;
 
-        private final String item;
-        private final Integer line;
+        private final @Nullable String item;
+        private final @Nullable Integer line;
 
-        RecordException(String item, String reason) {
+        RecordException(@Nullable String item, String reason) {
             this(item, reason, null);
         }
 
-        RecordException(String item, String reason, Integer line) {
+        RecordException(@Nullable String item, String reason, @Nullable Integer line) {
             super(reason);
             this.item = item;
             this.line = line;
         }
 
+        @Nullable
         String item() {
             return item;
         }
 
+        @Nullable
         Integer line() {
             return line;
         }
@@ -148,7 +152,7 @@ final class IntermediateRecordReader {
         private final List<InputProblem> shown = new ArrayList<>();
         private int total;
 
-        void add(Path file, Integer line, String item, String reason) {
+        void add(Path file, @Nullable Integer line, @Nullable String item, String reason) {
             total++;
             if (shown.size() < FsaInputException.MAX_REPORTED_PROBLEMS) {
                 shown.add(new InputProblem(
@@ -198,7 +202,8 @@ final class IntermediateRecordReader {
                 try {
                     sink.accept(factory.create(parseLine(line, fields)), reader.lineNumber());
                 } catch (RecordException e) {
-                    problems.add(file, reader.lineNumber(), e.item(), e.getMessage());
+                    // RecordException は必ず理由を持つ（コンストラクタの reason）
+                    problems.add(file, reader.lineNumber(), e.item(), Objects.requireNonNull(e.getMessage()));
                 }
             }
         } catch (BoundedLineReader.LineTooLongException e) {
@@ -250,7 +255,7 @@ final class IntermediateRecordReader {
             try {
                 return parseRoot(parser, fields);
             } catch (RecordException e) {
-                throw new RecordException(e.item(), e.getMessage(), lineOf(parser));
+                throw new RecordException(e.item(), Objects.requireNonNull(e.getMessage()), lineOf(parser));
             }
         } catch (JacksonException e) {
             Integer line =
@@ -259,7 +264,7 @@ final class IntermediateRecordReader {
         }
     }
 
-    private static Integer lineOf(JsonParser parser) {
+    private static @Nullable Integer lineOf(JsonParser parser) {
         int line = parser.currentLocation().getLineNr();
         return line < 1 ? null : line;
     }
@@ -309,7 +314,7 @@ final class IntermediateRecordReader {
         return values;
     }
 
-    private static Object readValue(JsonParser parser, JsonToken token, FieldType type, String item) {
+    private static @Nullable Object readValue(JsonParser parser, JsonToken token, FieldType type, String item) {
         if (type instanceof Nested nested) {
             if (token != JsonToken.START_OBJECT) {
                 throw new RecordException(item, item + " がオブジェクトではありません。");

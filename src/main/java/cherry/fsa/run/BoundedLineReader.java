@@ -19,6 +19,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 上限つきで1行ずつ取り出す（NFR10.9、security-design.md 4）。{@code BufferedReader.readLine} は1行の長さに上限がないため使わない。
@@ -76,7 +77,7 @@ final class BoundedLineReader {
      * @throws IOException 読めないとき
      * @throws LineTooLongException 1行が上限を超えたとき
      */
-    byte[] next() throws IOException, LineTooLongException {
+    byte @Nullable [] next() throws IOException, LineTooLongException {
         if (eof && position >= limit) {
             return null;
         }

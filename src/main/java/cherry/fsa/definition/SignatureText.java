@@ -18,6 +18,7 @@ package cherry.fsa.definition;
 import cherry.fsa.core.DisplayText;
 import cherry.fsa.core.MethodSelector;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 定義ファイルに書かれたメソッドの指定を、FR1.7 の正規形として読む（BR3.4）。
@@ -39,7 +40,10 @@ final class SignatureText {
      * @param reason なぜ誤りか（正しいときは null）
      * @param fix どう直すか（正しいときは null）
      */
-    record Result(MethodSelector selector, String reason, String fix) {
+    record Result(
+            @Nullable MethodSelector selector,
+            @Nullable String reason,
+            @Nullable String fix) {
         boolean isValid() {
             return selector != null;
         }

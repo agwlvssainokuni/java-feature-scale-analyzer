@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * settings.gradle(.kts) の {@code include} に文字列で書かれた値を拾う（BR1.3、functional-spec.md ST1、NFR10.5）。
@@ -39,7 +40,10 @@ final class GradleSettingsReader {
      * @param incomplete 拾えない書き方があったか
      * @param incompleteLine 最初の拾えない書き方の行（なければ null）
      */
-    record Result(List<String> modulePaths, boolean incomplete, Integer incompleteLine) {
+    record Result(
+            List<String> modulePaths,
+            boolean incomplete,
+            @Nullable Integer incompleteLine) {
         Result {
             modulePaths = List.copyOf(modulePaths);
         }
@@ -154,7 +158,7 @@ final class GradleSettingsReader {
 
         private final List<Token> tokens;
         private final Set<String> modulePaths = new LinkedHashSet<>();
-        private Integer incompleteLine;
+        private @Nullable Integer incompleteLine;
         private int position;
 
         Parser(List<Token> tokens) {

@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 基盤コード定義を E3 の項目に照らして確かめ、規則にする（BR4.1〜BR4.5、BR6.1）。YAML / JSON は木から、CSV は行と列から読む。
@@ -65,7 +66,7 @@ final class PlatformRuleReader {
      * @param root ルートの節（空の文書なら null）
      * @return 規則（書かれた順。誤りのある規則は含まない）
      */
-    List<PlatformRule> readTree(DocumentNode root) {
+    List<PlatformRule> readTree(@Nullable DocumentNode root) {
         if (root == null) {
             checks.problem(null, "rules", "基盤コード定義が空です。", RULES_FORM);
             return List.of();
@@ -129,7 +130,7 @@ final class PlatformRuleReader {
         }
     }
 
-    private void readClassRule(String id, Field target, String targetItem, int ruleLine) {
+    private void readClassRule(@Nullable String id, Field target, String targetItem, int ruleLine) {
         ObjectNode object = checks.object(target.value(), targetItem, CLASS_FORM);
         if (object == null) {
             return;
@@ -153,7 +154,7 @@ final class PlatformRuleReader {
         add(id, Granularity.CLASS, matchBy, pattern, key.line(), keyItem, ruleLine);
     }
 
-    private String readId(ObjectNode rule, String item, int number) {
+    private @Nullable String readId(ObjectNode rule, String item, int number) {
         Optional<Field> field = rule.field("id");
         if (field.isEmpty() || TreeChecks.isNull(field.get())) {
             return claimId("rule-" + number, rule.line(), TreeChecks.path(item, "id"));
@@ -223,7 +224,7 @@ final class PlatformRuleReader {
         add(id, granularity, matchBy, row.cells().get(3), row.line(), item + ".pattern", row.line());
     }
 
-    private static <E extends Enum<E>> E parseEnum(Class<E> type, String text) {
+    private static <E extends Enum<E>> @Nullable E parseEnum(Class<E> type, String text) {
         for (E value : type.getEnumConstants()) {
             if (value.name().equals(text)) {
                 return value;
@@ -232,7 +233,7 @@ final class PlatformRuleReader {
         return null;
     }
 
-    private String checkId(String id, int line, String item) {
+    private @Nullable String checkId(String id, int line, String item) {
         if (!EntrypointDefinitionReader.ID.matcher(id).matches()) {
             checks.problem(line, item, "規則の id「" + DisplayText.quote(id) + "」の形が正しくありません。", idFix());
             return null;
@@ -240,7 +241,7 @@ final class PlatformRuleReader {
         return claimId(id, line, item);
     }
 
-    private String claimId(String id, int line, String item) {
+    private @Nullable String claimId(String id, int line, String item) {
         if (!ids.add(id)) {
             checks.problem(
                     line, item, "規則の id「" + id + "」が重複しています。", "id はファイルの中で一意にしてください（省いた id は rule-<規則の番号> になります）。");
@@ -255,7 +256,13 @@ final class PlatformRuleReader {
 
     /** パターンを確かめて規則を足す（BR4.4）。id かパターンが誤りなら足さない。 */
     private void add(
-            String id, Granularity granularity, MatchBy matchBy, String pattern, int line, String item, int ruleLine) {
+            @Nullable String id,
+            Granularity granularity,
+            MatchBy matchBy,
+            @Nullable String pattern,
+            int line,
+            String item,
+            int ruleLine) {
         if (pattern == null) {
             return;
         }
@@ -282,7 +289,7 @@ final class PlatformRuleReader {
          * @param pattern 値
          * @return 誤りなら直し方、正しければ null
          */
-        static String check(MatchBy matchBy, String pattern) {
+        static @Nullable String check(MatchBy matchBy, String pattern) {
             return switch (matchBy) {
                 case GLOB -> checkGlob(pattern);
                 case FQCN ->
@@ -303,7 +310,7 @@ final class PlatformRuleReader {
             };
         }
 
-        private static String checkGlob(String pattern) {
+        private static @Nullable String checkGlob(String pattern) {
             try {
                 Glob.compile(pattern);
                 return null;

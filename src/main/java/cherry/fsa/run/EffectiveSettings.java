@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 1回の実行で実際に使った設定（持ち主：Cli。RunStore の入力の型のため、このパッケージに置く。E5 の settings）。
@@ -49,15 +50,15 @@ import java.util.TreeMap;
  */
 public record EffectiveSettings(
         Command command,
-        Path projectRoot,
-        Path entrypointsPath,
+        @Nullable Path projectRoot,
+        @Nullable Path entrypointsPath,
         Path outputDir,
         AllocationMode allocationMode,
         String rulesetVersion,
         String reportLanguage,
         Map<String, ValueSource> sourceOfEachValue,
-        Path platformPath,
-        Path configPath,
+        @Nullable Path platformPath,
+        @Nullable Path configPath,
         Set<String> formats,
         boolean includeTests,
         List<String> modules,

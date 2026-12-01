@@ -29,6 +29,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snakeyaml.engine.v2.api.LoadSettings;
@@ -139,7 +140,7 @@ public final class SafeDocuments {
      * @param root ルートの節（空の文書、または構文の誤りでルートを作れなかったときは null）
      * @param problems 段1・段2で見つけた誤り（なければ空）
      */
-    public record Document(Path file, DocumentNode root, List<InputProblem> problems) {
+    public record Document(Path file, @Nullable DocumentNode root, List<InputProblem> problems) {
         public Document {
             Objects.requireNonNull(file, "file");
             problems = List.copyOf(problems);
@@ -233,7 +234,7 @@ public final class SafeDocuments {
         return new CsvDocument(path, rows, problems);
     }
 
-    private static int lineOf(TokenStreamLocation location) {
+    private static int lineOf(@Nullable TokenStreamLocation location) {
         return location != null && location.getLineNr() > 0 ? location.getLineNr() : 1;
     }
 
@@ -251,6 +252,8 @@ public final class SafeDocuments {
             this.format = format;
         }
 
+        /** 木を組み立てる。空の文書と、読めなかった文書（誤りを足してある）は null。 */
+        @Nullable
         DocumentNode read(String text) {
             try (JsonParser parser = createParser(text)) {
                 JsonToken token = parser.nextToken();
@@ -396,7 +399,7 @@ public final class SafeDocuments {
             return text == null ? "" : text;
         }
 
-        private void add(int line, String item, String reason, String fix) {
+        private void add(int line, @Nullable String item, String reason, String fix) {
             problems.add(new InputProblem(path, line, item, reason, fix));
         }
     }
@@ -426,7 +429,8 @@ public final class SafeDocuments {
     /** 出来事を受け取る側に渡す YAMLParser。 */
     private static final class CheckingYamlParser extends YAMLParser {
 
-        private Consumer<Event> listener;
+        /** 出来事を受け取る側（作った後で TreeReader が入れる。入れる前は渡さない）。 */
+        private @Nullable Consumer<Event> listener;
 
         CheckingYamlParser(
                 ObjectReadContext readCtxt,

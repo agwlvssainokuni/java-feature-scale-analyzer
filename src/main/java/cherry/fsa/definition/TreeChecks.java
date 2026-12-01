@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 木を項目の表に照らして確かめ、誤りを集める道具（security-design.md 2 の段3）。エントリポイント定義と基盤コード定義で共通に使う。
@@ -61,7 +62,7 @@ final class TreeChecks {
      * @param reason 理由
      * @param fix 直し方
      */
-    public void problem(Integer line, String item, String reason, String fix) {
+    public void problem(@Nullable Integer line, @Nullable String item, String reason, String fix) {
         problems.add(new InputProblem(file, line, item == null ? null : DisplayText.quote(item), reason, fix));
     }
 
@@ -96,7 +97,7 @@ final class TreeChecks {
      * @param expected どう書くかの説明（直し方に使う）
      * @return 対応表（違えば誤りを足して null）
      */
-    public ObjectNode object(DocumentNode node, String item, String expected) {
+    public @Nullable ObjectNode object(DocumentNode node, String item, String expected) {
         if (node instanceof ObjectNode object) {
             return object;
         }
@@ -112,7 +113,7 @@ final class TreeChecks {
      * @param expected どう書くかの説明
      * @return 並び（違えば誤りを足して null）
      */
-    public ArrayNode array(DocumentNode node, String item, String expected) {
+    public @Nullable ArrayNode array(DocumentNode node, String item, String expected) {
         if (node instanceof ArrayNode array) {
             return array;
         }
@@ -128,7 +129,7 @@ final class TreeChecks {
      * @param expected どう書くかの説明
      * @return 文字列（違えば誤りを足して null）
      */
-    public String string(Field field, String item, String expected) {
+    public @Nullable String string(Field field, String item, String expected) {
         if (field.value() instanceof ScalarNode scalar && scalar.type() == ScalarType.STRING) {
             return scalar.text();
         }

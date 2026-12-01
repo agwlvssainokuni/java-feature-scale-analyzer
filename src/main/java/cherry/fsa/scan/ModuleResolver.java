@@ -32,9 +32,11 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,7 +116,8 @@ final class ModuleResolver {
         if (!Files.isRegularFile(rootPom)) {
             return;
         }
-        found.get(Module.ROOT).add(BuildSystem.MAVEN);
+        // ルートのモジュールはコンストラクタで必ず入れてある
+        Objects.requireNonNull(found.get(Module.ROOT)).add(BuildSystem.MAVEN);
         Set<Path> visited = new HashSet<>();
         visited.add(realRoot);
         Deque<Path> queue = new ArrayDeque<>();
@@ -144,8 +147,8 @@ final class ModuleResolver {
             return Optional.empty();
         }
         if (Files.isRegularFile(target) && target.getFileName() != null) {
-            // 値が pom.xml のファイルを指すときは、そのディレクトリをモジュールにする
-            target = target.getParent();
+            // 値が pom.xml のファイルを指すときは、そのディレクトリをモジュールにする（絶対パスのファイルなので親は必ずある）
+            target = Objects.requireNonNull(target.getParent());
         }
         Optional<Path> real = inside(target);
         if (real.isEmpty()) {
@@ -166,7 +169,7 @@ final class ModuleResolver {
             if (!Files.isRegularFile(settings)) {
                 continue;
             }
-            found.get(Module.ROOT).add(BuildSystem.GRADLE);
+            Objects.requireNonNull(found.get(Module.ROOT)).add(BuildSystem.GRADLE);
             GradleSettingsReader.Result result = GradleSettingsReader.read(settings, name);
             if (result.incomplete()) {
                 diagnostics.add(Diagnostic.warning(
@@ -210,7 +213,7 @@ final class ModuleResolver {
         }
     }
 
-    private void notFound(String buildFile, Integer line, String value, String why) {
+    private void notFound(String buildFile, @Nullable Integer line, String value, String why) {
         diagnostics.add(Diagnostic.warning(
                 DiagnosticKind.MODULE_NOT_FOUND,
                 buildFile,
@@ -222,7 +225,7 @@ final class ModuleResolver {
         if (found.size() != 1) {
             return;
         }
-        boolean noBuildFile = found.get(Module.ROOT).isEmpty();
+        boolean noBuildFile = Objects.requireNonNull(found.get(Module.ROOT)).isEmpty();
         diagnostics.add(Diagnostic.info(
                 DiagnosticKind.SINGLE_MODULE,
                 null,

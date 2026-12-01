@@ -19,6 +19,7 @@ import cherry.fsa.core.LineCounts;
 import cherry.fsa.core.ParseStatus;
 import cherry.fsa.core.SixBucketCounts;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * ファイルごとの計測（持ち主：StructureAnalyzer。BR4.4）。
@@ -34,7 +35,7 @@ public record FileMeasurement(
         SixBucketCounts sixBucketCounts,
         LineCounts unattributed,
         ParseStatus parseStatus,
-        String parseFailureReason) {
+        @Nullable String parseFailureReason) {
 
     public FileMeasurement {
         Objects.requireNonNull(relativePath, "relativePath");

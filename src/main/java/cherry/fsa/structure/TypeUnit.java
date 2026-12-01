@@ -17,6 +17,7 @@ package cherry.fsa.structure;
 
 import java.util.List;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 型（持ち主：StructureAnalyzer。BR6.4）。
@@ -40,7 +41,7 @@ public record TypeUnit(
         List<String> supertypes,
         boolean isInterface,
         boolean isSpringComponent,
-        String enclosingType) {
+        @Nullable String enclosingType) {
 
     /** 型の種類。 */
     public enum Kind {
