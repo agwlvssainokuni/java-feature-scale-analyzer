@@ -1,9 +1,9 @@
 {
   "schemaVersion" : "1.0",
-  "runId" : "20261130T130149Z-f318c259",
+  "runId" : "20261201T234007Z-97bb3370",
   "rulesetVersion" : "1.0",
-  "toolVersion" : "0.1.5",
-  "startedAt" : "2026-11-30T13:01:49Z",
+  "toolVersion" : "0.1.6",
+  "startedAt" : "2026-12-01T23:40:07Z",
   "sourceRunId" : null,
   "settings" : {
     "command" : "analyze",
@@ -26,7 +26,8 @@
     "excludeModules" : [ ],
     "exclude" : [
       "samples/**",
-      "buildSrc/**"
+      "buildSrc/**",
+      "src/nullawayCanary/**"
     ],
     "classpath" : [
       "<repo>/build/self-analysis-cp/checker-qual-3.55.1.jar",

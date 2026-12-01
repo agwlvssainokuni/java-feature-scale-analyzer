@@ -5,7 +5,7 @@
 This guide explains how to read the output of Feature Scale Analyzer (fsa) 0.1.6: how the size of each feature is counted and split, and when lines go to each bucket (PLATFORM, UNREACHED, UNATTRIBUTED, UNPARSED) and when a call is unresolved for each reason (NOT_IN_SOURCE and so on).
 
 - The rules here follow the behavior of the 0.1.6 sources (`src/main/java/cherry/fsa/`).
-- Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261130T130149Z-f318c259/`](../samples/self-analysis/output/20261130T130149Z-f318c259/) (called "the sample" below).
+- Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261201T234007Z-97bb3370/`](../samples/self-analysis/output/20261201T234007Z-97bb3370/) (called "the sample" below).
 - The small examples (the [worked example](#37-worked-example) and the [examples per reason](#73-examples-per-reason)) were checked by running the 0.1.4 JAR on them.
 - The options, the definition files and the list of output files are also described in [Reading the output in the README](../README.en.md#reading-the-output).
 - The full design document, covering every rule and field, is in [`spec/en/`](spec/en/00-README.md).
@@ -290,7 +290,7 @@ BUCKET,,UNATTRIBUTED,,src/main/java/demo/Calc.java,,,0,1,0,UNATTRIBUTED
 
 ### UNREACHED
 
-Methods that no entry point of any feature leads to. This is not always "unused code": methods called in ways the tool cannot follow land here too. The common causes, including the ones actually present in the sample (UNREACHED is 103.87 code lines, 0.7%), are:
+Methods that no entry point of any feature leads to. This is not always "unused code": methods called in ways the tool cannot follow land here too. The common causes, including the ones actually present in the sample (UNREACHED is 138.13 code lines, 0.9%), are:
 
 | Cause | Why it is not reached | Example in the sample | What to do |
 |---|---|---|---|
@@ -435,7 +435,7 @@ Client client = new Client();    // NOT_IN_SOURCE: new Client()
 client.send("hi");               // NOT_IN_SOURCE: client.send("hi")
 ```
 
-- It also appears when type inference stops in the middle of a long `Comparator.comparing(...).thenComparing(...)` chain (sample: `AllocationShare.java:63`), and when an argument type is not found (sample: `new IntermediateData.UnparsedFile(r.relativePath(), ...)` at `IntermediateDataReader.java:392`, where the type of the lambda parameter `r` cannot be inferred).
+- It also appears when type inference stops in the middle of a long `Comparator.comparing(...).thenComparing(...)` chain (sample: `AllocationShare.java:64`), and when an argument type is not found (sample: `new IntermediateData.UnparsedFile(r.relativePath(), ...)` at `IntermediateDataReader.java:395`, where the type of the lambda parameter `r` cannot be inferred).
 - A call that resolved to a constructor of a source type but cannot be mapped to a source method is also `NOT_IN_SOURCE`; its diagnostic message is `NOT_IN_SOURCE(unmapped source constructor <type FQCN>): <expression>`.
 - What to do: give the dependency JARs with `--classpath`. Calls into library types then become external calls.
 
@@ -464,7 +464,7 @@ Predicate<Item> p = switch (mode) {
 ```
 
 - Here there is no edge to `Item#label()`, so `label()` is UNREACHED unless something else calls it.
-- Sample: `m.declaringType()` at `PlatformMatcher.java:103` and others (inside lambdas in `switch` branches).
+- Sample: `m.declaringType()` at `PlatformMatcher.java:111` and others (inside lambdas in `switch` branches).
 
 #### NO_IMPLEMENTATION
 
@@ -483,14 +483,14 @@ node.line();   // NO_IMPLEMENTATION: Leaf#line() is not written in the sources; 
 
 - The same call site also gets an edge to the declaration (`Node#line()`, `dispatchTargetCount` 1). The declaration is reached, so its lines go to the feature; only `Leaf#line()`, which is not in the sources, is not reached.
 - For an interface with exactly one abstract method, when the sources contain a lambda or a method reference, the tool assumes it may be implemented by a lambda and does not make the call unresolved (only the edge to the declaration is recorded; see [7.2](#72-expansion-to-overrides-and-dispatchtargetcount)).
-- Sample: `root.line()` at `ConfigFileReader.java:141` and `node.line()` at `TreeChecks.java:103` (the sealed interface `DocumentNode` implemented by records).
+- Sample: `root.line()` at `ConfigFileReader.java:142` and `node.line()` at `TreeChecks.java:104` (the sealed interface `DocumentNode` implemented by records).
 
 #### RESOLVER_ERROR
 
 When the type solver threw an exception or reported that it could not resolve the call, and the tool's own resolution could not decide either. This includes calls whose receiver type the solver knows but which fail on an argument or similar. The diagnostic message carries the simple name of the exception class, as in `RESOLVER_ERROR(UnsupportedOperationException): <expression>` (without parentheses when there was no exception).
 
 ```java
-// Sample: PlatformMatcher.java:106 (inside a lambda in a switch branch)
+// Sample: PlatformMatcher.java:114 (inside a lambda in a switch branch)
 case PACKAGE -> m -> {
     String packageName = packageOf(m.declaringType());   // RESOLVER_ERROR(UnsupportedOperationException)
     ...
@@ -612,14 +612,14 @@ Signatures are `<type FQCN>#<name>(<comma-separated FQCNs of the parameter types
 ### 8.5 Reading the fractions
 
 - `"3/2"` is 1.5 lines and `"50/11"` is about 4.545 lines. Integers are written without a denominator, such as `"2"`. Fractions are always reduced.
-- Values with a large denominator (such as `"959252219764019986394781732181673707/147166558638034282341190118722800"`) are sums of ratios from many files. Read the display values such as `codeDisplay` instead.
+- Values with a large denominator (such as `"3799522584680711738293763276642539/578428950062213821620586637100"`) are sums of ratios from many files. Read the display values such as `codeDisplay` instead.
 - Adding the fractions gives exactly the grand total. Adding the display values can be off by about 0.01 ([3.6](#36-exact-fractions-and-display-rounding)).
 
 ### 8.6 Tracing a number
 
 As an example, trace what the feature `ANALYZE` of the sample received from `src/main/java/cherry/fsa/allocation/AllocationEngine.java`.
 
-1. **features.csv**: the `code` of `ANALYZE` is the sum over all files (displayed as 6518.14). The details show where it came from.
+1. **features.csv**: the `code` of `ANALYZE` is the sum over all files (displayed as 6568.69). The details show where it came from.
 2. **shares.csv**: find the lines with `featureId` `ANALYZE` and this `relativePath` (the `runId` column is left out):
 
    ```text

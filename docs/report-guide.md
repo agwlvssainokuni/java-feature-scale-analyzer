@@ -5,7 +5,7 @@
 Feature Scale Analyzer（fsa）0.1.6 の出力を読むための説明書です。機能ごとの規模をどう数え、どう分けているか、各枠（PLATFORM・UNREACHED・UNATTRIBUTED・UNPARSED）や未解決の呼び出しの理由（NOT_IN_SOURCE など）がどういうときに出るかを説明します。
 
 - ここに書いた規則は、0.1.6 のソース（`src/main/java/cherry/fsa/`）の動きに合わせています。
-- 例の多くは、このツール自身を計測したサンプル [`samples/self-analysis/output/20261130T130149Z-f318c259/`](../samples/self-analysis/output/20261130T130149Z-f318c259/) から取っています（以下「サンプル」）。
+- 例の多くは、このツール自身を計測したサンプル [`samples/self-analysis/output/20261201T234007Z-97bb3370/`](../samples/self-analysis/output/20261201T234007Z-97bb3370/) から取っています（以下「サンプル」）。
 - 小さな例（[計算の例](#37-計算の例)・[理由ごとの例](#73-理由ごとの例)）は、0.1.4 の JAR で実際に解析して値を確かめています。
 - オプション・定義ファイルの書き方・出力ファイルの一覧は [README の「出力の読み方」](../README.md#出力の読み方) にもあります。
 - すべての規則・項目を細かく書いた設計書は [`spec/ja/`](spec/ja/00-README.md) です。
@@ -290,7 +290,7 @@ BUCKET,,UNATTRIBUTED,,src/main/java/demo/Calc.java,,,0,1,0,UNATTRIBUTED
 
 ### UNREACHED（未到達）
 
-どの機能の起点からもたどれなかったメソッドです。「使われていないコード」とは限りません。ツールがたどれない呼ばれ方をしているメソッドも入ります。サンプル（UNREACHED は code 103.87 行、0.7%）で実際に入っているものを含め、よくある原因は次のとおりです。
+どの機能の起点からもたどれなかったメソッドです。「使われていないコード」とは限りません。ツールがたどれない呼ばれ方をしているメソッドも入ります。サンプル（UNREACHED は code 138.13 行、0.9%）で実際に入っているものを含め、よくある原因は次のとおりです。
 
 | 原因 | なぜ届かないか | サンプルの例 | どうするか |
 |---|---|---|---|
@@ -435,7 +435,7 @@ Client client = new Client();    // NOT_IN_SOURCE：new Client()
 client.send("hi");               // NOT_IN_SOURCE：client.send("hi")
 ```
 
-- ほかに、長い `Comparator.comparing(...).thenComparing(...)` の連鎖の途中で型の推論が切れたもの（サンプル：`AllocationShare.java:63`）や、引数の型が見つからないもの（サンプル：`IntermediateDataReader.java:392` の `new IntermediateData.UnparsedFile(r.relativePath(), ...)`。ラムダの引数 `r` の型が推論できない）もあります。
+- ほかに、長い `Comparator.comparing(...).thenComparing(...)` の連鎖の途中で型の推論が切れたもの（サンプル：`AllocationShare.java:64`）や、引数の型が見つからないもの（サンプル：`IntermediateDataReader.java:395` の `new IntermediateData.UnparsedFile(r.relativePath(), ...)`。ラムダの引数 `r` の型が推論できない）もあります。
 - ソースの型のコンストラクタに解決されたのにソースのメソッドに結び付けられないときも `NOT_IN_SOURCE` で、診断のメッセージが `NOT_IN_SOURCE(unmapped source constructor <型の FQCN>): 式` になります。
 - どうするか：依存 JAR を `--classpath` で渡します。ライブラリの型の呼び出しなら、渡せば外部の呼び出しになります。
 
@@ -464,7 +464,7 @@ Predicate<Item> p = switch (mode) {
 ```
 
 - この例では `Item#label()` への辺がないので、`label()` はほかから呼ばれていなければ UNREACHED です。
-- サンプル：`PlatformMatcher.java:103` の `m.declaringType()` など（`switch` の分岐のラムダの中）。
+- サンプル：`PlatformMatcher.java:111` の `m.declaringType()` など（`switch` の分岐のラムダの中）。
 
 #### NO_IMPLEMENTATION
 
@@ -483,14 +483,14 @@ node.line();   // NO_IMPLEMENTATION：Leaf#line() はソースに書かれてい
 
 - 同じ呼び出し箇所に、宣言（`Node#line()`）への辺もできます（`dispatchTargetCount` は 1）。宣言は届くので、その行は機能に入ります。届かないのは、ソースに書かれていない `Leaf#line()` だけです。
 - 抽象メソッドが 1 つだけのインターフェースで、ソースにラムダかメソッド参照があると、ラムダで実装されうるとみなして未解決にしません（宣言への辺だけを作ります。[7.2](#72-上書きへの広げ方と-dispatchtargetcount)）。
-- サンプル：`ConfigFileReader.java:141` の `root.line()`、`TreeChecks.java:103` の `node.line()`（sealed interface `DocumentNode` を record で実装）。
+- サンプル：`ConfigFileReader.java:142` の `root.line()`、`TreeChecks.java:104` の `node.line()`（sealed interface `DocumentNode` を record で実装）。
 
 #### RESOLVER_ERROR
 
 型の解決の部品が例外を投げたか、解決できないと返し、自前の解決でも決まらないとき。受け手の型は部品で分かるのに、引数などでつまずいたものも含みます。診断のメッセージには、原因の例外のクラスの単純名が `RESOLVER_ERROR(UnsupportedOperationException): 式` の形で付きます（例外がなければ括弧なし）。
 
 ```java
-// サンプル：PlatformMatcher.java:106（switch の分岐のラムダの中）
+// サンプル：PlatformMatcher.java:114（switch の分岐のラムダの中）
 case PACKAGE -> m -> {
     String packageName = packageOf(m.declaringType());   // RESOLVER_ERROR(UnsupportedOperationException)
     ...
@@ -612,14 +612,14 @@ csv は UTF-8（BOM なし）・LF・RFC 4180 の引用です。表計算ソフ�
 ### 8.5 分数の読み方
 
 - `"3/2"` は 1.5 行、`"50/11"` は約 4.545 行です。整数は `"2"` のように分母なしで書きます。いつも約分してあります。
-- 分母が大きい値（`"959252219764019986394781732181673707/147166558638034282341190118722800"` など）は、多くのファイルの比率の和だからです。読むときは `codeDisplay` などの表示の値を使ってください。
+- 分母が大きい値（`"3799522584680711738293763276642539/578428950062213821620586637100"` など）は、多くのファイルの比率の和だからです。読むときは `codeDisplay` などの表示の値を使ってください。
 - 分数のまま足せば、全体総量とちょうど一致します。表示の値を足すと 0.01 ほどずれることがあります（[3.6](#36-正確な分数と表示の丸め)）。
 
 ### 8.6 数字をたどる
 
 例として、サンプルの機能 `ANALYZE` が `src/main/java/cherry/fsa/allocation/AllocationEngine.java` から受け取った値をたどります。
 
-1. **features.csv**：`ANALYZE` の `code` は全ファイルの合計（表示 6518.14）です。どのファイル・メソッドから来たかは、明細で見ます。
+1. **features.csv**：`ANALYZE` の `code` は全ファイルの合計（表示 6568.69）です。どのファイル・メソッドから来たかは、明細で見ます。
 2. **shares.csv**：`featureId` が `ANALYZE`、`relativePath` がこのファイルの行を探します（`runId` の列は省いています）。
 
    ```text

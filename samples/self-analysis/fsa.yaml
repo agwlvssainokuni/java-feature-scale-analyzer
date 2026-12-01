@@ -11,5 +11,5 @@ format: [jsonl, json, csv, md]
 allocation: EQUAL_REACH
 lang: ja
 includeTests: false
-exclude: ["samples/**", "buildSrc/**"]
+exclude: ["samples/**", "buildSrc/**", "src/nullawayCanary/**"]
 classpath: ["../../build/self-analysis-cp"]

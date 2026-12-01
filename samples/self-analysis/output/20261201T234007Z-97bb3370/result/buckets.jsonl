@@ -1,0 +1,4 @@
+{"runId":"20261201T234007Z-97bb3370","rulesetVersion":"1.0","allocationMode":"EQUAL_REACH","bucket":"PLATFORM","code":"24461/11","comment":"10433/7","blank":"5991/19","codeDisplay":2223.73,"commentDisplay":1490.43,"blankDisplay":315.32}
+{"runId":"20261201T234007Z-97bb3370","rulesetVersion":"1.0","allocationMode":"EQUAL_REACH","bucket":"UNREACHED","code":"7015296589260883021481646786617/50788883420096823361807607160","comment":"104897519/302736","blank":"254290891/2738736","codeDisplay":138.13,"commentDisplay":346.50,"blankDisplay":92.85}
+{"runId":"20261201T234007Z-97bb3370","rulesetVersion":"1.0","allocationMode":"EQUAL_REACH","bucket":"UNATTRIBUTED","code":"0","comment":"0","blank":"0","codeDisplay":0.00,"commentDisplay":0.00,"blankDisplay":0.00}
+{"runId":"20261201T234007Z-97bb3370","rulesetVersion":"1.0","allocationMode":"EQUAL_REACH","bucket":"UNPARSED","code":"0","comment":"0","blank":"0","codeDisplay":0.00,"commentDisplay":0.00,"blankDisplay":0.00}
