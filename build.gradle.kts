@@ -1,5 +1,6 @@
 import java.util.jar.JarFile
 import java.util.zip.ZipFile
+import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 
 // ビルドスクリプトのクラスパス（plugins の Spring Boot の Gradle プラグインが commons-compress 経由で commons-lang3 を持ち込む）。
@@ -57,6 +58,10 @@ dependencies {
 
     // ビルド時だけ使う道具（配布物に含めない）
     errorprone(libs.errorprone.core)
+    errorprone(libs.nullaway)
+
+    // コンパイルの時だけ使う注釈（@NullMarked・@Nullable）。実行時は Spring を通じて同じ版が推移的に入る（配布物の中身は変わらない）
+    compileOnly(libs.jspecify)
 
     // テスト時だけ使う依存（配布物に含めない。版は Spring Boot の BOM に従う）
     testImplementation(platform(libs.spring.boot.dependencies))
@@ -418,6 +423,29 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Werror", "-Xlint:all,-processing,-serial"))
     options.errorprone {
         disableWarningsInGeneratedCode = true
+    }
+}
+
+// NullAway の設定（チェックの名前と -XepOpt の組）。main のコンパイルと、効き続けることの確かめ（nullAwayCanary）で同じ値を使う
+val nullAwayCheckName = "NullAway"
+val nullAwayOptions = mapOf(
+    // @NullMarked を付けたコードだけを検査する（対象をパッケージ名の一覧ではなく注釈で決める）
+    "NullAway:OnlyNullMarked" to "true",
+    "NullAway:JSpecifyMode" to "true",
+)
+
+// NullAway は main のコンパイルだけに ERROR でかける（-Werror と Error Prone の設定はそのまま）
+tasks.compileJava {
+    options.errorprone {
+        check(nullAwayCheckName, CheckSeverity.ERROR)
+        nullAwayOptions.forEach { (name, value) -> option(name, value) }
+    }
+}
+
+// テストのコードは main と同じパッケージ名で @NullMarked が見えるため、NullAway をはっきり外す
+tasks.compileTestJava {
+    options.errorprone {
+        disable(nullAwayCheckName)
     }
 }
 

@@ -9,6 +9,10 @@ javaparser = "3.28.2"
 guava = "33.8.0-jre"
 errorprone = "2.53.0"
 errorprone-plugin = "5.2.0"
+# ビルドの時だけ（Error Prone のプラグイン、MIT）。main のコンパイルで null の誤りを見つける。配布物には入らない
+nullaway = "0.14.4"
+# コンパイルの時だけ直接宣言する（注釈の @NullMarked・@Nullable）。配布物には Spring を通じて推移的に入っている版（gradle.lockfile）とそろえる
+jspecify = "1.0.1"
 spotless = "8.12.0"
 palantir-java-format = "2.103.0"
 archunit = "1.5.1"
@@ -29,6 +33,8 @@ jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml" }
 jackson-dataformat-csv = { module = "tools.jackson.dataformat:jackson-dataformat-csv" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 assertj-core = { module = "org.assertj:assertj-core" }

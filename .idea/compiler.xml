@@ -6,6 +6,7 @@
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_core/2.53.0/f2325c5eac7207190bca1f79b9fad2e5585737b7/error_prone_core-2.53.0.jar" />
+          <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.uber.nullaway/nullaway/0.14.4/b054480c3bee322ce5f2d0de15890a18acd42b86/nullaway-0.14.4.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_check_api/2.53.0/b0d1ff3f697de157c841515d44ad55d6b7ff343/error_prone_check_api-2.53.0.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotation/2.53.0/a3f66ac0632162b0de68cef111b6088610c7b13b/error_prone_annotation-2.53.0.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.googlejavaformat/google-java-format/2.0.0/674247820eb2437603e9ac4a12e62f196948ffc5/google-java-format-2.0.0.jar" />
@@ -21,6 +22,7 @@
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.auto.service/auto-service-annotations/1.1.1/da12a15cd058ba90a0ff55357fb521161af4736d/auto-service-annotations-1.1.1.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.1/3d60fd98eb8ade73004f4195c37b6317e02cf3d7/jspecify-1.0.1.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/javax.inject/javax.inject/1/6975da39a7040257bd51d21a231b76c915872d38/javax.inject-1.jar" />
+          <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.checkerframework/dataflow-nullaway/4.3.1/740e4d1736527f15bc8006e014e1970de4d925da/dataflow-nullaway-4.3.1.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/io.github.java-diff-utils/java-diff-utils/4.18/65e544c565591a97fd6a02150eb294e7e0a426ed/java-diff-utils-4.18.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.github.kevinstern/software-and-algorithms/1.0/5e77666b72c6c5dd583c36148d17fc47f944dfb5/software-and-algorithms-1.0.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.safere/safere/1.1.0/be5ebbd8eed021d2cf3f481bade0c1cbbb39eba1/safere-1.1.0.jar" />
@@ -29,6 +31,7 @@
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/3.1/a892ca9507839bbdb900d64310ac98256cab992f/j2objc-annotations-3.1.jar" />
+          <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/4.3.1/8b1bfef251673914ec50768d5131077a83de0c84/checker-qual-4.3.1.jar" />
         </processorPath>
         <module name="feature-scale-analyzer.main" />
         <module name="feature-scale-analyzer.test" />
@@ -37,12 +40,12 @@
     <bytecodeTargetLevel target="25" />
   </component>
   <component name="JavacSettings">
-    <option name="ADDITIONAL_OPTIONS_STRING" value="-parameters -Werror -Xlint:all,-processing,-serial &quot;-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
+    <option name="ADDITIONAL_OPTIONS_STRING" value="-parameters -Werror -Xlint:all,-processing,-serial &quot;-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="feature-scale-analyzer.buildSrc" options="" />
       <module name="feature-scale-analyzer.buildSrc.main" options="" />
       <module name="feature-scale-analyzer.buildSrc.test" options="" />
-      <module name="feature-scale-analyzer.test" options="-parameters -Werror -Xlint:all,-processing,-serial &quot;-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepCompilingTestOnlyCode&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
+      <module name="feature-scale-analyzer.test" options="-parameters -Werror -Xlint:all,-processing,-serial &quot;-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepCompilingTestOnlyCode -Xep:NullAway:OFF&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
     </option>
   </component>
 </project>
