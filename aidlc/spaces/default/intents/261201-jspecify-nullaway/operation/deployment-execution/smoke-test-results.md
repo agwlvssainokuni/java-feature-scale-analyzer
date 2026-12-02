@@ -13,3 +13,14 @@
 | 配布する JAR の中身 | 手元の `bootJarTest`（CI の check にも含まれる） | 通過。NullAway は入っておらず、JSpecify 1.0.1 は今までどおり入っている |
 
 下書きの JAR の確かめ（SHA-256、`--version`、JAR の中身）は、タグを付けた後にご本人が `cd-config.md` の手順 4 で行う。
+
+## 追記：v0.1.6 のリリースの確かめ
+
+承認の後に、ご本人の指示で AI がタグ `v0.1.6` を付けてリリースした（`deployment-log.md` の追記）。公開の前に、Releases の下書きから JAR と `.sha256` を落として次を確かめた。
+
+| 確かめ | 方法 | 結果 |
+|---|---|---|
+| リリースのワークフロー | release.yml の run 46926475719 | verify・3 OS の check・build・draft がすべて成功 |
+| SHA-256 | `shasum -a 256 -c feature-scale-analyzer-0.1.6.jar.sha256` | 一致（`6915cda3261f9442c93c6be1371c49f36ed3936bed4dbc45f4f2b69c05e60a3d`） |
+| 版 | `java -jar feature-scale-analyzer-0.1.6.jar --version` | `fsa 0.1.6` |
+| JAR の中身 | `unzip -l` で `BOOT-INF/lib/` を見る | NullAway は入っていない。`jspecify-1.0.1.jar`・`guava-33.8.0-jre.jar` は今までどおり入っている |

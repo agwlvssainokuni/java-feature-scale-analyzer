@@ -32,7 +32,7 @@ null に関する誤りをビルドで見つける検査（JSpecify と NullAway
    - Linux：`sha256sum -c feature-scale-analyzer-0.1.6.jar.sha256`
    - macOS：`shasum -a 256 -c feature-scale-analyzer-0.1.6.jar.sha256`
    - Windows（PowerShell）：`Get-FileHash feature-scale-analyzer-0.1.6.jar -Algorithm SHA256` の値と、`.sha256` の先頭の値を比べます。
-   - SHA-256：`<下書きの .sha256 の値>`
+   - SHA-256：`6915cda3261f9442c93c6be1371c49f36ed3936bed4dbc45f4f2b69c05e60a3d`
 3. 起動を確かめます：`java -jar feature-scale-analyzer-0.1.6.jar --version`（`fsa 0.1.6` と出ます）
 
 使い方は [README](https://github.com/agwlvssainokuni/java-feature-scale-analyzer/blob/v0.1.6/README.md) を見てください。
@@ -70,7 +70,7 @@ Apache License 2.0
 
 1. Download `feature-scale-analyzer-0.1.6.jar` and `feature-scale-analyzer-0.1.6.jar.sha256`.
 2. Verify the JAR with `sha256sum -c`, `shasum -a 256 -c` or `Get-FileHash`.
-   - SHA-256: `<the value in the draft's .sha256>`
+   - SHA-256: `6915cda3261f9442c93c6be1371c49f36ed3936bed4dbc45f4f2b69c05e60a3d`
 3. Run `java -jar feature-scale-analyzer-0.1.6.jar --version`. It prints `fsa 0.1.6`.
 
 A Java 25 runtime is required. See the [README](https://github.com/agwlvssainokuni/java-feature-scale-analyzer/blob/v0.1.6/README.en.md).
