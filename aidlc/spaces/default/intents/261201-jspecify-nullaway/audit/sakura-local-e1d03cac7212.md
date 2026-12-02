@@ -3319,3 +3319,482 @@
 **Stage**: deployment-pipeline
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:24:51Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/release-notes-v0.1.6.md
+**Context**: operation > deployment-execution > release-notes-v0.1.6.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:24:54Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+**Context**: operation > deployment-execution > deployment-execution-questions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:25:00Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+**Context**: operation > deployment-execution > deployment-log.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:25:05Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/smoke-test-results.md
+**Context**: operation > deployment-execution > smoke-test-results.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:25:10Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/health-check-report.md
+**Context**: operation > deployment-execution > health-check-report.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9a434a27
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9a434a27
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+**Duration ms**: 88
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1922e9bd
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/smoke-test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1922e9bd
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/smoke-test-results.md
+**Duration ms**: 96
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7b47c866
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/health-check-report.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7b47c866
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/health-check-report.md
+**Duration ms**: 84
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8fdd1b92
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8fdd1b92
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: b04f25f4
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: b04f25f4
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+**Duration ms**: 80
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-02T16:25:12Z
+**Event**: QUESTION_ASKED
+**Question Id**: 2e17807e
+**Question Type**: guard-recovery
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:ca75aa2a801fa453a10c3eddf4bcea49da4f07e9ed3721185df6e17264c7b3b0
+**Stage**: deployment-execution
+**Options**: ["Confirm the summary again","Request Changes"]
+**State Digest**: 3ab781c3d6d7894b54ca27049c0ca04b438f829c914b9333931b822001a2839c
+**Question Text SHA-256**: c3fb767ff23ec8ae68343f24e6f4a5b82dcdfe33757dfbd3e64b101e12fa1c53
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-02T16:25:21Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+**Context**: operation > deployment-execution > deployment-execution-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-02T16:25:23Z
+**Event**: DECISION_RECORDED
+**Stage**: deployment-execution
+**Decision**: Does this all look correct?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+**Question Id**: 5534d0f4
+**Question Type**: summary-confirmation
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:c10eed56b42c503de8e5e3b50f0900e0d4579f4808f016601b826b73556f115e
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-02T16:25:42Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: da2ce9b5
+**Open Questions**: 2e17807e, 5534d0f4
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md","entries":{"配布の前の確かめ（記録）":"786526ba4fcf6fd8","Consolidated Summary Confirmation":"58b41dc53130abf6"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-02T16:25:42Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: Does this all look correct?\n（Deployment Execution の内容：AI は push と 3 OS の CI の確かめ、手順とリリースノートの案まで。タグ v0.1.6 から公開まではご本人。CI は 3 OS で成功。）
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-02T16:25:45Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+**Context**: operation > deployment-execution > deployment-execution-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-02T16:25:47Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: deployment-execution
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+**Questions SHA-256**: b7a2c339639c46e16693ed269a32d64eabc87f66bc78026514eb68a049ee6d27
+**Hash Scope**: confirmed-content-v2
+**Message Id**: da2ce9b5
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 6da6b2a9dab1630947604f33d9eb8fc29be71f696c05805351cae35c51985a33
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-02T16:25:52Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+**Context**: operation > deployment-execution > deployment-log.md
+**Summary Authorization Id**: 6da6b2a9dab1630947604f33d9eb8fc29be71f696c05805351cae35c51985a33
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-02T16:25:53Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/smoke-test-results.md
+**Context**: operation > deployment-execution > smoke-test-results.md
+**Summary Authorization Id**: 6da6b2a9dab1630947604f33d9eb8fc29be71f696c05805351cae35c51985a33
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-02T16:25:55Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/health-check-report.md
+**Context**: operation > deployment-execution > health-check-report.md
+**Summary Authorization Id**: 6da6b2a9dab1630947604f33d9eb8fc29be71f696c05805351cae35c51985a33
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: e8ff2ea5
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: e8ff2ea5
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2af8594c
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/smoke-test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2af8594c
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/smoke-test-results.md
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 877d01d3
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/health-check-report.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 877d01d3
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/health-check-report.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9ff9e54c
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9ff9e54c
+**Sensor ID**: required-sections
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:25:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 86cec904
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:25:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: 86cec904
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-execution
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md
+**Duration ms**: 77
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-02T16:25:58Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: deployment-execution
+**Next Stage**: none
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md=passed; required-sections@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/smoke-test-results.md=passed; required-sections@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/health-check-report.md=passed; required-sections@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-log.md=passed
+**Open Decisions**: 0
+**Question Id**: ecb152cf
+**Question Type**: gate
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:ecb3c44646531c26743e6ef1612957be3d6af3b9ebb3ea3a7d62071821f37ee7
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-02T16:26:10Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 9db92f16
+**Open Questions**: ecb152cf
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-execution/deployment-execution-questions.md","entries":{"配布の前の確かめ（記録）":"786526ba4fcf6fd8","Consolidated Summary Confirmation":"58b41dc53130abf6"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-02T16:26:11Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: Deployment Execution を承認しますか？承認するとこの作業（JSpecify と NullAway の組み込み）は完了です。タグ v0.1.6 から公開まではご本人が cd-config.md の手順で行います。\n\nAI の推奨：Approve。
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-02T16:26:14Z
+**Event**: GATE_APPROVED
+**Stage**: deployment-execution
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: 9db92f16
+**Brief Digest**: none
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-02T16:26:14Z
+**Event**: STAGE_COMPLETED
+**Stage**: deployment-execution
+**Validation Basis**: {"graphContract":"sha256:9324fac9ed5362e892b6f0c448c7cd3701eec134e2e24178d842efc36efe955a","inputs":[{"artifact":"build-test-results","contentHash":"sha256:51c98c2e10360a2ecc89541f7baded225b7bb668fd43b4c5427a711007d04ae7","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:aa4bfc7ff67a80fb7f8aa20cf862f2bb2b2e1664eb9391053d9d7cb41a4888ff"},{"artifact":"cd-config","contentHash":"sha256:75353d5b7ade4becb55f4eb40a04964d43db07391e66835ae4d4cf238513a26c","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:75a704362d6cf91f2406bc37c2e80424275f78e8e41c362549d8ac780cf2681c"},{"artifact":"deployment-strategy","contentHash":"sha256:8563f1c33f3c891b99d643791a851b7b35fbb720caf6ca36bb226b452be59ed5","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:72255b904fc8aa8a6bbc49a5271bc29f7913c0d5b09a49e6c060b0fef7d76aa3"},{"artifact":"environment-inventory","contentHash":"sha256:65a027bf694c48a12c2a1da3b9abca4a565ccffee95614ec05824b80a6c32a48","instanceCount":1,"presentCount":0,"producer":"environment-provisioning","required":true,"structureHash":"sha256:1fab38be16fc9b1495896285794e9101ea2e9baf5c02b3003b126d405abbdcee"}],"outputs":[{"artifact":"deployment-execution-questions","contentHash":"sha256:d07a672034c67a447c0d311fb014f9a050804df85e378f4e49876613310a1391","instanceCount":1,"presentCount":1,"producer":"deployment-execution","required":true,"structureHash":"sha256:31067bd3742c9021d8982a337529baea23dc1ffb5bfdb7e61185fd74cc88ddd5"},{"artifact":"deployment-log","contentHash":"sha256:ab8690530c8da01a2525674b04609fa225df1bdd383c3930d154c29f04620983","instanceCount":1,"presentCount":1,"producer":"deployment-execution","required":true,"structureHash":"sha256:4557389251f749d4c2250767a995a3c16108f19e570ec5f367bd909b2e6feaa5"},{"artifact":"health-check-report","contentHash":"sha256:e0365d321f444d23c7f665232d922897250a41970d24ce44cb1ea1cd66c4297b","instanceCount":1,"presentCount":1,"producer":"deployment-execution","required":true,"structureHash":"sha256:ccb1ac84a70e4908e61f60a59f7cbb38cdf3524175a7f94a88c76cdad26872cf"},{"artifact":"smoke-test-results","contentHash":"sha256:2a7b3097b38c2e1c4fa9eeba99545e1274c73bb041e63b68a56de2bc1728265b","instanceCount":1,"presentCount":1,"producer":"deployment-execution","required":true,"structureHash":"sha256:e83db7e8cb596498ebc0616f52e41d9ec9afa94fc42ac3b565d7b1a178f8031a"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Deployment Execution approved by gate
+**Tokens In**: 28
+**Tokens Out**: 11738
+**Cache Read**: 7309147
+**Cache Write**: 21071
+**Cost USD**: 1.87
+**By Model**: opus-5-5=1.87
+**By Agent**: main=1.87
+**Tokens By Model**: opus-5-5=28/11.7k/7.3M/21.1k
+**Tokens By Agent**: main=28/11.7k/7.3M/21.1k
+
+---
+
+## Phase Completion
+**Timestamp**: 2026-12-02T16:26:14Z
+**Event**: PHASE_COMPLETED
+**From phase**: operation
+**To phase**: (end)
+**Stages completed**: 9
+
+---
+
+## Phase Verification
+**Timestamp**: 2026-12-02T16:26:14Z
+**Event**: PHASE_VERIFIED
+**Phase boundary**: operation → end
+
+---
+
+## Workflow Completion
+**Timestamp**: 2026-12-02T16:26:14Z
+**Event**: WORKFLOW_COMPLETED
+**Scope**: refactor
+**Details**: Scope: refactor, 9 stages completed
+**Tokens In**: 962
+**Tokens Out**: 446630
+**Cache Read**: 158461726
+**Cache Write**: 2268879
+**Cost USD**: 54.59
+**By Model**: opus-5-5=53.83; sonnet-5-5=0.76
+**By Agent**: main=22.41; aidlc-developer-agent=31.43; aidlc-product-lead-agent=0.41; aidlc-architecture-reviewer-agent=0.35
+**Tokens By Model**: opus-5-5=934/433.2k/157.6M/2.1M; sonnet-5-5=28/13.4k/860.4k/216.8k
+**Tokens By Agent**: main=300/120.9k/54.8M/1.1M; aidlc-developer-agent=634/312.3k/102.8M/924.3k; aidlc-product-lead-agent=12/7.6k/280.7k/122.3k; aidlc-architecture-reviewer-agent=16/5.8k/579.7k/94.5k
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-02T16:26:14Z
+**Event**: MEMORY_EMPTY
+**Stage**: deployment-execution
+
+---
