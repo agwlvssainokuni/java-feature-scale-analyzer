@@ -2890,3 +2890,432 @@
 **Stage**: build-and-test
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:18:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Context**: operation > deployment-pipeline > deployment-pipeline-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-02T16:19:20Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["C. タグからご本人"]
+**Message Id**: f56f982a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"187317506c1851aa"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-02T16:19:21Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: Q1. 次の Deployment Execution で、push・タグ v0.1.6・下書きの確かめ・公開を誰が行いますか？\n\nAI の推奨：A。0.1.5 のときと同じ手順で、確かめと記録を残せます。公開の前の確かめで 1 つでも合わなければ、公開せずに止めてご相談します。
+**Reply**: C. タグからご本人
+**Options**: ["A. AI が公開まで (Recommended)","B. 公開はご本人","C. タグからご本人"]
+**Recommended**: ["A. AI が公開まで"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-02T16:19:26Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Context**: operation > deployment-pipeline > deployment-pipeline-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-02T16:19:29Z
+**Event**: DECISION_RECORDED
+**Stage**: deployment-pipeline
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Question Id**: c4314c13
+**Question Type**: summary-confirmation
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:365e15cc5cc5bd57c5b9a0949e96ff46ab11caaeedc54cf5f9cbf6fa52f09851
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-02T16:20:24Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 65a646f0
+**Open Questions**: c4314c13
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"187317506c1851aa","Consolidated Summary Confirmation":"e69413eb61deb5d5"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-02T16:20:25Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: このまとめで合っていますか？「Looks correct」で配布の手順の文書（cd-config・deployment-strategy・rollback-runbook）を作ります。
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-02T16:20:28Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Context**: operation > deployment-pipeline > deployment-pipeline-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-02T16:20:30Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: deployment-pipeline
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Questions SHA-256**: 55160289d16a2170517715d5765aee6975225748980ef09af6ba9f1b393fc572
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 65a646f0
+**Message Ids**: f56f982a,65a646f0
+**Person Reply**: C. タグからご本人\nLooks correct
+**Summary Authorization Id**: 7a61f2fc408632bf445ae19e93b5d1e77a0f6fe02928f3c7f91039aaaca7624a
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:20:43Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+**Context**: operation > deployment-pipeline > cd-config.md
+**Summary Authorization Id**: 7a61f2fc408632bf445ae19e93b5d1e77a0f6fe02928f3c7f91039aaaca7624a
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:20:50Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-strategy.md
+**Context**: operation > deployment-pipeline > deployment-strategy.md
+**Summary Authorization Id**: 7a61f2fc408632bf445ae19e93b5d1e77a0f6fe02928f3c7f91039aaaca7624a
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-02T16:20:57Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/rollback-runbook.md
+**Context**: operation > deployment-pipeline > rollback-runbook.md
+**Summary Authorization Id**: 7a61f2fc408632bf445ae19e93b5d1e77a0f6fe02928f3c7f91039aaaca7624a
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:20:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: e81f2022
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:20:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: e81f2022
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+**Duration ms**: 90
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:20:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: e184618c
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-strategy.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:20:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: e184618c
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-strategy.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:20:59Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7329b8c9
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/rollback-runbook.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:20:59Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7329b8c9
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/rollback-runbook.md
+**Duration ms**: 81
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:21:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: b55b4919
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:21:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: b55b4919
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:21:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: c3ac04f8
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:21:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: c3ac04f8
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:21:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 380e753b
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:21:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: 380e753b
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+**Duration ms**: 83
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:21:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5fdfbd0c
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-strategy.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:21:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5fdfbd0c
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-strategy.md
+**Duration ms**: 84
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:21:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9a9bc546
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/rollback-runbook.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:21:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9a9bc546
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/rollback-runbook.md
+**Duration ms**: 90
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:21:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: ccb01d0f
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:21:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: ccb01d0f
+**Sensor ID**: required-sections
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Duration ms**: 84
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-02T16:21:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: de949360
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-02T16:21:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: de949360
+**Sensor ID**: upstream-coverage
+**Stage slug**: deployment-pipeline
+**Output path**: aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md
+**Duration ms**: 81
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-02T16:21:01Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: deployment-pipeline
+**Next Stage**: deployment-execution
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md=passed; required-sections@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-strategy.md=passed; required-sections@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/rollback-runbook.md=passed; required-sections@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/cd-config.md=passed
+**Open Decisions**: 0
+**Question Id**: f977243d
+**Question Type**: gate
+**Question Chat**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question Shows**: sha256:f45b0a1ffd55bea62b699e7660f01778a66875cce5fd8f0c7beb6fccfaf0440c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-02T16:21:22Z
+**Event**: HUMAN_TURN
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 38ed8318
+**Open Questions**: f977243d
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261201-jspecify-nullaway/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"187317506c1851aa","Consolidated Summary Confirmation":"e69413eb61deb5d5"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-02T16:21:22Z
+**Event**: QUESTION_REPLIED
+**Session**: f85a728e-ddcc-403d-bb5b-753f77fd9211
+**Question**: Deployment Pipeline（配布の手順）を承認しますか？\n\nAI の推奨：Approve。
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-02T16:21:26Z
+**Event**: GATE_APPROVED
+**Stage**: deployment-pipeline
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: 38ed8318
+**Brief Digest**: none
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-02T16:21:26Z
+**Event**: STAGE_COMPLETED
+**Stage**: deployment-pipeline
+**Validation Basis**: {"graphContract":"sha256:df6962deab365ec2f79f186c672b0f382b3fff1ebf396ae0771425695c8f11eb","inputs":[{"artifact":"ci-config","contentHash":"sha256:832422e7b751a28cfbe0adf210ca73763debba63362fdf0aeeb7c933bef98097","instanceCount":1,"presentCount":0,"producer":"ci-pipeline","required":true,"structureHash":"sha256:f25939c6791d9123eefdad1d6abd4b16e635443ccd7e0aa4c4464c6a255c04a4"},{"artifact":"cicd-pipeline","contentHash":"sha256:e105b982546a9e5d31fe112a38566e8df3a6258e9625fcdcb4bd64412109c242","instanceCount":1,"presentCount":0,"producer":"infrastructure-design","required":true,"structureHash":"sha256:9c773849607fe8303fc8c5651671eacd7c550a14526b319feac04dcc8ccf99d6"},{"artifact":"infrastructure-specification","contentHash":"sha256:baf07bbd80cfb343b89538248cf8978bbadc58de08d9effdfed711be28ccded0","instanceCount":1,"presentCount":0,"producer":"infrastructure-design","required":true,"structureHash":"sha256:bd8f0faf8fb529c849ac522ff7859f913c76e4ea65f1266c5a03f39716841f0e"},{"artifact":"quality-gates","contentHash":"sha256:4538eb5e1a67e1fab419a4ec6b75577a580b4dde5f95b1f021a5fe4a261c7a4c","instanceCount":1,"presentCount":0,"producer":"ci-pipeline","required":true,"structureHash":"sha256:a23c4ed980fbde911b5161ce96d9958de9d2d7e3262e5117d369062c60878b9c"}],"outputs":[{"artifact":"cd-config","contentHash":"sha256:75353d5b7ade4becb55f4eb40a04964d43db07391e66835ae4d4cf238513a26c","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:75a704362d6cf91f2406bc37c2e80424275f78e8e41c362549d8ac780cf2681c"},{"artifact":"deployment-pipeline-questions","contentHash":"sha256:263163a1f89cf7948e45a29b7422cafdc86f1674eb555f30798e60f2d9920952","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:462fa0811398a71ae53e56c5f2b844352e470ec58759952c74afb920f4e5fceb"},{"artifact":"deployment-strategy","contentHash":"sha256:8563f1c33f3c891b99d643791a851b7b35fbb720caf6ca36bb226b452be59ed5","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:72255b904fc8aa8a6bbc49a5271bc29f7913c0d5b09a49e6c060b0fef7d76aa3"},{"artifact":"rollback-runbook","contentHash":"sha256:301fcdd0c184b2a20c4511febe6d1e856a14537dd6849075c9184dbd3dcdeb3b","instanceCount":1,"presentCount":1,"producer":"deployment-pipeline","required":true,"structureHash":"sha256:2f06d20e74df823eefa5de5649add7e9ca7945ea3375986eb1188b5130092500"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Deployment Pipeline approved by gate
+**Tokens In**: 26
+**Tokens Out**: 10715
+**Cache Read**: 6511622
+**Cache Write**: 20221
+**Cost USD**: 1.68
+**By Model**: opus-5-5=1.68
+**By Agent**: main=1.68
+**Tokens By Model**: opus-5-5=26/10.7k/6.5M/20.2k
+**Tokens By Agent**: main=26/10.7k/6.5M/20.2k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-02T16:21:26Z
+**Event**: STAGE_STARTED
+**Stage**: deployment-execution
+**Agent**: aidlc-pipeline-deploy-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-02T16:21:26Z
+**Event**: MEMORY_EMPTY
+**Stage**: deployment-pipeline
+
+---
