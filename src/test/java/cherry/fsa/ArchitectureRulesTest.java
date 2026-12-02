@@ -143,6 +143,24 @@ class ArchitectureRulesTest {
                 .check(classes);
     }
 
+    /**
+     * main のクラスがあるパッケージはすべて {@code @NullMarked}（package-info.java）を付ける。NullAway は {@code OnlyNullMarked} で
+     * 動くので、付け忘れたパッケージは何も言われずに検査の外になる。それを防ぐ（JSpecify と NullAway の組み込み、Code Generation のレビュー R-01）。
+     */
+    @Test
+    void everyMainPackageIsNullMarked() {
+        Set<String> packages = classes.stream()
+                .map(JavaClass::getPackageName)
+                .collect(Collectors.toCollection(java.util.TreeSet::new));
+        List<String> unmarked = packages.stream()
+                .filter(name -> !classes.getPackage(name).isAnnotatedWith("org.jspecify.annotations.NullMarked"))
+                .toList();
+        org.assertj.core.api.Assertions.assertThat(packages).as("main のパッケージ").isNotEmpty();
+        org.assertj.core.api.Assertions.assertThat(unmarked)
+                .as("@NullMarked の package-info.java がないパッケージ")
+                .isEmpty();
+    }
+
     @Test
     void coreAndAllocationArePureJava() {
         classes()
