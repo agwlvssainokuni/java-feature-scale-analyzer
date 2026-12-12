@@ -24,7 +24,7 @@
 - 利用者の PC に必要なのは、Java 25 の実行環境（JRE または JDK）だけとする。JDK の API（javac など）に頼らないため、JRE で足りる。配布物（実行可能 JAR）に Java は含めない。
 - 解析するリポジトリを読めることと、出力先に書けることを前提とする。
 - 想定する PC は 4 コア以上・メモリ 16 GB 程度とし、約 10 万行のプロジェクトを JVM の既定の最大ヒープ（16 GB の PC で約 4 GB）のまま解析できること（[機能以外の要件](16-non-functional.md)）。
-- 選んだ主な部品の版は、Java 25、JavaParser 3.28.2（symbol solver を含む。言語の水準 Java 25）、Spring Boot 4.2.0（Web サーバーを起動しない）、picocli 4.7.7、Gradle 9.9.2（Wrapper）とする（[技術の選択](18-tech-stack.md)）。
+- 選んだ主な部品の版は、Java 25、JavaParser 3.28.2（symbol solver を含む。言語の水準 Java 25）、Spring Boot 4.2.0（Web サーバーを起動しない）、picocli 4.7.7、Gradle 9.9.4（Wrapper）とする（[技術の選択](18-tech-stack.md)）。
 - 「Spring Boot 4.2」は解析対象のアプリの版である。ツール自身も Spring Boot 4.2.0 の上で動くが、Spring に依存してよいのはコマンドラインと組み立ての部品だけとし、計測・到達・按分の部品は Spring に依存しない（[部品の構成と設計の判断](17-architecture.md)）。
 
 ## 3.3 解析対象を動かさない

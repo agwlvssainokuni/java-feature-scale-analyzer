@@ -19,8 +19,8 @@
 | 項目 | 選んだもの |
 |---|---|
 | ビルドの道具 | Gradle（Kotlin DSL）。ルートのプロジェクトは 1 つ（`rootProject.name = "feature-scale-analyzer"`、`group = "cherry.fsa"`） |
-| Gradle Wrapper | 9.9.2。`gradlew`・`gradlew.bat`・Wrapper の jar をリポジトリに入れる |
-| Wrapper の固定 | `gradle/wrapper/gradle-wrapper.properties` に `distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip`、公式の `distributionSha256Sum=971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b`、`validateDistributionUrl=true` を書く |
+| Gradle Wrapper | 9.9.4。`gradlew`・`gradlew.bat`・Wrapper の jar をリポジトリに入れる |
+| Wrapper の固定 | `gradle/wrapper/gradle-wrapper.properties` に `distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip`、公式の `distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`、`validateDistributionUrl=true` を書く |
 | 依存の版の置き場 | Version Catalog（`gradle/libs.versions.toml`）。版はすべてここに書く |
 | ビルドの補助 | `buildSrc`（Kotlin）。NOTICE とライセンスの表記を組み立てる純粋な関数（`cherry.fsa.notice`）とそのテストを置く。`buildSrc/settings.gradle.kts` は本体と同じ Version Catalog（`../gradle/libs.versions.toml`）を読む |
 | 依存の取得先 | Maven Central（`buildSrc` はあわせて Gradle Plugin Portal） |
@@ -98,7 +98,7 @@
 
 | 道具 | 版 | 用途 |
 |---|---|---|
-| Gradle（Wrapper） | 9.9.2 | ビルド |
+| Gradle（Wrapper） | 9.9.4 | ビルド |
 | Spring Boot の Gradle プラグイン（`org.springframework.boot`） | 4.2.0 | 実行可能 JAR（`bootJar`）を作る |
 | Spotless（`com.diffplug.spotless`） | 8.12.0 | 整形とライセンスヘッダーの確かめ |
 | palantir-java-format | 2.103.0 | Java の整形の規則 |

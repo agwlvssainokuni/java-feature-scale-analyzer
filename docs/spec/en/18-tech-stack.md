@@ -19,8 +19,8 @@ This chapter defines the language, runtime and build tool used to build fsa, the
 | Item | Choice |
 |---|---|
 | Build tool | Gradle (Kotlin DSL). One root project (`rootProject.name = "feature-scale-analyzer"`, `group = "cherry.fsa"`) |
-| Gradle Wrapper | 9.9.2. `gradlew`, `gradlew.bat` and the Wrapper jar are in the repository |
-| Wrapper pinning | `gradle/wrapper/gradle-wrapper.properties` contains `distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip`, the official `distributionSha256Sum=971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b`, and `validateDistributionUrl=true` |
+| Gradle Wrapper | 9.9.4. `gradlew`, `gradlew.bat` and the Wrapper jar are in the repository |
+| Wrapper pinning | `gradle/wrapper/gradle-wrapper.properties` contains `distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip`, the official `distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`, and `validateDistributionUrl=true` |
 | Where dependency versions live | Version Catalog (`gradle/libs.versions.toml`). Every version is written there |
 | Build support | `buildSrc` (Kotlin). It holds the pure functions that assemble NOTICE and the license texts (`cherry.fsa.notice`) and their tests. `buildSrc/settings.gradle.kts` reads the same Version Catalog as the main build (`../gradle/libs.versions.toml`) |
 | Dependency source | Maven Central (`buildSrc` also uses the Gradle Plugin Portal) |
@@ -98,7 +98,7 @@ The following are not in the distribution. They are therefore outside the licens
 
 | Tool | Version | Purpose |
 |---|---|---|
-| Gradle (Wrapper) | 9.9.2 | Build |
+| Gradle (Wrapper) | 9.9.4 | Build |
 | Spring Boot Gradle plugin (`org.springframework.boot`) | 4.2.0 | Makes the executable JAR (`bootJar`) |
 | Spotless (`com.diffplug.spotless`) | 8.12.0 | Formatting and license header checks |
 | palantir-java-format | 2.103.0 | Java formatting rules |

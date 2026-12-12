@@ -24,7 +24,7 @@ No support for regulations (personal information, industry regulations) is neede
 - The only thing the user's PC needs is a Java 25 runtime (JRE or JDK). The tool does not depend on JDK APIs (such as javac), so a JRE is enough. The distribution (an executable JAR) does not include Java.
 - It is assumed that the repository to analyse can be read and that the output directory can be written.
 - The expected PC has 4 or more cores and about 16 GB of memory, and a project of about 100,000 lines can be analysed with the JVM's default maximum heap (about 4 GB on a 16 GB PC) ([Non-Functional Requirements](16-non-functional.md)).
-- The versions of the main chosen components are Java 25, JavaParser 3.28.2 (including the symbol solver; language level Java 25), Spring Boot 4.2.0 (no web server is started), picocli 4.7.7 and Gradle 9.9.2 (Wrapper) ([Technology Choices](18-tech-stack.md)).
+- The versions of the main chosen components are Java 25, JavaParser 3.28.2 (including the symbol solver; language level Java 25), Spring Boot 4.2.0 (no web server is started), picocli 4.7.7 and Gradle 9.9.4 (Wrapper) ([Technology Choices](18-tech-stack.md)).
 - "Spring Boot 4.2" is the version of the analysed applications. The tool itself also runs on Spring Boot 4.2.0, but only the command-line and assembly components may depend on Spring; the measurement, reachability and allocation components do not depend on Spring ([Components and Design Decisions](17-architecture.md)).
 
 ## 3.3 The analysed project is never run

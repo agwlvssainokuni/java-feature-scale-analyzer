@@ -36,7 +36,7 @@ This chapter defines the repository layout used when building fsa, the build and
 ```
 
 - `group` is `cherry.fsa` and `rootProject.name` is `feature-scale-analyzer`. `version` is written in `build.gradle.kts`, the single place for the version (20.1 in [Release and Distribution](20-release.md)).
-- The Gradle Wrapper uses Gradle 9.9.2 (`distributionUrl` in `gradle/wrapper/gradle-wrapper.properties`).
+- The Gradle Wrapper uses Gradle 9.9.4 (`distributionUrl` in `gradle/wrapper/gradle-wrapper.properties`).
 - `.gitignore` excludes the Gradle working directories (`.gradle/`, `build/`; `gradle/wrapper/gradle-wrapper.jar` is not excluded), `*.class`, `*.log`, `hs_err_pid*`, the IDE's `out/`, OS files (`.DS_Store`, `Thumbs.db`) and the output of local trial runs of the tool (`fsa-out/`).
 
 ## 19.2 Build configuration
@@ -494,8 +494,8 @@ Actions used:
 |---|---|---|
 | `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | `actions/setup-java` | v6.3.0 | `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
-| `gradle/actions/setup-gradle` | v6.4.1 | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
-| `gradle/actions/dependency-submission` | v6.4.1 | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
+| `gradle/actions/setup-gradle` | v6.5.0 | `e8fca55a592a1b6a1217db26eec54c8faaf5aceb` |
+| `gradle/actions/dependency-submission` | v6.5.0 | `e8fca55a592a1b6a1217db26eec54c8faaf5aceb` |
 | `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | `actions/download-artifact` (`release.yml` only) | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
 

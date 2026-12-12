@@ -36,7 +36,7 @@
 ```
 
 - `group` は `cherry.fsa`、`rootProject.name` は `feature-scale-analyzer` とする。`version` は `build.gradle.kts` に書き、版の唯一の置き場とする（[リリースと配布](20-release.md) の 20.1）。
-- Gradle Wrapper は Gradle 9.9.2 を使う（`gradle/wrapper/gradle-wrapper.properties` の `distributionUrl`）。
+- Gradle Wrapper は Gradle 9.9.4 を使う（`gradle/wrapper/gradle-wrapper.properties` の `distributionUrl`）。
 - `.gitignore` で、Gradle の作業ディレクトリ（`.gradle/`・`build/`。ただし `gradle/wrapper/gradle-wrapper.jar` は除外しない）、`*.class`・`*.log`・`hs_err_pid*`、IDE の `out/`、OS のファイル（`.DS_Store`・`Thumbs.db`）、手元で試したツールの出力（`fsa-out/`）を除く。
 
 ## 19.2 ビルドの設定
@@ -494,8 +494,8 @@ CI は GitHub Actions の `.github/workflows/ci.yml` とする。
 |---|---|---|
 | `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | `actions/setup-java` | v6.3.0 | `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
-| `gradle/actions/setup-gradle` | v6.4.1 | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
-| `gradle/actions/dependency-submission` | v6.4.1 | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
+| `gradle/actions/setup-gradle` | v6.5.0 | `e8fca55a592a1b6a1217db26eec54c8faaf5aceb` |
+| `gradle/actions/dependency-submission` | v6.5.0 | `e8fca55a592a1b6a1217db26eec54c8faaf5aceb` |
 | `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | `actions/download-artifact`（`release.yml` だけ） | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
 
