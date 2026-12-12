@@ -33,7 +33,7 @@ jobs:
           java-version: "25"
 
       - name: Gradle を準備する（Wrapper の検証とキャッシュ）
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: タグのコミットが main の履歴の上にあることを確かめる
         run: |
@@ -82,7 +82,7 @@ jobs:
           java-version: "25"
 
       - name: Gradle を準備する（Wrapper の検証とキャッシュ）
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # ci.yml と同じ：cloc の実物との比較を Linux のジョブで必ず動かす（版と SHA-256 を固定）
       - name: cloc を入れる（版を固定、Linux のみ）
@@ -152,7 +152,7 @@ jobs:
           java-version: "25"
 
       - name: Gradle を準備する（Wrapper の検証とキャッシュ）
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: 実行可能 JAR と SHA-256 のファイルを作る
         run: |
