@@ -42,7 +42,7 @@ com.fasterxml.jackson.core:jackson-annotations:2.21
     META-INF/licenses/com.fasterxml.jackson.core/jackson-annotations/NOTICE
 
 ------------------------------------------------------------------------
-com.github.javaparser:javaparser-core:3.28.2
+com.github.javaparser:javaparser-core:3.29.0
   Name: javaparser-core
   License: Apache-2.0 (chosen from: LGPL-3.0 OR Apache-2.0)
   License text: META-INF/licenses/Apache-2.0.txt
@@ -50,7 +50,7 @@ com.github.javaparser:javaparser-core:3.28.2
   Copied files: none (the original JAR contains no license or notice file)
 
 ------------------------------------------------------------------------
-com.github.javaparser:javaparser-symbol-solver-core:3.28.2
+com.github.javaparser:javaparser-symbol-solver-core:3.29.0
   Name: javaparser-symbol-solver-core
   License: Apache-2.0 (chosen from: LGPL-3.0 OR Apache-2.0)
   License text: META-INF/licenses/Apache-2.0.txt
@@ -188,7 +188,7 @@ org.checkerframework:checker-qual:3.55.1
     META-INF/licenses/org.checkerframework/checker-qual/LICENSE.txt
 
 ------------------------------------------------------------------------
-org.javassist:javassist:3.31.0-GA
+org.javassist:javassist:3.33.0-GA
   Name: Javassist
   License: Apache-2.0 (chosen from: MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0)
   License text: META-INF/licenses/Apache-2.0.txt

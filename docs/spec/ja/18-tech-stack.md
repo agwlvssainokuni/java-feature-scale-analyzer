@@ -36,8 +36,8 @@
 |---|---|---|---|---|
 | Spring Boot（`spring-boot-starter`、Web なし） | 4.2.1 | アプリケーションの土台、部品の登録、ログの切り替え、終了コード | Apache-2.0 | 部品の組み立てと終了の仕組みを自前で作らずに済む（[ADR-010](17-architecture.md)） |
 | picocli・picocli-spring-boot-starter | 4.7.7 | サブコマンドと引数の解釈、`--help`・`--version`、引数の検証 | Apache-2.0 | サブコマンドと検証を持ち、`PicocliSpringFactory` で Spring とつなげる |
-| JavaParser（`javaparser-core`） | 3.28.2 | Java ソースの構文解析（言語の水準 `JAVA_25`） | Apache-2.0（LGPL-3.0 OR Apache-2.0 から） | Java 25 の構文を読め、同梱できる（[ADR-011](17-architecture.md)） |
-| JavaParser の symbol solver（`javaparser-symbol-solver-core`） | 3.28.2（`javaparser-core` と同じ版） | 呼び出し先の型の解決 | Apache-2.0（LGPL-3.0 OR Apache-2.0 から） | 構文木と同じ作者の型の解決の部品で、ラムダ・ジェネリクスも解決できる（[ADR-012](17-architecture.md)） |
+| JavaParser（`javaparser-core`） | 3.29.0 | Java ソースの構文解析（言語の水準 `JAVA_25`） | Apache-2.0（LGPL-3.0 OR Apache-2.0 から） | Java 25 の構文を読め、同梱できる（[ADR-011](17-architecture.md)） |
+| JavaParser の symbol solver（`javaparser-symbol-solver-core`） | 3.29.0（`javaparser-core` と同じ版） | 呼び出し先の型の解決 | Apache-2.0（LGPL-3.0 OR Apache-2.0 から） | 構文木と同じ作者の型の解決の部品で、ラムダ・ジェネリクスも解決できる（[ADR-012](17-architecture.md)） |
 | Jackson 3（`tools.jackson.core:jackson-databind`） | 3.1.9（Spring Boot の BOM） | JSON の読み込み、json・jsonl の書き出し | Apache-2.0 | YAML・CSV の拡張と同じ API で扱える |
 | Jackson 3（`tools.jackson.dataformat:jackson-dataformat-yaml`） | 3.1.9（BOM） | YAML の読み込みと書き出し | Apache-2.0 | 同上 |
 | Jackson 3（`tools.jackson.dataformat:jackson-dataformat-csv`） | 3.1.9（BOM） | 基盤コード定義の CSV の読み込み、結果の csv の書き出し | Apache-2.0 | 同上 |
@@ -61,7 +61,7 @@
 | `org.snakeyaml:snakeyaml-engine` | 3.0.1 | jackson-dataformat-yaml | Apache-2.0 |
 | `jackson-core` | 3.1.9 | Jackson 3 | Apache-2.0 |
 | `com.fasterxml.jackson.core:jackson-annotations` | 2.21 | Jackson 3 | Apache-2.0 |
-| `javassist` | 3.31.0-GA | symbol solver（依存 JAR のクラスファイルのバイト列を読む） | Apache-2.0（MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0 から） |
+| `javassist` | 3.33.0-GA | symbol solver（依存 JAR のクラスファイルのバイト列を読む） | Apache-2.0（MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0 から） |
 | `failureaccess`・`listenablefuture`（中身のない JAR） | 1.0.3・9999.0-empty-to-avoid-conflict-with-guava | guava | Apache-2.0 |
 | `error_prone_annotations` | 2.52.0 | guava（アノテーションだけ） | Apache-2.0 |
 | `j2objc-annotations` | 3.1 | guava（アノテーションだけ） | Apache-2.0 |

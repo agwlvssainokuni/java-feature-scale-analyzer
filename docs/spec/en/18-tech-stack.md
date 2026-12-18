@@ -36,8 +36,8 @@ The libraries in the distribution (the executable JAR) are those in the followin
 |---|---|---|---|---|
 | Spring Boot (`spring-boot-starter`, no web) | 4.2.1 | Application foundation, component registration, logging switching, exit code | Apache-2.0 | No need to hand-make component assembly and the exit mechanism ([ADR-010](17-architecture.md)) |
 | picocli, picocli-spring-boot-starter | 4.7.7 | Parsing subcommands and arguments, `--help`, `--version`, argument validation | Apache-2.0 | Has subcommands and validation, and connects to Spring through `PicocliSpringFactory` |
-| JavaParser (`javaparser-core`) | 3.28.2 | Parsing Java sources (language level `JAVA_25`) | Apache-2.0 (from LGPL-3.0 OR Apache-2.0) | Reads the Java 25 syntax and can be bundled ([ADR-011](17-architecture.md)) |
-| JavaParser symbol solver (`javaparser-symbol-solver-core`) | 3.28.2 (same version as `javaparser-core`) | Resolving callee types | Apache-2.0 (from LGPL-3.0 OR Apache-2.0) | A type-resolution component by the same authors as the syntax tree, which also resolves lambdas and generics ([ADR-012](17-architecture.md)) |
+| JavaParser (`javaparser-core`) | 3.29.0 | Parsing Java sources (language level `JAVA_25`) | Apache-2.0 (from LGPL-3.0 OR Apache-2.0) | Reads the Java 25 syntax and can be bundled ([ADR-011](17-architecture.md)) |
+| JavaParser symbol solver (`javaparser-symbol-solver-core`) | 3.29.0 (same version as `javaparser-core`) | Resolving callee types | Apache-2.0 (from LGPL-3.0 OR Apache-2.0) | A type-resolution component by the same authors as the syntax tree, which also resolves lambdas and generics ([ADR-012](17-architecture.md)) |
 | Jackson 3 (`tools.jackson.core:jackson-databind`) | 3.1.9 (Spring Boot BOM) | Reading JSON, writing json and jsonl | Apache-2.0 | Same API as the YAML and CSV extensions |
 | Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-yaml`) | 3.1.9 (BOM) | Reading and writing YAML | Apache-2.0 | Same as above |
 | Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-csv`) | 3.1.9 (BOM) | Reading the CSV platform definition, writing the result csv | Apache-2.0 | Same as above |
@@ -61,7 +61,7 @@ The following are also bundled as transitive dependencies (versions locked by `g
 | `org.snakeyaml:snakeyaml-engine` | 3.0.1 | jackson-dataformat-yaml | Apache-2.0 |
 | `jackson-core` | 3.1.9 | Jackson 3 | Apache-2.0 |
 | `com.fasterxml.jackson.core:jackson-annotations` | 2.21 | Jackson 3 | Apache-2.0 |
-| `javassist` | 3.31.0-GA | symbol solver (reads the class file bytes of dependency JARs) | Apache-2.0 (from MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0) |
+| `javassist` | 3.33.0-GA | symbol solver (reads the class file bytes of dependency JARs) | Apache-2.0 (from MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0) |
 | `failureaccess`, `listenablefuture` (empty JAR) | 1.0.3, 9999.0-empty-to-avoid-conflict-with-guava | guava | Apache-2.0 |
 | `error_prone_annotations` | 2.52.0 | guava (annotations only) | Apache-2.0 |
 | `j2objc-annotations` | 3.1 | guava (annotations only) | Apache-2.0 |
