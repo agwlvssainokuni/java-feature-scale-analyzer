@@ -91,7 +91,7 @@ final class EntrypointDefinitionReader {
                 result.add(feature);
             }
         }
-        return result;
+        return List.copyOf(result);
     }
 
     private @Nullable FeatureDefinition readFeature(DocumentNode node, String item, Set<String> seenIds) {

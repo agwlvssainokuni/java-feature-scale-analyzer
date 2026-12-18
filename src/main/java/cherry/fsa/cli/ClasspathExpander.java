@@ -208,7 +208,7 @@ final class ClasspathExpander {
             }
             jars.add(child.toAbsolutePath().normalize());
         }
-        return jars;
+        return List.copyOf(jars);
     }
 
     private static boolean isInside(Path link, Path realDirectory) {
