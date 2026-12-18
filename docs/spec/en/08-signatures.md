@@ -8,7 +8,7 @@ This chapter specifies the rules for collecting types and methods from each pars
 
 `StructureAnalyzer` sorts the files by relative path in lexicographic order and processes them in the following order.
 
-1. **First pass (all files)**: each file is parsed (the files that cannot be parsed in 7.11 become unparsed here). From all type declarations of the parsed files, the list of source type names is built. This list also contains local classes and records, which are not recorded, in the form `OuterType$Name`.
+1. **First pass (all files)**: each file is parsed (the files that cannot be parsed in 7.11 become unparsed here). From all type declarations of the parsed files, the list of source type names is built. This list also contains local classes, records and enums, which are not recorded, in the form `OuterType$Name`.
 2. **Second pass (per file)**: using type name resolution (8.3), the declarations treated as methods (7.9) are collected, their ranges and line attribution (7.10) are decided, and the type information (8.4) is collected.
 3. **After all files**: the Spring marks (8.7) are decided, overlapping type FQCNs (8.6) are distinguished, and the type information is fixed. Then overlapping method signatures are distinguished, implicit roles (8.8) are assigned, and the methods are fixed.
 
@@ -70,7 +70,7 @@ Type names written in signature parameter types, annotations and supertypes are 
 
 ## 8.4 Type records
 
-Recorded types are top-level types, named nested types (including those inside enum constant bodies) and enum constant bodies. Local classes, local records and anonymous classes are not recorded.
+Recorded types are top-level types, named nested types (including those inside enum constant bodies) and enum constant bodies. Local classes, local records, local enums and anonymous classes are not recorded.
 
 | Item | Content |
 |---|---|

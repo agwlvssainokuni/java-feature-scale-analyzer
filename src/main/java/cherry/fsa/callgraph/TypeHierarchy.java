@@ -34,6 +34,7 @@ import com.github.javaparser.ast.expr.MethodReferenceExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.nodeTypes.NodeWithTypeParameters;
 import com.github.javaparser.ast.stmt.LocalClassDeclarationStmt;
+import com.github.javaparser.ast.stmt.LocalEnumDeclarationStmt;
 import com.github.javaparser.ast.stmt.LocalRecordDeclarationStmt;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
@@ -244,13 +245,19 @@ final class TypeHierarchy {
                 markAnonymous(parsed.resolveType(declaration, type));
             }
         }
+        for (LocalEnumDeclarationStmt local : unit.findAll(LocalEnumDeclarationStmt.class)) {
+            EnumDeclaration declaration = local.getEnumDeclaration();
+            for (ClassOrInterfaceType type : declaration.getImplementedTypes()) {
+                markAnonymous(parsed.resolveType(declaration, type));
+            }
+        }
         if (!hasLambdas) {
             hasLambdas = unit.findFirst(LambdaExpr.class).isPresent()
                     || unit.findFirst(MethodReferenceExpr.class).isPresent();
         }
     }
 
-    /** 無名クラス・ローカルクラスが継承・実装した型と、その親の型すべてに印を付ける。 */
+    /** 無名クラス・ローカルの型（クラス・record・enum）が継承・実装した型と、その親の型すべてに印を付ける。 */
     private void markAnonymous(String type) {
         Deque<String> queue = new ArrayDeque<>(List.of(type));
         while (!queue.isEmpty()) {

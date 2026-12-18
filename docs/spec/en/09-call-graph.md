@@ -85,7 +85,7 @@ public class X {
 |---|---|
 | Body of a method, constructor or compact constructor | That method |
 | Default value of an annotation type element | That element |
-| Inside a lambda, anonymous class or local class (including a local record), at any nesting depth | The outermost enclosing method |
+| Inside a lambda, anonymous class or local class (including a local record or enum), at any nesting depth | The outermost enclosing method |
 | Instance field initialiser, instance initializer block | Every constructor that does not start with `this(...)` and every compact constructor. If neither is written, the synthetic default constructor. One expression may have several callers |
 | Static field initialiser, static initializer block, interface field initialiser | The type's `X#<clinit>()` |
 | Enum constant creation and its arguments, field initialisers in enum constant bodies | The enum's `E#<clinit>()` |
@@ -262,7 +262,7 @@ The following calls are not expanded; the single decided method is the callee (`
    - No edge to the declaration is added for default methods, methods with bodies, or declarations of types outside the source (such as `Runnable#run`).
 5. The collected methods are de-duplicated and sorted by signature in lexicographic order, and a call site to each is recorded for each caller.
 6. **No callee with a body**: if step 2 finds no method with a body, the call is not unresolved in either of the following cases (the code is followed from the method enclosing the place where it is created). Only the call site to the declaration of step 4 remains.
-   - The start type or the callee's declaring type is a type that an anonymous class or local class (including a local record) extends or implements, or an ancestor of such a type.
+   - The start type or the callee's declaring type is a type that an anonymous class or local class (including a local record or enum) extends or implements, or an ancestor of such a type.
    - The start type or the callee's declaring type is a source interface with exactly one abstract method, and the sources contain at least one lambda or method reference anywhere (the scope is not narrowed further).
 
    Otherwise the call is unresolved with `NO_IMPLEMENTATION`. If the callee is an abstract method, the call site to the declaration of step 4 also exists, so the same call site appears both as a call site and as an unresolved call.
@@ -483,7 +483,7 @@ public record Shell(String name, int n) {
 
 ### 9.6.3 Local types
 
-Local classes and records declared inside a method (and the types nested in them) are not recorded as types by structure analysis; their lines and the calls inside them belong to the enclosing method (9.2.2). Therefore the following calls create no edge and are counted neither as external calls nor as unresolved calls (each leaves a debug log). Named types (including nested types) are handled as in the table of 9.6.
+Local classes, records and enums declared inside a method (and the types nested in them) are not recorded as types by structure analysis; their lines and the calls inside them belong to the enclosing method (9.2.2). Therefore the following calls create no edge and are counted neither as external calls nor as unresolved calls (each leaves a debug log). Named types (including nested types) are handled as in the table of 9.6.
 
 - Calls to methods and constructors declared by local types and anonymous classes in the source (including implicit members without a declaration position, such as the canonical constructor of a local record).
 - `this(...)` inside a local record. It is not resolved, because the fallback resolver would wrongly map it to a constructor of the enclosing named type.
@@ -758,4 +758,3 @@ The following forms are not supported, and their results follow the rules above.
 - **Implicit record accessors**: record component accessors are not synthesised, so even when one implements an interface method (such as the record component `line` implementing `Node#line()` of a sealed interface), it is treated as having no implementing method in the source, and the edge to the declaration and `NO_IMPLEMENTATION` are recorded.
 - **Forms the component cannot handle**: forms that the chosen JavaParser symbol solver cannot handle remain as `RESOLVER_ERROR`. Examples: type inference that ends in `ResolvedLambdaConstraintType`, expressions inside lambda bodies or `switch` `yield`, type inference of long chains such as `Comparator.comparing(...).thenComparing(...)`, method references involving type variables, `MethodAmbiguityException`, `ConcurrentModificationException` inside the component, and calls with a conditional expression as an argument.
 - **Type inference of lambda parameters**: when it fails, calls with that parameter as the receiver are unresolved with `RECEIVER_UNKNOWN`, and `new` inside the lambda with `NOT_IN_SOURCE`. When the functional type of a method reference cannot be decided, it is `AMBIGUOUS`.
-- **Local enums**: an enum declared inside a method cannot be parsed, and the file becomes unparsed ([Project Scanning and Line Measurement](07-scan-and-measure.md)).

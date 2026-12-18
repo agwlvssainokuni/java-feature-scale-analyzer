@@ -145,6 +145,62 @@ class AbstractDeclarationEdgesTest {
     }
 
     @Test
+    void interfaceImplementedOnlyByALocalEnumGetsAnEdgeAndIsNotUnresolved() throws IOException {
+        // ローカルの enum の実装は、ローカルのクラス・record と同じく、作った場所の囲むメソッドとしてたどられる（9.6.3）。
+        // 抽象メソッドの宣言への辺だけを作り、NO_IMPLEMENTATION にしない
+        Result result = analyze(
+                "p/Shape.java", "package p;\npublic interface Shape {\n    int area();\n}\n", "p/Use.java", """
+                package p;
+                public class Use {
+                    public void run() {
+                        enum Square implements Shape {
+                            ONE;
+                            public int area() { return 1; }
+                        }
+                        measure(Square.ONE);
+                    }
+                    void measure(Shape shape) {
+                        shape.area();
+                    }
+                }
+                """);
+
+        assertThat(result.edges()).containsExactly("8 p.Use#measure(p.Shape) 1", "11 p.Shape#area() 1");
+        assertThat(result.reached()).contains("p.Shape#area()");
+        assertThat(result.graph().unresolved()).isEmpty();
+    }
+
+    @Test
+    void callsToMembersOfALocalEnumMakeNoEdgeAndAreNotUnresolved() throws IOException {
+        // ローカルの enum のメソッド・コンストラクタ・暗黙のメンバー（values・valueOf・name）への呼び出しは、辺も未解決も作らない（9.6.3）。
+        // その中の呼び出しは、囲むメソッドの呼び出しとしてたどる
+        Result result = analyze("p/Use.java", """
+                package p;
+                public class Use {
+                    public void run() {
+                        enum Level {
+                            LOW(1) {
+                                int weight() { return helper(); }
+                            },
+                            HIGH(2);
+                            private final int code;
+                            Level(int code) { this.code = code; }
+                            int weight() { return code; }
+                        }
+                        Level.LOW.weight();
+                        Level.valueOf("HIGH").name();
+                        Level.values();
+                    }
+                    static int helper() { return 0; }
+                }
+                """);
+
+        assertThat(result.edges()).containsExactly("6 p.Use#helper() 1");
+        assertThat(result.reached()).containsExactlyInAnyOrder("p.Use#run()", "p.Use#helper()");
+        assertThat(result.graph().unresolved()).isEmpty();
+    }
+
+    @Test
     void abstractClassMethodsAndMethodReferencesReachTheDeclaration() throws IOException {
         Result result = analyze(
                 "p/Shape.java",

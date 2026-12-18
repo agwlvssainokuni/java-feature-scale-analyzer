@@ -41,7 +41,7 @@
 | 用語 | 意味 | 詳しい規則 |
 |---|---|---|
 | シグネチャ（signature） | メソッドの正規形 `declaringType#name(type1,type2)` | [構造とシグネチャ](08-signatures.md) |
-| ローカルの型 | 構造の解析が記録する型に含まれない、自分か囲む節がメソッドの中のクラス・record の宣言（`LocalClassDeclarationStmt`・`LocalRecordDeclarationStmt`）である型。中の呼び出しは囲むメソッドの呼び出しとして扱う | [構造とシグネチャ](08-signatures.md)、[コールグラフ](09-call-graph.md) |
+| ローカルの型 | 構造の解析が記録する型に含まれない、自分か囲む節がメソッドの中のクラス・record・enum の宣言（`LocalClassDeclarationStmt`・`LocalRecordDeclarationStmt`・`LocalEnumDeclarationStmt`）である型。中の呼び出しは囲むメソッドの呼び出しとして扱う | [構造とシグネチャ](08-signatures.md)、[コールグラフ](09-call-graph.md) |
 | 子の型 | ソースの中で、直接・間接にその型を継承・実装する名前のある型（無名クラス・ローカルクラスを除く） | [コールグラフ](09-call-graph.md) |
 | compact constructor | record の `R(...) { ... }` の形のコンストラクタ（`CompactConstructorDeclaration`）。シグネチャは `R#<init>(成分の型,...)` | [構造とシグネチャ](08-signatures.md) |
 | 暗黙の正準コンストラクタ | JavaParser が compact constructor の代わりに record に足す、ソースの位置を持たない（`toAst()` が空の）正準コンストラクタ（`CanonicalRecordConstructor`）。呼び出しの解決でこれに決まったときは、書かれた compact constructor に結び付ける | [コールグラフ](09-call-graph.md) |

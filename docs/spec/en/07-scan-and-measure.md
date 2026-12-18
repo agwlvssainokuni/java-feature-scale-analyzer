@@ -181,7 +181,7 @@ Each "declaration treated as a method" collected by parsing ([chapter 8](08-sign
 
 - The targets are the members of top-level types and named nested types (member classes), and the methods inside enum constant bodies. Methods of named nested types and methods inside enum constant bodies are each independent methods.
 - Constructors are treated the same as methods (they are counted in the three in-method classes, and reachability follows them). So are compact constructors of records.
-- Lambdas, anonymous classes, local classes and local records inside a method (and the methods inside them) are not collected as methods themselves; their lines belong to the range of the enclosing method. The calls inside them also belong to the enclosing method ([chapter 9](09-call-graph.md)).
+- Lambdas, anonymous classes, local classes, local records and local enums inside a method (and the methods inside them) are not collected as methods themselves; their lines belong to the range of the enclosing method. The calls inside them also belong to the enclosing method ([chapter 9](09-call-graph.md)).
 - Field initialisers and initializer blocks (including `static {}`) are not methods. The lambdas and anonymous classes inside them (and the methods inside those) are not methods either; all their lines are outside every method range.
 
 ### Ranges
@@ -251,7 +251,7 @@ Line classification (7.8) is always done, even for files that cannot be parsed. 
 - All lines of an unparsed file are out-of-method (`inMethod` 0, `outsideMethod` = file total, `unattributed` 0), and no methods or types are recorded. One `PARSE_FAILED` warning per file is recorded (its text is the reason, processed for display because it may contain source fragments; [chapter 15](15-diagnostics.md)).
 - Unparsed files are not used for reachability analysis. In allocation, all lines of the file go to the `UNPARSED` bucket ([chapter 11](11-allocation.md)).
 - How bracket nesting is counted: before parsing, the deepest nesting of `(`, `{` and `[` in the text (`decodedText`) is counted. Brackets inside comments, strings, char literals and text blocks are not counted. Excess closing brackets do not take the depth below 0.
-- Parsing uses JavaParser 3.28.2 with the language level set to Java 25 ([chapter 18](18-tech-stack.md)). The syntax tree is built only once per file and reused by measurement and the call graph.
+- Parsing uses JavaParser 3.29.0 with the language level set to Java 25 ([chapter 18](18-tech-stack.md)). The syntax tree is built only once per file and reused by measurement and the call graph.
 - Parsing and syntax tree walking run one file at a time on a single dedicated thread with a 64 MB stack (a daemon, named `fsa-parser`). Only a `StackOverflowError` raised there is caught, and it makes that file unparsed.
 - Other `Error`s such as `OutOfMemoryError`, and violations of internal invariants, are not caught; they are internal errors (exit code 3).
 

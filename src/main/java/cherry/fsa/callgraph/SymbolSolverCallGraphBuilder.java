@@ -49,6 +49,7 @@ import com.github.javaparser.ast.expr.TypeExpr;
 import com.github.javaparser.ast.expr.VariableDeclarationExpr;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
 import com.github.javaparser.ast.stmt.LocalClassDeclarationStmt;
+import com.github.javaparser.ast.stmt.LocalEnumDeclarationStmt;
 import com.github.javaparser.ast.stmt.LocalRecordDeclarationStmt;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.Type;
@@ -765,7 +766,8 @@ final class SymbolSolverCallGraphBuilder implements CallGraphBuilder {
             Optional<Node> node = Optional.of(type);
             while (node.isPresent()) {
                 if (node.get() instanceof LocalRecordDeclarationStmt
-                        || node.get() instanceof LocalClassDeclarationStmt) {
+                        || node.get() instanceof LocalClassDeclarationStmt
+                        || node.get() instanceof LocalEnumDeclarationStmt) {
                     return true;
                 }
                 node = node.get().getParentNode();

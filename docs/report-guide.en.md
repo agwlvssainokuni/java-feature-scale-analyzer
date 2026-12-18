@@ -59,7 +59,7 @@ Before allocation, the tool decides which method each line belongs to. A **metho
 
 Some things are not treated as methods:
 
-- Lambda expressions, anonymous classes and local classes (classes and records declared inside a method) are lines of the enclosing method. Methods written inside them also count as lines of the enclosing method.
+- Lambda expressions, anonymous classes and local classes (classes, records and enums declared inside a method) are lines of the enclosing method. Methods written inside them also count as lines of the enclosing method.
 - Anonymous classes in field initializers and initializer blocks are lines outside methods.
 - An implicit default constructor and the static initializer (`<clinit>`) are used to compute reach ([3.2](#32-reach-which-methods-a-feature-reaches)) but have no lines.
 
@@ -319,7 +319,7 @@ How to check:
 ### UNPARSED
 
 - Every line of files that could not be parsed. No methods or calls are taken from them, so reach through such a file is cut as well.
-- Main causes: syntax errors, enums declared inside a method (local enums; the parser JavaParser 3.28.2 does not accept them), files with brackets nested more than 1,000 levels, a stack overflow while parsing, and unreadable files (recorded with 0 lines).
+- Main causes: syntax errors, files with brackets nested more than 1,000 levels, a stack overflow while parsing, and unreadable files (recorded with 0 lines).
 - The reason appears in "Files that could not be parsed" under "Items to review" in `report.md`, in `parseFailureReason` of `intermediate/files.jsonl`, and in the diagnostic `PARSE_FAILED`.
 - Bytes that are not valid UTF-8 are replaced with U+FFFD and the tool continues, so they alone do not make a file unparsed (diagnostic `ENCODING_INVALID`).
 

@@ -74,7 +74,7 @@ The following matters are not handled. They are also written in the README as "k
 - No edge is added from the type of an enum constant body (`E$C`) to the static initialiser of the enum (`E#<clinit>()`).
 - Implicit members of source types (record component accessors, `values()` and `valueOf(String)` of enums and so on) are not made synthetic methods. Calls to them are counted as external calls.
 - The number of external calls is not written to the output files (it appears only in the `--verbose` log), because they are used neither for reachability nor for allocation.
-- The parser (JavaParser 3.28.2) and what the type resolution component reads (the sources, the specified dependency JARs and the types of the running JDK) are fixed, and the accuracy of call resolution is handled within the rules of [Call Graph](09-call-graph.md).
+- The parser (JavaParser 3.29.0) and what the type resolution component reads (the sources, the specified dependency JARs and the types of the running JDK) are fixed, and the accuracy of call resolution is handled within the rules of [Call Graph](09-call-graph.md).
 
 ### What stays unreached ([Reachability](10-reach.md))
 
@@ -84,10 +84,6 @@ Methods not reached for the following reasons are not made reached by the tool. 
 - Helper methods used only by tests (test code is not counted by default).
 - The targets of calls inside lambdas that cannot be decided because of type inference constraints.
 - Methods called from libraries (such as `compareTo`).
-
-### Local enums ([Project Scanning and Line Measurement](07-scan-and-measure.md))
-
-Files that contain an enum declared inside a method (a local enum) are not analysed, because the parser JavaParser 3.28.2 does not accept this syntax. Such a file is unparsed, and all its lines go to the `UNPARSED` bucket. The reason appears in `parseFailureReason` of `intermediate/files.jsonl` and in the items-to-review section of the report. Local classes and records can be analysed.
 
 ### Module detection ([Project Scanning and Line Measurement](07-scan-and-measure.md))
 

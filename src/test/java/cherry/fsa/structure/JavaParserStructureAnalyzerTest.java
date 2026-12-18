@@ -435,6 +435,41 @@ class JavaParserStructureAnalyzerTest {
     }
 
     @Test
+    void localEnumIsParsedAndItsLinesBelongToTheEnclosingMethod() throws IOException {
+        // ローカルの enum（メソッドの中で宣言した enum）も、ローカルのクラス・record と同じく、型としてもメソッドとしても記録せず、囲むメソッドの行とする
+        source("a/A.java", """
+                package a;
+                public class A {
+                    void m() {
+                        enum Color {
+                            RED(1) {
+                                int weight() { return 2; }
+                            },
+                            GREEN(3);
+                            private final int code;
+                            Color(int code) { this.code = code; }
+                            int weight() { return code; }
+                        }
+                        System.out.println(Color.RED.weight());
+                    }
+                }
+                """);
+
+        StructureResult result = analyze(Set.of());
+
+        FileMeasurement measurement = file(result, "a/A.java");
+        assertThat(measurement.parseStatus()).isEqualTo(ParseStatus.PARSED);
+        assertThat(measurement.parseFailureReason()).isNull();
+        assertThat(result.types()).extracting(TypeUnit::fqcn).containsExactly("a.A");
+        assertThat(result.methods()).singleElement().satisfies(m -> {
+            assertThat(m.signature().text()).isEqualTo("a.A#m()");
+            assertThat(m.startLine()).isEqualTo(3);
+            assertThat(m.endLine()).isEqualTo(14);
+            assertThat(m.inMethod()).isEqualTo(new LineCounts(12, 0, 0));
+        });
+    }
+
+    @Test
     void anonymousClassInFieldInitializerAndInitializerBlockAreOutside() throws IOException {
         fixture("FieldInitializerAnonymous.java");
 

@@ -194,6 +194,38 @@ class TypeHierarchyTest {
     }
 
     @Test
+    void localClassesRecordsAndEnumsCountAsAnonymousImplementations() throws IOException {
+        // ローカルのクラス・record・enum は型として記録しないので、それが継承・実装した型（と、その親の型）は、実装が見えない型として印を付ける
+        TypeHierarchy h = hierarchy(new Sources(temp)
+                .add("p/Base.java", "package p;\npublic interface Base { void base(); }\n")
+                .add("p/ByClass.java", "package p;\npublic interface ByClass { void a(); }\n")
+                .add("p/ByRecord.java", "package p;\npublic interface ByRecord { void b(); }\n")
+                .add("p/ByEnum.java", "package p;\npublic interface ByEnum extends Base { void c(); }\n")
+                .add("p/Unused.java", "package p;\npublic interface Unused { void d(); }\n")
+                .add("p/User.java", """
+                        package p;
+                        public class User {
+                            void run() {
+                                class C implements ByClass { public void a() {} }
+                                record R() implements ByRecord { public void b() {} }
+                                enum E implements ByEnum {
+                                    ONE;
+                                    public void c() {}
+                                    public void base() {}
+                                }
+                            }
+                        }
+                        """));
+
+        assertThat(h.mayBeImplementedAnonymously("p.ByClass")).isTrue();
+        assertThat(h.mayBeImplementedAnonymously("p.ByRecord")).isTrue();
+        assertThat(h.mayBeImplementedAnonymously("p.ByEnum")).isTrue();
+        assertThat(h.mayBeImplementedAnonymously("p.Base")).isTrue();
+        assertThat(h.mayBeImplementedAnonymously("p.Unused")).isFalse();
+        assertThat(h.dispatchTargets("p.ByEnum", sig("p.ByEnum", "c"))).isEmpty();
+    }
+
+    @Test
     void resultsAreComputedOnlyOnce() throws IOException {
         TypeHierarchy h = hierarchy(new Sources(temp)
                 .add("p/A.java", "package p;\npublic interface A { void m(); }\n")
