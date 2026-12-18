@@ -12,21 +12,21 @@ and notice files found in each component's original JAR are copied to
 META-INF/licenses/<group>/<artifact>/ in the executable JAR.
 
 ------------------------------------------------------------------------
-ch.qos.logback:logback-classic:1.6.6
+ch.qos.logback:logback-classic:1.6.8
   Name: Logback Classic Module
   License: EPL-2.0 (chosen from: EPL-2.0 OR LGPL-2.1-only)
   License text: META-INF/licenses/EPL-2.0.txt
-  Source: Maven Central, ch.qos.logback:logback-classic:1.6.6
+  Source: Maven Central, ch.qos.logback:logback-classic:1.6.8
   The source code of this component is available under the EPL-2.0
   from the source location above.
   Copied files: none (the original JAR contains no license or notice file)
 
 ------------------------------------------------------------------------
-ch.qos.logback:logback-core:1.6.6
+ch.qos.logback:logback-core:1.6.8
   Name: Logback Core Module
   License: EPL-2.0 (chosen from: EPL-2.0 OR LGPL-2.1-only)
   License text: META-INF/licenses/EPL-2.0.txt
-  Source: Maven Central, ch.qos.logback:logback-core:1.6.6
+  Source: Maven Central, ch.qos.logback:logback-core:1.6.8
   The source code of this component is available under the EPL-2.0
   from the source location above.
   Copied files: none (the original JAR contains no license or notice file)
@@ -126,7 +126,7 @@ info.picocli:picocli-spring-boot-starter:4.7.7
   Copied files: none (the original JAR contains no license or notice file)
 
 ------------------------------------------------------------------------
-io.micrometer:micrometer-commons:1.18.0
+io.micrometer:micrometer-commons:1.18.1
   Name: micrometer-commons
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
@@ -136,7 +136,7 @@ io.micrometer:micrometer-commons:1.18.0
     META-INF/licenses/io.micrometer/micrometer-commons/NOTICE
 
 ------------------------------------------------------------------------
-io.micrometer:micrometer-observation:1.18.0
+io.micrometer:micrometer-observation:1.18.1
   Name: micrometer-observation
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
@@ -232,104 +232,104 @@ org.snakeyaml:snakeyaml-engine:3.0.1
   Copied files: none (the original JAR contains no license or notice file)
 
 ------------------------------------------------------------------------
-org.springframework.boot:spring-boot:4.2.0
+org.springframework.boot:spring-boot:4.2.1
   Name: spring-boot
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://spring.io/projects/spring-boot
   Copied files:
-    META-INF/licenses/org.springframework.boot/spring-boot/LICENSE.txt
-    META-INF/licenses/org.springframework.boot/spring-boot/NOTICE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot/LICENSE
+    META-INF/licenses/org.springframework.boot/spring-boot/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework.boot:spring-boot-autoconfigure:4.2.0
+org.springframework.boot:spring-boot-autoconfigure:4.2.1
   Name: spring-boot-autoconfigure
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://spring.io/projects/spring-boot
   Copied files:
-    META-INF/licenses/org.springframework.boot/spring-boot-autoconfigure/LICENSE.txt
-    META-INF/licenses/org.springframework.boot/spring-boot-autoconfigure/NOTICE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot-autoconfigure/LICENSE
+    META-INF/licenses/org.springframework.boot/spring-boot-autoconfigure/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework.boot:spring-boot-loader:4.2.0
+org.springframework.boot:spring-boot-loader:4.2.1
   Name: spring-boot-loader
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://spring.io/projects/spring-boot
   Copied files:
-    META-INF/licenses/org.springframework.boot/spring-boot-loader/LICENSE.txt
-    META-INF/licenses/org.springframework.boot/spring-boot-loader/NOTICE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot-loader/LICENSE
+    META-INF/licenses/org.springframework.boot/spring-boot-loader/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework.boot:spring-boot-starter:4.2.0
+org.springframework.boot:spring-boot-starter:4.2.1
   Name: spring-boot-starter
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://spring.io/projects/spring-boot
   Copied files:
-    META-INF/licenses/org.springframework.boot/spring-boot-starter/LICENSE.txt
-    META-INF/licenses/org.springframework.boot/spring-boot-starter/NOTICE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot-starter/LICENSE
+    META-INF/licenses/org.springframework.boot/spring-boot-starter/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework.boot:spring-boot-starter-logging:4.2.0
+org.springframework.boot:spring-boot-starter-logging:4.2.1
   Name: spring-boot-starter-logging
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://spring.io/projects/spring-boot
   Copied files:
-    META-INF/licenses/org.springframework.boot/spring-boot-starter-logging/LICENSE.txt
-    META-INF/licenses/org.springframework.boot/spring-boot-starter-logging/NOTICE.txt
+    META-INF/licenses/org.springframework.boot/spring-boot-starter-logging/LICENSE
+    META-INF/licenses/org.springframework.boot/spring-boot-starter-logging/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework:spring-aop:7.1.0
+org.springframework:spring-aop:7.1.1
   Name: Spring AOP
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://github.com/spring-projects/spring-framework
   Copied files:
-    META-INF/licenses/org.springframework/spring-aop/license.txt
-    META-INF/licenses/org.springframework/spring-aop/notice.txt
+    META-INF/licenses/org.springframework/spring-aop/LICENSE
+    META-INF/licenses/org.springframework/spring-aop/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework:spring-beans:7.1.0
+org.springframework:spring-beans:7.1.1
   Name: Spring Beans
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://github.com/spring-projects/spring-framework
   Copied files:
-    META-INF/licenses/org.springframework/spring-beans/license.txt
-    META-INF/licenses/org.springframework/spring-beans/notice.txt
+    META-INF/licenses/org.springframework/spring-beans/LICENSE
+    META-INF/licenses/org.springframework/spring-beans/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework:spring-context:7.1.0
+org.springframework:spring-context:7.1.1
   Name: Spring Context
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://github.com/spring-projects/spring-framework
   Copied files:
-    META-INF/licenses/org.springframework/spring-context/license.txt
-    META-INF/licenses/org.springframework/spring-context/notice.txt
+    META-INF/licenses/org.springframework/spring-context/LICENSE
+    META-INF/licenses/org.springframework/spring-context/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework:spring-core:7.1.0
+org.springframework:spring-core:7.1.1
   Name: Spring Core
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://github.com/spring-projects/spring-framework
   Copied files:
-    META-INF/licenses/org.springframework/spring-core/license.txt
-    META-INF/licenses/org.springframework/spring-core/notice.txt
+    META-INF/licenses/org.springframework/spring-core/LICENSE
+    META-INF/licenses/org.springframework/spring-core/NOTICE
 
 ------------------------------------------------------------------------
-org.springframework:spring-expression:7.1.0
+org.springframework:spring-expression:7.1.1
   Name: Spring Expression Language (SpEL)
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
   Source: https://github.com/spring-projects/spring-framework
   Copied files:
-    META-INF/licenses/org.springframework/spring-expression/license.txt
-    META-INF/licenses/org.springframework/spring-expression/notice.txt
+    META-INF/licenses/org.springframework/spring-expression/LICENSE
+    META-INF/licenses/org.springframework/spring-expression/NOTICE
 
 ------------------------------------------------------------------------
 org.yaml:snakeyaml:2.7
@@ -340,7 +340,7 @@ org.yaml:snakeyaml:2.7
   Copied files: none (the original JAR contains no license or notice file)
 
 ------------------------------------------------------------------------
-tools.jackson.core:jackson-core:3.1.8
+tools.jackson.core:jackson-core:3.1.9
   Name: Jackson-core
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
@@ -353,7 +353,7 @@ tools.jackson.core:jackson-core:3.1.8
     META-INF/licenses/tools.jackson.core/jackson-core/Schubfach-LICENSE
 
 ------------------------------------------------------------------------
-tools.jackson.core:jackson-databind:3.1.8
+tools.jackson.core:jackson-databind:3.1.9
   Name: jackson-databind
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
@@ -363,7 +363,7 @@ tools.jackson.core:jackson-databind:3.1.8
     META-INF/licenses/tools.jackson.core/jackson-databind/NOTICE
 
 ------------------------------------------------------------------------
-tools.jackson.dataformat:jackson-dataformat-csv:3.1.8
+tools.jackson.dataformat:jackson-dataformat-csv:3.1.9
   Name: Jackson-dataformat-CSV
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt
@@ -373,7 +373,7 @@ tools.jackson.dataformat:jackson-dataformat-csv:3.1.8
     META-INF/licenses/tools.jackson.dataformat/jackson-dataformat-csv/NOTICE
 
 ------------------------------------------------------------------------
-tools.jackson.dataformat:jackson-dataformat-yaml:3.1.8
+tools.jackson.dataformat:jackson-dataformat-yaml:3.1.9
   Name: Jackson-dataformat-YAML
   License: Apache-2.0
   License text: META-INF/licenses/Apache-2.0.txt

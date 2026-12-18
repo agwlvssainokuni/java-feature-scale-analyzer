@@ -34,32 +34,32 @@ The libraries in the distribution (the executable JAR) are those in the followin
 
 | Library | Version | Purpose | Chosen license | Reason for choice |
 |---|---|---|---|---|
-| Spring Boot (`spring-boot-starter`, no web) | 4.2.0 | Application foundation, component registration, logging switching, exit code | Apache-2.0 | No need to hand-make component assembly and the exit mechanism ([ADR-010](17-architecture.md)) |
+| Spring Boot (`spring-boot-starter`, no web) | 4.2.1 | Application foundation, component registration, logging switching, exit code | Apache-2.0 | No need to hand-make component assembly and the exit mechanism ([ADR-010](17-architecture.md)) |
 | picocli, picocli-spring-boot-starter | 4.7.7 | Parsing subcommands and arguments, `--help`, `--version`, argument validation | Apache-2.0 | Has subcommands and validation, and connects to Spring through `PicocliSpringFactory` |
 | JavaParser (`javaparser-core`) | 3.28.2 | Parsing Java sources (language level `JAVA_25`) | Apache-2.0 (from LGPL-3.0 OR Apache-2.0) | Reads the Java 25 syntax and can be bundled ([ADR-011](17-architecture.md)) |
 | JavaParser symbol solver (`javaparser-symbol-solver-core`) | 3.28.2 (same version as `javaparser-core`) | Resolving callee types | Apache-2.0 (from LGPL-3.0 OR Apache-2.0) | A type-resolution component by the same authors as the syntax tree, which also resolves lambdas and generics ([ADR-012](17-architecture.md)) |
-| Jackson 3 (`tools.jackson.core:jackson-databind`) | 3.1.8 (Spring Boot BOM) | Reading JSON, writing json and jsonl | Apache-2.0 | Same API as the YAML and CSV extensions |
-| Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-yaml`) | 3.1.8 (BOM) | Reading and writing YAML | Apache-2.0 | Same as above |
-| Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-csv`) | 3.1.8 (BOM) | Reading the CSV platform definition, writing the result csv | Apache-2.0 | Same as above |
+| Jackson 3 (`tools.jackson.core:jackson-databind`) | 3.1.9 (Spring Boot BOM) | Reading JSON, writing json and jsonl | Apache-2.0 | Same API as the YAML and CSV extensions |
+| Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-yaml`) | 3.1.9 (BOM) | Reading and writing YAML | Apache-2.0 | Same as above |
+| Jackson 3 (`tools.jackson.dataformat:jackson-dataformat-csv`) | 3.1.9 (BOM) | Reading the CSV platform definition, writing the result csv | Apache-2.0 | Same as above |
 | guava | 33.8.0-jre | Transitive dependency of the symbol solver | Apache-2.0 | Instead of 33.6.0-jre required by the JavaParser pom, a version at or above the one with vulnerability GHSA-xxph-c9ww-hj94 fixed is used through constraints (18.5, 18.7) |
 
 The following are also bundled as transitive dependencies (versions locked by `gradle.lockfile`; 18.5).
 
 | Library | Version | Why it is included | Chosen license |
 |---|---|---|---|
-| Spring Framework (`spring-core`, `spring-beans`, `spring-context`, `spring-aop`, `spring-expression`) | 7.1.0 | Spring Boot | Apache-2.0 |
-| `spring-boot`, `spring-boot-autoconfigure`, `spring-boot-starter-logging` | 4.2.0 | Spring Boot | Apache-2.0 |
-| `spring-boot-loader` | 4.2.0 (same as Spring Boot) | The launcher of the executable JAR. It goes into the JAR root (`org/springframework/boot/loader/**`), not into `BOOT-INF/lib` | Apache-2.0 |
-| Logback (`logback-classic`, `logback-core`) | 1.6.6 | Spring Boot's default logging | EPL-2.0 (from EPL-2.0 OR LGPL-2.1-only) |
+| Spring Framework (`spring-core`, `spring-beans`, `spring-context`, `spring-aop`, `spring-expression`) | 7.1.1 | Spring Boot | Apache-2.0 |
+| `spring-boot`, `spring-boot-autoconfigure`, `spring-boot-starter-logging` | 4.2.1 | Spring Boot | Apache-2.0 |
+| `spring-boot-loader` | 4.2.1 (same as Spring Boot) | The launcher of the executable JAR. It goes into the JAR root (`org/springframework/boot/loader/**`), not into `BOOT-INF/lib` | Apache-2.0 |
+| Logback (`logback-classic`, `logback-core`) | 1.6.8 | Spring Boot's default logging | EPL-2.0 (from EPL-2.0 OR LGPL-2.1-only) |
 | SLF4J (`slf4j-api`, `jul-to-slf4j`) | 2.0.20 | Logging API | MIT |
 | `log4j-api`, `log4j-to-slf4j` | 2.26.1 | Spring Boot's logging bridge | Apache-2.0 |
 | `jakarta.annotation-api` | 3.0.0 | Spring Boot | EPL-2.0 (from EPL-2.0 OR GPL-2.0-with-classpath-exception) |
 | `commons-logging` | 1.4.0 | Spring Framework | Apache-2.0 |
-| `micrometer-commons`, `micrometer-observation` | 1.18.0 | Spring Framework | Apache-2.0 |
+| `micrometer-commons`, `micrometer-observation` | 1.18.1 | Spring Framework | Apache-2.0 |
 | `jspecify` | 1.0.1 | Spring Framework | Apache-2.0 |
 | `org.yaml:snakeyaml` | 2.7 | Spring Boot | Apache-2.0 |
 | `org.snakeyaml:snakeyaml-engine` | 3.0.1 | jackson-dataformat-yaml | Apache-2.0 |
-| `jackson-core` | 3.1.8 | Jackson 3 | Apache-2.0 |
+| `jackson-core` | 3.1.9 | Jackson 3 | Apache-2.0 |
 | `com.fasterxml.jackson.core:jackson-annotations` | 2.21 | Jackson 3 | Apache-2.0 |
 | `javassist` | 3.31.0-GA | symbol solver (reads the class file bytes of dependency JARs) | Apache-2.0 (from MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0) |
 | `failureaccess`, `listenablefuture` (empty JAR) | 1.0.3, 9999.0-empty-to-avoid-conflict-with-guava | guava | Apache-2.0 |
@@ -99,17 +99,17 @@ The following are not in the distribution. They are therefore outside the licens
 | Tool | Version | Purpose |
 |---|---|---|
 | Gradle (Wrapper) | 9.9.4 | Build |
-| Spring Boot Gradle plugin (`org.springframework.boot`) | 4.2.0 | Makes the executable JAR (`bootJar`) |
+| Spring Boot Gradle plugin (`org.springframework.boot`) | 4.2.1 | Makes the executable JAR (`bootJar`) |
 | Spotless (`com.diffplug.spotless`) | 8.12.0 | Formatting and license header checks |
 | palantir-java-format | 2.103.0 | Java formatting rules |
-| Error Prone (`error_prone_core`) | 2.53.0 | Static analysis at compile time |
+| Error Prone (`error_prone_core`) | 2.54.0 | Static analysis at compile time |
 | Error Prone Gradle plugin (`net.ltgt.errorprone`) | 5.2.0 | Connects Error Prone to compilation |
 | NullAway (`com.uber.nullaway:nullaway`) | 0.14.4 | Error Prone plugin that finds null errors when compiling main (MIT) |
 | JaCoCo | 0.8.16 | Line coverage measurement |
-| JUnit Jupiter (`junit-jupiter`, `junit-platform-launcher`) | Spring Boot 4.2.0 BOM (6.1.3) | Tests |
+| JUnit Jupiter (`junit-jupiter`, `junit-platform-launcher`) | Spring Boot 4.2.1 BOM (6.1.3) | Tests |
 | AssertJ (`assertj-core`) | BOM (3.27.7) | Test assertions |
 | ArchUnit | 1.5.1 | Tests of component boundaries and the network ban |
-| `spring-boot-test` | BOM (4.2.0) | Startup tests |
+| `spring-boot-test` | BOM (4.2.1) | Startup tests |
 | cloc | 2.12 | Comparison target for line classification (tests only) |
 | commons-lang3 | 3.22.0 | A build script classpath dependency brought in by the Spring Boot Gradle plugin through `commons-compress` (18.7) |
 

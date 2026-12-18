@@ -34,32 +34,32 @@
 
 | ライブラリ | 版 | 用途 | 選んだライセンス | 選んだ理由 |
 |---|---|---|---|---|
-| Spring Boot（`spring-boot-starter`、Web なし） | 4.2.0 | アプリケーションの土台、部品の登録、ログの切り替え、終了コード | Apache-2.0 | 部品の組み立てと終了の仕組みを自前で作らずに済む（[ADR-010](17-architecture.md)） |
+| Spring Boot（`spring-boot-starter`、Web なし） | 4.2.1 | アプリケーションの土台、部品の登録、ログの切り替え、終了コード | Apache-2.0 | 部品の組み立てと終了の仕組みを自前で作らずに済む（[ADR-010](17-architecture.md)） |
 | picocli・picocli-spring-boot-starter | 4.7.7 | サブコマンドと引数の解釈、`--help`・`--version`、引数の検証 | Apache-2.0 | サブコマンドと検証を持ち、`PicocliSpringFactory` で Spring とつなげる |
 | JavaParser（`javaparser-core`） | 3.28.2 | Java ソースの構文解析（言語の水準 `JAVA_25`） | Apache-2.0（LGPL-3.0 OR Apache-2.0 から） | Java 25 の構文を読め、同梱できる（[ADR-011](17-architecture.md)） |
 | JavaParser の symbol solver（`javaparser-symbol-solver-core`） | 3.28.2（`javaparser-core` と同じ版） | 呼び出し先の型の解決 | Apache-2.0（LGPL-3.0 OR Apache-2.0 から） | 構文木と同じ作者の型の解決の部品で、ラムダ・ジェネリクスも解決できる（[ADR-012](17-architecture.md)） |
-| Jackson 3（`tools.jackson.core:jackson-databind`） | 3.1.8（Spring Boot の BOM） | JSON の読み込み、json・jsonl の書き出し | Apache-2.0 | YAML・CSV の拡張と同じ API で扱える |
-| Jackson 3（`tools.jackson.dataformat:jackson-dataformat-yaml`） | 3.1.8（BOM） | YAML の読み込みと書き出し | Apache-2.0 | 同上 |
-| Jackson 3（`tools.jackson.dataformat:jackson-dataformat-csv`） | 3.1.8（BOM） | 基盤コード定義の CSV の読み込み、結果の csv の書き出し | Apache-2.0 | 同上 |
+| Jackson 3（`tools.jackson.core:jackson-databind`） | 3.1.9（Spring Boot の BOM） | JSON の読み込み、json・jsonl の書き出し | Apache-2.0 | YAML・CSV の拡張と同じ API で扱える |
+| Jackson 3（`tools.jackson.dataformat:jackson-dataformat-yaml`） | 3.1.9（BOM） | YAML の読み込みと書き出し | Apache-2.0 | 同上 |
+| Jackson 3（`tools.jackson.dataformat:jackson-dataformat-csv`） | 3.1.9（BOM） | 基盤コード定義の CSV の読み込み、結果の csv の書き出し | Apache-2.0 | 同上 |
 | guava | 33.8.0-jre | symbol solver の推移的な依存 | Apache-2.0 | JavaParser の pom が求める 33.6.0-jre ではなく、脆弱性 GHSA-xxph-c9ww-hj94 が直った版以上を constraints で使う（18.5・18.7） |
 
 推移的な依存として、次のものも同梱する（版は `gradle.lockfile` で固定する。18.5）。
 
 | ライブラリ | 版 | 入る理由 | 選んだライセンス |
 |---|---|---|---|
-| Spring Framework（`spring-core`・`spring-beans`・`spring-context`・`spring-aop`・`spring-expression`） | 7.1.0 | Spring Boot | Apache-2.0 |
-| `spring-boot`・`spring-boot-autoconfigure`・`spring-boot-starter-logging` | 4.2.0 | Spring Boot | Apache-2.0 |
-| `spring-boot-loader` | 4.2.0（Spring Boot と同じ） | 実行可能 JAR の起動の部品。JAR の根（`org/springframework/boot/loader/**`）に入り、`BOOT-INF/lib` には入らない | Apache-2.0 |
-| Logback（`logback-classic`・`logback-core`） | 1.6.6 | Spring Boot の既定のログ | EPL-2.0（EPL-2.0 OR LGPL-2.1-only から） |
+| Spring Framework（`spring-core`・`spring-beans`・`spring-context`・`spring-aop`・`spring-expression`） | 7.1.1 | Spring Boot | Apache-2.0 |
+| `spring-boot`・`spring-boot-autoconfigure`・`spring-boot-starter-logging` | 4.2.1 | Spring Boot | Apache-2.0 |
+| `spring-boot-loader` | 4.2.1（Spring Boot と同じ） | 実行可能 JAR の起動の部品。JAR の根（`org/springframework/boot/loader/**`）に入り、`BOOT-INF/lib` には入らない | Apache-2.0 |
+| Logback（`logback-classic`・`logback-core`） | 1.6.8 | Spring Boot の既定のログ | EPL-2.0（EPL-2.0 OR LGPL-2.1-only から） |
 | SLF4J（`slf4j-api`・`jul-to-slf4j`） | 2.0.20 | ログの API | MIT |
 | `log4j-api`・`log4j-to-slf4j` | 2.26.1 | Spring Boot のログの橋渡し | Apache-2.0 |
 | `jakarta.annotation-api` | 3.0.0 | Spring Boot | EPL-2.0（EPL-2.0 OR GPL-2.0-with-classpath-exception から） |
 | `commons-logging` | 1.4.0 | Spring Framework | Apache-2.0 |
-| `micrometer-commons`・`micrometer-observation` | 1.18.0 | Spring Framework | Apache-2.0 |
+| `micrometer-commons`・`micrometer-observation` | 1.18.1 | Spring Framework | Apache-2.0 |
 | `jspecify` | 1.0.1 | Spring Framework | Apache-2.0 |
 | `org.yaml:snakeyaml` | 2.7 | Spring Boot | Apache-2.0 |
 | `org.snakeyaml:snakeyaml-engine` | 3.0.1 | jackson-dataformat-yaml | Apache-2.0 |
-| `jackson-core` | 3.1.8 | Jackson 3 | Apache-2.0 |
+| `jackson-core` | 3.1.9 | Jackson 3 | Apache-2.0 |
 | `com.fasterxml.jackson.core:jackson-annotations` | 2.21 | Jackson 3 | Apache-2.0 |
 | `javassist` | 3.31.0-GA | symbol solver（依存 JAR のクラスファイルのバイト列を読む） | Apache-2.0（MPL-1.1 OR LGPL-2.1-or-later OR Apache-2.0 から） |
 | `failureaccess`・`listenablefuture`（中身のない JAR） | 1.0.3・9999.0-empty-to-avoid-conflict-with-guava | guava | Apache-2.0 |
@@ -99,17 +99,17 @@
 | 道具 | 版 | 用途 |
 |---|---|---|
 | Gradle（Wrapper） | 9.9.4 | ビルド |
-| Spring Boot の Gradle プラグイン（`org.springframework.boot`） | 4.2.0 | 実行可能 JAR（`bootJar`）を作る |
+| Spring Boot の Gradle プラグイン（`org.springframework.boot`） | 4.2.1 | 実行可能 JAR（`bootJar`）を作る |
 | Spotless（`com.diffplug.spotless`） | 8.12.0 | 整形とライセンスヘッダーの確かめ |
 | palantir-java-format | 2.103.0 | Java の整形の規則 |
-| Error Prone（`error_prone_core`） | 2.53.0 | コンパイル時の静的解析 |
+| Error Prone（`error_prone_core`） | 2.54.0 | コンパイル時の静的解析 |
 | Error Prone の Gradle プラグイン（`net.ltgt.errorprone`） | 5.2.0 | Error Prone をコンパイルにつなぐ |
 | NullAway（`com.uber.nullaway:nullaway`） | 0.14.4 | main のコンパイルで null の誤りを見つける Error Prone のプラグイン（MIT） |
 | JaCoCo | 0.8.16 | 行カバレッジの計測 |
-| JUnit Jupiter（`junit-jupiter`・`junit-platform-launcher`） | Spring Boot 4.2.0 の BOM（6.1.3） | テスト |
+| JUnit Jupiter（`junit-jupiter`・`junit-platform-launcher`） | Spring Boot 4.2.1 の BOM（6.1.3） | テスト |
 | AssertJ（`assertj-core`） | BOM（3.27.7） | テストの確かめ |
 | ArchUnit | 1.5.1 | 部品の境界とネットワークの禁止のテスト |
-| `spring-boot-test` | BOM（4.2.0） | 起動のテスト |
+| `spring-boot-test` | BOM（4.2.1） | 起動のテスト |
 | cloc | 2.12 | 行の分類を比べる相手（テストの時だけ） |
 | commons-lang3 | 3.22.0 | Spring Boot の Gradle プラグインが `commons-compress` を経て持ち込む、ビルドスクリプトのクラスパスの依存（18.7） |
 

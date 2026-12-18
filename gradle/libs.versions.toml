@@ -2,7 +2,7 @@
 # Spring Boot の依存の管理（BOM）に乗るもの（Jackson・Logback・SLF4J・JUnit・AssertJ など）は版を書かず、BOM の版に従う。
 
 [versions]
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 picocli = "4.7.7"
 javaparser = "3.28.2"
 # 同梱。JavaParser の pom が求める版ではなく、脆弱性（GHSA-xxph-c9ww-hj94）が直った版（33.7.2-jre）以上を constraints で使う。より新しい版は Dependabot の知らせで取り込む

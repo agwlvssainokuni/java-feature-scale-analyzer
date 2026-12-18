@@ -171,12 +171,12 @@ class BootJarContentsTest {
     @Test
     void noticeFilesOfDependenciesAreCopied() throws IOException {
         String springCoreNotice = new String(
-                entryBytes("META-INF/licenses/org.springframework/spring-core/notice.txt"), StandardCharsets.UTF_8);
+                entryBytes("META-INF/licenses/org.springframework/spring-core/NOTICE"), StandardCharsets.UTF_8);
         assertThat(springCoreNotice).contains("Spring Framework");
         assertThat(entryNames)
                 .contains(
-                        "META-INF/licenses/org.springframework.boot/spring-boot-loader/LICENSE.txt",
-                        "META-INF/licenses/org.springframework.boot/spring-boot-loader/NOTICE.txt",
+                        "META-INF/licenses/org.springframework.boot/spring-boot-loader/LICENSE",
+                        "META-INF/licenses/org.springframework.boot/spring-boot-loader/NOTICE",
                         "META-INF/licenses/tools.jackson.core/jackson-core/FastDoubleParser-LICENSE",
                         "META-INF/licenses/org.slf4j/slf4j-api/LICENSE.txt");
     }
