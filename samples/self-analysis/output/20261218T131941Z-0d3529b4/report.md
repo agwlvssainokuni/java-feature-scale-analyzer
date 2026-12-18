@@ -1,11 +1,11 @@
 # 機能別のコード規模
 
-- 実行ID：20261201T234007Z-97bb3370
+- 実行ID：20261218T131941Z-0d3529b4
 - ルールのバージョン：1.0
-- ツールの版：0.1.6
-- 開始時刻（UTC）：2026-12-01T23:40:07Z
+- ツールの版：0.1.7
+- 開始時刻（UTC）：2026-12-18T13:19:41Z
 - 按分方式：EQUAL_REACH
-- 診断：未解決の呼び出し 91 件、解析不可のファイル 0 件
+- 診断：未解決の呼び出し 87 件、解析不可のファイル 0 件
 
 ## 総量の整合
 
@@ -13,7 +13,7 @@
 
 | 区分 | 全体総量 | 行き先の合計 | 差 | 判定 |
 |---|---:|---:|---:|---|
-| code | 14960 | 14960.00 | 0 | OK |
+| code | 14969 | 14969.00 | 0 | OK |
 | comment | 6353 | 6353.00 | 0 | OK |
 | blank | 1691 | 1691.00 | 0 | OK |
 
@@ -25,7 +25,7 @@
 
 | 機能 | code | comment | blank | 直接到達（code） | 按分で受け取った分（code） | 暗黙の紐づけ（code） | 到達したメソッド |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ANALYZE | 6568.69 | 2376.88 | 627.81 | 2766.00 | 3801.69 | 1.00 | 671 |
+| ANALYZE | 6577.69 | 2376.88 | 627.81 | 2773.00 | 3803.69 | 1.00 | 671 |
 | REPORT | 3451.45 | 1134.27 | 357.19 | 1190.00 | 2260.45 | 1.00 | 417 |
 | SUGGEST_ENTRYPOINTS | 2578.00 | 1004.92 | 297.83 | 781.00 | 1796.00 | 1.00 | 314 |
 
@@ -66,22 +66,23 @@
 
 | 理由 | 件数 |
 |---|---:|
-| NOT_IN_SOURCE | 20 |
+| NOT_IN_SOURCE | 19 |
 | AMBIGUOUS | 15 |
 | RECEIVER_UNKNOWN | 16 |
 | NO_IMPLEMENTATION | 4 |
-| RESOLVER_ERROR | 36 |
+| DYNAMIC | 1 |
+| RESOLVER_ERROR | 32 |
 
-#### NOT_IN_SOURCE（20 件）
+#### NOT_IN_SOURCE（19 件）
 
 | ファイル | 行 | 呼び出し元 | 式 |
 |---|---:|---|---|
 | src/main/java/cherry/fsa/allocation/AllocationShare.java | 64 | cherry.fsa.allocation.AllocationShare#<clinit>() | Comparator.comparing(AllocationShare::target) .thenComparing(AllocationShare::relativePath) .thenComparing(AllocationShare::signature, Comparator.nullsFirst(Comparator.naturalOrder())) |
-| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 240 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder#<clinit>() | Comparator.comparing(CallSite::relativePath) .thenComparingInt(CallSite::line) .thenComparingInt(CallSite::column) .thenComparing(CallSite::callee) .thenComparing(CallSite::caller) |
-| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 471 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#knownReceiverReason(cherry.fsa.callgraph.CallSiteCollector$Found,cherry.fsa.callgraph.UnresolvedCall$Reason) | call.getArguments() |
-| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 494 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#receiverTypeKnown(com.github.javaparser.ast.expr.Expression) | facade.solve(inner) |
-| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 534 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#constructorReference(cherry.fsa.callgraph.CallSiteCollector$Found,com.github.javaparser.ast.expr.MethodReferenceExpr) | facade.convertToUsage(typeExpr.getType()) |
-| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 534 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#constructorReference(cherry.fsa.callgraph.CallSiteCollector$Found,com.github.javaparser.ast.expr.MethodReferenceExpr) | typeExpr.getType() |
+| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 241 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder#<clinit>() | Comparator.comparing(CallSite::relativePath) .thenComparingInt(CallSite::line) .thenComparingInt(CallSite::column) .thenComparing(CallSite::callee) .thenComparing(CallSite::caller) |
+| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 472 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#knownReceiverReason(cherry.fsa.callgraph.CallSiteCollector$Found,cherry.fsa.callgraph.UnresolvedCall$Reason) | call.getArguments() |
+| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 495 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#receiverTypeKnown(com.github.javaparser.ast.expr.Expression) | facade.solve(inner) |
+| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 535 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#constructorReference(cherry.fsa.callgraph.CallSiteCollector$Found,com.github.javaparser.ast.expr.MethodReferenceExpr) | facade.convertToUsage(typeExpr.getType()) |
+| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 535 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#constructorReference(cherry.fsa.callgraph.CallSiteCollector$Found,com.github.javaparser.ast.expr.MethodReferenceExpr) | typeExpr.getType() |
 | src/main/java/cherry/fsa/cli/ConfigFileReader.java | 148 | cherry.fsa.cli.ConfigFileReader#read(java.nio.file.Path) | object.fields() |
 | src/main/java/cherry/fsa/cli/ConfigFileReader.java | 213 | cherry.fsa.cli.ConfigFileReader#list(cherry.fsa.definition.DocumentNode) | array.items() |
 | src/main/java/cherry/fsa/cli/ReportModels.java | 47 | cherry.fsa.cli.ReportModels#<clinit>() | Comparator.comparing(UnresolvedCall::relativePath) .thenComparingInt(UnresolvedCall::line) .thenComparing(UnresolvedCall::callSiteId) .thenComparing(UnresolvedCall::caller) |
@@ -94,7 +95,6 @@
 | src/main/java/cherry/fsa/run/IntermediateDataReader.java | 395 | cherry.fsa.run.IntermediateDataReader$Reading#readAll() | new IntermediateData.UnparsedFile(r.relativePath(), r.parseFailureReason()) |
 | src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java | 192 | cherry.fsa.structure.JavaParserStructureAnalyzer#analyze(java.util.List,java.util.Map,java.util.Set) | measured.sort(Comparator.comparing(Measured::relativePath) .thenComparingInt(m -> m.declared().startLine()) .thenComparingInt(m -> m.declared().startColumn())) |
 | src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java | 194 | cherry.fsa.structure.JavaParserStructureAnalyzer#analyze(java.util.List,java.util.Map,java.util.Set) | Comparator.comparing(Measured::relativePath) .thenComparingInt(m -> m.declared().startLine()) .thenComparingInt(m -> m.declared().startColumn()) |
-| src/main/java/cherry/fsa/structure/TypeNameResolver.java | 266 | cherry.fsa.structure.TypeNameResolver#isJdkClass(java.lang.String) | Class.forName(n, false, ClassLoader.getPlatformClassLoader()) |
 | src/main/java/cherry/fsa/suggest/MappingDescriber.java | 258 | cherry.fsa.suggest.MappingDescriber#httpMethod(cherry.fsa.suggest.MappingDescriber$Mapping) | normal.getPairs() |
 
 #### AMBIGUOUS（15 件）
@@ -108,7 +108,7 @@
 | src/main/java/cherry/fsa/allocation/DefaultAllocationEngine.java | 373 | cherry.fsa.allocation.DefaultAllocationEngine$Run#allocateOutside(java.lang.String,cherry.fsa.core.FractionalCounts,cherry.fsa.core.LineCounts,java.util.Map) | Fraction::plus |
 | src/main/java/cherry/fsa/allocation/DefaultAllocationEngine.java | 382 | cherry.fsa.allocation.DefaultAllocationEngine$Run#allocateOutside(java.lang.String,cherry.fsa.core.FractionalCounts,cherry.fsa.core.LineCounts,java.util.Map) | Fraction::plus |
 | src/main/java/cherry/fsa/allocation/FractionAccumulator.java | 48 | cherry.fsa.allocation.FractionAccumulator#add(java.util.Map,cherry.fsa.core.Fraction) | BigInteger::add |
-| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 240 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder#<clinit>() | CallSite::caller |
+| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 241 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder#<clinit>() | CallSite::caller |
 | src/main/java/cherry/fsa/cli/ReportModels.java | 47 | cherry.fsa.cli.ReportModels#<clinit>() | UnresolvedCall::caller |
 | src/main/java/cherry/fsa/core/AllocationTarget.java | 43 | cherry.fsa.core.AllocationTarget#<clinit>() | AllocationTarget::featureId |
 | src/main/java/cherry/fsa/core/AllocationTarget.java | 44 | cherry.fsa.core.AllocationTarget#<clinit>() | AllocationTarget::bucket |
@@ -133,7 +133,7 @@
 | src/main/java/cherry/fsa/allocation/PlatformMatcher.java | 119 | cherry.fsa.allocation.PlatformMatcher#methodPredicate(cherry.fsa.core.AllocationInput$PlatformRuleInput) | m.declaringType() |
 | src/main/java/cherry/fsa/allocation/PlatformMatcher.java | 119 | cherry.fsa.allocation.PlatformMatcher#methodPredicate(cherry.fsa.core.AllocationInput$PlatformRuleInput) | typeAnnotations.getOrDefault(m.declaringType(), List.of()).contains(pattern) |
 | src/main/java/cherry/fsa/allocation/PlatformMatcher.java | 122 | cherry.fsa.allocation.PlatformMatcher#methodPredicate(cherry.fsa.core.AllocationInput$PlatformRuleInput) | m.signature() |
-| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 494 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#receiverTypeKnown(com.github.javaparser.ast.expr.Expression) | facade.solve(inner).isSolved() |
+| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 495 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#receiverTypeKnown(com.github.javaparser.ast.expr.Expression) | facade.solve(inner).isSolved() |
 | src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java | 193 | cherry.fsa.structure.JavaParserStructureAnalyzer#analyze(java.util.List,java.util.Map,java.util.Set) | m.declared().startLine() |
 | src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java | 194 | cherry.fsa.structure.JavaParserStructureAnalyzer#analyze(java.util.List,java.util.Map,java.util.Set) | m.declared() |
 | src/main/java/cherry/fsa/structure/JavaParserStructureAnalyzer.java | 194 | cherry.fsa.structure.JavaParserStructureAnalyzer#analyze(java.util.List,java.util.Map,java.util.Set) | m.declared().startColumn() |
@@ -147,7 +147,13 @@
 | src/main/java/cherry/fsa/definition/TreeChecks.java | 104 | cherry.fsa.definition.TreeChecks#object(cherry.fsa.definition.DocumentNode,java.lang.String,java.lang.String) | node.line() |
 | src/main/java/cherry/fsa/definition/TreeChecks.java | 120 | cherry.fsa.definition.TreeChecks#array(cherry.fsa.definition.DocumentNode,java.lang.String,java.lang.String) | node.line() |
 
-#### RESOLVER_ERROR（36 件）
+#### DYNAMIC（1 件）
+
+| ファイル | 行 | 呼び出し元 | 式 |
+|---|---:|---|---|
+| src/main/java/cherry/fsa/structure/TypeNameResolver.java | 266 | cherry.fsa.structure.TypeNameResolver#isJdkClass(java.lang.String) | Class.forName(n, false, ClassLoader.getPlatformClassLoader()) |
+
+#### RESOLVER_ERROR（32 件）
 
 | ファイル | 行 | 呼び出し元 | 式 |
 |---|---:|---|---|
@@ -161,15 +167,11 @@
 | src/main/java/cherry/fsa/callgraph/CallSiteCollector.java | 210 | cherry.fsa.callgraph.CallSiteCollector#collectMembers(java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,boolean) | walk(constructor.getBody(), List.of(signature), type, path) |
 | src/main/java/cherry/fsa/callgraph/CallSiteCollector.java | 217 | cherry.fsa.callgraph.CallSiteCollector#collectMembers(java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,boolean) | walk(compact.getBody(), List.of(signature), type, path) |
 | src/main/java/cherry/fsa/callgraph/CallSiteCollector.java | 221 | cherry.fsa.callgraph.CallSiteCollector#collectMembers(java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,boolean) | walk(value, List.of(signature), type, path) |
-| src/main/java/cherry/fsa/callgraph/CallSiteCollector.java | 324 | cherry.fsa.callgraph.CallSiteCollector#walk(com.github.javaparser.ast.Node,java.util.List,java.lang.String,java.lang.String) | position.or(node::getBegin).orElse(Position.HOME) |
 | src/main/java/cherry/fsa/callgraph/SourceTypeSolver.java | 104 | cherry.fsa.callgraph.SourceTypeSolver#of(cherry.fsa.structure.StructureResult) | byName.computeIfAbsent(dottedName(unit.fqcn()), k -> new ArrayList<>()) .add(new SourceType(unit.fqcn(), declaration.get(), moduleOf(unit.relativePath(), packageName))) |
-| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 281 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#<init>(cherry.fsa.structure.StructureResult,cherry.fsa.callgraph.TypeHierarchy,cherry.fsa.callgraph.SyntheticMethods,cherry.fsa.callgraph.Type… | methodsByType .computeIfAbsent(method.declaringType(), k -> new ArrayList<>()) .add(method) |
-| src/main/java/cherry/fsa/callgraph/TypeHierarchy.java | 127 | cherry.fsa.callgraph.TypeHierarchy#of(cherry.fsa.structure.StructureResult,cherry.fsa.callgraph.ResolutionCache) | hierarchy .methodsByType .computeIfAbsent(method.declaringType(), k -> new ArrayList<>()) .add(method) |
-| src/main/java/cherry/fsa/callgraph/TypeHierarchy.java | 140 | cherry.fsa.callgraph.TypeHierarchy#of(cherry.fsa.structure.StructureResult,cherry.fsa.callgraph.ResolutionCache) | hierarchy .directSubtypes .computeIfAbsent(supertype.fqcn(), k -> new TreeSet<>()) .add(type) |
-| src/main/java/cherry/fsa/callgraph/TypeHierarchy.java | 646 | cherry.fsa.callgraph.TypeHierarchy#allBindings(java.lang.String) | substituted.put( name, arg.typeVariable() == null ? arg : direct.getOrDefault(arg.typeVariable(), Arg.UNKNOWN)) |
-| src/main/java/cherry/fsa/callgraph/TypeResolution.java | 110 | cherry.fsa.callgraph.TypeResolution#create(cherry.fsa.structure.StructureResult,java.util.List,java.util.function.UnaryOperator) | elements.add(inner.apply(sourceTypes)) |
-| src/main/java/cherry/fsa/callgraph/TypeResolution.java | 111 | cherry.fsa.callgraph.TypeResolution#create(cherry.fsa.structure.StructureResult,java.util.List,java.util.function.UnaryOperator) | elements.add(inner.apply(new ReflectionTypeSolver(new JdkModulePredicate()))) |
-| src/main/java/cherry/fsa/callgraph/TypeResolution.java | 114 | cherry.fsa.callgraph.TypeResolution#create(cherry.fsa.structure.StructureResult,java.util.List,java.util.function.UnaryOperator) | elements.add(inner.apply(new SafeJarTypeSolver(s, jar, diagnostics::add))) |
+| src/main/java/cherry/fsa/callgraph/SymbolSolverCallGraphBuilder.java | 282 | cherry.fsa.callgraph.SymbolSolverCallGraphBuilder$Builder#<init>(cherry.fsa.structure.StructureResult,cherry.fsa.callgraph.TypeHierarchy,cherry.fsa.callgraph.SyntheticMethods,cherry.fsa.callgraph.Type… | methodsByType .computeIfAbsent(method.declaringType(), k -> new ArrayList<>()) .add(method) |
+| src/main/java/cherry/fsa/callgraph/TypeHierarchy.java | 128 | cherry.fsa.callgraph.TypeHierarchy#of(cherry.fsa.structure.StructureResult,cherry.fsa.callgraph.ResolutionCache) | hierarchy .methodsByType .computeIfAbsent(method.declaringType(), k -> new ArrayList<>()) .add(method) |
+| src/main/java/cherry/fsa/callgraph/TypeHierarchy.java | 141 | cherry.fsa.callgraph.TypeHierarchy#of(cherry.fsa.structure.StructureResult,cherry.fsa.callgraph.ResolutionCache) | hierarchy .directSubtypes .computeIfAbsent(supertype.fqcn(), k -> new TreeSet<>()) .add(type) |
+| src/main/java/cherry/fsa/callgraph/TypeHierarchy.java | 653 | cherry.fsa.callgraph.TypeHierarchy#allBindings(java.lang.String) | substituted.put( name, arg.typeVariable() == null ? arg : direct.getOrDefault(arg.typeVariable(), Arg.UNKNOWN)) |
 | src/main/java/cherry/fsa/reach/BreadthFirstReachabilityAnalyzer.java | 127 | cherry.fsa.reach.BreadthFirstReachabilityAnalyzer#analyze(cherry.fsa.callgraph.CallGraph,cherry.fsa.structure.StructureResult,java.util.List) | reaches.sort(Comparator.comparing(FeatureReach::featureId).thenComparing(FeatureReach::signature)) |
 | src/main/java/cherry/fsa/reach/BreadthFirstReachabilityAnalyzer.java | 176 | cherry.fsa.reach.BreadthFirstReachabilityAnalyzer$Graph#<init>(cherry.fsa.callgraph.CallGraph,cherry.fsa.structure.StructureResult) | outgoing.computeIfAbsent(site.caller(), k -> new ArrayList<>()).add(site) |
 | src/main/java/cherry/fsa/reach/ImplicitLinker.java | 73 | cherry.fsa.reach.ImplicitLinker#<init>(java.util.List,java.util.List) | methodsByType .computeIfAbsent(method.declaringType(), k -> new ArrayList<>()) .add(method.signature()) |

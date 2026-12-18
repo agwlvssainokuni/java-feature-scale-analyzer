@@ -5,7 +5,7 @@
 Feature Scale Analyzer（fsa）0.1.7 の出力を読むための説明書です。機能ごとの規模をどう数え、どう分けているか、各枠（PLATFORM・UNREACHED・UNATTRIBUTED・UNPARSED）や未解決の呼び出しの理由（NOT_IN_SOURCE など）がどういうときに出るかを説明します。
 
 - ここに書いた規則は、0.1.7 のソース（`src/main/java/cherry/fsa/`）の動きに合わせています。
-- 例の多くは、このツール自身を計測したサンプル [`samples/self-analysis/output/20261201T234007Z-97bb3370/`](../samples/self-analysis/output/20261201T234007Z-97bb3370/) から取っています（以下「サンプル」）。
+- 例の多くは、このツール自身を計測したサンプル [`samples/self-analysis/output/20261218T131941Z-0d3529b4/`](../samples/self-analysis/output/20261218T131941Z-0d3529b4/) から取っています（以下「サンプル」）。
 - 小さな例（[計算の例](#37-計算の例)・[理由ごとの例](#73-理由ごとの例)）は、0.1.4 の JAR で実際に解析して値を確かめています。
 - オプション・定義ファイルの書き方・出力ファイルの一覧は [README の「出力の読み方」](../README.md#出力の読み方) にもあります。
 - すべての規則・項目を細かく書いた設計書は [`spec/ja/`](spec/ja/00-README.md) です。
@@ -497,7 +497,7 @@ case PACKAGE -> m -> {
 };
 ```
 
-- サンプルの 36 件の原因の内訳は [サンプルの README](../samples/self-analysis/README.md) にあります。多くはラムダの型の制約、`switch` の `yield` やラムダの本体の中の式の型、型変数を含むメソッド参照など、JavaParser 3.28.2 が扱えない形です。
+- サンプルの 32 件の原因の内訳は [サンプルの README](../samples/self-analysis/README.md) にあります。多くはラムダの型の制約、`switch` の `yield` やラムダの本体の中の式の型、型変数を含むメソッド参照など、JavaParser 3.29.0 が扱えない形です。
 - この例では `packageOf` への辺がないので、`PlatformMatcher#packageOf(java.lang.String)` が UNREACHED になっています。
 
 #### DYNAMIC
@@ -510,7 +510,7 @@ Method m = c.getMethod("run");             // 外部の呼び出し
 m.invoke(this);                            // DYNAMIC
 ```
 
-型の解決でつまずいた式は、ほかの理由になります（サンプルの `TypeNameResolver.java:266` の `Class.forName(n, false, ...)` は `NOT_IN_SOURCE`）。
+型の解決でつまずいた式は、ほかの理由になります。サンプルでは `TypeNameResolver.java:266` の `Class.forName(n, false, ...)` が `DYNAMIC` です。
 
 ### 7.4 未解決の呼び出しが値に与える影響
 
@@ -619,7 +619,7 @@ csv は UTF-8（BOM なし）・LF・RFC 4180 の引用です。表計算ソフ�
 
 例として、サンプルの機能 `ANALYZE` が `src/main/java/cherry/fsa/allocation/AllocationEngine.java` から受け取った値をたどります。
 
-1. **features.csv**：`ANALYZE` の `code` は全ファイルの合計（表示 6568.69）です。どのファイル・メソッドから来たかは、明細で見ます。
+1. **features.csv**：`ANALYZE` の `code` は全ファイルの合計（表示 6577.69）です。どのファイル・メソッドから来たかは、明細で見ます。
 2. **shares.csv**：`featureId` が `ANALYZE`、`relativePath` がこのファイルの行を探します（`runId` の列は省いています）。
 
    ```text

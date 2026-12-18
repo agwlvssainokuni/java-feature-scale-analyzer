@@ -5,7 +5,7 @@
 This guide explains how to read the output of Feature Scale Analyzer (fsa) 0.1.7: how the size of each feature is counted and split, and when lines go to each bucket (PLATFORM, UNREACHED, UNATTRIBUTED, UNPARSED) and when a call is unresolved for each reason (NOT_IN_SOURCE and so on).
 
 - The rules here follow the behavior of the 0.1.7 sources (`src/main/java/cherry/fsa/`).
-- Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261201T234007Z-97bb3370/`](../samples/self-analysis/output/20261201T234007Z-97bb3370/) (called "the sample" below).
+- Most examples come from the sample in which the tool measures itself, [`samples/self-analysis/output/20261218T131941Z-0d3529b4/`](../samples/self-analysis/output/20261218T131941Z-0d3529b4/) (called "the sample" below).
 - The small examples (the [worked example](#37-worked-example) and the [examples per reason](#73-examples-per-reason)) were checked by running the 0.1.4 JAR on them.
 - The options, the definition files and the list of output files are also described in [Reading the output in the README](../README.en.md#reading-the-output).
 - The full design document, covering every rule and field, is in [`spec/en/`](spec/en/00-README.md).
@@ -497,7 +497,7 @@ case PACKAGE -> m -> {
 };
 ```
 
-- The breakdown of the 36 cases in the sample by cause is in the [sample README](../samples/self-analysis/README.md) (in Japanese). Most are forms JavaParser 3.28.2 cannot handle: lambda type constraints, the types of expressions in `switch` `yield` and lambda bodies, method references with type variables and so on.
+- The breakdown of the 32 cases in the sample by cause is in the [sample README](../samples/self-analysis/README.md) (in Japanese). Most are forms JavaParser 3.29.0 cannot handle: lambda type constraints, the types of expressions in `switch` `yield` and lambda bodies, method references with type variables and so on.
 - In this example there is no edge to `packageOf`, so `PlatformMatcher#packageOf(java.lang.String)` is UNREACHED.
 
 #### DYNAMIC
@@ -510,7 +510,7 @@ Method m = c.getMethod("run");             // external call
 m.invoke(this);                            // DYNAMIC
 ```
 
-An expression that fails during type resolution gets another reason instead (in the sample, `Class.forName(n, false, ...)` at `TypeNameResolver.java:266` is `NOT_IN_SOURCE`).
+An expression that fails during type resolution gets another reason instead. In the sample, `Class.forName(n, false, ...)` at `TypeNameResolver.java:266` is `DYNAMIC`.
 
 ### 7.4 How unresolved calls affect the numbers
 
@@ -619,7 +619,7 @@ Signatures are `<type FQCN>#<name>(<comma-separated FQCNs of the parameter types
 
 As an example, trace what the feature `ANALYZE` of the sample received from `src/main/java/cherry/fsa/allocation/AllocationEngine.java`.
 
-1. **features.csv**: the `code` of `ANALYZE` is the sum over all files (displayed as 6568.69). The details show where it came from.
+1. **features.csv**: the `code` of `ANALYZE` is the sum over all files (displayed as 6577.69). The details show where it came from.
 2. **shares.csv**: find the lines with `featureId` `ANALYZE` and this `relativePath` (the `runId` column is left out):
 
    ```text

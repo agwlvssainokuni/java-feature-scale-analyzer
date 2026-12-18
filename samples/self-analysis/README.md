@@ -1,11 +1,11 @@
 # サンプル：Feature Scale Analyzer 自身の計測
 
-Feature Scale Analyzer（fsa）0.1.6 で、このリポジトリ自身のソース（`src/main/java` の 164 ファイル、メソッド 921 件）を計測した結果です（実行ID 20261201T234007Z-97bb3370）。
+Feature Scale Analyzer（fsa）0.1.7 で、このリポジトリ自身のソース（`src/main/java` の 164 ファイル、メソッド 921 件）を計測した結果です（実行ID 20261218T131941Z-0d3529b4）。
 ツールの出力（`report.md`・`result/`・`intermediate/`）を、手を加えずに（下の「絶対パスの置き換え」を除く）`output/` に入れています。
 
-- 要約のレポート：[`output/20261201T234007Z-97bb3370/report.md`](output/20261201T234007Z-97bb3370/report.md)
-- 機能別・枠別の値：`output/20261201T234007Z-97bb3370/result/`（jsonl・json・csv）
-- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261201T234007Z-97bb3370/intermediate/`
+- 要約のレポート：[`output/20261218T131941Z-0d3529b4/report.md`](output/20261218T131941Z-0d3529b4/report.md)
+- 機能別・枠別の値：`output/20261218T131941Z-0d3529b4/result/`（jsonl・json・csv）
+- 中間データ（ファイル・型・メソッド・呼び出し箇所・未解決の呼び出し・到達など）：`output/20261218T131941Z-0d3529b4/intermediate/`
 
 ## 何を計測したか
 
@@ -25,7 +25,7 @@ Feature Scale Analyzer（fsa）0.1.6 で、このリポジトリ自身のソー�
   - コマンドは組み立て済みの部品を受け取って使うだけなので、`call()` からたどるだけでは、部品のコンストラクタ（例：`JarInspector#<init>()`、`SymbolSolverCallGraphBuilder#<init>(...)`）に届かず、未到達（UNREACHED）に入るためです。
   - 例：`ANALYZE` には `analyzeCommand`・`callGraphBuilder`・`structureAnalyzer` など 13 の `@Bean` のメソッド、`REPORT` には `reportCommand` など 8、`SUGGEST_ENTRYPOINTS` には `suggestEntrypointsCommand` など 6 を入れました。複数のコマンドが使う部品（`runStore`・`messages` など）は、使うすべての機能に入れています（按分の方式で分けられます）。
   - `FsaConfiguration` 自身は `cherry.fsa.app` にあるので、その行は基盤・共通枠に数えたままです（起点にしても、基盤の規則に当てはまった行は機能へは按分しません）。
-  - 0.1.1 で計測したとき、組み立てのメソッドを起点に入れる前（`call()` だけ）は、未到達が 1,859.05 行（12.6%）でした。入れた後は 1,630.44 行（11.1%）でした（0.1.2 では 946.05 行、6.4%。下の「record のコンストラクタの辺の不具合を直す前（0.1.1）と後（0.1.2）」。0.1.3 では 216.20 行、1.5%。下の「互換のコードを片づける前（0.1.2）と後（0.1.3）」。0.1.4 では 103.87 行、0.7%。下の「暗黙の close() と抽象メソッドの宣言の辺を直す前（0.1.3）と後（0.1.4）」。0.1.5 でも 103.87 行、0.7%。下の「依存の更新の前（0.1.4）と後（0.1.5）」。0.1.6 では 138.13 行、0.9%。下の「null の注釈を付ける前（0.1.5）と後（0.1.6）」）。
+  - 0.1.1 で計測したとき、組み立てのメソッドを起点に入れる前（`call()` だけ）は、未到達が 1,859.05 行（12.6%）でした。入れた後は 1,630.44 行（11.1%）でした（0.1.2 では 946.05 行、6.4%。下の「record のコンストラクタの辺の不具合を直す前（0.1.1）と後（0.1.2）」。0.1.3 では 216.20 行、1.5%。下の「互換のコードを片づける前（0.1.2）と後（0.1.3）」。0.1.4 では 103.87 行、0.7%。下の「暗黙の close() と抽象メソッドの宣言の辺を直す前（0.1.3）と後（0.1.4）」。0.1.5 でも 103.87 行、0.7%。下の「依存の更新の前（0.1.4）と後（0.1.5）」。0.1.6 では 138.13 行、0.9%。下の「null の注釈を付ける前（0.1.5）と後（0.1.6）」。0.1.7 でも 138.13 行、0.9%。下の「依存の更新の前（0.1.6）と後（0.1.7）」）。
 - 基盤・共通枠には、どのコマンドも使い、特定の機能のものとは言えない次の部品を入れています（[`platform.yaml`](platform.yaml)）。
   - **パッケージ（ファイル単位）**：`app-bootstrap`（`cherry.fsa.app`、起動の部品）・`core-model`（`cherry.fsa.core`、共通の型）・`messages`（`cherry.fsa.messages`、文言）。クラス単位の規則はメソッドの行にだけ当てはまり、enum の定数などのメソッドの外の行が未到達に残るため、ファイル単位の規則にしています。
   - **ライブラリから呼ばれる差し込み口（クラス単位）**：JavaParser の型の解決の部品の実装（`callgraph.SafeJarTypeSolver`・`callgraph.SourceTypeSolver`）、型の解決のキャッシュ（`callgraph.TypeResolution$TypeNameCache`）、Jackson・SnakeYAML から呼ばれる `definition.SafeDocuments` の中のクラス（`CheckingYamlFactory`・`CheckingYamlParser`・`TreeReader`）。ライブラリが呼ぶメソッドは、ソースの中の誰からも呼ばれていないように見えるため、起点からはたどれません。
@@ -41,15 +41,15 @@ Feature Scale Analyzer（fsa）0.1.6 で、このリポジトリ自身のソー�
 macOS で、この手順のとおりに実行して確かめています（Linux は同じコマンドで動くはずですが、手元では確かめていません）。
 
 ```bash
-# 1. 実行可能 JAR を作る（build/libs/feature-scale-analyzer-0.1.6.jar）
+# 1. 実行可能 JAR を作る（build/libs/feature-scale-analyzer-0.1.7.jar）
 ./gradlew bootJar
 
 # 2. JAR に同梱した依存 JAR を build/self-analysis-cp/ に取り出す（型の解決に使う）
 rm -rf build/self-analysis-cp
-unzip -q -j -o build/libs/feature-scale-analyzer-0.1.6.jar 'BOOT-INF/lib/*' -d build/self-analysis-cp
+unzip -q -j -o build/libs/feature-scale-analyzer-0.1.7.jar 'BOOT-INF/lib/*' -d build/self-analysis-cp
 
 # 3. 計測する（出力は samples/self-analysis/output/<実行ID>/）
-java -jar build/libs/feature-scale-analyzer-0.1.6.jar analyze --config samples/self-analysis/fsa.yaml
+java -jar build/libs/feature-scale-analyzer-0.1.7.jar analyze --config samples/self-analysis/fsa.yaml
 ```
 
 ### Windows（PowerShell）
@@ -57,22 +57,22 @@ java -jar build/libs/feature-scale-analyzer-0.1.6.jar analyze --config samples/s
 **この手順は Windows では確かめていません**（手元に Windows の環境がないため）。macOS の手順を PowerShell に置き換えたものです。手順 2 の `jar --extract --file … --dir … BOOT-INF/lib/`（JDK 25 の `jar` コマンド）が `BOOT-INF/lib/` の 36 個の JAR だけを取り出すことは、macOS で確かめています。
 
 ```powershell
-# 1. 実行可能 JAR を作る（build\libs\feature-scale-analyzer-0.1.6.jar）
+# 1. 実行可能 JAR を作る（build\libs\feature-scale-analyzer-0.1.7.jar）
 .\gradlew.bat bootJar
 
 # 2. JAR に同梱した依存 JAR を build\self-analysis-cp\ に取り出す（型の解決に使う）
 #    JDK の jar コマンドで BOOT-INF/lib/ だけを一時のディレクトリに展開し、その中の *.jar を移す
 if (Test-Path build\self-analysis-cp) { Remove-Item -Recurse -Force build\self-analysis-cp }
 if (Test-Path build\self-analysis-jar) { Remove-Item -Recurse -Force build\self-analysis-jar }
-jar --extract --file build\libs\feature-scale-analyzer-0.1.6.jar --dir build\self-analysis-jar BOOT-INF/lib/
+jar --extract --file build\libs\feature-scale-analyzer-0.1.7.jar --dir build\self-analysis-jar BOOT-INF/lib/
 New-Item -ItemType Directory -Force build\self-analysis-cp | Out-Null
 Move-Item build\self-analysis-jar\BOOT-INF\lib\*.jar build\self-analysis-cp\
 
 # 3. 計測する（出力は samples\self-analysis\output\<実行ID>\）
-java -jar build\libs\feature-scale-analyzer-0.1.6.jar analyze --config samples\self-analysis\fsa.yaml
+java -jar build\libs\feature-scale-analyzer-0.1.7.jar analyze --config samples\self-analysis\fsa.yaml
 ```
 
-`jar` コマンドの代わりに `Expand-Archive` も使えます。ただし `Expand-Archive` は拡張子が `.zip` のファイルしか受け付けないため、JAR を `.zip` の名前で写してから展開します（`Copy-Item build\libs\feature-scale-analyzer-0.1.6.jar build\self-analysis-jar.zip` の後に `Expand-Archive build\self-analysis-jar.zip -DestinationPath build\self-analysis-jar`）。
+`jar` コマンドの代わりに `Expand-Archive` も使えます。ただし `Expand-Archive` は拡張子が `.zip` のファイルしか受け付けないため、JAR を `.zip` の名前で写してから展開します（`Copy-Item build\libs\feature-scale-analyzer-0.1.7.jar build\self-analysis-jar.zip` の後に `Expand-Archive build\self-analysis-jar.zip -DestinationPath build\self-analysis-jar`）。
 
 ### 入れ直すとき
 
@@ -82,17 +82,35 @@ java -jar build\libs\feature-scale-analyzer-0.1.6.jar analyze --config samples\s
 
 総量の整合（各機能の合計 ＋ 基盤・共通枠 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量）は code・comment・blank のすべてで OK です。
 
-| 項目（0.1.6、実行ID 20261201T234007Z-97bb3370） | code |
+| 項目（0.1.7、実行ID 20261218T131941Z-0d3529b4） | code |
 |---|---:|
-| 全体総量 | 14,960 |
-| ANALYZE | 6,568.69 |
+| 全体総量 | 14,969 |
+| ANALYZE | 6,577.69 |
 | REPORT | 3,451.45 |
 | SUGGEST_ENTRYPOINTS | 2,578.00 |
 | 基盤・共通枠 | 2,223.73 |
 | 未到達 UNREACHED | 138.13（0.9%） |
 | 未帰属 UNATTRIBUTED・解析不可 UNPARSED | 0 |
 
-ファイル 164、メソッド 921、呼び出し箇所 2,597、未解決の呼び出し 91 です。
+ファイル 164、メソッド 921、呼び出し箇所 2,599、未解決の呼び出し 87 です。
+
+### 依存の更新の前（0.1.6）と後（0.1.7）
+
+0.1.7 では、同梱の JavaParser を 3.29.0 に（あわせて javassist は 3.33.0-GA に）、Spring Boot を 4.2.1 に、ビルドの時だけ使う Error Prone を 2.54.0 に上げました。JavaParser 3.29.0 はメソッドの中で宣言した enum（ローカルの enum）を構文解析できるので、それをローカルのクラス・record と同じに扱うようにしました（このリポジトリのソースにはローカルの enum はありません）。
+
+- **同じ入力での比べ**：JavaParser を上げる直前のソース（Spring Boot 4.2.1・Error Prone 2.54.0 に上げた後）を、このサンプルの定義（`fsa.yaml`）で、そのソースから作った JAR と、JavaParser を上げた後の JAR で計測して比べました（型の解決に使う依存 JAR は、どちらも上げる前の JAR に同梱したもの）。ローカルの enum を扱う直しを入れた後の JAR でも、結果は同じでした。メソッド・呼び出し箇所の組・到達・機能ごとの値・4 つの枠は同じで、違うのは未解決の呼び出しだけでした（91 件 → 87 件）。
+  - JavaParser の型の解決の部品が扱えなかった 4 件（`TypeResolution.java` の `elements.add(inner.apply(...))` の 3 件の `MethodAmbiguityException` と、`CallSiteCollector.java` の `position.or(node::getBegin).orElse(Position.HOME)` の `UnsolvedSymbolException`）が解決できるようになりました。どれも呼び出し先が JDK のメソッドなので、辺は増えません。
+  - `TypeNameResolver.java:266` の `Class.forName(n, false, ClassLoader.getPlatformClassLoader())` は、部品が `Class#forName` に解決できるようになり、理由が `NOT_IN_SOURCE` から、決めてある動的な呼び出しの `DYNAMIC` に変わりました。
+- **このサンプル（0.1.7 のソースを 0.1.7 の JAR で計測）**：0.1.6 のサンプル（実行ID 20261201T234007Z-97bb3370）と比べ、ファイル（164）・メソッド（921 件）・到達（機能とメソッドの組 1,402）は同じです。全体総量の code が 9 行増えたのは、ローカルの enum を扱うために足したソースの行（`TypeHierarchy.java` の 7 行、`SymbolSolverCallGraphBuilder.java` の 2 行）で、どれも ANALYZE だけが到達するメソッドとファイルの行なので、ANALYZE が 9.00 増えます。呼び出し箇所の組が 2 つ増えたのも、足した行の中の呼び出しです。
+
+| 項目 | 0.1.6（実行ID 20261201T234007Z-97bb3370） | 0.1.7（実行ID 20261218T131941Z-0d3529b4） | 差 |
+|---|---:|---:|---:|
+| 全体総量（code） | 14,960 | 14,969 | +9 |
+| ANALYZE（code） | 6,568.69 | 6,577.69 | +9.00 |
+| 呼び出し箇所 | 2,597 | 2,599 | +2 |
+| 未解決の呼び出し | 91 | 87 | −4 |
+
+comment・blank、REPORT・SUGGEST_ENTRYPOINTS・基盤・共通枠・未到達（138.13、0.9%）は 0.1.6 と同じです。
 
 ### null の注釈を付ける前（0.1.5）と後（0.1.6）
 
@@ -261,29 +279,30 @@ compact constructor を持つ record 68 個は、すべてソースの中で `ne
 - ANALYZE は解析の全体（①規模計測・②到達解析・③按分と出力）を通り、REPORT は③だけなので、正しく到達すれば ANALYZE のほうが大きくなります。直す前は逆（ANALYZE 589.60 ＜ REPORT 2,463.00）でしたが、直した後は ANALYZE のほうが大きくなりました。
 - 直した後の `--verbose` のログに `Symbol resolution not configured` は出ません（RESOLVER_ERROR のうち、この例外によるものは 0 件）。
 
-### 0.1.6 で残る未解決の呼び出し（91 件）
+### 0.1.7 で残る未解決の呼び出し（87 件）
 
-すべては `output/20261201T234007Z-97bb3370/intermediate/unresolved.jsonl` にあります。件数と理由ごとの内訳は 0.1.1・0.1.2・0.1.3・0.1.4・0.1.5 と同じです（見本の行の番号は、0.1.6 のソースのものです）。ファイルは `src/main/java/cherry/fsa/` からの相対です。
+すべては `output/20261218T131941Z-0d3529b4/intermediate/unresolved.jsonl` にあります。0.1.6 からは、上の「依存の更新の前（0.1.6）と後（0.1.7）」のとおり、RESOLVER_ERROR が 4 件減り、NOT_IN_SOURCE の 1 件が DYNAMIC に変わりました（見本の行の番号は、0.1.7 のソースのものです）。ファイルは `src/main/java/cherry/fsa/` からの相対です。
 
 | 理由 | 件数 | 主な原因 | 見本（ファイル：行　式） |
 |---|---:|---|---|
-| RESOLVER_ERROR | 36 | JavaParser 3.28.2 の型の解決の部品が扱えない形（ラムダの型の制約 `ResolvedLambdaConstraintType`、`switch` の `yield` やラムダの本体の文の中の式の型、型変数を含むメソッド参照など） | `allocation/DefaultAllocationEngine.java:127　methodsByFile.computeIfAbsent(method.relativePath(), k -> new ArrayList<>()).add(method)`、`allocation/PlatformMatcher.java:114　packageOf(m.declaringType())` |
-| NOT_IN_SOURCE | 20 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるもの、ラムダの引数の読み出しを引数にする `new` など）。結び付けられないソースのコンストラクタ（`NOT_IN_SOURCE(unmapped source constructor …)`）は 0 件 | `allocation/AllocationShare.java:64　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:471　call.getArguments()`、`run/IntermediateDataReader.java:395　new IntermediateData.UnparsedFile(r.relativePath(), r.parseFailureReason())` |
+| RESOLVER_ERROR | 32 | JavaParser 3.29.0 の型の解決の部品が扱えない形（ラムダの型の制約 `ResolvedLambdaConstraintType`、`switch` の `yield` やラムダの本体の文の中の式の型、型変数を含むメソッド参照など） | `allocation/DefaultAllocationEngine.java:127　methodsByFile.computeIfAbsent(method.relativePath(), k -> new ArrayList<>()).add(method)`、`allocation/PlatformMatcher.java:114　packageOf(m.declaringType())` |
+| NOT_IN_SOURCE | 19 | 引数や受け手の型が、ソースにも JDK にも指定した依存 JAR にも見つからない（`Comparator.comparing(...).thenComparing(...)` の長い連鎖の途中で型の推論が切れるもの、ラムダの引数の読み出しを引数にする `new` など）。結び付けられないソースのコンストラクタ（`NOT_IN_SOURCE(unmapped source constructor …)`）は 0 件 | `allocation/AllocationShare.java:64　Comparator.comparing(AllocationShare::target).thenComparing(...)`、`callgraph/SymbolSolverCallGraphBuilder.java:472　call.getArguments()`、`run/IntermediateDataReader.java:395　new IntermediateData.UnparsedFile(r.relativePath(), r.parseFailureReason())` |
 | RECEIVER_UNKNOWN | 16 | 受け手の式の型が分からない（ラムダの引数を受け手にする呼び出しなど） | `allocation/PlatformMatcher.java:111　m.declaringType()` |
 | AMBIGUOUS | 15 | メソッド参照の受け取る関数型が決まらず、呼び出し先を 1 つに決められない（名前だけで推測はしない） | `allocation/AllocationShare.java:64　AllocationShare::signature`、`allocation/DefaultAllocationEngine.java:63　RatioKey::ruleId` |
 | NO_IMPLEMENTATION | 4 | インターフェースのメソッドに、ソースの中の実装がない（sealed interface の record の暗黙の読み出しで実装されるもの）。0.1.4 からは、同じ呼び出し箇所に宣言（`DocumentNode#line()`）への辺もある | `cli/ConfigFileReader.java:142　root.line()`、`definition/TreeChecks.java:104　node.line()` |
+| DYNAMIC | 1 | 動的な呼び出しとして決めてあるメソッド（`Class#forName` など）。呼び出し先がソースの外に解決できても、辺にせず未解決にする | `structure/TypeNameResolver.java:266　Class.forName(n, false, ClassLoader.getPlatformClassLoader())` |
 
 #### RESOLVER_ERROR の原因（例外のクラス別）
 
-0.1.1 から、RESOLVER_ERROR の診断のメッセージ（`intermediate/diagnostics.jsonl` の `message`）に、原因になった例外のクラスの単純名を `RESOLVER_ERROR(UnsupportedOperationException): 式` の形で付けています（出力の項目は増やしていません）。このツールの不具合による例外（`Symbol resolution not configured` の `IllegalStateException` や `NullPointerException`）を、型の解決の部品の失敗と見分けるためです。36 件の内訳は次のとおりです。
+0.1.1 から、RESOLVER_ERROR の診断のメッセージ（`intermediate/diagnostics.jsonl` の `message`）に、原因になった例外のクラスの単純名を `RESOLVER_ERROR(UnsupportedOperationException): 式` の形で付けています（出力の項目は増やしていません）。このツールの不具合による例外（`Symbol resolution not configured` の `IllegalStateException` や `NullPointerException`）を、型の解決の部品の失敗と見分けるためです。32 件の内訳は次のとおりです。
 
 | 原因 | 件数 | 中身 |
 |---|---:|---|
 | 例外なし（括弧なしの `RESOLVER_ERROR: 式`） | 12 | 型の解決の部品が例外を投げずに「解決できない」と返し、受け手の型は部品で分かるもの。ラムダの引数 `r`・`m` を受け手にする record の読み出し（`r.relativePath()`・`m.declared()` など） |
 | `UnsupportedOperationException` | 11 | 部品が扱えない形（ラムダの型の制約など）。`packageOf(m.declaringType())`・`simpleName(m.declaringType())` など |
-| `UnsolvedSymbolException` | 9 | 部品が型や名前を見つけられず、自前の解決でも決まらず、受け手の型は部品で分かるもの |
-| `MethodAmbiguityException` | 3 | 部品が呼び出し先を 1 つに決められない（`TypeResolution.java:110`・`111`・`114` の `elements.add(inner.apply(...))`） |
-| `IllegalStateException` | 1 | `callgraph/TypeHierarchy.java:646` の条件演算子（`? :`）を引数にする呼び出し。`--verbose` のログでは `Resolved type is null for node: …`（JavaParser の部品が条件演算子の型を求められない）で、`Symbol resolution not configured` ではありません |
+| `UnsolvedSymbolException` | 8 | 部品が型や名前を見つけられず、自前の解決でも決まらず、受け手の型は部品で分かるもの |
+| `MethodAmbiguityException` | 0 | —（0.1.6 の 3 件は、JavaParser 3.29.0 で解決できるようになった） |
+| `IllegalStateException` | 1 | `callgraph/TypeHierarchy.java:653` の条件演算子（`? :`）を引数にする呼び出し。`--verbose` のログでは `Resolved type is null for node: …`（JavaParser の部品が条件演算子の型を求められない）で、`Symbol resolution not configured` ではありません |
 | `NullPointerException` | 0 | — |
 
 ## 絶対パスの置き換え
@@ -292,7 +311,7 @@ compact constructor を持つ record 68 個は、すべてソースの中で `ne
 
 | ファイル | 置き換えた値 |
 |---|---|
-| `output/20261201T234007Z-97bb3370/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
-| `output/20261201T234007Z-97bb3370/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
+| `output/20261218T131941Z-0d3529b4/report.md` | 「使った設定」の表の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（7 か所） |
+| `output/20261218T131941Z-0d3529b4/intermediate/run.json` | `settings` の `projectRoot`・`entrypoints`・`platform`・`config`・`outputDir`・`classpath` の値（41 か所） |
 
 ほかの出力のファイルには絶対パスはなく（パスはすべて対象のルートからの相対）、計測の値は置き換えの影響を受けません。実行ID（`runId`）と開始の日時（`startedAt`）は、実行の記録としてそのまま残しています。
