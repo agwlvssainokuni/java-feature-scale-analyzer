@@ -8,7 +8,8 @@ build/
 *.log
 hs_err_pid*
 
-# IntelliJ IDEA（.idea/ の共有する設定はコミットする。個人の設定は .idea/.gitignore で除外）
+# IntelliJ IDEA
+.idea/
 out/
 
 # OS

@@ -29,7 +29,6 @@
 ├── docs/                       読み方ガイド・設計書（20 章）
 ├── .github/workflows/          ci.yml・release.yml
 ├── .github/dependabot.yml
-├── .idea/                      IntelliJ IDEA の共有の設定
 ├── .editorconfig / .gitattributes / .gitignore
 ├── LICENSE / NOTICE
 └── README.md / README.en.md
@@ -37,7 +36,7 @@
 
 - `group` は `cherry.fsa`、`rootProject.name` は `feature-scale-analyzer` とする。`version` は `build.gradle.kts` に書き、版の唯一の置き場とする（[リリースと配布](20-release.md) の 20.1）。
 - Gradle Wrapper は Gradle 9.9.4 を使う（`gradle/wrapper/gradle-wrapper.properties` の `distributionUrl`）。
-- `.gitignore` で、Gradle の作業ディレクトリ（`.gradle/`・`build/`。ただし `gradle/wrapper/gradle-wrapper.jar` は除外しない）、`*.class`・`*.log`・`hs_err_pid*`、IDE の `out/`、OS のファイル（`.DS_Store`・`Thumbs.db`）、手元で試したツールの出力（`fsa-out/`）を除く。
+- `.gitignore` で、Gradle の作業ディレクトリ（`.gradle/`・`build/`。ただし `gradle/wrapper/gradle-wrapper.jar` は除外しない）、`*.class`・`*.log`・`hs_err_pid*`、IntelliJ IDEA の `.idea/`・`out/`、OS のファイル（`.DS_Store`・`Thumbs.db`）、手元で試したツールの出力（`fsa-out/`）を除く。
 
 ## 19.2 ビルドの設定
 
@@ -161,13 +160,6 @@ Spring Boot の設定は `application.properties` ではなく `src/main/resourc
 
 `src/main` と `src/test` のコメントには、そのコードが何をするか・なぜそうするかを書き、作った途中の段階の名前や経緯だけの記述を残さない。
 
-### IntelliJ IDEA の共有の設定
-
-`.idea/` のうち共有する設定をコミットする：`.idea/.gitignore`・`.name`・`compiler.xml`・`gradle.xml`・`kotlinc.xml`・`misc.xml`・`modules.xml`・`vcs.xml`・`*.iml`・`modules/*.iml`。個人の設定（`workspace.xml`・`shelf/`・`markdown.xml`・`httpRequests/`・`queries/`・`dataSources/`・`dataSources.local.xml`）は `.idea/.gitignore` で除く。
-
-- プロジェクトの JDK は `temurin-25`、言語の水準は `JDK_25` とする（`misc.xml`）。
-- IDE の javac の追加オプションは Gradle と同じにする（`compiler.xml`）：`-parameters -Werror -Xlint:all,-processing,-serial "-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true" -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true`。テストのモジュールは NullAway の代わりに `-XepCompilingTestOnlyCode -Xep:NullAway:OFF` を付け、`buildSrc` のモジュールには付けない。
-- `gradle.xml` は本体と `buildSrc` を Gradle のプロジェクトとして結びつける。
 
 ## 19.5 依存の管理
 

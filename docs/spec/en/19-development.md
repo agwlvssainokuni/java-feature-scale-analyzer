@@ -29,7 +29,6 @@ This chapter defines the repository layout used when building fsa, the build and
 ├── docs/                       Report guide and design documents (chapter 20)
 ├── .github/workflows/          ci.yml, release.yml
 ├── .github/dependabot.yml
-├── .idea/                      Shared IntelliJ IDEA settings
 ├── .editorconfig / .gitattributes / .gitignore
 ├── LICENSE / NOTICE
 └── README.md / README.en.md
@@ -37,7 +36,7 @@ This chapter defines the repository layout used when building fsa, the build and
 
 - `group` is `cherry.fsa` and `rootProject.name` is `feature-scale-analyzer`. `version` is written in `build.gradle.kts`, the single place for the version (20.1 in [Release and Distribution](20-release.md)).
 - The Gradle Wrapper uses Gradle 9.9.4 (`distributionUrl` in `gradle/wrapper/gradle-wrapper.properties`).
-- `.gitignore` excludes the Gradle working directories (`.gradle/`, `build/`; `gradle/wrapper/gradle-wrapper.jar` is not excluded), `*.class`, `*.log`, `hs_err_pid*`, the IDE's `out/`, OS files (`.DS_Store`, `Thumbs.db`) and the output of local trial runs of the tool (`fsa-out/`).
+- `.gitignore` excludes the Gradle working directories (`.gradle/`, `build/`; `gradle/wrapper/gradle-wrapper.jar` is not excluded), `*.class`, `*.log`, `hs_err_pid*`, IntelliJ IDEA's `.idea/` and `out/`, OS files (`.DS_Store`, `Thumbs.db`) and the output of local trial runs of the tool (`fsa-out/`).
 
 ## 19.2 Build configuration
 
@@ -161,13 +160,6 @@ Spring Boot configuration is written in `src/main/resources/application.yml`, no
 
 Comments in `src/main` and `src/test` say what the code does and why; they do not keep names of intermediate development stages or history-only remarks.
 
-### Shared IntelliJ IDEA settings
-
-The shared settings in `.idea/` are committed: `.idea/.gitignore`, `.name`, `compiler.xml`, `gradle.xml`, `kotlinc.xml`, `misc.xml`, `modules.xml`, `vcs.xml`, `*.iml`, `modules/*.iml`. Personal settings (`workspace.xml`, `shelf/`, `markdown.xml`, `httpRequests/`, `queries/`, `dataSources/`, `dataSources.local.xml`) are excluded by `.idea/.gitignore`.
-
-- The project JDK is `temurin-25` and the language level is `JDK_25` (`misc.xml`).
-- The IDE's additional javac options are the same as Gradle's (`compiler.xml`): `-parameters -Werror -Xlint:all,-processing,-serial "-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true" -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true`. Instead of NullAway, the test modules get `-XepCompilingTestOnlyCode -Xep:NullAway:OFF`; the `buildSrc` modules get none of them.
-- `gradle.xml` links the main build and `buildSrc` as Gradle projects.
 
 ## 19.5 Dependency management
 
